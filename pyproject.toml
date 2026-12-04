@@ -15,6 +15,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "datamodel-code-generator>=0.108.0",
     "mypy>=1.13",
     "pre-commit>=4.0",
     "pytest>=8.3",
@@ -50,6 +51,9 @@ convention = "google"
 [tool.ruff.lint.per-file-ignores]
 # Test names/classes already say what they cover; module docstrings are still required.
 "tests/**" = ["D101", "D102", "D103"]
+# Generated from schema/src/json by datamodel-codegen: the JSON Schema descriptions become field docstrings, and
+# the generator writes no module or __init__ docstrings beyond its header and does not wrap long descriptions.
+"src/app/lib/schema/**" = ["D", "E501"]
 
 [tool.mypy]
 python_version = "3.12"
