@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AndersHenriksen-dev/rungwise/schema/concept-edge.schema.json",
+  "title": "ConceptEdge",
+  "description": "A prerequisite link in the concept graph: the node `from` must be learned before the node `to`.",
+  "type": "object",
+  "properties": {
+    "from": { "description": "Id of the prerequisite node.", "type": "string", "minLength": 1 },
+    "to": { "description": "Id of the node that depends on it.", "type": "string", "minLength": 1 }
+  },
+  "required": ["from", "to"],
+  "additionalProperties": false
+}
