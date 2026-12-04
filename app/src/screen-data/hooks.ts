@@ -26,7 +26,8 @@ import { presentQuestion } from "./present";
 import { parseQuestions, pickCheckpoint, pickSitting } from "./session-pick";
 import { type StatsAnswer, statsFrom } from "./stats-view";
 import { TEMPLATE_TOOLS } from "./template-tools";
-import type { Answer, AreaPath, DepthLevel, Lesson, Question, Stats } from "./types";
+import { topicViews } from "./topics-view";
+import type { Answer, AreaPath, DepthLevel, Lesson, Question, Stats, TopicView } from "./types";
 
 /** The device's time zone, which decides where a streak day starts. */
 function localTimeZone(): string {
@@ -49,19 +50,37 @@ function useGraph(): { graph: ConceptGraph; titles: Map<string, string> } {
   );
 }
 
-/**
- * The path screen for the first installed area, planned by the engine from the answer log. `undefined` while no
- * content is installed.
- */
-export function useAreaPath(): AreaPath | undefined {
+/** The path for one area, or `undefined` while its pack is not installed. */
+export function useAreaPath(areaId: string): AreaPath | undefined {
   const areas = useAreas();
   const answers = useEngineAnswers();
   const { graph, titles } = useGraph();
-  const area = areas[0]?.area;
+  const installed = areas.some((row) => row.area === areaId);
   return useMemo(
-    () => (area === undefined ? undefined : toAreaPath(planPath(graph, area, answers, new Date()), area, titles)),
-    [area, graph, answers, titles],
+    () => (installed ? toAreaPath(planPath(graph, areaId, answers, new Date()), areaId, titles) : undefined),
+    [installed, areaId, graph, answers, titles],
   );
+}
+
+/** The main menu's topics: every catalogue area, with progress for the installed ones. */
+export function useTopics(): TopicView[] {
+  const areas = useAreas();
+  const answers = useEngineAnswers();
+  const { graph } = useGraph();
+  return useMemo(() => {
+    const now = new Date();
+    const progress = new Map(
+      areas.map((row) => {
+        const lessons = planPath(graph, row.area, answers, now).items.flatMap((item) =>
+          item.kind === "node" ? [item] : [],
+        );
+        const nodeIds = lessons.map((item) => item.nodeId);
+        const masteredIds = lessons.filter((item) => item.status === "mastered").map((item) => item.nodeId);
+        return [row.area, { nodeIds, masteredIds }] as const;
+      }),
+    );
+    return topicViews(progress);
+  }, [areas, graph, answers]);
 }
 
 /** One lesson with its citations, or `undefined` while it loads or when the node has none. */

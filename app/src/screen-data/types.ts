@@ -136,3 +136,31 @@ export type Stats = {
   readonly accuracyByFormat: Readonly<Record<QuestionFormat, number | null>>;
   readonly weakestPrerequisites: readonly { readonly title: string; readonly failures: number }[];
 };
+
+/** The lessons on an installed area's path, and which of them are mastered, by node id. */
+export type AreaProgress = { readonly nodeIds: readonly string[]; readonly masteredIds: readonly string[] };
+
+/** One area on the picker. `available` is false until its content pack is installed. */
+export type AreaSummary = {
+  readonly id: string;
+  readonly title: string;
+  readonly summary: string;
+  /** The shared maths foundation, listed under every topic. */
+  readonly shared: boolean;
+  readonly available: boolean;
+  readonly mastered: number;
+  readonly total: number;
+};
+
+/**
+ * One topic on the main menu, with its areas. Progress counts each lesson once, even where areas share it (the maths
+ * foundation sits on every path). `available` is false while none of its areas has content.
+ */
+export type TopicView = {
+  readonly id: string;
+  readonly title: string;
+  readonly areas: readonly AreaSummary[];
+  readonly available: boolean;
+  readonly mastered: number;
+  readonly total: number;
+};
