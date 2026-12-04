@@ -158,7 +158,7 @@
   format: multipleChoice
   prompt: "You stream a response and act as soon as the decision field arrives. The schema lists explanation (optional), then decision (required). What happens?"
   options:
-    - { text: "Required fields come first, so decision arrives before explanation, as wanted, but only by accident of the rule", correct: true }
+    - { text: "Required fields come first, so decision arrives before explanation", correct: true }
     - { text: "Fields always come out in schema order, so explanation streams first", correct: false }
     - { text: "Optional fields are never generated", correct: false }
     - { text: "The order is random on every call", correct: false }

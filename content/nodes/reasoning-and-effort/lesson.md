@@ -14,12 +14,12 @@ bills 13,500 output tokens.
 
 $$\frac{13{,}500 \times 10}{10^6} = 0.135 \text{ USD} \quad \text{against} \quad \frac{1{,}500 \times 10}{10^6} = 0.015 \text{ USD}$$
 
-The thinking costs 9 times the answer. On a single call that is noise; on 50,000 calls a day it is 6,000 USD.
+The thinking costs 8 times the answer, and the call 9 times what the answer alone would. On a single call that is noise; on 50,000 calls a day it is 6,000 USD.
 
 ## From budgets to effort
 
-Older models took a thinking budget in tokens. On the Claude 5 family that setting is rejected, and thinking is
-adaptive: the model decides per request whether to think and how much. You steer it with the effort parameter, which
+Older models took a thinking budget in tokens. On the Claude 5 family a fixed budget is rejected, and thinking is
+adaptive by default: the model decides per request whether to think and how much. You steer it with the effort parameter, which
 has five levels:
 
 | Level | Behaviour |
@@ -68,7 +68,7 @@ edges:
 Two rules come with thinking in a loop. When you send tool results back, include the thinking block that came with the
 tool call, unmodified: it carries a signature the API checks. And keep the thinking setting and effort level fixed
 within a conversation. Both are rendered into the prompt, so changing them can invalidate the prompt cache from that
-point on. If a single turn needs more or less, per-message effort exists for that.
+point on. If a single turn needs more or less, per-message effort (in beta, on supported models) exists for that.
 
 ## Choosing a level
 

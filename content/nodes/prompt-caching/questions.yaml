@@ -18,12 +18,12 @@
     - { text: "1 to write, 0.5 to read", correct: false }
     - { text: "2 to write, 0.25 to read", correct: false }
     - { text: "Writes are free, reads cost 0.1", correct: false }
-  explanation: The 1-hour write is 2 times; reads on Opus 5.5 and Sonnet 5.5 are 0.05 times.
+  explanation: The 1-hour write is 2 times. Reads are 0.05 times on Opus 5.5 and Sonnet 5.5, and 0.025 times on Fable and Mythos 5.1 and 5.2.
 
 - id: minimum
   depth: remember
   format: multipleChoice
-  prompt: You mark a 400-token system prompt for caching on a Claude 5 model. What happens?
+  prompt: You mark a 400-token system prompt for caching on Claude Sonnet 5.5. What happens?
   options:
     - { text: "It is processed without caching, with no error, because it is under the 512-token minimum", correct: true }
     - { text: "The API returns a 400 error", correct: false }
@@ -175,13 +175,13 @@
 - id: wide-turns
   depth: analyse
   format: multipleChoice
-  prompt: An agent turn issues 12 parallel tool calls that each come back with text and images, adding about 30 blocks. The next request misses the cache. What is the likely cause and fix?
+  prompt: A document agent appends 30 separate user and assistant text blocks in one step, with a single breakpoint on the last block. The next request misses the cache. What is the likely cause and fix?
   options:
     - { text: "The last write fell outside the 20-block lookback; add a second breakpoint nearer the end of the shared prefix", correct: true }
-    - { text: "Parallel calls disable caching; run them one at a time", correct: false }
-    - { text: "Images are never cached; remove them", correct: false }
+    - { text: "Text blocks cannot be cached; merge them into the system prompt", correct: false }
+    - { text: "A single breakpoint can only cache 20 blocks in total", correct: false }
     - { text: "The cache expired; switch to the 1-hour lifetime", correct: false }
-  explanation: The lookback checks at most 20 positions. Adding images also invalidates message blocks, so check for both.
+  explanation: The lookback checks at most 20 positions back from the breakpoint. A run of consecutive tool calls or tool results counts as one position, but separate text blocks each count.
 
 # evaluate
 - id: one-hour-or-not

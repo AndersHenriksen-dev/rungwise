@@ -30,7 +30,7 @@
     - { text: "The budget is used as a hard cap on thinking", correct: false }
     - { text: "The budget is silently ignored", correct: false }
     - { text: "The budget is converted to the nearest effort level", correct: false }
-  explanation: The Claude 5 family accepts adaptive thinking only. Effort is the steering lever.
+  explanation: Fixed budgets are rejected on the Claude 5 family; thinking is adaptive and steered by effort.
 
 - id: levels-order
   depth: remember

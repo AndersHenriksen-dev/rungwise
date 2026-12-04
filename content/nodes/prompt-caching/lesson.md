@@ -13,7 +13,7 @@ Three mechanics follow (as of 2026-12-04):
 
 - A request writes an entry only at its breakpoints, up to 4 of them. Automatic caching places one on the last cacheable block for you and moves it forward as a conversation grows.
 - To read, the API checks the breakpoint and then walks back at most 20 blocks looking for an entry an earlier request wrote. It finds earlier writes, not stable content you never marked.
-- A prefix shorter than the model's minimum is not cached, with no error. The minimum is 512 tokens on the Claude 5 family and 1,024 to 4,096 on older models.
+- A prefix shorter than the model's minimum is not cached, with no error. The minimum is 512 tokens on Opus 5.5, Sonnet 5.5, Haiku 5.5 and Opus 5, and 1,024 to 4,096 on older models, Sonnet 5 included.
 
 ```visual
 type: flow
@@ -43,6 +43,7 @@ Caching changes the price of input tokens in the cached prefix:
 | Write, 1-hour lifetime | 2 |
 | Read (most models) | 0.1 |
 | Read (Opus 5.5 and Sonnet 5.5) | 0.05 |
+| Read (Fable and Mythos 5.1 and 5.2) | 0.025 |
 
 A read refreshes the lifetime at no extra cost, so a busy prefix stays warm. The multipliers stack with the Batch API
 discount.
@@ -86,7 +87,7 @@ invalidates the messages, and on some models more. So the rules are:
 - **Stable first, volatile last.** A timestamp or user name at the top of the system prompt makes every request a miss. Put per-request content after the breakpoint.
 - **Freeze tools for the conversation.** Adding a tool mid-run rewrites the start of the prefix.
 - **Keep settings fixed.** Pick the effort and thinking settings once per conversation.
-- **Watch the lookback.** A turn that adds more than 20 blocks can push the last write out of reach; a second breakpoint closer to the end fixes it.
+- **Watch the lookback.** A turn that adds more than 20 blocks can push the last write out of reach (a run of consecutive tool calls, or of tool results, counts as one); a second breakpoint closer to the end fixes it.
 
 The response's usage fields report cache writes and cache reads separately. If both are zero on a prompt you meant to
 cache, it is under the minimum or something before the breakpoint changed.
@@ -94,7 +95,7 @@ cache, it is under the minimum or something before the breakpoint changed.
 ## Summary
 
 - The cache key is a cumulative hash of tools, system and messages up to a breakpoint.
-- Writes cost 1.25 times input (2 times for the 1-hour cache); reads cost 0.1 times, or 0.05 on Opus 5.5 and Sonnet 5.5.
+- Writes cost 1.25 times input (2 times for the 1-hour cache); reads cost 0.1 times on most models and less on the newest.
 - Caching pays from the second use for the 5-minute cache and the third for the 1-hour cache.
 - In an agent loop, caching turns most of the quadratic input into cheap reads.
 - Put stable content first, keep tools and settings fixed, and check the usage fields.
