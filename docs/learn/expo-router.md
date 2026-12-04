@@ -16,8 +16,10 @@ on the web the same files become pages with URLs, and `expo export --platform we
 - [app/package.json](../../app/package.json) sets `"main": "expo-router/entry"`.
 - [app/app.json](../../app/app.json) adds the `expo-router` plugin, the `rungwise` URL scheme, typed routes and static
   web output.
-- [app/src/app/_layout.tsx](../../app/src/app/_layout.tsx) is a header-less stack;
-  [app/src/app/index.tsx](../../app/src/app/index.tsx) is the path screen placeholder.
+- [app/src/app/_layout.tsx](../../app/src/app/_layout.tsx) is a header-less stack. The routes are the path
+  (`index.tsx`), `lesson/[nodeId].tsx`, `practice/[nodeId].tsx`, `checkpoint/[id].tsx` and `stats.tsx`.
+- Route parameters are read with `routeParam` in
+  [route-param.ts](../../app/src/components/route-param.ts), because a URL is input anyone can type.
 - Components live in `app/src/components/`, outside the routes folder, imported as `@/components/...`.
 
 ## Commands I will use most
