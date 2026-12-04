@@ -1,20 +1,38 @@
+import { CHECKPOINT_PASS_MARK, CHECKPOINT_QUESTIONS } from "@rungwise/engine";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Text } from "react-native";
 import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
 import { SessionSummary } from "@/components/session-summary";
-import { passMark } from "@/questions/checkpoint";
 import { QuestionSession, type SessionResult } from "@/questions/question-session";
-import { useRepository, useRepositoryValue } from "@/screen-data/repository-context";
+import { useAnswerRecorder, useAreaPath, useCheckpointQuestions, useFrozen } from "@/screen-data/hooks";
+
+const NO_NODES: readonly string[] = [];
+
+/** How many right answers pass a run of `total`, at the engine's ratio (8 of 10). Short only when a node has no questions. */
+function passMark(total: number): number {
+  return Math.ceil((total * CHECKPOINT_PASS_MARK) / CHECKPOINT_QUESTIONS);
+}
 
 export default function CheckpointScreen() {
   const router = useRouter();
-  const repository = useRepository();
   const id = routeParam(useLocalSearchParams().id) ?? "";
-  const questions = useRepositoryValue((repo) => repo.getCheckpointQuestions(id), `checkpoint:${id}`);
+  const next = useAreaPath()?.next;
+  // Hold the first node list, so a recorded answer replanning the path does not swap the questions mid-run.
+  const nodeIds = useFrozen(next?.kind === "checkpoint" && next.id === id ? next.questionNodeIds : NO_NODES);
+  const questions = useCheckpointQuestions(nodeIds);
+  const place = useMemo(() => ({ kind: "checkpoint", checkpointId: id }) as const, [id]);
+  const record = useAnswerRecorder(place);
   const [result, setResult] = useState<SessionResult | null>(null);
 
-  if (questions === undefined) return <Screen>{null}</Screen>;
+  if (questions.length === 0) {
+    return (
+      <Screen>
+        <Text className="text-base text-muted">This checkpoint is not open yet.</Text>
+      </Screen>
+    );
+  }
   const passed = result !== null && result.correct >= passMark(result.total);
   return (
     <Screen>
@@ -22,9 +40,7 @@ export default function CheckpointScreen() {
         <QuestionSession
           questions={questions}
           topic="Checkpoint"
-          onAnswer={(question, answer, correct) => {
-            repository.recordAnswer(question.id, answer, correct);
-          }}
+          onAnswer={record}
           onFinish={setResult}
           onClose={() => router.back()}
         />

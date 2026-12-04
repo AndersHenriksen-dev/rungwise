@@ -1,0 +1,166 @@
+import {
+  buildGraph,
+  type ConceptGraph,
+  type Answer as EngineAnswer,
+  masteryByNode,
+  NO_MASTERY,
+  planPath,
+} from "@rungwise/engine";
+import type { AnswerEvent } from "@rungwise/schema";
+import { useCallback, useMemo, useState } from "react";
+import {
+  useAnswerLog,
+  useAreas,
+  useConceptEdges,
+  useConceptNodes,
+  useEngineAnswers,
+  useLessons,
+  useQuestions,
+  useQuestionsForNodes,
+  useRecordAnswer,
+  useSources,
+} from "@/data";
+import { parseLesson, parseSources, toLessonView } from "./lesson-view";
+import { toAreaPath } from "./path-view";
+import { presentQuestion } from "./present";
+import { parseQuestions, pickCheckpoint, pickSitting } from "./session-pick";
+import { type StatsAnswer, statsFrom } from "./stats-view";
+import { TEMPLATE_TOOLS } from "./template-tools";
+import type { Answer, AreaPath, DepthLevel, Lesson, Question, Stats } from "./types";
+
+/** The device's time zone, which decides where a streak day starts. */
+function localTimeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+/** The concept graph and node titles of everything installed. */
+function useGraph(): { graph: ConceptGraph; titles: Map<string, string> } {
+  const nodes = useConceptNodes();
+  const edges = useConceptEdges();
+  return useMemo(
+    () => ({
+      graph: buildGraph(
+        nodes.map((node) => ({ id: node.id, title: node.title, area: node.area })),
+        edges,
+      ),
+      titles: new Map(nodes.map((node) => [node.id, node.title])),
+    }),
+    [nodes, edges],
+  );
+}
+
+/**
+ * The path screen for the first installed area, planned by the engine from the answer log. `undefined` while no
+ * content is installed.
+ */
+export function useAreaPath(): AreaPath | undefined {
+  const areas = useAreas();
+  const answers = useEngineAnswers();
+  const { graph, titles } = useGraph();
+  const area = areas[0]?.area;
+  return useMemo(
+    () => (area === undefined ? undefined : toAreaPath(planPath(graph, area, answers, new Date()), area, titles)),
+    [area, graph, answers, titles],
+  );
+}
+
+/** One lesson with its citations, or `undefined` while it loads or when the node has none. */
+export function useLesson(nodeId: string): Lesson | undefined {
+  const rows = useLessons(nodeId);
+  const sourceRows = useSources();
+  return useMemo(() => {
+    const lesson = parseLesson(rows[0]?.body);
+    return lesson === undefined ? undefined : toLessonView(lesson, parseSources(sourceRows.map((row) => row.body)));
+  }, [rows, sourceRows]);
+}
+
+/**
+ * Keep the first non-empty list a hook produces, then the same list for good. Recording an answer re-renders every live query, and a sitting must
+ * not reshuffle or draw new numbers halfway through.
+ */
+export function useFrozen<T>(value: readonly T[]): readonly T[] {
+  const [frozen, setFrozen] = useState<readonly T[]>([]);
+  if (frozen.length === 0 && value.length > 0) {
+    setFrozen(value);
+    return value;
+  }
+  return frozen;
+}
+
+function masteredDepths(answers: readonly EngineAnswer[], nodeId: string): ReadonlySet<DepthLevel> {
+  const own = answers.filter((answer) => answer.nodeId === nodeId);
+  return (masteryByNode(own).get(nodeId) ?? NO_MASTERY).mastered;
+}
+
+/** A practice sitting on one node at its lowest unmastered depth, drawn once and then held. */
+export function usePracticeQuestions(nodeId: string): readonly Question[] {
+  const rows = useQuestions(nodeId);
+  const answers = useEngineAnswers();
+  const drawn = useMemo(() => {
+    const questions = parseQuestions(rows.map((row) => row.body));
+    return pickSitting(questions, masteredDepths(answers, nodeId), Math.random).map((question) =>
+      presentQuestion(question, TEMPLATE_TOOLS, Math.random),
+    );
+  }, [rows, answers, nodeId]);
+  return useFrozen(drawn);
+}
+
+/** A checkpoint run: one question from each node the engine picked, drawn once and then held. */
+export function useCheckpointQuestions(questionNodeIds: readonly string[]): readonly Question[] {
+  const rows = useQuestionsForNodes(questionNodeIds);
+  const drawn = useMemo(
+    () =>
+      pickCheckpoint(parseQuestions(rows.map((row) => row.body)), questionNodeIds, Math.random).map((question) =>
+        presentQuestion(question, TEMPLATE_TOOLS, Math.random),
+      ),
+    [rows, questionNodeIds],
+  );
+  return useFrozen(drawn);
+}
+
+/** Where an answer is recorded from. A node answered before counts as a review, a new one as a lesson. */
+export type AnswerPlace =
+  | { readonly kind: "practice" }
+  | { readonly kind: "checkpoint"; readonly checkpointId: string };
+
+/** A function that writes one answer to the event log, with what the engine and the stats need. */
+export function useAnswerRecorder(place: AnswerPlace): (question: Question, answer: Answer, correct: boolean) => void {
+  const record = useRecordAnswer();
+  const log = useAnswerLog();
+  const studied = useMemo(() => new Set(log.map((event) => event.nodeId)), [log]);
+  return useCallback(
+    (question, answer, correct) => {
+      const context: AnswerEvent["context"] =
+        place.kind === "checkpoint" ? "checkpoint" : studied.has(question.nodeId) ? "review" : "lesson";
+      record({
+        questionId: question.id,
+        nodeId: question.nodeId,
+        depth: question.depth,
+        format: question.format,
+        context,
+        ...(place.kind === "checkpoint" ? { checkpointId: place.checkpointId } : {}),
+        correct,
+        response: answer,
+      });
+    },
+    [record, place, studied],
+  );
+}
+
+/** Everything on the stats screen, from the answer log. */
+export function useStats(): Stats {
+  const log = useAnswerLog();
+  const { graph, titles } = useGraph();
+  return useMemo(() => {
+    const answers: StatsAnswer[] = log.map((event) => ({
+      nodeId: event.nodeId,
+      depth: event.depth,
+      correct: event.correct,
+      answeredAt: new Date(event.answeredAt),
+      context: event.context,
+      ...(event.checkpointId === undefined ? {} : { checkpointId: event.checkpointId }),
+      format: event.format,
+    }));
+    return statsFrom(answers, graph, titles, new Date(), localTimeZone());
+  }, [log, graph, titles]);
+}

@@ -1,11 +1,11 @@
 import type { Answer } from "@rungwise/engine";
 import type { AnswerEvent } from "@rungwise/schema";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 import { useCallback, useMemo } from "react";
 import { type AnswerInput, recordAnswer, toAnswerEvent, toEngineAnswer } from "./answers";
 import { useDataContext } from "./provider";
-import { answerEvents, contentPacks, edges, lessons, nodes, questions } from "./schema";
+import { answerEvents, contentPacks, edges, lessons, nodes, questions, sources } from "./schema";
 
 /** Every concept node, live: re-renders when a content pack is imported. */
 export function useConceptNodes() {
@@ -30,6 +30,31 @@ export function useLessons(nodeId: string) {
 export function useQuestions(nodeId: string) {
   const { db } = useDataContext();
   return useLiveQuery(db.select().from(questions).where(eq(questions.nodeId, nodeId)), [nodeId]).data;
+}
+
+/**
+ * The questions of several nodes at once, live, for a checkpoint that draws from up to 10 nodes. Pass the same ids in
+ * the same order between renders, or the query restarts.
+ */
+export function useQuestionsForNodes(nodeIds: readonly string[]) {
+  const { db } = useDataContext();
+  const key = nodeIds.join(",");
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for `nodeIds`, whose identity changes every render.
+  const query = useMemo(
+    () =>
+      db
+        .select()
+        .from(questions)
+        .where(inArray(questions.nodeId, [...nodeIds])),
+    [db, key],
+  );
+  return useLiveQuery(query, [key]).data;
+}
+
+/** Every installed source, live. `body` holds the full source as the content pack had it, for lesson citations. */
+export function useSources() {
+  const { db } = useDataContext();
+  return useLiveQuery(db.select().from(sources)).data;
 }
 
 /**

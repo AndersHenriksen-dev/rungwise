@@ -1,14 +1,17 @@
-import type { AreaPath, PathItem } from "@/screen-data/types";
+import type { NextStep, PathItem } from "@/screen-data/types";
 
-/**
- * The rung the big button starts: the first item marked "next", else the first one due for review. Which node is next
- * is the engine's call; this only reads its answer off the path.
- */
-export function nextItem(path: AreaPath): PathItem | undefined {
-  return path.items.find((item) => item.status === "next") ?? path.items.find((item) => item.status === "due");
+/** Where the big button leads. Lessons and detours open the lesson reader; a checkpoint starts the run. */
+export function nextHref(next: Exclude<NextStep, { kind: "complete" }>): `/checkpoint/${string}` | `/lesson/${string}` {
+  return next.kind === "checkpoint" ? `/checkpoint/${next.id}` : `/lesson/${next.id}`;
 }
 
-/** Where a path item's button leads: a checkpoint run or the lesson reader. */
+/** Where tapping a rung leads: a lesson node opens its lesson; a checkpoint opens only while it is the next step. */
 export function itemHref(item: PathItem): `/checkpoint/${string}` | `/lesson/${string}` {
   return item.kind === "checkpoint" ? `/checkpoint/${item.id}` : `/lesson/${item.id}`;
+}
+
+/** Whether a rung can be opened: locked rungs never, checkpoints only when they are next. */
+export function canOpen(item: PathItem): boolean {
+  if (item.status === "locked") return false;
+  return item.kind === "lesson" || item.status === "next";
 }

@@ -1,13 +1,53 @@
-import { Text, View } from "react-native";
-import { type Inline, parseMarkdown } from "./markdown";
+import { ScrollView, Text, View } from "react-native";
+import { type Align, type Block, type Inline, parseMarkdown } from "./markdown";
+
+function runClass(run: Inline): string | undefined {
+  const classes = [run.bold ? "font-bold" : "", run.italic ? "italic" : ""].filter(Boolean);
+  return classes.length > 0 ? classes.join(" ") : undefined;
+}
 
 function Runs({ content }: { content: readonly Inline[] }) {
   return content.map((run, index) => (
     // biome-ignore lint/suspicious/noArrayIndexKey: runs have no id and never reorder, so the index is stable
-    <Text key={index} className={run.bold ? "font-bold" : undefined}>
+    <Text key={index} className={runClass(run)}>
       {run.text}
     </Text>
   ));
+}
+
+/** A table column is at least this wide, so a wide table scrolls sideways instead of squeezing its numbers. */
+const MIN_COLUMN_WIDTH = 80;
+const ALIGN_CLASS: Record<Align, string> = { left: "text-left", right: "text-right", center: "text-center" };
+
+function Table({ block }: { block: Extract<Block, { kind: "table" }> }) {
+  const row = (cells: readonly (readonly Inline[])[], header: boolean) =>
+    cells.map((cell, index) => (
+      <Text
+        // biome-ignore lint/suspicious/noArrayIndexKey: columns never reorder
+        key={index}
+        className={`flex-1 px-2 py-2 text-base text-ink ${ALIGN_CLASS[block.align[index] ?? "left"]} ${header ? "font-bold" : ""}`}
+        style={{ fontVariant: ["tabular-nums"] }}
+      >
+        <Runs content={cell} />
+      </Text>
+    ));
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="min-w-full">
+      <View
+        accessibilityRole="grid"
+        className="w-full overflow-hidden rounded-xl border border-line"
+        style={{ minWidth: block.align.length * MIN_COLUMN_WIDTH }}
+      >
+        <View className="flex-row border-b border-line bg-surface">{row(block.header, true)}</View>
+        {block.rows.map((cells, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: rows never reorder
+          <View key={index} className={`flex-row ${index > 0 ? "border-t border-line" : ""}`}>
+            {row(cells, false)}
+          </View>
+        ))}
+      </View>
+    </ScrollView>
+  );
 }
 
 const HEADING_SIZE = { 1: "text-2xl", 2: "text-xl", 3: "text-lg" } as const;
@@ -36,6 +76,7 @@ export function LessonBody({ markdown }: { markdown: string }) {
             </Text>
           );
         }
+        if (block.kind === "table") return <Table key={key} block={block} />;
         return (
           <View key={key} className="gap-2">
             {block.items.map((item, itemIndex) => (

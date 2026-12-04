@@ -46,7 +46,8 @@ export function QuestionSession({
         </Text>
       </View>
       <QuestionCard
-        key={question.id}
+        // Keyed by position: a sitting can repeat a question, and each turn needs a fresh card.
+        key={index}
         question={question}
         topic={topic}
         onAnswered={(answer, correct) => {

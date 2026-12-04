@@ -20,7 +20,7 @@ export function Ladder({ items, onOpen }: { items: readonly PathItem[]; onOpen: 
         contentContainerClassName="grow justify-end gap-3 py-2"
       >
         {numbered.map(({ item, number }) => (
-          <Rung key={item.id} item={item} number={number} onPress={() => onOpen(item)} />
+          <Rung key={`${item.kind}:${item.id}`} item={item} number={number} onPress={() => onOpen(item)} />
         ))}
       </ScrollView>
     </View>
