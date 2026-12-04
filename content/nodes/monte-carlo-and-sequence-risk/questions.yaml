@@ -1,0 +1,233 @@
+# remember
+- id: what-is-a-path
+  depth: remember
+  format: multipleChoice
+  prompt: In a Monte Carlo simulation of a 30-year plan, what is one path?
+  options:
+    - { text: "One run of the year-by-year table with 30 returns drawn at random", correct: true }
+    - { text: "The average of all the runs", correct: false }
+    - { text: "The run with a constant return every year", correct: false }
+    - { text: "One year of one run", correct: false }
+  explanation: Each path is a full table with its own random returns. The simulation repeats it thousands of times and summarises the spread.
+
+- id: what-success-means
+  depth: remember
+  format: multipleChoice
+  prompt: A simulation reports that 77% of paths last 30 years. What does that number describe?
+  options:
+    - { text: "The share of simulated paths that met the goal under the chosen return model", correct: true }
+    - { text: "The probability that the plan works in reality", correct: false }
+    - { text: "The share of the pot left after 30 years", correct: false }
+    - { text: "The average return across the paths", correct: false }
+  explanation: The rate is a property of the model. Different, defensible return assumptions give different rates.
+
+- id: volatility-drag
+  depth: remember
+  format: numeric
+  params:
+    mu: { values: [0.04, 0.05, 0.06, 0.07] }
+    sd: { values: [0.1, 0.12, 0.15, 0.18, 0.2] }
+  derived:
+    g: (mu - sd ** 2 / 2) * 100
+  prompt: Yearly returns have an arithmetic mean of {mu:pct} and a standard deviation of {sd:pct}. Using the lesson's approximation, what is the geometric return? Give the percent with two decimals.
+  answer: { expression: g, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: "geometric ≈ arithmetic − σ² ÷ 2 = {mu:d2} − {sd:d2}² ÷ 2, which is {g:d2}%."
+
+- id: sequence-risk-meaning
+  depth: remember
+  format: multipleChoice
+  prompt: What is sequence-of-returns risk?
+  options:
+    - { text: "The risk that the order of returns, not just their average, damages a plan with money flowing in or out", correct: true }
+    - { text: "The risk that returns are lower than the average", correct: false }
+    - { text: "The risk of choosing investments in the wrong order", correct: false }
+    - { text: "The risk that a fund closes", correct: false }
+  explanation: Two paths with the same returns in a different order end apart once there are deposits or withdrawals. For a retiree, losses early do the most harm.
+
+# understand
+- id: up-then-down
+  depth: understand
+  format: numeric
+  params:
+    x: { values: [0.1, 0.15, 0.2, 0.25, 0.3, 0.4] }
+  derived:
+    f: (1 + x) * (1 - x)
+    loss: x ** 2 * 100
+  prompt: An investment rises {x:pct} in one year and falls {x:pct} the next. How many percent has it lost over the two years? Give two decimals.
+  answer: { expression: loss, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: "(1 + {x:d2}) × (1 − {x:d2}) = {f:d4}, a loss of {loss:d2}%. Equal-sized ups and downs do not cancel; that gap is volatility drag."
+
+- id: retiree-crash-timing
+  depth: understand
+  format: scenario
+  prompt: "Two retirees start with the same pot and the same yearly withdrawal. One meets a 30% crash in year 2 of retirement, the other in year 25. Over 30 years the returns are otherwise the same. Who is more likely to run out of money?"
+  options:
+    - { text: "The retiree with the crash in year 2", correct: true }
+    - { text: "The retiree with the crash in year 25", correct: false }
+    - { text: "Neither; the average return is the same", correct: false }
+  reasons:
+    - { text: "Early on, withdrawals sell units at low prices from a large pot, and those units miss every later recovery", correct: true }
+    - { text: "A late crash hits a larger pot, so it always does more damage", correct: false }
+    - { text: "Only the average return matters for how long a pot lasts", correct: false }
+  explanation: By year 25 much of the pot has been spent and the remaining years are few. An early crash shrinks the base that has to fund almost 30 years of withdrawals.
+
+- id: median-vs-smooth
+  depth: understand
+  format: spotTheError
+  params:
+    mu: { values: [0.05, 0.06] }
+    sd: { values: [0.15, 0.18] }
+  derived:
+    g: mu - sd ** 2 / 2
+  prompt: Which line of this reasoning is wrong?
+  lines:
+    - "My model draws returns with mean {mu:pct} and standard deviation {sd:pct}."
+    - "Each path compounds at its own geometric return."
+    - "So the median path should end where a smooth {mu:pct} path ends."
+    - "Simulation adds spread around the median."
+  errorLine: 2
+  explanation: "Paths compound at about {mu:d2} − {sd:d2}² ÷ 2 = {g:pct1}, below the mean, so the median ends below the smooth {mu:pct} path."
+
+- id: saver-crash-timing
+  depth: understand
+  format: multipleChoice
+  prompt: For someone saving a fixed amount every year for 30 years, when does a large crash do the most damage to the final balance?
+  options:
+    - { text: "In the last few years, when the balance is largest", correct: true }
+    - { text: "In the first few years", correct: false }
+    - { text: "Timing makes no difference for a saver", correct: false }
+    - { text: "In the middle, always", correct: false }
+  explanation: Early on little money is invested and new deposits buy cheaply. Near the end, the crash hits almost the whole final balance with no time to recover.
+
+# apply
+- id: standard-error
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [0.6, 0.7, 0.77, 0.85, 0.9, 0.95] }
+    n: { values: [1000, 5000, 10000, 50000] }
+  derived:
+    se: (p * (1 - p) / n) ** 0.5 * 100
+  prompt: A simulation of {n:int} paths reports a success rate of {p:pct}. What is its standard error, in percentage points? Give two decimals.
+  answer: { expression: se, unit: "percentage points", tolerance: { absolute: 0.006 } }
+  explanation: "√({p:d2} × (1 − {p:d2}) ÷ {n:int}) = {se:d2} percentage points."
+
+- id: paths-needed
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [0.7, 0.8, 0.9] }
+    se: { values: [0.005, 0.0025, 0.001] }
+  derived:
+    n: p * (1 - p) / se ** 2
+  prompt: A plan succeeds in about {p:pct} of paths. How many paths do you need for a standard error of {se:pct2}? Give a whole number.
+  answer: { expression: round(n), unit: paths, tolerance: { absolute: 0.5 } }
+  explanation: "Solve √(p(1 − p) ÷ N) = se for N: N = {p:d2} × (1 − {p:d2}) ÷ {se:d4}² = {n:int} paths. Halving the error takes four times as many paths."
+
+- id: smooth-at-geometric
+  depth: apply
+  format: numeric
+  params:
+    s: { values: [100000, 500000, 1000000] }
+    mu: { values: [0.05, 0.06, 0.07] }
+    sd: { values: [0.12, 0.15, 0.18] }
+    n: { values: [10, 20, 30] }
+  derived:
+    g: mu - sd ** 2 / 2
+    e: s * (1 + mu - sd ** 2 / 2) ** n
+  prompt: A lump sum of {s:kr} is invested for {n} years in returns with mean {mu:pct} and standard deviation {sd:pct}. Using the geometric approximation, roughly what does the median path end at? Answer in kroner.
+  answer: { expression: e, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "The geometric return is about {mu:d2} − {sd:d2}² ÷ 2 = {g:pct2}. {s:int} × (1 + {g:d4})^{n} = {e:kr}."
+
+- id: monte-carlo-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps of a Monte Carlo retirement simulation in order.
+  steps:
+    - Choose a model for one year's return, such as a mean and a standard deviation
+    - Draw a random return for every year of the plan
+    - Run the year-by-year table with those returns to get one path
+    - Repeat for thousands of paths
+    - Report the share of paths that meet the goal and percentiles of the end balance
+  explanation: The model comes first because every draw depends on it. Only after many paths does the spread mean anything.
+
+# analyse
+- id: drag-over-time
+  depth: analyse
+  format: numeric
+  params:
+    mu: { values: [0.05, 0.06, 0.07] }
+    sd: { values: [0.15, 0.2] }
+    n: { values: [20, 30, 40] }
+  derived:
+    gap: (((1 + mu) / (1 + mu - sd ** 2 / 2)) ** n - 1) * 100
+  prompt: Returns have mean {mu:pct} and standard deviation {sd:pct}. By how many percent does a smooth {mu:pct} path over {n} years overstate the median path, using the geometric approximation? Give one decimal.
+  answer: { expression: gap, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "The ratio of the two growth factors is ((1 + {mu:d2}) ÷ (1 + {mu:d2} − {sd:d2}² ÷ 2))^{n}, so the smooth path ends {gap:d1}% higher. A small yearly drag compounds into a large gap."
+
+- id: compare-two-runs
+  depth: analyse
+  format: scenario
+  prompt: "Two runs of 10,000 paths each, with different random seeds, give success rates of 77.1% and 77.9%. Is the second plan setting really safer?"
+  options:
+    - { text: "No, the runs agree within their noise", correct: true }
+    - { text: "Yes, by 0.8 percentage points", correct: false }
+  reasons:
+    - { text: "The standard error is about 0.4 percentage points per run, so a gap of 0.8 points between two runs is ordinary noise", correct: true }
+    - { text: "Simulations with more than 1,000 paths have no noise", correct: false }
+    - { text: "Any difference in a simulation is meaningful", correct: false }
+  explanation: "√(0.77 × 0.23 ÷ 10,000) ≈ 0.42 points. The difference between two independent runs has a standard error of about 0.6 points, so 0.8 points is well within reach of chance."
+
+- id: drag-formula-slip
+  depth: analyse
+  format: spotTheError
+  params:
+    mu: { values: [0.05, 0.06] }
+    sd: { values: [0.15, 0.2] }
+  derived:
+    wrong: (mu - sd / 2) * 100
+    right: (mu - sd ** 2 / 2) * 100
+  prompt: Which line of this calculation is wrong?
+  lines:
+    - "Returns have mean {mu:pct} and standard deviation {sd:pct}."
+    - "The geometric return is the mean minus a volatility penalty."
+    - "Penalty: σ ÷ 2, so the geometric return is {mu:d2} − {sd:d2} ÷ 2 = {wrong:d2}%."
+    - "So the plan should assume growth at that geometric rate."
+  errorLine: 2
+  explanation: "The penalty is σ² ÷ 2, not σ ÷ 2: {mu:d2} − {sd:d2}² ÷ 2 = {right:d2}%."
+
+# evaluate
+- id: judge-high-success
+  depth: evaluate
+  format: multipleChoice
+  prompt: A planner says "the simulation gives 95% success, so the plan is safe". How do you judge that?
+  options:
+    - { text: "Useful but overstated: the rate depends on the return model, which may understate bad outcomes, and 5% of paths still fail", correct: true }
+    - { text: "Correct: 95% is a guarantee for practical purposes", correct: false }
+    - { text: "Wrong: Monte Carlo results say nothing about a plan", correct: false }
+    - { text: "Correct, as long as at least 1,000 paths were run", correct: false }
+  explanation: A success rate is conditional on the model. Fat tails, correlated years and a change in spending needs can all make reality worse than the model.
+
+- id: choose-spending-rule
+  depth: evaluate
+  format: scenario
+  prompt: "A retiree's essential costs are covered by a guaranteed pension, and the pot pays for travel and extras. Which withdrawal rule fits better?"
+  options:
+    - { text: "A fixed percentage of the current balance each year", correct: true }
+    - { text: "A fixed amount in kroner every year, whatever happens", correct: false }
+  reasons:
+    - { text: "Extras can shrink after a bad year, and a percentage rule never empties the pot", correct: true }
+    - { text: "A percentage rule gives the same income every year", correct: false }
+    - { text: "Fixed amounts avoid sequence risk", correct: false }
+  explanation: A percentage rule moves risk from running out to a varying income. That suits spending that can flex, and fits poorly when the pot must pay fixed bills.
+
+- id: judge-model-inputs
+  depth: evaluate
+  format: multipleChoice
+  prompt: A simulation of an all-share portfolio uses real returns with a mean of 9% and a standard deviation of 4%. What is the main weakness?
+  options:
+    - { text: "The volatility is far too low for shares, so the model hides almost all sequence risk and overstates success", correct: true }
+    - { text: "The mean is too low for shares", correct: false }
+    - { text: "Real returns cannot be used in a simulation", correct: false }
+    - { text: "There is no weakness if 10,000 paths are run", correct: false }
+  explanation: Share returns swing by well over 4% in a typical year. With so little spread, every path looks like the smooth one and the result tells you little about risk. More paths cannot fix a wrong model.

@@ -1,0 +1,284 @@
+# remember
+- id: annuity-formula
+  depth: remember
+  format: multipleChoice
+  prompt: Which formula gives the balance after n end-of-period deposits of PMT at rate r per period?
+  options:
+    - { text: "PMT × ((1 + r)ⁿ − 1) ÷ r", correct: true }
+    - { text: "PMT × n × (1 + r)ⁿ", correct: false }
+    - { text: "PMT × (1 + r)ⁿ ÷ r", correct: false }
+    - { text: "PMT × (1 − (1 + r)⁻ⁿ) ÷ r", correct: false }
+  explanation: It is a geometric series with first term PMT and ratio 1 + r. The last option is the present value of the stream, not its future value.
+
+- id: start-of-period
+  depth: remember
+  format: multipleChoice
+  prompt: How does the future value change if every deposit is made at the start of the period instead of the end?
+  options:
+    - { text: "It is multiplied by 1 + r", correct: true }
+    - { text: "One more deposit is added", correct: false }
+    - { text: "It is divided by 1 + r", correct: false }
+    - { text: "Nothing changes", correct: false }
+  explanation: Each deposit grows for one more period, so the whole series gains a factor of 1 + r. The number of deposits stays n.
+
+- id: zero-rate
+  depth: remember
+  format: numeric
+  params:
+    pmt: { min: 500, max: 5000, step: 500 }
+    n: { min: 12, max: 240, step: 12 }
+  derived:
+    fv: pmt * n
+  prompt: You deposit {pmt:kr} a month for {n} months into an account that pays nothing. What is the balance at the end?
+  answer: { expression: fv, unit: kr, tolerance: { absolute: 0.5 } }
+  explanation: With r = 0 every term of the series is {pmt:int}, so the balance is {n} × {pmt:int} = {fv:kr}. The formula's division by r does not apply.
+
+- id: annuity-factor
+  depth: remember
+  format: numeric
+  params:
+    r: { values: [0.03, 0.04, 0.05, 0.06, 0.07] }
+    n: { min: 5, max: 30, step: 5 }
+  derived:
+    f: ((1 + r) ** n - 1) / r
+  prompt: What is the annuity factor ((1 + r)ⁿ − 1) ÷ r for r = {r:pct} and n = {n}? Give three decimals.
+  answer: { expression: f, tolerance: { absolute: 0.0006 } }
+  explanation: ((1 + {r:d2})^{n} − 1) ÷ {r:d2} = {f:d3}. That is what 1 krone deposited every period grows to.
+
+# understand
+- id: series-mapping
+  depth: understand
+  format: multipleChoice
+  prompt: In the series PMT + PMT(1 + r) + … + PMT(1 + r)ⁿ⁻¹, which deposit does the term PMT(1 + r)ⁿ⁻¹ stand for?
+  options:
+    - { text: "The first deposit, which has grown for n − 1 periods", correct: true }
+    - { text: "The last deposit", correct: false }
+    - { text: "The interest earned in the last period", correct: false }
+    - { text: "An extra deposit at the start", correct: false }
+  explanation: Read from the newest deposit (no growth) to the oldest. With end-of-period deposits, the first one grows for n − 1 periods.
+
+- id: time-lever
+  depth: understand
+  format: scenario
+  params:
+    pmt: { values: [1500, 2000, 3000] }
+    r: { values: [0.06, 0.07] }
+  derived:
+    m: (1 + r) ** (1 / 12) - 1
+    fv30: pmt * ((1 + m) ** 360 - 1) / m
+    fv40: pmt * ((1 + m) ** 480 - 1) / m
+    ratio: (((1 + m) ** 480 - 1) / m) / (((1 + m) ** 360 - 1) / m)
+  prompt: "Plan A saves {pmt:kr} a month for 30 years; plan B saves the same for 40 years. Both earn {r:pct} a year. How do the end balances compare?"
+  options:
+    - { text: "B ends with about {ratio:d1} times as much", correct: true }
+    - { text: "B ends with a third more, matching its extra deposits", correct: false }
+    - { text: "They end about equal, since the monthly amount is the same", correct: false }
+  reasons:
+    - { text: "Every extra year adds a deposit and a year of growth on everything already saved: {fv30:kr} against {fv40:kr}", correct: true }
+    - { text: "Balances grow in proportion to the number of deposits", correct: false }
+    - { text: "Compounding fades after 30 years", correct: false }
+  explanation: B makes a third more deposits but ends with far more than a third extra, because the early deposits compound for ten more years.
+
+- id: growth-share
+  depth: understand
+  format: multipleChoice
+  params:
+    pmt: { values: [2000] }
+    r: { values: [0.06] }
+    years: { values: [5, 30] }
+  derived:
+    m: (1 + r) ** (1 / 12) - 1
+    n: years * 12
+    fv: pmt * ((1 + m) ** (years * 12) - 1) / m
+    paid: pmt * years * 12
+    share: 1 - pmt * years * 12 / (pmt * ((1 + m) ** (years * 12) - 1) / m)
+  prompt: Saving {pmt:kr} a month for {years} years at {r:pct} gives {fv:kr}. What share of the balance is growth rather than deposits?
+  options:
+    - { text: "{share:pct1}", correct: true }
+    - { text: "{r:pct}", correct: false }
+    - { text: "50%, always", correct: false }
+    - { text: "None; growth is paid out separately", correct: false }
+  explanation: You paid in {paid:kr}, so growth is the remaining {share:pct1}. Short plans are mostly deposits; long plans are mostly growth.
+
+- id: timing-not-count
+  depth: understand
+  format: spotTheError
+  params:
+    pmt: { values: [10000, 20000] }
+    r: { values: [0.04, 0.05] }
+    n: { values: [10, 15] }
+  derived:
+    np1: n + 1
+    right: pmt * ((1 + r) ** n - 1) / r * (1 + r)
+  prompt: You deposit {pmt:kr} at the start of each year for {n} years at {r:pct}. Which line is wrong?
+  lines:
+    - "Deposits at the start of each year each grow one year longer."
+    - "So the plan is the same as {np1} end-of-year deposits."
+    - "FV = {pmt:int} × ((1 + {r:d2})^{np1} − 1) ÷ {r:d2}."
+    - "That is the balance at the end of year {n}."
+  errorLine: 1
+  explanation: Start-of-year deposits are still {n} deposits; each just grows one period longer. The balance is the end-of-year result × (1 + {r:d2}) = {right:kr}.
+
+# apply
+- id: yearly-deposits
+  depth: apply
+  format: numeric
+  params:
+    pmt: { min: 5000, max: 60000, step: 5000 }
+    r: { min: 0.02, max: 0.08, step: 0.005 }
+    n: { min: 5, max: 40, step: 1 }
+  derived:
+    fv: pmt * ((1 + r) ** n - 1) / r
+  prompt: You deposit {pmt:kr} at the end of each year for {n} years at {r:pct}. What is the balance after the last deposit? Round to the nearest krone.
+  answer: { expression: fv, unit: kr, tolerance: { relative: 0.0005 } }
+  explanation: "{pmt:int} × ((1 + {r:d3})^{n} − 1) ÷ {r:d3} = {fv:kr}."
+
+- id: monthly-deposits
+  depth: apply
+  format: numeric
+  params:
+    pmt: { min: 500, max: 6000, step: 250 }
+    r: { min: 0.03, max: 0.08, step: 0.005 }
+    years: { min: 5, max: 40, step: 1 }
+  derived:
+    m: (1 + r) ** (1 / 12) - 1
+    n: years * 12
+    fv: pmt * ((1 + m) ** (years * 12) - 1) / m
+  prompt: You deposit {pmt:kr} at the end of every month for {years} years in a fund returning an effective {r:pct} a year. What is the balance at the end? Round to the nearest krone.
+  answer: { expression: fv, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: The monthly rate is (1 + {r:d3})^(1/12) − 1 = {m:pct2}, and n = {n}. The formula gives {fv:kr}.
+
+- id: start-deposits
+  depth: apply
+  format: numeric
+  params:
+    pmt: { min: 5000, max: 50000, step: 5000 }
+    r: { min: 0.02, max: 0.08, step: 0.01 }
+    n: { min: 5, max: 30, step: 1 }
+  derived:
+    fv: pmt * ((1 + r) ** n - 1) / r * (1 + r)
+  prompt: You deposit {pmt:kr} at the start of each year for {n} years at {r:pct}. What is the balance at the end of year {n}? Round to the nearest krone.
+  answer: { expression: fv, unit: kr, tolerance: { relative: 0.0005 } }
+  explanation: The end-of-year formula times (1 + {r:d2}) = {fv:kr}.
+
+- id: steps-monthly-plan
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to find what a monthly savings plan grows to.
+  steps:
+    - Convert the yearly return to a monthly rate
+    - Count the deposits in months
+    - Compute the annuity factor ((1 + r)ⁿ − 1) ÷ r
+    - Multiply the factor by the monthly deposit
+    - Multiply by 1 + r if deposits come at the start of each month
+  explanation: Units first, then the factor, then the deposit. The timing adjustment applies to the whole result.
+
+# analyse
+- id: rate-vs-time
+  depth: analyse
+  format: multipleChoice
+  params:
+    pmt: { values: [2000] }
+  derived:
+    m5: 1.05 ** (1 / 12) - 1
+    m6: 1.06 ** (1 / 12) - 1
+    a: pmt * ((1 + m6) ** 300 - 1) / m6
+    b: pmt * ((1 + m5) ** 360 - 1) / m5
+  prompt: "Saving {pmt:kr} a month: which gives more, 25 years at 6% or 30 years at 5%?"
+  options:
+    - { text: "30 years at 5%: {b:kr} against {a:kr}", correct: true }
+    - { text: "25 years at 6%, since a higher rate always wins", correct: false }
+    - { text: "They give the same, since 25 × 6 = 150 = 30 × 5", correct: false }
+    - { text: "It depends only on the total deposited", correct: false }
+  explanation: Five more years add 60 deposits and five years of growth on the whole balance, which outweighs one point of rate here.
+
+- id: double-counting
+  depth: analyse
+  format: spotTheError
+  params:
+    pmt: { values: [1000, 2000] }
+    r: { values: [0.06, 0.07] }
+    years: { values: [20, 30] }
+  derived:
+    n: years * 12
+    m: (1 + r) ** (1 / 12) - 1
+    fv: pmt * ((1 + m) ** (years * 12) - 1) / m
+  prompt: Which line of this plan is wrong?
+  lines:
+    - "I save {pmt:kr} a month for {years} years at {r:pct} a year."
+    - "With n = {n} months and the monthly rate {m:pct2}, the balance is {fv:kr}."
+    - "On top of that I earn {r:pct} a year on the balance, so I add the interest separately."
+    - "That gives my final balance."
+  errorLine: 2
+  explanation: The annuity formula already includes all growth on every deposit. Adding interest again counts it twice.
+
+- id: which-formula
+  depth: analyse
+  format: multipleChoice
+  prompt: Which situation can the formula PMT × ((1 + r)ⁿ − 1) ÷ r handle without changes?
+  options:
+    - { text: "3,000 kr every month for 20 years at a constant monthly rate", correct: true }
+    - { text: "Deposits that rise 2% every year with your salary", correct: false }
+    - { text: "Deposits capped by a yearly limit that changes each year", correct: false }
+    - { text: "Monthly deposits with a withdrawal in year 10", correct: false }
+  explanation: The formula needs a constant deposit, a constant rate and nothing else. The other cases break the geometric series and need a period-by-period calculation.
+
+# evaluate
+- id: judge-catch-up
+  depth: evaluate
+  format: scenario
+  params:
+    early: { values: [1000] }
+    late: { values: [2000] }
+    r: { values: [0.06] }
+  derived:
+    m: (1 + r) ** (1 / 12) - 1
+    a: early * ((1 + m) ** 480 - 1) / m
+    b: late * ((1 + m) ** 240 - 1) / m
+  prompt: "Ida saves {early:kr} a month from 25 to 65. Ole waits and saves {late:kr} a month from 45 to 65. Both earn {r:pct} a year. Ole says he catches up because he deposits as much in total. Is he right?"
+  options:
+    - { text: "No, Ida ends with far more", correct: true }
+    - { text: "Yes, they end the same", correct: false }
+    - { text: "Ole ends with more, because his deposits are larger", correct: false }
+  reasons:
+    - { text: "Ida's early deposits compound for decades: {a:kr} against Ole's {b:kr}", correct: true }
+    - { text: "Equal totals deposited give equal balances", correct: false }
+    - { text: "Larger deposits earn a higher rate", correct: false }
+  explanation: Both deposit 480,000 kr, but Ida's money is invested twice as long on average.
+
+- id: judge-nominal-reading
+  depth: evaluate
+  format: multipleChoice
+  params:
+    pmt: { values: [2000, 3000] }
+    r: { values: [0.06, 0.07] }
+  derived:
+    m_eff: (1 + r) ** (1 / 12) - 1
+    m_nom: r / 12
+    a: pmt * ((1 + m_eff) ** 360 - 1) / m_eff
+    b: pmt * ((1 + m_nom) ** 360 - 1) / m_nom
+  prompt: A fund's yearly return of {r:pct} is turned into a monthly rate by dividing by 12, and a 30-year plan of {pmt:kr} a month comes out at {b:kr}. How should you judge it?
+  options:
+    - { text: "Too high: with the exact monthly rate the plan reaches {a:kr}", correct: true }
+    - { text: "Correct: dividing by 12 is the standard conversion for fund returns", correct: false }
+    - { text: "Too low: dividing by 12 ignores monthly compounding", correct: false }
+    - { text: "The conversion makes no difference over 30 years", correct: false }
+  explanation: A fund's yearly return is effective, so the monthly rate is its 12th root. Dividing by 12 overstates growth, and the error compounds over 360 months.
+
+- id: start-vs-end-worth
+  depth: evaluate
+  format: multipleChoice
+  params:
+    pmt: { values: [24000, 36000] }
+    r: { values: [0.05, 0.06] }
+    n: { values: [25, 30] }
+  derived:
+    end: pmt * ((1 + r) ** n - 1) / r
+    gain: pmt * ((1 + r) ** n - 1) / r * r
+  prompt: You can pay {pmt:kr} a year into a plan either every January or every December. Over {n} years at {r:pct}, is the choice worth thinking about?
+  options:
+    - { text: "Yes: paying in January adds about {gain:kr}, a full {r:pct} on the final balance", correct: true }
+    - { text: "No: the total deposited is the same", correct: false }
+    - { text: "No: only the number of deposits matters", correct: false }
+    - { text: "Yes, but December is better because the money stays available longer", correct: false }
+  explanation: Start-of-year deposits multiply the whole result by 1 + {r:d2}. On a balance of {end:kr}, that is worth having.

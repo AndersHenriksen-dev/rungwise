@@ -1,0 +1,269 @@
+# remember
+- id: after-tax-formula
+  depth: remember
+  format: multipleChoice
+  prompt: A return r is taxed at rate t every year, paid from the balance. Which rate grows the balance?
+  options:
+    - { text: "r × (1 − t)", correct: true }
+    - { text: "r − t", correct: false }
+    - { text: "r ÷ (1 − t)", correct: false }
+    - { text: "(1 + r) × (1 − t)", correct: false }
+  explanation: You keep the fraction 1 − t of each year's return. r − t subtracts a tax rate from a return rate, which are different things.
+
+- id: after-tax-rate-number
+  depth: remember
+  format: numeric
+  params:
+    r: { min: 0.03, max: 0.1, step: 0.005 }
+    t: { values: [0.15, 0.2, 0.25, 0.27, 0.3, 0.42] }
+  derived:
+    a: r * (1 - t) * 100
+  prompt: A return of {r:pct} is taxed at {t:pct} every year. What after-tax rate does the balance grow at, in percent? Give two decimals.
+  answer: { expression: a, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: "{r:d3} × (1 − {t:d2}) = {a:d2}%."
+
+- id: danish-terms
+  depth: remember
+  format: multipleChoice
+  prompt: What does lagerbeskatning mean?
+  options:
+    - { text: "Tax every year on the change in value, whether or not you sell", correct: true }
+    - { text: "Tax only when you sell", correct: false }
+    - { text: "Tax on dividends only", correct: false }
+    - { text: "A tax on goods held in a warehouse", correct: false }
+  explanation: Lager taxes the yearly change in value, so unrealised gains are taxed too. Tax at sale is realisationsbeskatning.
+
+- id: deductible-interest
+  depth: remember
+  format: numeric
+  params:
+    r: { values: [0.03, 0.04, 0.05, 0.06, 0.08] }
+    t: { values: [0.2, 0.25, 0.3, 0.33] }
+  derived:
+    cost: r * (1 - t) * 100
+  prompt: A loan costs {r:pct} a year, and the interest is deductible at {t:pct}. What does it cost after tax, in percent? Give two decimals.
+  answer: { expression: cost, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: The deduction gives back {t:pct} of the interest, so the cost is {r:d2} × (1 − {t:d2}) = {cost:d2}%.
+
+# understand
+- id: why-deferral-wins
+  depth: understand
+  format: multipleChoice
+  prompt: With the same tax rate, why does paying tax once at the end leave more than paying it every year?
+  options:
+    - { text: "The tax that would have been paid each year stays invested and compounds until the end", correct: true }
+    - { text: "The tax rate on long-held gains is lower", correct: false }
+    - { text: "Yearly tax is charged on the whole balance, not just the return", correct: false }
+    - { text: "It does not; the two always give the same result", correct: false }
+  explanation: Deferral is like an interest-free loan of the tax. The rate is the same; only the timing differs.
+
+- id: share-of-gain-kept
+  depth: understand
+  format: scenario
+  params:
+    r: { values: [0.06, 0.07, 0.08] }
+    t: { values: [0.27, 0.3] }
+    n: { values: [25, 30, 40] }
+  derived:
+    kept: ((1 + r * (1 - t)) ** n - 1) / ((1 + r) ** n - 1)
+    keep_t: 1 - t
+  prompt: "Investor Y is taxed {t:pct} on her return every year. Investor E is taxed {t:pct} on his whole gain once, after {n} years. Both earn {r:pct} before tax. Who keeps the larger share of the pre-tax gain?"
+  options:
+    - { text: "Investor E", correct: true }
+    - { text: "Investor Y", correct: false }
+    - { text: "Both keep the same share", correct: false }
+  reasons:
+    - { text: "E keeps exactly {keep_t:pct} of the gain; Y keeps only {kept:pct1}, because each year's tax also loses its future growth", correct: true }
+    - { text: "Both pay {t:pct}, so both keep {keep_t:pct}", correct: false }
+    - { text: "Y pays tax sooner, so she has less left to tax later and keeps more", correct: false }
+  explanation: Yearly tax takes {t:pct} of every year's return, and the lost money would have compounded. Over {n} years the shortfall grows.
+
+- id: tax-rate-vs-timing
+  depth: understand
+  format: spotTheError
+  params:
+    r: { values: [0.06, 0.07] }
+    t: { values: [0.27] }
+    n: { values: [20, 30] }
+  derived:
+    after: r * (1 - t)
+    end: (1 + r) ** n - t * ((1 + r) ** n - 1)
+    yearly: (1 + r * (1 - t)) ** n
+  prompt: An investment earns {r:pct} a year before tax, and the whole gain is taxed at {t:pct} only when it is sold after {n} years. Which line is wrong?
+  lines:
+    - "Before tax, each krone grows to (1 + {r:d2})^{n}."
+    - "Tax is due only at the sale, on the gain."
+    - "So the krone grows at the after-tax rate {after:pct2} every year: (1 + {after:d4})^{n} = {yearly:d3}."
+    - "Compare that with keeping the money in cash."
+  errorLine: 2
+  explanation: That is the yearly-tax formula. Taxed once at the sale, a krone ends at (1 + {r:d2})^{n} − {t:d2} × gain = {end:d3}, which is more.
+
+- id: deduction-symmetry
+  depth: understand
+  format: multipleChoice
+  prompt: Savings earn 4% taxed at 30%; a loan costs 5% with interest deductible at 30%. What is the fair comparison?
+  options:
+    - { text: "2.8% kept on savings against 3.5% paid on the loan", correct: true }
+    - { text: "4% earned against 5% paid, since tax affects both the same", correct: false }
+    - { text: "2.8% kept against 5% paid", correct: false }
+    - { text: "4% earned against 3.5% paid", correct: false }
+  explanation: Put both sides after tax. 4% × 0.7 = 2.8% and 5% × 0.7 = 3.5%. Mixing a pre-tax rate with an after-tax one misleads.
+
+# apply
+- id: fv-yearly-tax
+  depth: apply
+  format: numeric
+  params:
+    pv: { min: 20000, max: 200000, step: 10000 }
+    r: { min: 0.04, max: 0.09, step: 0.005 }
+    t: { values: [0.17, 0.27, 0.3, 0.42] }
+    n: { min: 5, max: 30, step: 1 }
+  derived:
+    fv: pv * (1 + r * (1 - t)) ** n
+  prompt: "{pv:kr} earns {r:pct} a year, and the return is taxed at {t:pct} every year from the balance. What is it worth after {n} years? Round to the nearest krone."
+  answer: { expression: fv, unit: kr, tolerance: { relative: 0.0005 } }
+  explanation: "{pv:int} × (1 + {r:d3} × (1 − {t:d2}))^{n} = {fv:kr}."
+
+- id: fv-tax-at-end
+  depth: apply
+  format: numeric
+  params:
+    pv: { min: 20000, max: 200000, step: 10000 }
+    r: { min: 0.04, max: 0.09, step: 0.005 }
+    t: { values: [0.27, 0.3, 0.42] }
+    n: { min: 5, max: 30, step: 1 }
+  derived:
+    gross: pv * (1 + r) ** n
+    fv: pv * (1 + r) ** n - t * (pv * (1 + r) ** n - pv)
+  prompt: "{pv:kr} earns {r:pct} a year untaxed, and the whole gain is taxed at {t:pct} when you sell after {n} years. What do you keep? Round to the nearest krone."
+  answer: { expression: fv, unit: kr, tolerance: { relative: 0.0005 } }
+  explanation: Before tax it reaches {gross:kr}. Tax takes {t:pct} of the gain over {pv:kr}, leaving {fv:kr}.
+
+- id: deferral-rate
+  depth: apply
+  format: numeric
+  params:
+    r: { values: [0.06, 0.07, 0.08] }
+    t: { values: [0.27, 0.42] }
+    n: { values: [10, 20, 30] }
+  derived:
+    eff: (((1 + r) ** n - t * ((1 + r) ** n - 1)) ** (1 / n) - 1) * 100
+  prompt: A return of {r:pct} a year is taxed at {t:pct} only at the sale after {n} years. What steady yearly after-tax return does that equal, in percent? Give two decimals.
+  answer: { expression: eff, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: A krone ends at (1 + {r:d2})^{n} − {t:d2} × ((1 + {r:d2})^{n} − 1). Its {n}th root minus 1 is {eff:d2}%, more than the {r:pct} × (1 − {t:pct}) of yearly tax.
+
+- id: steps-compare-timing
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to compare yearly tax with tax at sale for the same investment.
+  steps:
+    - Compute the after-tax rate r × (1 − t) and grow the money at it for n years
+    - Grow the money at the pre-tax rate r for n years
+    - Subtract tax at rate t on the gain from the pre-tax end value
+    - Compare the two end values
+  explanation: The two routes differ only in when tax is paid, so compute each end value and compare.
+
+# analyse
+- id: horizon-effect
+  depth: analyse
+  format: multipleChoice
+  params:
+    r: { values: [0.07] }
+    t: { values: [0.27] }
+  derived:
+    g5: ((1 + r) ** 5 - t * ((1 + r) ** 5 - 1)) / (1 + r * (1 - t)) ** 5 - 1
+    g40: ((1 + r) ** 40 - t * ((1 + r) ** 40 - 1)) / (1 + r * (1 - t)) ** 40 - 1
+  prompt: At {r:pct} before tax and a {t:pct} tax rate, tax at sale beats yearly tax by {g5:pct1} after 5 years. Roughly how big is the advantage after 40 years?
+  options:
+    - { text: "About {g40:pct}: the advantage grows much faster than the horizon", correct: true }
+    - { text: "The same {g5:pct1}, since the rates do not change", correct: false }
+    - { text: "Zero, because the effects even out over long periods", correct: false }
+    - { text: "Negative, because the final tax bill at sale is larger", correct: false }
+  explanation: The deferred tax compounds, and so does the gap. Longer horizons make the timing of tax matter far more.
+
+- id: two-accounts
+  depth: analyse
+  format: scenario
+  params:
+    r: { values: [0.07] }
+    ta: { values: [0.17] }
+    tb: { values: [0.27] }
+    n: { values: [10, 15] }
+  derived:
+    a: (1 + r * (1 - ta)) ** n
+    b: (1 + r) ** n - tb * ((1 + r) ** n - 1)
+  prompt: "Account A taxes the return at {ta:pct} every year. Account B taxes the gain at {tb:pct} only at the sale. Both earn {r:pct} a year, and you sell after {n} years. Which leaves more?"
+  options:
+    - { text: "Account A", correct: true }
+    - { text: "Account B", correct: false }
+    - { text: "They leave the same", correct: false }
+  reasons:
+    - { text: "Here the 10-point lower rate outweighs the deferral: A ends at {a:d3} per krone, B at {b:d3}", correct: true }
+    - { text: "Deferral always beats yearly tax, whatever the rates", correct: false }
+    - { text: "Lower rates always win, whatever the timing", correct: false }
+  explanation: Rate and timing both matter. Compute both end values; neither rule of thumb settles it alone.
+
+- id: share-kept-error
+  depth: analyse
+  format: spotTheError
+  params:
+    pv: { values: [100000] }
+    r: { values: [0.07] }
+    t: { values: [0.27] }
+    n: { values: [30] }
+  derived:
+    kept: 1 - t
+    real_share: ((1 + r * (1 - t)) ** n - 1) / ((1 + r) ** n - 1)
+  prompt: Which line of this reasoning is wrong?
+  lines:
+    - "The return is {r:pct} a year, taxed at {t:pct} every year."
+    - "After tax the balance grows {r:pct} × (1 − {t:d2}) each year."
+    - "So over {n} years I keep {kept:pct} of the gain I would have had without tax."
+    - "The rest goes to tax."
+  errorLine: 2
+  explanation: With yearly tax you keep only {real_share:pct} of the untaxed gain. The lost growth on each year's tax makes the share smaller than {kept:pct}.
+
+# evaluate
+- id: judge-sell-early
+  depth: evaluate
+  format: multipleChoice
+  prompt: A friend holds a fund taxed only at sale and wants to sell and rebuy every year "to spread the tax out". What is the best judgement?
+  options:
+    - { text: "Bad idea: it turns tax at sale into yearly tax and gives up the interest-free deferral", correct: true }
+    - { text: "Good idea: paying tax early lowers the total tax", correct: false }
+    - { text: "No effect: the same rate applies either way", correct: false }
+    - { text: "Good idea, because realised gains are taxed at a lower rate", correct: false }
+  explanation: Selling every year makes the tax yearly, which compounds against you. Unless rates or rules differ, deferring tax is worth money.
+
+- id: judge-loan-vs-savings
+  depth: evaluate
+  format: scenario
+  params:
+    s: { values: [0.04, 0.05] }
+    ts: { values: [0.42] }
+    l: { values: [0.045] }
+    tl: { values: [0.25] }
+  derived:
+    keep: s * (1 - ts)
+    pay: l * (1 - tl)
+  prompt: "Your savings earn {s:pct}, taxed at {ts:pct} a year. Your loan costs {l:pct}, with interest deductible at {tl:pct}. Should spare money go to savings or to paying down the loan?"
+  options:
+    - { text: "Pay down the loan", correct: true }
+    - { text: "Add to savings", correct: false }
+    - { text: "It makes no difference", correct: false }
+  reasons:
+    - { text: "After tax the loan costs {pay:pct2} and the savings earn only {keep:pct2}", correct: true }
+    - { text: "Savings earn {s:pct} and the loan costs {l:pct}, so compare those", correct: false }
+    - { text: "Deductible debt is free, so it never pays to repay it", correct: false }
+  explanation: Only after-tax rates show what each choice is worth. A high tax on savings and a low deduction on debt can flip the pre-tax ranking.
+
+- id: when-yearly-is-fine
+  depth: evaluate
+  format: multipleChoice
+  prompt: When does it matter least whether tax is paid every year or once at the end?
+  options:
+    - { text: "When the horizon is short and the return is low", correct: true }
+    - { text: "When the horizon is long and the return is high", correct: false }
+    - { text: "When the tax rate is high", correct: false }
+    - { text: "It always matters the same amount", correct: false }
+  explanation: The deferral benefit is the growth on the postponed tax. Little time and a low return leave little growth.

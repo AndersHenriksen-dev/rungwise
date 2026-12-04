@@ -1,0 +1,281 @@
+# remember
+- id: fv-formula
+  depth: remember
+  format: multipleChoice
+  prompt: Which formula gives the future value of PV after n years of compound growth at rate r?
+  options:
+    - { text: "PV × (1 + r)ⁿ", correct: true }
+    - { text: "PV × (1 + r × n)", correct: false }
+    - { text: "PV × (1 + rⁿ)", correct: false }
+    - { text: "PV × n × (1 + r)", correct: false }
+  explanation: Each year multiplies the balance by 1 + r, so n years multiply it by (1 + r)ⁿ. PV × (1 + r × n) is simple interest.
+
+- id: simple-interest-value
+  depth: remember
+  format: numeric
+  params:
+    pv: { min: 10000, max: 80000, step: 5000 }
+    r: { values: [0.03, 0.04, 0.05, 0.06] }
+    n: { min: 3, max: 15, step: 1 }
+  derived:
+    fv: pv * (1 + r * n)
+  prompt: "{pv:kr} earns {r:pct} simple interest a year for {n} years. What is it worth at the end?"
+  answer: { expression: fv, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "Simple interest pays only on the original amount: {pv:int} × (1 + {r:d2} × {n}) = {fv:kr}."
+
+- id: symbols
+  depth: remember
+  format: multipleChoice
+  prompt: In FV = PV × (1 + r)ⁿ, what must be true of r and n?
+  options:
+    - { text: "They use the same period, for example a yearly rate and a number of years", correct: true }
+    - { text: "r must be in percent and n in months", correct: false }
+    - { text: "n must be a whole number of years", correct: false }
+    - { text: "r must be below 10%", correct: false }
+  explanation: r is the growth per period and n counts those periods, so the period must match. n can be fractional, and r is written as a decimal.
+
+- id: who-compounds
+  depth: remember
+  format: multipleChoice
+  prompt: Which of these grows by compounding?
+  options:
+    - { text: "An unpaid consumer loan whose interest is added to the balance", correct: true }
+    - { text: "A bond that pays out its fixed coupon to you every year", correct: false }
+    - { text: "A savings account whose interest you withdraw each year", correct: false }
+    - { text: "A fixed fee of 500 kr a year", correct: false }
+  explanation: Compounding needs the interest to stay in the balance so it earns interest itself. Interest that is paid out or withdrawn grows nothing.
+
+# understand
+- id: interest-on-interest-share
+  depth: understand
+  format: numeric
+  params:
+    pv: { min: 20000, max: 100000, step: 10000 }
+    r: { values: [0.05, 0.06, 0.07] }
+    n: { values: [20, 25, 30, 35] }
+  derived:
+    total: pv * (1 + r) ** n - pv
+    simple: pv * r * n
+    share: (pv * (1 + r) ** n - pv - pv * r * n) / (pv * (1 + r) ** n - pv) * 100
+  prompt: "{pv:kr} grows at {r:pct} compounded for {n} years. What percentage of the total growth is interest on earlier interest, rather than simple interest on the original amount? Give one decimal."
+  answer: { expression: share, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: Total growth is {total:kr}. Simple interest alone would be {simple:kr}. The rest, {share:d1}% of the growth, is interest on interest.
+
+- id: year-n-interest
+  depth: understand
+  format: scenario
+  params:
+    pv: { min: 20000, max: 60000, step: 5000 }
+    r: { values: [0.05, 0.06, 0.08] }
+    n: { values: [20, 25, 30] }
+  derived:
+    simple_year: pv * r
+    compound_year: pv * (1 + r) ** (n - 1) * r
+  prompt: "Account S pays {r:pct} simple interest on {pv:kr}. Account C pays {r:pct} compounded on the same {pv:kr}. In year {n}, which earns more interest?"
+  options:
+    - { text: "Account C", correct: true }
+    - { text: "Account S", correct: false }
+    - { text: "They earn the same", correct: false }
+  reasons:
+    - { text: "C earns {r:pct} on a balance that has grown for {n} years; S still earns on {pv:kr}", correct: true }
+    - { text: "Both have the same rate, so each year's interest is the same", correct: false }
+    - { text: "Compounding only matters in the first years", correct: false }
+  explanation: In year {n}, S earns {simple_year:kr} and C earns {compound_year:kr}. In year 1 they earned the same.
+
+- id: compare-rule-of-72
+  depth: understand
+  format: multipleChoice
+  params:
+    r: { values: [0.04, 0.06, 0.08, 0.09, 0.12] }
+    k: { values: [2, 3] }
+  derived:
+    years: 72 / (r * 100) * k
+    growth: 2 ** k
+  prompt: Using the Rule of 72, roughly how much does money grow in {years:int} years at {r:pct}?
+  options:
+    - { text: "About {growth}-fold", correct: true }
+    - { text: "About {k}-fold", correct: false }
+    - { text: "About {years:int}-fold", correct: false }
+    - { text: "It cannot be estimated without a calculator", correct: false }
+  explanation: At {r:pct} money doubles about every 72 ÷ {r:pct} years, so {years:int} years is {k} doublings, a factor of 2^{k} = {growth}.
+
+- id: simple-thinking-error
+  depth: understand
+  format: spotTheError
+  params:
+    pv: { values: [100000, 200000] }
+    r: { values: [0.05, 0.06, 0.07] }
+    n: { values: [10, 20] }
+  derived:
+    wrong: r * n
+    fv: pv * (1 + r) ** n
+    right: (1 + r) ** n - 1
+  prompt: Which line of this working is wrong?
+  lines:
+    - "The fund grows {r:pct} a year, compounded, for {n} years."
+    - "Each year's growth is added to the balance."
+    - "So over {n} years the fund grows {r:pct} × {n} = {wrong:pct} in total."
+    - "{pv:kr} becomes {pv:int} × (1 + {wrong:d2})."
+  errorLine: 2
+  explanation: Adding the yearly rates is simple interest. Compounded, the total growth is (1 + {r:d2})^{n} − 1 = {right:pct1}, giving {fv:kr}.
+
+# apply
+- id: compound-fv
+  depth: apply
+  format: numeric
+  params:
+    pv: { min: 10000, max: 150000, step: 5000 }
+    r: { min: 0.02, max: 0.09, step: 0.005 }
+    n: { min: 5, max: 40, step: 1 }
+  derived:
+    fv: pv * (1 + r) ** n
+  prompt: You invest {pv:kr} at {r:pct} a year, compounded yearly, and add nothing more. What is it worth after {n} years? Round to the nearest krone.
+  answer: { expression: fv, unit: kr, tolerance: { relative: 0.0005 } }
+  explanation: "{pv:int} × (1 + {r:d3})^{n} = {fv:kr}."
+
+- id: gap-simple-compound
+  depth: apply
+  format: numeric
+  params:
+    pv: { min: 20000, max: 100000, step: 10000 }
+    r: { values: [0.04, 0.05, 0.06, 0.07] }
+    n: { min: 10, max: 30, step: 5 }
+  derived:
+    gap: pv * (1 + r) ** n - pv * (1 + r * n)
+  prompt: How much more is {pv:kr} worth after {n} years at {r:pct} compounded than at {r:pct} simple interest? Round to the nearest krone.
+  answer: { expression: gap, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "Compound minus simple: {pv:int} × (1 + {r:d2})^{n} − {pv:int} × (1 + {r:d2} × {n}) = {gap:kr}."
+
+- id: debt-doubling
+  depth: apply
+  format: numeric
+  params:
+    r: { values: [0.12, 0.15, 0.18, 0.2, 0.24] }
+  derived:
+    n: ln(2) / ln(1 + r)
+  prompt: An unpaid loan grows at {r:pct} a year, compounded yearly. Exactly how many years until the debt has doubled? Give one decimal.
+  answer: { expression: n, unit: years, tolerance: { absolute: 0.06 } }
+  explanation: "Solve (1 + {r:d2})ⁿ = 2: n = ln 2 ÷ ln(1 + {r:d2}) = {n:d1} years."
+
+- id: steps-check-a-plan
+  depth: apply
+  format: ordering
+  prompt: Put the checks in order before you trust FV = PV × (1 + r)ⁿ for a savings plan.
+  steps:
+    - Confirm nothing is added or withdrawn during the period
+    - Confirm the rate is meant to be constant
+    - Make r and n use the same period
+    - Use the rate after yearly taxes and costs
+    - Compute the future value
+  explanation: The formula assumes one lump sum, a constant rate and matching units. Taxes and costs taken each year lower r itself, so they must go in before you compute.
+
+# analyse
+- id: early-versus-late
+  depth: analyse
+  format: scenario
+  params:
+    pmt: { values: [20000, 30000] }
+    r: { values: [0.06, 0.07] }
+  derived:
+    early: pmt * (1 + r) ** 40
+    late: pmt * (1 + r) ** 30 + pmt * (1 + r) ** 20 / 2
+  prompt: "Maja invests {pmt:kr} once at age 25. Jonas invests {pmt:kr} at 35 and half that again at 45. Both earn {r:pct} a year until 65. Who has more at 65?"
+  options:
+    - { text: "Maja", correct: true }
+    - { text: "Jonas", correct: false }
+    - { text: "They have the same", correct: false }
+  reasons:
+    - { text: "Maja's money compounds for 40 years; Jonas's extra deposit cannot make up for 10 lost years", correct: true }
+    - { text: "Jonas pays in more, so he must end with more", correct: false }
+    - { text: "The rate is the same, so the timing does not matter", correct: false }
+  explanation: Maja ends with {early:kr}, Jonas with {late:kr}. The first decade of a long horizon is worth a whole extra factor of (1 + {r:d2})¹⁰.
+
+- id: rate-difference
+  depth: analyse
+  format: multipleChoice
+  params:
+    pv: { values: [100000] }
+    n: { values: [30, 40] }
+    r1: { values: [0.05] }
+    r2: { values: [0.06] }
+  derived:
+    fv1: pv * (1 + r1) ** n
+    fv2: pv * (1 + r2) ** n
+    more: (1 + r2) ** n / (1 + r1) ** n - 1
+  prompt: "{pv:kr} grows for {n} years. How much more do you end with at {r2:pct} a year than at {r1:pct}?"
+  options:
+    - { text: "About {more:pct}: {fv2:kr} against {fv1:kr}", correct: true }
+    - { text: "1 percentage point more, since the rates differ by 1 point", correct: false }
+    - { text: "About 20% more, since 6% is a fifth higher than 5%", correct: false }
+    - { text: "The same, as long as the horizon is long", correct: false }
+  explanation: The ratio of the end values is (1 + {r2:d2})^{n} ÷ (1 + {r1:d2})^{n}. One point a year compounds into a large gap over decades.
+
+- id: misuse-of-formula
+  depth: analyse
+  format: spotTheError
+  params:
+    pv: { values: [50000, 75000] }
+    pmt: { values: [1000, 2000] }
+    r: { values: [0.05, 0.06] }
+    n: { values: [10, 15] }
+  derived:
+    fv: pv * (1 + r) ** n
+  prompt: Someone has {pv:kr} and adds {pmt:kr} every month. Which line of their plan is wrong?
+  lines:
+    - "Start: {pv:kr}, growing {r:pct} a year."
+    - "Monthly deposit: {pmt:kr}."
+    - "Value after {n} years: {pv:int} × (1 + {r:d2})^{n} = {fv:kr}."
+    - "So that is the most I can expect after {n} years."
+  errorLine: 2
+  explanation: FV = PV × (1 + r)ⁿ covers one lump sum. It leaves out every monthly deposit and the growth on them, which need the deposit formulas later in the ladder.
+
+# evaluate
+- id: judge-advert
+  depth: evaluate
+  format: multipleChoice
+  params:
+    r: { values: [0.05, 0.06, 0.07] }
+    n: { values: [20, 25, 30] }
+  derived:
+    simple: r * n
+    compound: (1 + r) ** n - 1
+  prompt: "A product says \"{r:pct} a year for {n} years, that is {simple:pct} in total\". If the {r:pct} compounds, how should you judge the claim?"
+  options:
+    - { text: "It understates the result: compounded, the total is {compound:pct}", correct: true }
+    - { text: "It is exact, since {r:pct} × {n} is the total", correct: false }
+    - { text: "It overstates the result, because compounding lowers later returns", correct: false }
+    - { text: "It cannot be judged without knowing the starting amount", correct: false }
+  explanation: The advert uses simple interest arithmetic. Compounding multiplies factors, which gives more than adding rates.
+
+- id: pay-debt-or-save
+  depth: evaluate
+  format: scenario
+  params:
+    d: { values: [0.12, 0.15, 0.18] }
+    s: { values: [0.02, 0.03] }
+    amt: { values: [20000, 30000] }
+    n: { values: [5] }
+  derived:
+    saved: amt * ((1 + d) ** n - 1)
+    earned: amt * ((1 + s) ** n - 1)
+  prompt: "You have {amt:kr} spare. You owe a consumer loan at {d:pct} a year and could save at {s:pct}. Over {n} years, what is better?"
+  options:
+    - { text: "Pay off the loan", correct: true }
+    - { text: "Save the money", correct: false }
+    - { text: "It makes no difference", correct: false }
+  reasons:
+    - { text: "Paying off avoids {saved:kr} of compounding debt cost, far more than the {earned:kr} that saving would earn", correct: true }
+    - { text: "Savings compound but debt does not", correct: false }
+    - { text: "Keeping cash is always safer than paying down debt", correct: false }
+  explanation: Repaying a debt earns its interest rate with certainty. Here that is {d:pct} against {s:pct}.
+
+- id: long-horizon-claim
+  depth: evaluate
+  format: multipleChoice
+  prompt: A friend says "the last 10 years of a 40-year savings plan barely matter, the early years do all the work". Which judgement is right?
+  options:
+    - { text: "Backwards: with compounding, the last decade adds the most kroner, because it grows the largest balance", correct: true }
+    - { text: "Right: early years earn the most interest in kroner", correct: false }
+    - { text: "Right: compounding stops after about 30 years", correct: false }
+    - { text: "Neither: every decade adds the same amount", correct: false }
+  explanation: Early money matters because it gets the longest time to grow, but the kroner gain is largest at the end, when the base is largest. Stopping 10 years early cuts the result by a factor of (1 + r)¹⁰.

@@ -1,0 +1,262 @@
+# remember
+- id: closing-becomes-start
+  depth: remember
+  format: multipleChoice
+  prompt: In a year-by-year table, where does each year's closing balance go?
+  options:
+    - { text: "It becomes the next year's starting balance", correct: true }
+    - { text: "It is added to the next year's deposit only", correct: false }
+    - { text: "It is discarded; each year starts from the original pot", correct: false }
+    - { text: "It is averaged with the starting balance", correct: false }
+  explanation: The table carries the balance forward one row at a time. That chaining is what makes it compound.
+
+- id: reconcile-test
+  depth: remember
+  format: multipleChoice
+  prompt: How do you check that a simulation table is built correctly?
+  options:
+    - { text: "Run it with constant inputs and check that the last row matches the closed formula", correct: true }
+    - { text: "Check that every row is larger than the one before", correct: false }
+    - { text: "Compare the result with last year's plan", correct: false }
+    - { text: "Round every cell to whole kroner", correct: false }
+  explanation: With nothing varying, the table and the formula describe the same plan, so they must agree to the krone before you let anything change.
+
+- id: one-row
+  depth: remember
+  format: numeric
+  params:
+    b: { min: 100000, max: 900000, step: 50000 }
+    r: { values: [0.04, 0.05, 0.06, 0.07] }
+    c: { values: [0.002, 0.005, 0.01] }
+    d: { values: [12000, 24000, 36000] }
+  derived:
+    ret: b * r
+    cost: b * c
+    e: b + b * r - b * c + d
+  prompt: A year starts at {b:kr}. The return is {r:pct} and costs are {c:pct1} of the opening balance, and {d:kr} is deposited at the end of the year. What is the closing balance? Answer in kroner.
+  answer: { expression: e, unit: kr, tolerance: { relative: 0.0005 } }
+  explanation: "{b:int} + {ret:int} return − {cost:int} costs + {d:int} deposit = {e:kr}."
+
+- id: lump-order
+  depth: remember
+  format: multipleChoice
+  prompt: A lump sum is invested for five years with nothing added or withdrawn. Does the order of the yearly returns change the end value?
+  options:
+    - { text: "No, because the growth factors multiply, and multiplication does not depend on order", correct: true }
+    - { text: "Yes, good years first always ends higher", correct: false }
+    - { text: "Yes, bad years first always ends higher", correct: false }
+    - { text: "Only if the average return is negative", correct: false }
+  explanation: "100,000 × 1.2 × 0.9 is the same as 100,000 × 0.9 × 1.2. Order only matters once money flows in or out between the years."
+
+# understand
+- id: saver-order
+  depth: understand
+  format: scenario
+  params:
+    d: { values: [24000, 36000] }
+    up: { values: [0.15, 0.2] }
+    down: { values: [-0.15, -0.1] }
+  derived:
+    goodfirst: d * (1 + down) + d
+    badfirst: d * (1 + up) + d
+  prompt: "A saver deposits {d:kr} at the end of each of two years, starting from zero. Path A returns {up:pct} in year 1 and {down:pct} in year 2; path B has the same returns in the opposite order. Which path ends higher?"
+  options:
+    - { text: "Path B, bad year first", correct: true }
+    - { text: "Path A, good year first", correct: false }
+    - { text: "They end the same", correct: false }
+  reasons:
+    - { text: "Only the first deposit is invested in year 2, so the year-2 return is the one that counts: {badfirst:kr} against {goodfirst:kr}", correct: true }
+    - { text: "Good years first always compound more", correct: false }
+    - { text: "Both paths have the same average, so the result must be equal", correct: false }
+  explanation: "The year-1 return acts on an empty account, since the first deposit arrives at the end of year 1. With money flowing in, the returns that arrive when the balance is largest matter most."
+
+- id: end-of-year-deposit
+  depth: understand
+  format: multipleChoice
+  prompt: In the lesson's table, why does the year's deposit earn no return in the year it is made?
+  options:
+    - { text: "The table assumes deposits arrive at the end of the year, matching the end-of-period formulas", correct: true }
+    - { text: "Deposits are never invested in their first year", correct: false }
+    - { text: "Tax takes the first year's return on deposits", correct: false }
+    - { text: "It is an error in the table", correct: false }
+  explanation: The order of steps is a modelling choice. End-of-year deposits keep the table consistent with the formulas it is reconciled against.
+
+- id: cost-on-return
+  depth: understand
+  format: spotTheError
+  params:
+    b: { values: [200000, 300000, 400000] }
+    r: { values: [0.06] }
+    c: { values: [0.005] }
+  derived:
+    ret: b * r
+    rightcost: b * c
+    wrongcost: b * r * c
+  prompt: Which line of this table row is wrong? Costs are {c:pct1} a year of the balance.
+  lines:
+    - "Start: {b:kr}."
+    - "Return: {r:pct} of {b:int} = {ret:kr}."
+    - "Costs: {c:pct1} of the return, {ret:int} × {c:d3} = {wrongcost:kr}."
+    - "Deposit added at the end of the year."
+  errorLine: 2
+  explanation: "Costs are charged on the balance, not on the return: {b:int} × {c:d3} = {rightcost:kr}."
+
+- id: average-hides-order
+  depth: understand
+  format: multipleChoice
+  prompt: Why can a closed formula with one average return not show the effect of the order of returns?
+  options:
+    - { text: "Every order of the same returns has the same average, so the formula gives them all the same result", correct: true }
+    - { text: "Because averages are always too high", correct: false }
+    - { text: "Because the formula ignores deposits", correct: false }
+    - { text: "It can, if you use the geometric average", correct: false }
+  explanation: Even the geometric average is the same for every order. Only a path that applies each return to the balance of its year can see when the good and bad years fell.
+
+# apply
+- id: three-year-path
+  depth: apply
+  format: numeric
+  params:
+    s: { values: [100000, 200000, 300000] }
+    d: { values: [20000, 30000] }
+    r1: { values: [0.12, 0.08] }
+    r2: { values: [-0.06, -0.1] }
+    r3: { values: [0.05, 0.1] }
+  derived:
+    e1: s * (1 + r1) + d
+    e2: (s * (1 + r1) + d) * (1 + r2) + d
+    e3: ((s * (1 + r1) + d) * (1 + r2) + d) * (1 + r3) + d
+  prompt: You start with {s:kr} and deposit {d:kr} at the end of each year. The returns are {r1:pct}, {r2:pct} and {r3:pct}. What is the balance after three years? Answer in kroner.
+  answer: { expression: e3, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "Year 1 ends at {e1:kr}, year 2 at {e2:kr} and year 3 at {e3:kr}."
+
+- id: withdrawal-path
+  depth: apply
+  format: numeric
+  params:
+    s: { values: [1000000, 1500000, 2000000] }
+    w: { values: [60000, 80000, 100000] }
+    r1: { values: [-0.2, -0.15] }
+    r2: { values: [0.1, 0.15] }
+  derived:
+    f1: 1 + r1
+    f2: 1 + r2
+    e1: s * (1 + r1) - w
+    e2: (s * (1 + r1) - w) * (1 + r2) - w
+  prompt: A retiree has {s:kr} and withdraws {w:kr} at the end of each year. The returns are {r1:pct} and then {r2:pct}. What is left after two years? Answer in kroner.
+  answer: { expression: e2, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "Year 1: {s:int} × {f1:d2} − {w:int} = {e1:kr}. Year 2: {e1:int} × {f2:d2} − {w:int} = {e2:kr}."
+
+- id: rising-deposits
+  depth: apply
+  format: numeric
+  params:
+    d: { values: [24000, 30000, 36000] }
+    g: { values: [0.02, 0.03, 0.04] }
+    r: { values: [0.04, 0.05, 0.06] }
+  derived:
+    d2: d * (1 + g)
+    d3: d * (1 + g) ** 2
+    e: d * (1 + r) ** 2 + d * (1 + g) * (1 + r) + d * (1 + g) ** 2
+  prompt: Starting from zero, you deposit {d:kr} at the end of year 1 and raise the deposit {g:pct} each year after. The return is {r:pct} a year. What is the balance after three years? Answer in kroner.
+  answer: { expression: e, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "The deposits are {d:int}, {d2:int} and {d3:int}. The first grows two years and the second one: {d:int} × (1 + {r:d2})² + {d2:int} × (1 + {r:d2}) + {d3:int} = {e:kr}."
+
+- id: loop-order
+  depth: apply
+  format: ordering
+  prompt: Put the steps of one row of the lesson's table in order.
+  steps:
+    - Take last year's closing balance as the start
+    - Add the year's return on the start balance
+    - Subtract costs and any tax due on the year's gain
+    - Add the year's deposit or subtract the year's withdrawal
+    - Carry the result forward as next year's start
+  explanation: Return, costs and tax act on the balance the year began with. The cash flow comes at the end of the year, and the result feeds the next row.
+
+# analyse
+- id: retiree-order-gap
+  depth: analyse
+  format: numeric
+  params:
+    s: { values: [1000000, 2000000] }
+    w: { values: [60000, 100000] }
+    a: { values: [0.2, 0.25] }
+    b: { values: [-0.2, -0.15] }
+  derived:
+    goodfirst: (s * (1 + a) - w) * (1 + b) - w
+    badfirst: (s * (1 + b) - w) * (1 + a) - w
+    gap: (s * (1 + a) - w) * (1 + b) - (s * (1 + b) - w) * (1 + a)
+  prompt: A retiree with {s:kr} withdraws {w:kr} at the end of each of two years. The returns are {a:pct} and {b:pct}. How much more is left if the good year comes first rather than second? Answer in kroner.
+  answer: { expression: gap, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "Good year first ends at {goodfirst:kr}, bad year first at {badfirst:kr}. The gap is {gap:kr}: the first withdrawal sold at a low price in the bad-first path misses the recovery."
+
+- id: reconcile-fails
+  depth: analyse
+  format: scenario
+  prompt: "With constant inputs, your table ends at 272,009 kr but the closed formula gives 264,642 kr. What should you do?"
+  options:
+    - { text: "Find the error in the table before letting any input vary", correct: true }
+    - { text: "Trust the table, since it is more detailed", correct: false }
+    - { text: "Average the two results", correct: false }
+  reasons:
+    - { text: "With nothing varying both describe the same plan, so a gap means a cell rule is wrong, such as deposits earning a return in their first year", correct: true }
+    - { text: "Tables always come out higher than formulas", correct: false }
+    - { text: "Rounding explains gaps of this size", correct: false }
+  explanation: A gap of 7,367 kr is far beyond rounding. Here it is exactly what deposits at the start of each year would give. Other common causes are costs on the wrong base, or a rate typed into one cell differently from the input.
+
+- id: tax-on-balance
+  depth: analyse
+  format: spotTheError
+  params:
+    b: { values: [400000, 500000] }
+    r: { values: [0.08] }
+    t: { values: [0.2] }
+  derived:
+    gain: b * r
+    righttax: b * r * t
+    wrongtax: b * (1 + r) * t
+  prompt: Which line of this row is wrong? A tax of {t:pct} is due each year on the year's gain.
+  lines:
+    - "Start: {b:kr}, return {r:pct}, so the gain is {gain:kr}."
+    - "Balance before tax: {b:int} + {gain:int}."
+    - "Tax: {t:pct} of the balance before tax = {wrongtax:kr}."
+    - "Subtract the tax and carry the rest forward."
+  errorLine: 2
+  explanation: "The tax applies to the gain only: {gain:int} × {t:d2} = {righttax:kr}. Taxing the whole balance would wipe out far more than the year earned."
+
+# evaluate
+- id: judge-average-for-retiree
+  depth: evaluate
+  format: multipleChoice
+  prompt: A retirement plan uses one average return in the annuity formula to show the pot lasting 30 years. What is the main weakness?
+  options:
+    - { text: "With withdrawals, bad years early can empty the pot sooner than the average suggests, and the formula cannot show it", correct: true }
+    - { text: "The annuity formula only works for savers", correct: false }
+    - { text: "The average return is always too low", correct: false }
+    - { text: "None; the average return captures all paths", correct: false }
+  explanation: The formula treats every year as average. With money leaving the pot, the order of the actual returns decides how long it lasts.
+
+- id: choose-tool
+  depth: evaluate
+  format: scenario
+  prompt: "A plan has deposits rising with pay, costs that fall once the balance passes 500,000 kr, and a tax with a yearly allowance. Which tool should you use?"
+  options:
+    - { text: "A year-by-year table", correct: true }
+    - { text: "The closed future value formula", correct: false }
+  reasons:
+    - { text: "Each rule is one cell in a table, while the formula assumes everything stays constant", correct: true }
+    - { text: "Formulas are always more accurate than tables", correct: false }
+    - { text: "Tables cannot handle thresholds", correct: false }
+  explanation: Once several inputs change over time, a closed formula needs new algebra for each, or has none. A table needs one column each.
+
+- id: judge-single-path
+  depth: evaluate
+  format: multipleChoice
+  prompt: A table run with 6% every year shows a pot lasting exactly 30 years. How much should you rely on it?
+  options:
+    - { text: "It is one path with no bad years, so it shows what happens if returns are smooth, not how likely the plan is to work", correct: true }
+    - { text: "Fully, because the table is exact", correct: false }
+    - { text: "Not at all, because tables are less accurate than formulas", correct: false }
+    - { text: "Fully, as long as 6% is the long-run average", correct: false }
+  explanation: A smooth path hides sequence risk. Running many paths with varied returns, the subject of the next rung, shows how often the plan holds up.
