@@ -5,7 +5,6 @@
  * Markdown library would be weight for nothing. Anything else is shown as plain text.
  */
 
-/** A run of text with its emphasis. */
 /** A run of text with its emphasis, or a TeX formula inside the line. */
 export type Inline =
   | { readonly text: string; readonly bold: boolean; readonly italic: boolean }
@@ -30,27 +29,42 @@ export type Block =
 /** `**bold**` or `*italic*`. An italic run may not start or end with a space, so `2 * 3 * 4` stays text. */
 const EMPHASIS = /\*\*(.+?)\*\*|\*(?!\s)([^*]+?)(?<!\s)\*/g;
 
-/** `$...$` on one line. A `\\$` is a literal dollar sign, not a delimiter. */
-const INLINE_MATH = /(?<!\\)\$([^$]+?)(?<!\\)\$/g;
-const DISPLAY_MATH = /^\$\$(.+)\$\$$/;
+/** `$...$` on one line. A `\\$` is a literal dollar sign, outside a formula or inside one, not a delimiter. */
+const INLINE_MATH = /(?<!\\)\$((?:\\.|[^$\\])+?)\$/g;
+/** A line that is only `$$...$$`, with no `$` inside, so `$$a$$ and $$b$$` is not read as one formula. */
+const DISPLAY_MATH = /^\$\$([^$]+)\$\$$/;
+/**
+ * Stands in for a formula while emphasis is parsed, so a `*` inside TeX is not read as italic. U+E000 is a private use
+ * character, which no lesson contains.
+ */
+const MATH_SLOT = /\uE000(\d+)\uE000/g;
 
 const unescapeDollars = (text: string) => text.replaceAll("\\$", "$");
 
-/** Splits text into inline math, then plain, bold and italic runs. An unpaired marker stays as text. */
+/**
+ * Splits text into plain, bold and italic runs and inline math. Formulas are swapped for placeholders first, so
+ * emphasis can wrap a formula (`**rate $r$**`) and a `*` inside TeX stays TeX. An unpaired marker stays as text.
+ */
 export function parseInline(text: string): Inline[] {
+  const formulas: string[] = [];
+  const slotted = text.replace(INLINE_MATH, (_, tex: string) => `\uE000${formulas.push(tex.trim()) - 1}\uE000`);
+  return parseEmphasis(unescapeDollars(slotted)).flatMap((run) => ("text" in run ? restoreMath(run, formulas) : [run]));
+}
+
+function restoreMath(run: Extract<Inline, { text: string }>, formulas: readonly string[]): Inline[] {
   const runs: Inline[] = [];
   let last = 0;
-  for (const match of text.matchAll(INLINE_MATH)) {
-    if (match.index > last) runs.push(...parseEmphasis(unescapeDollars(text.slice(last, match.index))));
-    runs.push({ math: (match[1] ?? "").trim() });
+  for (const match of run.text.matchAll(MATH_SLOT)) {
+    if (match.index > last) runs.push({ ...run, text: run.text.slice(last, match.index) });
+    runs.push({ math: formulas[Number(match[1])] ?? "" });
     last = match.index + match[0].length;
   }
-  if (last < text.length) runs.push(...parseEmphasis(unescapeDollars(text.slice(last))));
+  if (last < run.text.length) runs.push({ ...run, text: run.text.slice(last) });
   return runs;
 }
 
 function parseEmphasis(text: string): Inline[] {
-  const runs: Inline[] = [];
+  const runs: Extract<Inline, { text: string }>[] = [];
   let last = 0;
   for (const match of text.matchAll(EMPHASIS)) {
     if (match.index > last) runs.push({ text: text.slice(last, match.index), bold: false, italic: false });
@@ -65,11 +79,27 @@ function parseEmphasis(text: string): Inline[] {
 const TABLE_ROW = /^\|.*\|$/;
 const SEPARATOR_CELL = /^:?-+:?$/;
 
+/** Splits a table row on `|`, except a `|` inside a formula such as `$|x|$`. */
 function tableCells(line: string): string[] {
-  return line
-    .slice(1, -1)
-    .split("|")
-    .map((cell) => cell.trim());
+  const cells: string[] = [];
+  let cell = "";
+  let inMath = false;
+  const inner = line.slice(1, -1);
+  for (let index = 0; index < inner.length; index++) {
+    const char = inner[index];
+    if (char === "\\") {
+      cell += inner.slice(index, index + 2);
+      index++;
+    } else if (char === "|" && !inMath) {
+      cells.push(cell.trim());
+      cell = "";
+    } else {
+      if (char === "$") inMath = !inMath;
+      cell += char;
+    }
+  }
+  cells.push(cell.trim());
+  return cells;
 }
 
 function alignOf(cell: string): Align {

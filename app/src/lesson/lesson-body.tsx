@@ -64,6 +64,8 @@ function Table({ block }: { block: Extract<Block, { kind: "table" }> }) {
 }
 
 const HEADING_SIZE = { 1: "text-2xl", 2: "text-xl", 3: "text-lg" } as const;
+/** The pixel sizes of those classes, so a formula in a heading matches the heading's text. */
+const HEADING_FONT_SIZE = { 1: 24, 2: 20, 3: 18 } as const;
 
 /** A lesson's Markdown body as native text, sized for reading on a phone. */
 export const LessonBody = memo(function LessonBody({ markdown }: { markdown: string }) {
@@ -79,7 +81,7 @@ export const LessonBody = memo(function LessonBody({ markdown }: { markdown: str
               accessibilityRole="header"
               className={`mt-2 font-bold text-ink ${HEADING_SIZE[block.level]}`}
             >
-              <Runs content={block.content} />
+              <Runs content={block.content} fontSize={HEADING_FONT_SIZE[block.level]} />
             </Text>
           );
         }

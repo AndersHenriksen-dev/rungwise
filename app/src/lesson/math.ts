@@ -11,8 +11,17 @@ import { SVG } from "mathjax-full/js/output/svg.js";
  * its output in `ex`, which React Native cannot read, so sizes come back in pixels for a given font size.
  */
 
-/** MathJax lays out with an ex of half an em. */
-const EX_PER_EM = 0.5;
+/** MathJax's TeX fonts have an x-height of 0.442 em, and it writes its `ex` sizes with that ratio. */
+const EX_PER_EM = 0.442;
+
+/** Lesson formulas are short. Longer TeX is refused before MathJax sees it, so a bad pack cannot stall the screen. */
+const MAX_TEX_LENGTH = 500;
+/** A formula larger than this in pixels is refused, so `\rule` or a huge `\hspace` cannot cover the lesson. */
+const MAX_WIDTH = 2000;
+const MAX_HEIGHT = 400;
+/** Commands that define macros or draw arbitrary space. No lesson needs them, and they can blow up the layout. */
+const BLOCKED_COMMANDS =
+  /\\(?:def|newcommand|renewcommand|let|rule|hspace|hskip|kern|mkern|vspace|href|url|require)(?![a-zA-Z])/;
 
 const adaptor = liteAdaptor();
 RegisterHTMLHandler(adaptor);
@@ -27,9 +36,10 @@ export type MathSvg = { readonly xml: string; readonly width: number; readonly h
 
 const cache = new Map<string, MathSvg | null>();
 
-function exAttribute(svg: string, name: string): number {
-  const match = new RegExp(`${name}="(-?[\\d.]+)ex"`).exec(svg);
-  return match ? Number(match[1]) : 0;
+/** The viewBox's width and height, in thousandths of an em. */
+function viewBoxSize(svg: string): { width: number; height: number } | null {
+  const match = /viewBox="(-?[\d.]+) (-?[\d.]+) ([\d.]+) ([\d.]+)"/.exec(svg);
+  return match ? { width: Number(match[3]), height: Number(match[4]) } : null;
 }
 
 function verticalAlign(svg: string): number {
@@ -38,7 +48,7 @@ function verticalAlign(svg: string): number {
 }
 
 /**
- * Render TeX to SVG at `fontSize` pixels. Returns `null` when MathJax cannot parse it, so the caller can show the TeX as
+ * Render TeX to SVG at `fontSize` pixels. Returns `null` when MathJax cannot parse it, or it is too long, too large or uses a blocked command, so the caller can show the TeX as
  * text instead of breaking the lesson. Results are cached by TeX, display mode and size.
  */
 export function texToSvg(tex: string, display: boolean, fontSize: number): MathSvg | null {
@@ -47,16 +57,16 @@ export function texToSvg(tex: string, display: boolean, fontSize: number): MathS
   if (cached !== undefined) return cached;
   let result: MathSvg | null = null;
   try {
-    const node = document.convert(tex, { display });
-    const svg = adaptor.innerHTML(node);
-    if (!svg.includes("merror")) {
-      const ex = fontSize * EX_PER_EM;
-      result = {
-        xml: svg,
-        width: exAttribute(svg, "width") * ex,
-        height: exAttribute(svg, "height") * ex,
-        depth: verticalAlign(svg) * ex,
-      };
+    if (tex.length <= MAX_TEX_LENGTH && !BLOCKED_COMMANDS.test(tex)) {
+      const svg = adaptor.innerHTML(document.convert(tex, { display }));
+      const box = viewBoxSize(svg);
+      if (box !== null && !svg.includes('data-mml-node="merror"')) {
+        const width = (box.width / 1000) * fontSize;
+        const height = (box.height / 1000) * fontSize;
+        if (width <= MAX_WIDTH && height <= MAX_HEIGHT) {
+          result = { xml: svg, width, height, depth: verticalAlign(svg) * fontSize * EX_PER_EM };
+        }
+      }
     }
   } catch {
     result = null;

@@ -25,3 +25,31 @@ describe("texToSvg", () => {
     expect(texToSvg("\\frac{a", false, 18)).toBeNull();
   });
 });
+
+describe("texToSvg sizing and limits", () => {
+  it("sizes from the viewBox, so x squared at 18 px is about 18 px wide", () => {
+    const svg = texToSvg("x^2", false, 18);
+    expect(svg?.width).toBeCloseTo(18.2, 0);
+    expect(svg?.height).toBeCloseTo(15.2, 0);
+  });
+
+  it("refuses TeX longer than 500 characters", () => {
+    expect(texToSvg("x+".repeat(300), false, 18)).toBeNull();
+  });
+
+  it("refuses commands that draw arbitrary space or define macros", () => {
+    for (const tex of ["\\rule{10000pt}{10000pt}", "\\hspace{5000pt}", "\\def\\x{y}", "\\newcommand{\\x}{y}"]) {
+      expect(texToSvg(tex, false, 18)).toBeNull();
+    }
+  });
+
+  it("refuses links and extension loading", () => {
+    for (const tex of ["\\href{https://example.com}{x}", "\\url{https://example.com}", "\\require{html}"]) {
+      expect(texToSvg(tex, false, 18)).toBeNull();
+    }
+  });
+
+  it("refuses a formula taller than the screen allows", () => {
+    expect(texToSvg("\\begin{matrix}".concat("a\\\\".repeat(40), "\\end{matrix}"), true, 18)).toBeNull();
+  });
+});

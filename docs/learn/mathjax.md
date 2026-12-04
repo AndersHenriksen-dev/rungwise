@@ -12,8 +12,9 @@ MathJax is a TeX typesetter written in JavaScript. It has an input side (TeX), a
 adaptor that stands in for the browser's DOM. With the `liteAdaptor` it needs no browser at all, so the same code runs
 in Hermes on Android, in the browser and in Jest. Each formula becomes an SVG string; `react-native-svg` draws it.
 
-MathJax measures its output in `ex` (about half the font size). React Native only knows pixels, so the renderer
-converts the width, height and baseline offset to pixels for the font size of the text around the formula.
+MathJax measures its output in `ex`, which in its TeX fonts is 0.442 of the font size, and its `viewBox` in
+thousandths of an em. React Native only knows pixels, so the renderer takes the width and height from the `viewBox` and
+the baseline offset from the `ex` value, scaled to the font size of the text around the formula.
 
 ## How this repo uses it
 
@@ -22,10 +23,13 @@ converts the width, height and baseline offset to pixels for the font size of th
 - `app/src/lesson/markdown.ts` finds the math; `app/src/lesson/math.ts` turns TeX into SVG with the `base` and `ams`
   packages and caches each result; `app/src/lesson/formula.tsx` draws an inline formula on the text's baseline and a
   display formula centred on its own line, scrolling sideways when it is wider than the screen.
-- TeX that does not parse is shown as written, so a typo never hides the sentence around it.
+- TeX that does not parse is shown as written, so a typo never hides the sentence around it. So is TeX over 500
+  characters, a formula over 2000 by 400 pixels, and TeX that uses commands no lesson needs and that could define
+  macros, draw arbitrary space or link out (`\def`, `\rule`, `\hspace`, `\href`, `\require` and a few more).
 - `fontCache: "none"` writes every glyph as its own path instead of shared `<use>` references, which keeps the SVG
   simple enough for every platform `react-native-svg` supports.
-- The package is `mathjax-full` 3.2, which is CommonJS and known to run under Metro and Hermes.
+- The package is `mathjax-full` 3.2.2, which is CommonJS and known to run under Metro and Hermes. MathJax 4 moved to
+  `@mathjax/src` and marks `mathjax-full` as deprecated; moving is a separate change once v4 is checked on Hermes.
 
 ## Commands I will use most
 

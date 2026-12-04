@@ -24,6 +24,18 @@ describe("parseInline", () => {
     expect(parseInline("$a * b * c$")).toEqual([{ math: "a * b * c" }]);
   });
 
+  it("lets emphasis wrap a formula", () => {
+    expect(parseInline("**the rate $r$ here**")).toEqual([
+      { text: "the rate ", bold: true, italic: false },
+      { math: "r" },
+      { text: " here", bold: true, italic: false },
+    ]);
+  });
+
+  it("keeps an escaped dollar inside a formula", () => {
+    expect(parseInline("$\\$5 + x$")).toEqual([{ math: "\\$5 + x" }]);
+  });
+
   it("keeps unpaired and spaced markers as text", () => {
     expect(parseInline("5 ** 2")).toEqual([plain("5 ** 2")]);
     expect(parseInline("2 * 3 * 4")).toEqual([plain("2 * 3 * 4")]);
@@ -42,6 +54,11 @@ describe("parseTable", () => {
         [[plain("2")], [{ text: "1,102.50 kr", bold: true, italic: false }]],
       ],
     });
+  });
+
+  it("keeps a | inside a formula in its cell", () => {
+    const table = parseTable(["| a | b |", "|---|---|", "| $|x|$ | 2 |"]);
+    expect(table).toMatchObject({ rows: [[[{ math: "|x|" }], [plain("2")]]] });
   });
 
   it("pads a short row to the header's width", () => {
@@ -71,6 +88,7 @@ describe("parseMarkdown", () => {
       "paragraph",
     ]);
     expect(parseMarkdown("$$ x^2 $$")).toEqual([{ kind: "math", tex: "x^2" }]);
+    expect(parseMarkdown("$$a$$ and $$b$$")[0]?.kind).toBe("paragraph");
   });
 
   it("does not read an italic word at the start of a line as a bullet", () => {
