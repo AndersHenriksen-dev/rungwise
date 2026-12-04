@@ -8,6 +8,7 @@ export {
   MAX_SECTION_SIZE,
   placeCheckpoints,
 } from "./checkpoints";
+export { isNumberCorrect, isOrderCorrect, type Tolerance } from "./grading";
 export {
   areaPath,
   buildGraph,

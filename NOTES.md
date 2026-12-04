@@ -68,6 +68,28 @@ One line each: what I chose, and the reason. Include the options I chose against
 - Hermes has no `crypto.getRandomValues`, so the app installs the one from expo-crypto before making UUIDv7 ids.
 - The web deploy job exists but is off until the repository variable `EXPO_WEB_DEPLOY` is `true` and the `EXPO_TOKEN`
   secret is set.
+- The app look is mockup option A, "Ladder" (warm paper ground, the path as literal rungs, one dark Next rung card),
+  picked over a dark trail and a light card list. The mockup is in `docs/design/`.
+- NativeWind 4.2.7 with Tailwind 3, not NativeWind 5: 5 is a release candidate and its docs say it is not for
+  production. All colours, radii and type sizes come from `app/src/theme/tokens.json`.
+- Answer colour tokens are `correct` and `incorrect`, not `right` and `wrong`: a token called `right` makes Tailwind's
+  `text-right` also set the colour.
+- Right answers are green and wrong ones red. A ✓ or ✗ beside each checked option and the words "Right." and "Not
+  quite." keep them apart for red-green colour blindness.
+- Screens read through a small `LearningRepository` interface in `app/src/screen-data/`, served by sample data for
+  now. Questions there are "presented" questions (template drawn, text rendered, options shuffled), so screens never
+  see placeholders. Wiring them to the SQLite hooks and the engine's template evaluator is the next PR.
+- A flatter version 2 of the look (white, hairlines, 4 px corners, one orange accent) was built and compared side
+  by side; I kept version 1, which was better on every count.
+- Lessons are longer than one screen: the lesson scrolls under a fixed header with a reading progress bar, and Start
+  questions stays pinned at the bottom so it never needs a scroll to the end.
+- Ordering is tap-to-place, not drag-and-drop: dragging is unreliable with one thumb on a moving train.
+- A scenario question is right only when both the winner and the reason are right.
+- Lesson Markdown is read by a 60-line parser (headings, paragraphs, lists, bold), not a library: that is all the
+  content format allows.
+- The stats screen draws bars as Views and the rank trend with `react-native-svg`. d3 waits until a chart needs axes.
+- The checkpoint summary uses the engine's pass mark (8 of 10) through `app/src/questions/checkpoint.ts`; whether a
+  checkpoint counts as passed comes from the engine's `isCheckpointPassed` once the screens read the answer log.
 
 ## Data I do not trust
 
