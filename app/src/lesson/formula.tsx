@@ -1,13 +1,13 @@
-import { ScrollView, Text, useColorScheme, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { SvgXml } from "react-native-svg";
-import { color } from "@/theme/theme";
+import { useColor } from "@/theme/theme";
 import { texToSvg } from "./math";
 
 /** Body text is 18 px (`text-lg`); formulas match it so they sit in a line of text at the same size. */
 export const BODY_FONT_SIZE = 18;
 
 function useInk(): string {
-  return color(useColorScheme() === "dark" ? "dark" : "light", "ink");
+  return useColor("ink");
 }
 
 /**

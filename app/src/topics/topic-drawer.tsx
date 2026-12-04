@@ -1,16 +1,7 @@
 import { useEffect, useRef } from "react";
-import {
-  Animated,
-  Modal,
-  PanResponder,
-  Pressable,
-  Text,
-  useColorScheme,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Animated, Modal, PanResponder, Pressable, Text, useWindowDimensions, View } from "react-native";
 import type { TopicView } from "@/screen-data/types";
-import { themeStyle } from "@/theme/theme";
+import { useTheme } from "@/theme/theme";
 import { TopicCard } from "./topic-card";
 
 /** The drawer takes 84% of the screen, at most 360 px; a swipe of 40 px to the left closes it. */
@@ -37,7 +28,7 @@ export function TopicDrawer({
   onClose: () => void;
 }) {
   const { width } = useWindowDimensions();
-  const scheme = useColorScheme() === "dark" ? "dark" : "light";
+  const theme = useTheme();
   const drawerWidth = Math.min(width * WIDTH_SHARE, MAX_WIDTH);
   const offset = useRef(new Animated.Value(-drawerWidth)).current;
   useEffect(() => {
@@ -58,7 +49,7 @@ export function TopicDrawer({
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
       {/* A modal renders outside the themed root view, so it sets the colour variables again. */}
-      <View className="flex-1 flex-row" style={themeStyle(scheme)}>
+      <View className="flex-1 flex-row" style={theme.style}>
         <Animated.View
           {...swipe.panHandlers}
           accessibilityViewIsModal

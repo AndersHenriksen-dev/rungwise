@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { type GestureResponderEvent, Text, useColorScheme, View } from "react-native";
-import { type ColorName, color } from "@/theme/theme";
+import { type GestureResponderEvent, Text, View } from "react-native";
+import { type ColorName, useTheme } from "@/theme/theme";
 import { useScrollLock } from "./scroll-lock";
 
 /** Drawn before the first layout, and in tests, where layout never runs. Close to a phone's lesson column. */
@@ -13,8 +13,8 @@ const THUMB = 28;
  * against the card.
  */
 export function useVisualColors(): (name: ColorName | "bar") => string {
-  const scheme = useColorScheme() === "dark" ? "dark" : "light";
-  return (name) => color(scheme, name === "bar" ? (scheme === "dark" ? "line" : "sunken") : name);
+  const { scheme, colors } = useTheme();
+  return (name) => colors[name === "bar" ? (scheme === "dark" ? "line" : "sunken") : name];
 }
 
 /**
