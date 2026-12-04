@@ -8,6 +8,7 @@ import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
 import { LessonBody } from "@/lesson/lesson-body";
 import { readShare } from "@/lesson/reading";
+import { ScrollLockContext } from "@/lesson/visuals/scroll-lock";
 import { areaParam, areaQuery } from "@/path/next-item";
 import { useLesson } from "@/screen-data/hooks";
 import type { Lesson } from "@/screen-data/types";
@@ -46,6 +47,8 @@ export default function LessonScreen() {
   const nodeId = routeParam(params.nodeId) ?? "";
   const areaId = areaParam(routeParam(params.area));
   const [read, setRead] = useState(0);
+  // A visual's slider turns scrolling off while it is dragged, so a sideways drag is never taken over by the scroll.
+  const [scrollLocked, setScrollLocked] = useState(false);
   const lesson = useLesson(nodeId);
   const onScroll = useCallback(
     (event: { nativeEvent: NativeScrollEvent }) => setRead(readShare(event.nativeEvent)),
@@ -74,8 +77,11 @@ export default function LessonScreen() {
             contentContainerClassName="pb-6"
             scrollEventThrottle={32}
             onScroll={onScroll}
+            scrollEnabled={!scrollLocked}
           >
-            <LessonContent lesson={lesson} />
+            <ScrollLockContext.Provider value={setScrollLocked}>
+              <LessonContent lesson={lesson} />
+            </ScrollLockContext.Provider>
           </ScrollView>
           <Button label="Start questions" onPress={() => router.replace(`/practice/${nodeId}${areaQuery(areaId)}`)} />
         </>

@@ -1,6 +1,7 @@
 import { type ReactNode, useRef, useState } from "react";
 import { type GestureResponderEvent, Text, useColorScheme, View } from "react-native";
 import { type ColorName, color } from "@/theme/theme";
+import { useScrollLock } from "./scroll-lock";
 
 /** Drawn before the first layout, and in tests, where layout never runs. Close to a phone's lesson column. */
 const DEFAULT_WIDTH = 320;
@@ -78,11 +79,13 @@ export function Slider({
 }) {
   const [width, setWidth] = useState(0);
   const trackLeft = useRef(0);
+  const lockScroll = useScrollLock();
   const clamp = (next: number) => Math.min(max, Math.max(min, Math.round((next - min) / step) * step + min));
   // The thumb's centre travels THUMB / 2 in from each end, so the finger and the thumb stay together.
   const fromPage = (pageX: number) =>
     clamp(min + ((pageX - trackLeft.current - THUMB / 2) / Math.max(1, width - THUMB)) * (max - min));
   const grant = (event: GestureResponderEvent) => {
+    lockScroll(true);
     trackLeft.current = event.nativeEvent.pageX - event.nativeEvent.locationX;
     onChange(fromPage(event.nativeEvent.pageX));
   };
@@ -106,6 +109,8 @@ export function Slider({
         onResponderTerminationRequest={() => false}
         onResponderGrant={grant}
         onResponderMove={(event) => onChange(fromPage(event.nativeEvent.pageX))}
+        onResponderRelease={() => lockScroll(false)}
+        onResponderTerminate={() => lockScroll(false)}
       >
         <View pointerEvents="none" className="h-2 rounded-full bg-sunken" />
         <View
