@@ -1,25 +1,68 @@
-import { parseInline, parseMarkdown } from "./markdown";
+import { parseInline, parseMarkdown, parseTable } from "./markdown";
+
+const plain = (text: string) => ({ text, bold: false, italic: false });
 
 describe("parseInline", () => {
-  it("splits bold runs from plain ones", () => {
-    expect(parseInline("a **b** c")).toEqual([
-      { text: "a ", bold: false },
-      { text: "b", bold: true },
-      { text: " c", bold: false },
+  it("splits bold and italic runs from plain ones", () => {
+    expect(parseInline("a **b** c *d*")).toEqual([
+      plain("a "),
+      { text: "b", bold: true, italic: false },
+      plain(" c "),
+      { text: "d", bold: false, italic: true },
     ]);
   });
 
-  it("keeps an unpaired marker as text", () => {
-    expect(parseInline("5 ** 2")).toEqual([{ text: "5 ** 2", bold: false }]);
+  it("keeps unpaired and spaced markers as text", () => {
+    expect(parseInline("5 ** 2")).toEqual([plain("5 ** 2")]);
+    expect(parseInline("2 * 3 * 4")).toEqual([plain("2 * 3 * 4")]);
+  });
+});
+
+describe("parseTable", () => {
+  it("reads the header, alignment and rows", () => {
+    const table = parseTable(["| Year | Balance |", "|---|---:|", "| 1 | 1,050 kr |", "| 2 | **1,102.50 kr** |"]);
+    expect(table).toEqual({
+      kind: "table",
+      align: ["left", "right"],
+      header: [[plain("Year")], [plain("Balance")]],
+      rows: [
+        [[plain("1")], [plain("1,050 kr")]],
+        [[plain("2")], [{ text: "1,102.50 kr", bold: true, italic: false }]],
+      ],
+    });
+  });
+
+  it("pads a short row to the header's width", () => {
+    const table = parseTable(["| a | b |", "|---|---|", "| 1 |"]);
+    expect(table).toMatchObject({ rows: [[[plain("1")], []]] });
+  });
+
+  it("refuses lines without a separator row", () => {
+    expect(parseTable(["| a | b |", "| 1 | 2 |"])).toBeUndefined();
   });
 });
 
 describe("parseMarkdown", () => {
-  it("reads headings, paragraphs and lists in order", () => {
-    const blocks = parseMarkdown("## Idea\n\nLine one\nline two\n\n- a\n- b\n\n1. first\n2. second");
-    expect(blocks.map((block) => block.kind)).toEqual(["heading", "paragraph", "list", "list"]);
-    expect(blocks[1]).toEqual({ kind: "paragraph", content: [{ text: "Line one line two", bold: false }] });
+  it("reads headings, paragraphs, lists and tables in order", () => {
+    const blocks = parseMarkdown(
+      "## Idea\n\nLine one\nline two\n\n- a\n- b\n\n1. first\n2. second\n\n| x | y |\n|---|---|\n| 1 | 2 |\nAfter",
+    );
+    expect(blocks.map((block) => block.kind)).toEqual(["heading", "paragraph", "list", "list", "table", "paragraph"]);
+    expect(blocks[1]).toEqual({ kind: "paragraph", content: [plain("Line one line two")] });
     expect(blocks[3]).toMatchObject({ kind: "list", ordered: true });
+  });
+
+  it("does not read an italic word at the start of a line as a bullet", () => {
+    expect(parseMarkdown("*Compounding* is growth on growth.")).toEqual([
+      {
+        kind: "paragraph",
+        content: [{ text: "Compounding", bold: false, italic: true }, plain(" is growth on growth.")],
+      },
+    ]);
+  });
+
+  it("shows pipe lines without a separator as a paragraph", () => {
+    expect(parseMarkdown("| a |\n| b |")).toEqual([{ kind: "paragraph", content: [plain("| a | | b |")] }]);
   });
 
   it("starts a new list when bullets switch to numbers", () => {

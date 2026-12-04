@@ -57,8 +57,8 @@ function Feedback({ correct, explanation }: { correct: boolean; explanation: str
 
 /**
  * One question from prompt to feedback. The prompt sits at the top and the answer controls at the bottom, in thumb
- * reach. Check grades the answer and buzzes; Continue hands the result up. Give it `key={question.id}` so its state
- * resets between questions.
+ * reach. Check grades the answer and buzzes; Continue hands the result up. Give it a new `key` for each turn so its
+ * state resets between questions.
  */
 export function QuestionCard({
   question,

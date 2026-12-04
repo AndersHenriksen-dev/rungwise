@@ -1,39 +1,96 @@
 /**
- * A deliberately small Markdown reader for lesson bodies: headings, paragraphs, bullet and numbered lists, and
- * **bold** inside them. That is all `docs/content-format.md` lets a lesson use, so a full Markdown library would be
- * weight for nothing. Anything else is shown as plain text.
+ * A deliberately small Markdown reader for lesson bodies: headings, paragraphs, bullet and numbered lists with one
+ * line per item, pipe tables, and **bold** and *italic* inside them. That is all `docs/content-format.md` lets a
+ * lesson use, so a full Markdown library would be weight for nothing. Anything else is shown as plain text.
  */
 
-/** A run of text, bold or not. */
-export type Inline = { readonly text: string; readonly bold: boolean };
+/** A run of text with its emphasis. */
+export type Inline = { readonly text: string; readonly bold: boolean; readonly italic: boolean };
+
+export type Align = "left" | "right" | "center";
 
 export type Block =
   | { readonly kind: "heading"; readonly level: 1 | 2 | 3; readonly content: readonly Inline[] }
   | { readonly kind: "paragraph"; readonly content: readonly Inline[] }
-  | { readonly kind: "list"; readonly ordered: boolean; readonly items: readonly (readonly Inline[])[] };
+  | { readonly kind: "list"; readonly ordered: boolean; readonly items: readonly (readonly Inline[])[] }
+  | {
+      readonly kind: "table";
+      readonly align: readonly Align[];
+      readonly header: readonly (readonly Inline[])[];
+      readonly rows: readonly (readonly (readonly Inline[])[])[];
+    };
 
-/** Splits text on `**` pairs into plain and bold runs. An unpaired `**` stays as text. */
+/** `**bold**` or `*italic*`. An italic run may not start or end with a space, so `2 * 3 * 4` stays text. */
+const EMPHASIS = /\*\*(.+?)\*\*|\*(?!\s)([^*]+?)(?<!\s)\*/g;
+
+/** Splits text into plain, bold and italic runs. An unpaired marker stays as text. */
 export function parseInline(text: string): Inline[] {
-  const parts = text.split("**");
-  if (parts.length % 2 === 0) return [{ text, bold: false }];
-  return parts.map((part, index) => ({ text: part, bold: index % 2 === 1 })).filter((run) => run.text !== "");
+  const runs: Inline[] = [];
+  let last = 0;
+  for (const match of text.matchAll(EMPHASIS)) {
+    if (match.index > last) runs.push({ text: text.slice(last, match.index), bold: false, italic: false });
+    const bold = match[1] !== undefined;
+    runs.push({ text: match[1] ?? match[2] ?? "", bold, italic: !bold });
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) runs.push({ text: text.slice(last), bold: false, italic: false });
+  return runs;
+}
+
+const TABLE_ROW = /^\|.*\|$/;
+const SEPARATOR_CELL = /^:?-+:?$/;
+
+function tableCells(line: string): string[] {
+  return line
+    .slice(1, -1)
+    .split("|")
+    .map((cell) => cell.trim());
+}
+
+function alignOf(cell: string): Align {
+  if (cell.startsWith(":") && cell.endsWith(":")) return "center";
+  return cell.endsWith(":") ? "right" : "left";
+}
+
+/**
+ * Reads a pipe table: a header row, a separator row of dashes (colons set the alignment), then data rows. Lines that
+ * do not have that shape are returned as `undefined`, and the caller shows them as a paragraph.
+ */
+export function parseTable(lines: readonly string[]): Block | undefined {
+  const [headerLine, separatorLine, ...rowLines] = lines;
+  if (headerLine === undefined || separatorLine === undefined) return undefined;
+  const separator = tableCells(separatorLine);
+  if (!separator.every((cell) => SEPARATOR_CELL.test(cell))) return undefined;
+  const width = separator.length;
+  const row = (line: string) => Array.from({ length: width }, (_, index) => parseInline(tableCells(line)[index] ?? ""));
+  return { kind: "table", align: separator.map(alignOf), header: row(headerLine), rows: rowLines.map(row) };
 }
 
 const HEADING = /^(#{1,3})\s+(.*)$/;
 const BULLET = /^[-*]\s+(.*)$/;
 const NUMBERED = /^\d+[.)]\s+(.*)$/;
 
-/** Turns a lesson body into blocks. Blank lines separate paragraphs; consecutive list lines form one list. */
+/**
+ * Turns a lesson body into blocks. Blank lines separate paragraphs; consecutive list lines form one list, and
+ * consecutive lines that start and end with `|` form one table.
+ */
 export function parseMarkdown(markdown: string): Block[] {
   const blocks: Block[] = [];
   let paragraph: string[] = [];
   let list: { ordered: boolean; items: Inline[][] } | null = null;
+  let table: string[] = [];
 
   const flush = () => {
+    if (table.length > 0) {
+      const parsed = parseTable(table);
+      if (parsed) blocks.push(parsed);
+      else paragraph.push(...table);
+    }
     if (paragraph.length > 0) blocks.push({ kind: "paragraph", content: parseInline(paragraph.join(" ")) });
     if (list !== null) blocks.push({ kind: "list", ordered: list.ordered, items: list.items });
     paragraph = [];
     list = null;
+    table = [];
   };
 
   for (const raw of markdown.split("\n")) {
@@ -43,6 +100,9 @@ export function parseMarkdown(markdown: string): Block[] {
     const numbered = NUMBERED.exec(line);
     if (line === "") {
       flush();
+    } else if (TABLE_ROW.test(line)) {
+      if (table.length === 0) flush();
+      table.push(line);
     } else if (heading) {
       flush();
       const level = (heading[1]?.length ?? 1) as 1 | 2 | 3;
@@ -51,13 +111,13 @@ export function parseMarkdown(markdown: string): Block[] {
       const ordered = numbered !== null;
       // `list` is reassigned inside `flush`, which TypeScript cannot see, so name its type again here.
       const current = list as { ordered: boolean; items: Inline[][] } | null;
-      if (paragraph.length > 0 || current === null || current.ordered !== ordered) {
+      if (paragraph.length > 0 || table.length > 0 || current === null || current.ordered !== ordered) {
         flush();
         list = { ordered, items: [] };
       }
       list?.items.push(parseInline((bullet ?? numbered)?.[1] ?? ""));
     } else {
-      if (list !== null) flush();
+      if (list !== null || table.length > 0) flush();
       paragraph.push(line);
     }
   }

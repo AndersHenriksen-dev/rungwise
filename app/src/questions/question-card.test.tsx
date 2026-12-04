@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { SAMPLE_QUESTIONS } from "@/screen-data/sample-data";
+import { FIXTURE_QUESTIONS } from "@/screen-data/test-support";
 import type { Question, QuestionFormat } from "@/screen-data/types";
 import { QuestionCard } from "./question-card";
 
@@ -9,7 +9,7 @@ jest.mock("expo-haptics", () => ({
 }));
 
 function sample(format: QuestionFormat): Question {
-  const question = SAMPLE_QUESTIONS.find((candidate) => candidate.format === format);
+  const question = FIXTURE_QUESTIONS.find((candidate) => candidate.format === format);
   if (question === undefined) throw new Error(`no sample question in format ${format}`);
   return question;
 }

@@ -1,22 +1,33 @@
 import { useRouter } from "expo-router";
 import { Pressable, Text, View } from "react-native";
-import { Button } from "@/components/button";
 import { Disclaimer } from "@/components/disclaimer";
 import { Pill } from "@/components/pill";
 import { Screen } from "@/components/screen";
 import { Ladder } from "@/path/ladder";
-import { itemHref, nextItem } from "@/path/next-item";
-import { useRepositoryValue } from "@/screen-data/repository-context";
+import { NextCard } from "@/path/next-card";
+import { itemHref } from "@/path/next-item";
+import { useAreaPath, useStats } from "@/screen-data/hooks";
 
 export default function PathScreen() {
   const router = useRouter();
-  const path = useRepositoryValue((repository) => repository.getPath(), "path");
-  const stats = useRepositoryValue((repository) => repository.getStats(), "stats");
-  if (path === undefined || stats === undefined) return <Screen>{null}</Screen>;
+  const path = useAreaPath();
+  const stats = useStats();
 
-  const next = nextItem(path);
-  const position = next === undefined ? path.items.length : path.items.indexOf(next) + 1;
+  if (path === undefined) {
+    return (
+      <Screen>
+        <View className="flex-1 justify-center gap-3">
+          <Text accessibilityRole="header" className="text-2xl font-bold text-ink">
+            No lessons yet
+          </Text>
+          <Text className="text-base text-muted">Lessons download the next time the phone is online.</Text>
+        </View>
+        <Disclaimer />
+      </Screen>
+    );
+  }
 
+  const position = Math.max(1, path.items.findIndex((item) => item.status === "next") + 1);
   return (
     <Screen>
       <View className="flex-row items-center justify-between">
@@ -34,22 +45,10 @@ export default function PathScreen() {
         </Pressable>
       </View>
       <Text className="mt-1 text-sm text-muted">
-        Rung {position} of {path.items.length}. {stats.reviewsDue} reviews due.
+        Rung {position} of {path.items.length}. {path.reviewsDue} {path.reviewsDue === 1 ? "review" : "reviews"} due.
       </Text>
       <Ladder items={path.items} onOpen={(item) => router.push(itemHref(item))} />
-      {next === undefined ? null : (
-        <View className="mt-4 gap-3 rounded-xl bg-ink p-[18px]">
-          <Text className="text-xs uppercase tracking-widest text-inverse opacity-80">Next rung</Text>
-          <Text className="text-2xl font-bold text-inverse">{next.title}</Text>
-          <Text className="text-sm text-inverse opacity-80">{next.minutes} min</Text>
-          <Button
-            label="Climb"
-            variant="accent"
-            accessibilityLabel={`Start ${next.title}`}
-            onPress={() => router.push(itemHref(next))}
-          />
-        </View>
-      )}
+      <NextCard next={path.next} onStart={(href) => router.push(href)} />
       <Disclaimer />
     </Screen>
   );

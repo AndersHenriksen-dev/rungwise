@@ -94,11 +94,22 @@ One line each: what I chose, and the reason. Include the options I chose against
   questions stays pinned at the bottom so it never needs a scroll to the end.
 - Ordering is tap-to-place, not drag-and-drop: dragging is unreliable with one thumb on a moving train.
 - A scenario question is right only when both the winner and the reason are right.
-- Lesson Markdown is read by a 60-line parser (headings, paragraphs, lists, bold), not a library: that is all the
-  content format allows.
+- Lesson Markdown is read by a small parser (headings, paragraphs, one-line lists, pipe tables, bold, italic), not a
+  library: that is all the content format allows, and the Python checker rejects anything else.
 - The stats screen draws bars as Views and the rank trend with `react-native-svg`. d3 waits until a chart needs axes.
-- The checkpoint summary uses the engine's pass mark (8 of 10) through `app/src/questions/checkpoint.ts`; whether a
-  checkpoint counts as passed comes from the engine's `isCheckpointPassed` once the screens read the answer log.
+- The checkpoint summary uses the engine's pass mark (8 of 10); whether a checkpoint counts as passed comes from
+  `planPath` over the answer log.
+- Screens read pack questions through `app/src/screen-data/present.ts`, which draws template values, evaluates the
+  numeric answer and shuffles choices once, so a screen never sees a template.
+- A practice sitting is 4 questions at the node's lowest unmastered depth that has questions, repeating them when
+  there are fewer than 4: one clean sitting can then master a depth (3 of the last 4), and a node with no "remember"
+  question does not stall there.
+- Answers are logged with context "lesson" on a node's first sitting, "review" once the node has answers, and
+  "checkpoint" inside a checkpoint.
+- The web demo installs a bundled 8-node sample pack (`app/src/screen-data/sample-pack.ts`) until the content pipeline
+  publishes real packs, so the demo works with no network or backend.
+- The web build only opens SQLite when the page is cross-origin isolated (`Cross-Origin-Opener-Policy: same-origin`,
+  `Cross-Origin-Embedder-Policy: credentialless`). Any static host for the demo must send both headers.
 
 ## Data I do not trust
 

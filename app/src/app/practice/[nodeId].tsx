@@ -1,35 +1,42 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
+import { Text } from "react-native";
 import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
 import { SessionSummary } from "@/components/session-summary";
 import { QuestionSession, type SessionResult } from "@/questions/question-session";
-import { useRepository, useRepositoryValue } from "@/screen-data/repository-context";
+import { useAnswerRecorder, useLesson, usePracticeQuestions } from "@/screen-data/hooks";
+
+const PRACTICE = { kind: "practice" } as const;
 
 export default function PracticeScreen() {
   const router = useRouter();
-  const repository = useRepository();
   const nodeId = routeParam(useLocalSearchParams().nodeId) ?? "";
-  const lesson = useRepositoryValue((repo) => repo.getLesson(nodeId), `lesson:${nodeId}`);
-  const questions = useRepositoryValue((repo) => repo.getQuestions(nodeId), `questions:${nodeId}`);
+  const lesson = useLesson(nodeId);
+  const questions = usePracticeQuestions(nodeId);
+  const record = useAnswerRecorder(PRACTICE);
   const [result, setResult] = useState<SessionResult | null>(null);
 
-  if (questions === undefined) return <Screen>{null}</Screen>;
+  if (questions.length === 0) {
+    return (
+      <Screen>
+        <Text className="text-base text-muted">No questions for this rung yet.</Text>
+      </Screen>
+    );
+  }
   return (
     <Screen>
       {result === null ? (
         <QuestionSession
           questions={questions}
           topic={lesson?.title ?? ""}
-          onAnswer={(question, answer, correct) => {
-            repository.recordAnswer(question.id, answer, correct);
-          }}
+          onAnswer={record}
           onFinish={setResult}
           onClose={() => router.back()}
         />
       ) : (
         <SessionSummary
-          title="Lesson done"
+          title="Sitting done"
           message="Missed questions come back in your reviews."
           correct={result.correct}
           total={result.total}
