@@ -4,7 +4,7 @@ import { Text } from "react-native";
 import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
 import { SessionSummary } from "@/components/session-summary";
-import { pathHref } from "@/path/next-item";
+import { areaParam, pathHref } from "@/path/next-item";
 import { QuestionSession, type SessionResult } from "@/questions/question-session";
 import { useAnswerRecorder, useLesson, usePracticeQuestions } from "@/screen-data/hooks";
 
@@ -14,7 +14,7 @@ export default function PracticeScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const nodeId = routeParam(params.nodeId) ?? "";
-  const areaId = routeParam(params.area);
+  const areaId = areaParam(routeParam(params.area));
   const lesson = useLesson(nodeId);
   const questions = usePracticeQuestions(nodeId);
   const record = useAnswerRecorder(PRACTICE);

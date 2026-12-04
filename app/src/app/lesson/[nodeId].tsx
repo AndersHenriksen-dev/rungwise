@@ -8,6 +8,7 @@ import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
 import { LessonBody } from "@/lesson/lesson-body";
 import { readShare } from "@/lesson/reading";
+import { areaParam, areaQuery } from "@/path/next-item";
 import { useLesson } from "@/screen-data/hooks";
 import type { Lesson } from "@/screen-data/types";
 
@@ -43,7 +44,7 @@ export default function LessonScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const nodeId = routeParam(params.nodeId) ?? "";
-  const areaId = routeParam(params.area);
+  const areaId = areaParam(routeParam(params.area));
   const [read, setRead] = useState(0);
   const lesson = useLesson(nodeId);
   const onScroll = useCallback(
@@ -76,12 +77,7 @@ export default function LessonScreen() {
           >
             <LessonContent lesson={lesson} />
           </ScrollView>
-          <Button
-            label="Start questions"
-            onPress={() =>
-              router.replace(areaId === undefined ? `/practice/${nodeId}` : `/practice/${nodeId}?area=${areaId}`)
-            }
-          />
+          <Button label="Start questions" onPress={() => router.replace(`/practice/${nodeId}${areaQuery(areaId)}`)} />
         </>
       )}
     </Screen>

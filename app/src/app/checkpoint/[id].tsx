@@ -5,7 +5,8 @@ import { Text } from "react-native";
 import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
 import { SessionSummary } from "@/components/session-summary";
-import { pathHref } from "@/path/next-item";
+import { useAreas } from "@/data/hooks";
+import { areaParam, pathHref } from "@/path/next-item";
 import { QuestionSession, type SessionResult } from "@/questions/question-session";
 import { useAnswerRecorder, useAreaPath, useCheckpointQuestions, useFrozen } from "@/screen-data/hooks";
 
@@ -20,7 +21,9 @@ export default function CheckpointScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const id = routeParam(params.id) ?? "";
-  const areaId = routeParam(params.area);
+  // An old link without `?area=` falls back to the first installed area, as the app did before it had several.
+  const firstArea = useAreas()[0]?.area;
+  const areaId = areaParam(routeParam(params.area)) ?? firstArea;
   const next = useAreaPath(areaId ?? "")?.next;
   // Hold the first node list, so a recorded answer replanning the path does not swap the questions mid-run.
   const nodeIds = useFrozen(next?.kind === "checkpoint" && next.id === id ? next.questionNodeIds : NO_NODES);

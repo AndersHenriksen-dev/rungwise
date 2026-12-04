@@ -1,10 +1,11 @@
 import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { PanResponder, Pressable, ScrollView, Text, View } from "react-native";
+import { PanResponder, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { Disclaimer } from "@/components/disclaimer";
 import { Pill } from "@/components/pill";
 import { ProgressBar } from "@/components/progress-bar";
 import { Screen } from "@/components/screen";
+import { pathHref } from "@/path/next-item";
 import { useStats, useTopics } from "@/screen-data/hooks";
 import { AreaCard } from "@/topics/area-card";
 import { readLastTopic, saveLastTopic } from "@/topics/last-topic";
@@ -64,11 +65,14 @@ export default function TopicScreen() {
       )}
       <ScrollView className="mt-4 flex-1" contentContainerClassName="gap-3 pb-4">
         {topic.areas.map((area) => (
-          <AreaCard key={area.id} area={area} onOpen={(areaId) => router.push(`/area/${areaId}`)} />
+          <AreaCard key={area.id} area={area} onOpen={(areaId) => router.push(pathHref(areaId))} />
         ))}
       </ScrollView>
       <Disclaimer />
-      <View {...edgeSwipe.panHandlers} className="absolute bottom-0 left-0 top-0" style={{ width: EDGE_WIDTH }} />
+      {/* On web the strip would block clicks and text selection at the left edge; the badge opens the drawer there. */}
+      {Platform.OS !== "web" && !drawerOpen ? (
+        <View {...edgeSwipe.panHandlers} className="absolute bottom-0 left-0 top-0" style={{ width: EDGE_WIDTH }} />
+      ) : null}
       <TopicDrawer
         open={drawerOpen}
         topics={topics}
