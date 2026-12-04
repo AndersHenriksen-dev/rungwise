@@ -8,6 +8,7 @@ export {
   MAX_SECTION_SIZE,
   placeCheckpoints,
 } from "./checkpoints";
+export { type Expression, ExpressionError, evaluate, parseExpression, roundHalfAway } from "./expression";
 export {
   areaPath,
   buildGraph,
@@ -53,3 +54,13 @@ export {
   TARGET_RETENTION,
 } from "./scheduling";
 export { currentStreak, FREEZES_PER_MONTH, localDate, REVIEWS_PER_DAY, type Streak } from "./streak";
+export {
+  drawParam,
+  drawValues,
+  formatValue,
+  type Random,
+  type RangeParam,
+  renderText,
+  type TemplateParam,
+  type ValuesParam,
+} from "./template";

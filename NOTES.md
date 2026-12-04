@@ -44,6 +44,8 @@ One line each: what I chose, and the reason. Include the options I chose against
 - Checkpoints cut the path into ceil(n / 6) sections as evenly as possible: 25 nodes give 5 sections of 5. A
   checkpoint's id is the id of its section's last node, so it survives content edits elsewhere.
 - An area's path includes the maths foundation nodes it depends on, so one path covers milestone 1.
+- The template evaluator in `engine/` is a hand-written recursive descent parser, not `eval` or a library: the grammar
+  must refuse exactly what the Python checker refuses, and the shared fixture tests that agreement case by case.
 - The streak walks back day by day in my time zone; a freeze is only spent when a counting day lies behind the gap.
 - The web deploy job exists but is off until the repository variable `EXPO_WEB_DEPLOY` is `true` and the `EXPO_TOKEN`
   secret is set.
