@@ -61,8 +61,8 @@ One line each: what I chose, and the reason. Include the options I chose against
 - Lesson Markdown is read by a 60-line parser (headings, paragraphs, lists, bold), not a library: that is all the
   content format allows.
 - The stats screen draws bars as Views and the rank trend with `react-native-svg`. d3 waits until a chart needs axes.
-- The checkpoint pass mark (8 of 10) sits in `app/src/questions/checkpoint.ts` until the engine's checkpoint module
-  lands, then moves there.
+- The checkpoint summary uses the engine's pass mark (8 of 10) through `app/src/questions/checkpoint.ts`; whether a
+  checkpoint counts as passed comes from the engine's `isCheckpointPassed` once the screens read the answer log.
 
 ## Data I do not trust
 
