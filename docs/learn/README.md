@@ -15,3 +15,4 @@ A page is written in the same pull request that introduces the tool, and updated
 | [zod-and-json-schema.md](zod-and-json-schema.md) | Zod and JSON Schema code generation |
 | [expo-router.md](expo-router.md) | Expo Router |
 | [claude-code-hooks.md](claude-code-hooks.md) | Claude Code hooks |
+| [fsrs-and-ts-fsrs.md](fsrs-and-ts-fsrs.md) | FSRS spaced repetition and `ts-fsrs` |
