@@ -58,6 +58,16 @@ $$g = \frac{1}{1 - l} - 1$$
 The table is lopsided because every loss shrinks the base the recovery must work on. This asymmetry is why losses
 matter more than gains of the same size, and it returns later as *sequence-of-returns risk*.
 
+Worked example: a fund of 100,000 kr loses 25% and holds 75,000 kr. Getting back needs 25,000 kr, which is 33.3% of
+75,000 kr. Drag the loss to see the gain needed bend upwards.
+
+```visual
+type: lossRecovery
+loss: 0.25
+start: 100000
+interactive: true
+```
+
 ## Percent versus percentage points
 
 If a rate rises from 2% to 3%, it rose by **1 percentage point**, but by **50 percent** ($3 \div 2 - 1$). Both statements

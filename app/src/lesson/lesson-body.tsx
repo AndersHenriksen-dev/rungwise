@@ -1,6 +1,7 @@
 import { memo, useMemo } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { type Align, type Block, type Inline, parseMarkdown } from "./markdown";
+import { LessonVisual } from "./visuals/lesson-visual";
 
 function runClass(run: Inline): string | undefined {
   const classes = [run.bold ? "font-bold" : "", run.italic ? "italic" : ""].filter(Boolean);
@@ -79,6 +80,8 @@ export const LessonBody = memo(function LessonBody({ markdown }: { markdown: str
           );
         }
         if (block.kind === "table") return <Table key={key} block={block} />;
+        // Keyed by its source too, so a slider starts over when the lesson changes under the same screen.
+        if (block.kind === "visual") return <LessonVisual key={`${key}-${block.source}`} source={block.source} />;
         return (
           <View key={key} className="gap-2">
             {block.items.map((item, itemIndex) => (

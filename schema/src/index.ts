@@ -7,3 +7,4 @@ export { type LessonSchema as Lesson, lessonSchema } from "./generated/lesson";
 export { type ManifestSchema as Manifest, manifestSchema } from "./generated/manifest";
 export { type QuestionSchema as Question, questionSchema } from "./generated/question";
 export { type SourceSchema as Source, sourceSchema } from "./generated/source";
+export { type VisualSchema as Visual, visualSchema } from "./generated/visual";

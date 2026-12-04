@@ -90,13 +90,15 @@ jobs:
       - run: pnpm exec biome ci .
       # With a base commit, only the packages that changed and the packages that depend on them run.
       # Without one (a new branch, or a workspace-wide file changed), every package runs.
+      # The root package is left out: its scripts are `pnpm -r`, so selecting it (any lockfile change does) would run
+      # every package's tests a second time, alongside the first run, and starve both of CPU.
       - name: Types and tests
         env:
           BASE: ${{ needs.changes.outputs.ts_base }}
         run: |
           if [ -n "$BASE" ]; then
-            pnpm --filter "...[$BASE]" typecheck
-            pnpm --filter "...[$BASE]" test
+            pnpm --filter "...[$BASE]" --filter "!rungwise" typecheck
+            pnpm --filter "...[$BASE]" --filter "!rungwise" test
           else
             pnpm -r typecheck
             pnpm -r test

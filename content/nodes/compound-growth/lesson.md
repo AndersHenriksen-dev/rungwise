@@ -38,6 +38,13 @@ The split is worth seeing in the numbers. Of the 237,175 kr of compound growth, 
 (3,000 kr a year for 30 years). The other 147,175 kr, almost two thirds, is interest on earlier interest. That share is why
 starting early matters so much: the last decade of a long plan does most of the earning.
 
+```visual
+type: growth
+principal: 50000
+rate: 0.06
+years: 30
+```
+
 ## The Rule of 72 in practice
 
 From the logarithms lesson, money doubles in about $72 \div (\text{rate in percent})$ periods. At 6% that is 12 years, so 30

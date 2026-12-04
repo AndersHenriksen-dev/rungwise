@@ -15,6 +15,7 @@ from datetime import date, timedelta
 from app.lib.content.expressions import ExpressionError, evaluate, names_in, parse
 from app.lib.content.load import Content, Node, Question, load_content
 from app.lib.content.templates import PLACEHOLDER, draw_values, render_text
+from app.lib.content.visuals import check_visuals, without_visuals
 from app.lib.schema.question_schema import (
     Choice,
     MultipleChoiceQuestion,
@@ -115,13 +116,18 @@ def check_freshness(content: Content, today: date) -> list[str]:
 
 
 def check_lesson(node: Node) -> list[str]:
-    """The lesson is within the word limit and holds no placeholder braces, which the app would show raw."""
-    words = len(re.findall(r"\S+", node.lesson.body))
+    """The lesson is within the word limit and holds no placeholder braces, which the app would show raw.
+
+    Every visual block in it must render too. A visual block's YAML counts neither as words nor as placeholders.
+    """
+    prose = without_visuals(node.lesson.body)
+    words = len(re.findall(r"\S+", prose))
     problems = []
     if words > CONFIG.max_lesson_words:
         problems.append(f"nodes/{node.id}/lesson.md: {words} words, at most {CONFIG.max_lesson_words}")
-    if PLACEHOLDER.search(MATH.sub("", node.lesson.body)):
+    if PLACEHOLDER.search(MATH.sub("", prose)):
         problems.append(f"nodes/{node.id}/lesson.md: lessons are static text, so no {{placeholders}}")
+    problems += [f"nodes/{node.id}/lesson.md: {problem}" for problem in check_visuals(node.lesson.body)]
     return problems + check_lesson_markdown(node) + check_lesson_math(node)
 
 
@@ -140,7 +146,7 @@ def check_lesson_markdown(node: Node) -> list[str]:
     """The lesson uses only the Markdown subset the app reads, listed in docs/content-format.md."""
     return [
         f"nodes/{node.id}/lesson.md:{number}: {name}, which the app cannot show"
-        for number, line in enumerate(node.lesson.body.splitlines(), start=1)
+        for number, line in enumerate(without_visuals(node.lesson.body).splitlines(), start=1)
         for pattern, name in UNSUPPORTED_MARKDOWN.items()
         if pattern.search(line)
     ]
@@ -165,7 +171,7 @@ def _math_problems(line: str, alone: bool) -> list[str]:
 
 def check_lesson_math(node: Node) -> list[str]:
     """Lesson math uses the delimiters and TeX commands listed in docs/content-format.md."""
-    lines = node.lesson.body.splitlines()
+    lines = without_visuals(node.lesson.body).splitlines()
     padded = ["", *lines, ""]
     return [
         f"nodes/{node.id}/lesson.md:{number}: {problem}"

@@ -1,6 +1,6 @@
 /**
  * A deliberately small Markdown reader for lesson bodies: headings, paragraphs, bullet and numbered lists with one
- * line per item, pipe tables, and **bold** and *italic* inside them. That is all `docs/content-format.md` lets a
+ * line per item, pipe tables, ```visual blocks, and **bold** and *italic* inside them. That is all `docs/content-format.md` lets a
  * lesson use, so a full Markdown library would be weight for nothing. Anything else is shown as plain text.
  */
 
@@ -13,6 +13,8 @@ export type Block =
   | { readonly kind: "heading"; readonly level: 1 | 2 | 3; readonly content: readonly Inline[] }
   | { readonly kind: "paragraph"; readonly content: readonly Inline[] }
   | { readonly kind: "list"; readonly ordered: boolean; readonly items: readonly (readonly Inline[])[] }
+  /** The YAML inside a ```visual fence, read by `parseVisual` when it is drawn. */
+  | { readonly kind: "visual"; readonly source: string }
   | {
       readonly kind: "table";
       readonly align: readonly Align[];
@@ -67,18 +69,22 @@ export function parseTable(lines: readonly string[]): Block | undefined {
 }
 
 const HEADING = /^(#{1,3})\s+(.*)$/;
+const VISUAL_OPEN = "```visual";
+const FENCE_CLOSE = "```";
 const BULLET = /^[-*]\s+(.*)$/;
 const NUMBERED = /^\d+[.)]\s+(.*)$/;
 
 /**
- * Turns a lesson body into blocks. Blank lines separate paragraphs; consecutive list lines form one list, and
- * consecutive lines that start and end with `|` form one table.
+ * Turns a lesson body into blocks. Blank lines separate paragraphs; consecutive list lines form one list,
+ * consecutive lines that start and end with `|` form one table, and the lines between ```visual and ``` form one
+ * visual, kept as raw text.
  */
 export function parseMarkdown(markdown: string): Block[] {
   const blocks: Block[] = [];
   let paragraph: string[] = [];
   let list: { ordered: boolean; items: Inline[][] } | null = null;
   let table: string[] = [];
+  let visual: string[] | null = null;
 
   const flush = () => {
     if (table.length > 0) {
@@ -95,6 +101,20 @@ export function parseMarkdown(markdown: string): Block[] {
 
   for (const raw of markdown.split("\n")) {
     const line = raw.trim();
+    if (visual !== null) {
+      if (line === FENCE_CLOSE) {
+        blocks.push({ kind: "visual", source: visual.join("\n") });
+        visual = null;
+      } else {
+        visual.push(raw);
+      }
+      continue;
+    }
+    if (line === VISUAL_OPEN) {
+      flush();
+      visual = [];
+      continue;
+    }
     const heading = HEADING.exec(line);
     const bullet = BULLET.exec(line);
     const numbered = NUMBERED.exec(line);
@@ -121,6 +141,8 @@ export function parseMarkdown(markdown: string): Block[] {
       paragraph.push(line);
     }
   }
+  // A fence left open still shows what it holds; the content checker refuses it before it ships.
+  if (visual !== null) blocks.push({ kind: "visual", source: visual.join("\n") });
   flush();
   return blocks;
 }
