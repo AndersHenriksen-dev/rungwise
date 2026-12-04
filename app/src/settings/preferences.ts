@@ -44,5 +44,10 @@ export function updatePreferences(change: Partial<Preferences>): void {
 }
 
 export function usePreferences(): Preferences {
-  return useSyncExternalStore(subscribe, () => current);
+  // The web export renders in Node, where nothing is stored yet, so it draws the defaults.
+  return useSyncExternalStore(
+    subscribe,
+    () => current,
+    () => DEFAULTS,
+  );
 }
