@@ -23,3 +23,4 @@ A page is written in the same pull request that introduces the tool, and updated
 | [drizzle-expo-sqlite.md](drizzle-expo-sqlite.md) | Drizzle with expo-sqlite |
 | [offline-sync.md](offline-sync.md) | The offline-first event log and sync |
 | [supabase.md](supabase.md) | Supabase |
+| [yaml.md](yaml.md) | The `yaml` package, for lesson visual blocks |

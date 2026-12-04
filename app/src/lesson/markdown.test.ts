@@ -69,4 +69,18 @@ describe("parseMarkdown", () => {
     const blocks = parseMarkdown("- a\n1. b");
     expect(blocks).toHaveLength(2);
   });
+
+  it("keeps a visual block's lines as they are, between the text around it", () => {
+    const blocks = parseMarkdown("Before\n```visual\ntype: flow\nnodes:\n  - { id: a }\n```\nAfter");
+    expect(blocks).toEqual([
+      { kind: "paragraph", content: [plain("Before")] },
+      { kind: "visual", source: "type: flow\nnodes:\n  - { id: a }" },
+      { kind: "paragraph", content: [plain("After")] },
+    ]);
+  });
+
+  it("does not read Markdown inside a visual block", () => {
+    const blocks = parseMarkdown("```visual\n# not a heading\n- not a list\n\n| not | a table |\n```");
+    expect(blocks.map((block) => block.kind)).toEqual(["visual"]);
+  });
 });
