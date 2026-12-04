@@ -6,7 +6,16 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["app/**", "engine/**", "schema/**", "*.json", "!**/node_modules", "!**/.expo", "!**/dist"]
+    "includes": [
+      "app/**",
+      "engine/**",
+      "schema/**",
+      "*.json",
+      "!**/node_modules",
+      "!**/.expo",
+      "!**/dist",
+      "!app/drizzle"
+    ]
   },
   "formatter": {
     "enabled": true,
@@ -46,11 +55,21 @@
       }
     },
     {
-      "includes": ["**/*.config.*", "**/jest.config.cjs"],
+      "includes": ["**/*.config.*", "**/jest.config.cjs", "**/*.d.ts"],
       "linter": {
         "rules": {
           "style": {
             "noDefaultExport": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["app/src/global.css"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noUnknownAtRules": "off"
           }
         }
       }

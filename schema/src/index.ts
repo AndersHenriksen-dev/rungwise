@@ -1,3 +1,9 @@
+export { type AnswerEventSchema as AnswerEvent, answerEventSchema } from "./generated/answer-event";
 export { type ConceptEdgeSchema as ConceptEdge, conceptEdgeSchema } from "./generated/concept-edge";
 export { type ConceptNodeSchema as ConceptNode, conceptNodeSchema } from "./generated/concept-node";
+export { type ContentPackSchema as ContentPack, contentPackSchema } from "./generated/content-pack";
 export { type DepthLevelSchema as DepthLevel, depthLevelSchema } from "./generated/depth-level";
+export { type LessonSchema as Lesson, lessonSchema } from "./generated/lesson";
+export { type ManifestSchema as Manifest, manifestSchema } from "./generated/manifest";
+export { type QuestionSchema as Question, questionSchema } from "./generated/question";
+export { type SourceSchema as Source, sourceSchema } from "./generated/source";

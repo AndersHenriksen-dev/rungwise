@@ -9,6 +9,7 @@ export {
   placeCheckpoints,
 } from "./checkpoints";
 export { type Expression, ExpressionError, evaluate, parseExpression, roundHalfAway } from "./expression";
+export { isNumberCorrect, isOrderCorrect, type Tolerance } from "./grading";
 export {
   areaPath,
   buildGraph,

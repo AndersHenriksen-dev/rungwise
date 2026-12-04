@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AndersHenriksen-dev/rungwise/schema/lesson.schema.json",
+  "title": "Lesson",
+  "description": "The reading for one node: up to about 1,000 words of Markdown with derivations and worked examples.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "Stable identifier; equal to the node id, since each node has one lesson.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "nodeId": {
+      "description": "Id of the node the lesson teaches.",
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "description": "Heading shown above the lesson.",
+      "type": "string",
+      "minLength": 1
+    },
+    "body": {
+      "description": "The lesson as Markdown. Maths is plain text with Unicode symbols such as the multiplication sign and superscripts, not LaTeX.",
+      "type": "string",
+      "minLength": 1
+    },
+    "sources": {
+      "description": "Ids of the sources the lesson relies on.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "validAsOf": {
+      "description": "The day the content was last checked against its sources, as YYYY-MM-DD.",
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": ["id", "nodeId", "title", "body", "sources", "validAsOf"],
+  "additionalProperties": false
+}

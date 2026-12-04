@@ -13,9 +13,10 @@ Status: milestone 1 in progress (the app plus the personal finance (Denmark) are
 ## Layout
 
 ```text
-app/       Expo app (React Native, TypeScript, Expo Router)
+app/       Expo app (React Native, TypeScript, Expo Router); the SQLite layer and sync in app/src/data/
 engine/    pure TypeScript learning logic: FSRS, mastery, unlocking, ranks
 schema/    JSON Schema and the Zod schemas generated from it
+supabase/  backend migrations: the answer log and its row-level security
 src/       Python content factory (from milestone 2)
 docs/      spec, tech spec and learning notes
 ```
@@ -32,6 +33,21 @@ pnpm --filter @rungwise/app start             # Expo dev server; press a for And
 uv sync
 uv run pytest                                 # Python
 ```
+
+### Sync (optional)
+
+Without these the app runs fully offline on the phone and never syncs. To sync my answers to Supabase, I set two
+variables in `app/.env.local` (git-ignored), apply the backend migration, and sign in once in the app:
+
+```bash
+EXPO_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+
+supabase link --project-ref <project-ref> && supabase db push
+```
+
+Sign-ups must also be turned off in the dashboard (Authentication, Sign In / Providers). The web build never syncs: it
+is a read-only demo with sample progress.
 
 ## What I built and why
 

@@ -1,0 +1,427 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AndersHenriksen-dev/rungwise/schema/question.schema.json",
+  "title": "Question",
+  "description": "One question, or one question template that draws fresh numbers on every attempt.",
+  "anyOf": [
+    {
+      "title": "MultipleChoiceQuestion",
+      "description": "Pick the one correct option.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable identifier: the node id, a slash, then a kebab-case slug unique within the node.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "nodeId": {
+          "description": "Id of the node the question tests.",
+          "type": "string",
+          "minLength": 1
+        },
+        "depth": {
+          "$ref": "depth-level.schema.json"
+        },
+        "prompt": {
+          "description": "The question text. May hold {name} or {name:format} placeholders.",
+          "type": "string",
+          "minLength": 1
+        },
+        "explanation": {
+          "description": "Shown after answering: why the right answer is right. May hold placeholders.",
+          "type": "string",
+          "minLength": 1
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        },
+        "derived": {
+          "$ref": "#/$defs/derived"
+        },
+        "sources": {
+          "description": "Ids of the sources the question relies on, when they differ from the lesson's.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "format": {
+          "const": "multipleChoice"
+        },
+        "options": {
+          "description": "Exactly one option is correct. The app shuffles them.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/choice"
+          },
+          "minItems": 3,
+          "maxItems": 5
+        }
+      },
+      "required": ["id", "nodeId", "depth", "format", "prompt", "explanation", "options"],
+      "additionalProperties": false
+    },
+    {
+      "title": "NumericQuestion",
+      "description": "Type a number on the number pad.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable identifier: the node id, a slash, then a kebab-case slug unique within the node.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "nodeId": {
+          "description": "Id of the node the question tests.",
+          "type": "string",
+          "minLength": 1
+        },
+        "depth": {
+          "$ref": "depth-level.schema.json"
+        },
+        "prompt": {
+          "description": "The question text. May hold {name} or {name:format} placeholders.",
+          "type": "string",
+          "minLength": 1
+        },
+        "explanation": {
+          "description": "Shown after answering: why the right answer is right. May hold placeholders.",
+          "type": "string",
+          "minLength": 1
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        },
+        "derived": {
+          "$ref": "#/$defs/derived"
+        },
+        "sources": {
+          "description": "Ids of the sources the question relies on, when they differ from the lesson's.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "format": {
+          "const": "numeric"
+        },
+        "answer": {
+          "$ref": "#/$defs/numericAnswer"
+        }
+      },
+      "required": ["id", "nodeId", "depth", "format", "prompt", "explanation", "answer"],
+      "additionalProperties": false
+    },
+    {
+      "title": "OrderingQuestion",
+      "description": "Put the steps in order.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable identifier: the node id, a slash, then a kebab-case slug unique within the node.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "nodeId": {
+          "description": "Id of the node the question tests.",
+          "type": "string",
+          "minLength": 1
+        },
+        "depth": {
+          "$ref": "depth-level.schema.json"
+        },
+        "prompt": {
+          "description": "The question text. May hold {name} or {name:format} placeholders.",
+          "type": "string",
+          "minLength": 1
+        },
+        "explanation": {
+          "description": "Shown after answering: why the right answer is right. May hold placeholders.",
+          "type": "string",
+          "minLength": 1
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        },
+        "derived": {
+          "$ref": "#/$defs/derived"
+        },
+        "sources": {
+          "description": "Ids of the sources the question relies on, when they differ from the lesson's.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "format": {
+          "const": "ordering"
+        },
+        "steps": {
+          "description": "The steps in the correct order. The app shuffles them.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 3,
+          "maxItems": 7
+        }
+      },
+      "required": ["id", "nodeId", "depth", "format", "prompt", "explanation", "steps"],
+      "additionalProperties": false
+    },
+    {
+      "title": "SpotTheErrorQuestion",
+      "description": "Tap the line of a worked solution that holds the mistake.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable identifier: the node id, a slash, then a kebab-case slug unique within the node.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "nodeId": {
+          "description": "Id of the node the question tests.",
+          "type": "string",
+          "minLength": 1
+        },
+        "depth": {
+          "$ref": "depth-level.schema.json"
+        },
+        "prompt": {
+          "description": "The question text. May hold {name} or {name:format} placeholders.",
+          "type": "string",
+          "minLength": 1
+        },
+        "explanation": {
+          "description": "Shown after answering: why the right answer is right. May hold placeholders.",
+          "type": "string",
+          "minLength": 1
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        },
+        "derived": {
+          "$ref": "#/$defs/derived"
+        },
+        "sources": {
+          "description": "Ids of the sources the question relies on, when they differ from the lesson's.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "format": {
+          "const": "spotTheError"
+        },
+        "lines": {
+          "description": "The worked solution, one step per line.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 3,
+          "maxItems": 8
+        },
+        "errorLine": {
+          "description": "Zero-based index of the wrong line.",
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["id", "nodeId", "depth", "format", "prompt", "explanation", "lines", "errorLine"],
+      "additionalProperties": false
+    },
+    {
+      "title": "ScenarioQuestion",
+      "description": "Which option wins, and why: pick the winner, then the reason.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable identifier: the node id, a slash, then a kebab-case slug unique within the node.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*/[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "nodeId": {
+          "description": "Id of the node the question tests.",
+          "type": "string",
+          "minLength": 1
+        },
+        "depth": {
+          "$ref": "depth-level.schema.json"
+        },
+        "prompt": {
+          "description": "The question text. May hold {name} or {name:format} placeholders.",
+          "type": "string",
+          "minLength": 1
+        },
+        "explanation": {
+          "description": "Shown after answering: why the right answer is right. May hold placeholders.",
+          "type": "string",
+          "minLength": 1
+        },
+        "params": {
+          "$ref": "#/$defs/params"
+        },
+        "derived": {
+          "$ref": "#/$defs/derived"
+        },
+        "sources": {
+          "description": "Ids of the sources the question relies on, when they differ from the lesson's.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "format": {
+          "const": "scenario"
+        },
+        "options": {
+          "description": "The options to compare. Exactly one wins.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/choice"
+          },
+          "minItems": 2,
+          "maxItems": 4
+        },
+        "reasons": {
+          "description": "Candidate reasons. Exactly one is the right one.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/choice"
+          },
+          "minItems": 3,
+          "maxItems": 4
+        }
+      },
+      "required": ["id", "nodeId", "depth", "format", "prompt", "explanation", "options", "reasons"],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "expression": {
+      "title": "Expression",
+      "description": "Arithmetic over parameter and derived names: numbers, + - * / **, parentheses, and ln, log10, exp, sqrt, abs, min, max, floor, ceil, round(x, n).",
+      "type": "string"
+    },
+    "params": {
+      "title": "Params",
+      "description": "Parameters drawn fresh on every attempt, by name.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "title": "RangeParam",
+            "description": "min + k * step for a uniform whole k, so max is reachable when it lies on the grid.",
+            "type": "object",
+            "properties": {
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "step": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": ["min", "max", "step"],
+            "additionalProperties": false
+          },
+          {
+            "title": "ValuesParam",
+            "description": "One of these values, uniformly.",
+            "type": "object",
+            "properties": {
+              "values": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 1
+              }
+            },
+            "required": ["values"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "derived": {
+      "title": "Derived",
+      "description": "Values computed from the parameters, by name, evaluated in the order written.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/expression"
+      }
+    },
+    "choice": {
+      "title": "Choice",
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "The option text. May hold placeholders.",
+          "type": "string",
+          "minLength": 1
+        },
+        "correct": {
+          "type": "boolean"
+        }
+      },
+      "required": ["text", "correct"],
+      "additionalProperties": false
+    },
+    "numericAnswer": {
+      "title": "NumericAnswer",
+      "type": "object",
+      "properties": {
+        "expression": {
+          "$ref": "#/$defs/expression"
+        },
+        "unit": {
+          "description": "Shown next to the number pad, for example kr, % or years.",
+          "type": "string",
+          "minLength": 1
+        },
+        "tolerance": {
+          "description": "How far the typed answer may be from the exact one.",
+          "anyOf": [
+            {
+              "title": "AbsoluteTolerance",
+              "type": "object",
+              "properties": {
+                "absolute": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": ["absolute"],
+              "additionalProperties": false
+            },
+            {
+              "title": "RelativeTolerance",
+              "type": "object",
+              "properties": {
+                "relative": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": ["relative"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": ["expression", "tolerance"],
+      "additionalProperties": false
+    }
+  }
+}

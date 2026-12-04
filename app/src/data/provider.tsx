@@ -1,0 +1,108 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import { AppState, Text } from "react-native";
+import migrations from "../../drizzle/migrations";
+import { insertEvents, listAnswers } from "./answers";
+import { type ExpoAppDatabase, openAppDatabase } from "./client";
+import { isDemoMode, supabaseSettings } from "./config";
+import { type ContentSource, updateContent } from "./content-update";
+import { buildDemoAnswers } from "./demo";
+import { questions } from "./schema";
+import { createSupabaseClient, isSignedIn } from "./supabase";
+import { supabaseRemote } from "./supabase-remote";
+import { createSyncScheduler, type SyncScheduler } from "./sync-scheduler";
+
+/** What every data hook reads: the open database, whether this is the demo, and sync when it is on. */
+export type DataContextValue = {
+  readonly db: ExpoAppDatabase;
+  readonly demo: boolean;
+  readonly supabase: SupabaseClient | undefined;
+  readonly sync: SyncScheduler | undefined;
+};
+
+const DataContext = createContext<DataContextValue | undefined>(undefined);
+
+/** The data context. Throws outside `DataProvider`, which is a wiring bug, not a state to handle. */
+export function useDataContext(): DataContextValue {
+  const value = useContext(DataContext);
+  if (!value) throw new Error("useDataContext must be used inside DataProvider");
+  return value;
+}
+
+function seedDemo(db: ExpoAppDatabase): void {
+  if (listAnswers(db).length > 0) return;
+  const installed = db.select().from(questions).all();
+  // Marked synced so the push never picks them up, though demo mode has no remote anyway.
+  insertEvents(db, buildDemoAnswers(installed, new Date()), "demo");
+}
+
+function useStartup(value: DataContextValue, ready: boolean, contentSource: ContentSource | undefined): void {
+  useEffect(() => {
+    if (!ready) return;
+    const { db, demo, supabase, sync } = value;
+    const requestSync = async () => {
+      if (sync && supabase && (await isSignedIn(supabase))) await sync.request();
+    };
+    const start = async () => {
+      if (contentSource) {
+        await updateContent(db, contentSource).catch((error: unknown) => console.warn("Content update failed", error));
+      }
+      if (demo) seedDemo(db);
+      await requestSync();
+    };
+    void start();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") void requestSync();
+    });
+    return () => subscription.remove();
+  }, [ready, value, contentSource]);
+}
+
+function createContextValue(db: ExpoAppDatabase): DataContextValue {
+  const demo = isDemoMode();
+  const settings = demo ? undefined : supabaseSettings();
+  const supabase = settings ? createSupabaseClient(settings) : undefined;
+  const sync = supabase
+    ? createSyncScheduler(db, supabaseRemote(supabase), (error) => console.warn("Sync failed", error))
+    : undefined;
+  return { db, demo, supabase, sync };
+}
+
+type ProviderProps = { readonly children: ReactNode; readonly contentSource?: ContentSource };
+
+function MigratedProvider({ value, children, contentSource }: ProviderProps & { readonly value: DataContextValue }) {
+  const { success, error } = useMigrations(value.db, migrations);
+  useStartup(value, success, contentSource);
+  if (error) return <Text accessibilityRole="alert">Could not open the local database: {error.message}</Text>;
+  if (!success) return null;
+  return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
+}
+
+/**
+ * Open the database, apply migrations, then start the background work: content updates, demo seeding on the web, and
+ * sync when Supabase is configured and I am signed in. Children render only once the database is ready.
+ *
+ * @param contentSource Where content packs come from; without one the installed content is used as it is.
+ */
+export function DataProvider({ children, contentSource }: ProviderProps) {
+  const [value, setValue] = useState<DataContextValue>();
+  const [openError, setOpenError] = useState<Error>();
+  useEffect(() => {
+    let live = true;
+    openAppDatabase()
+      .then((db) => live && setValue(createContextValue(db)))
+      .catch((error: unknown) => live && setOpenError(error instanceof Error ? error : new Error(String(error))));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (openError) return <Text accessibilityRole="alert">Could not open the local database: {openError.message}</Text>;
+  if (!value) return null;
+  return (
+    <MigratedProvider value={value} contentSource={contentSource}>
+      {children}
+    </MigratedProvider>
+  );
+}

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AndersHenriksen-dev/rungwise/schema/content-pack.schema.json",
+  "title": "ContentPack",
+  "description": "Everything the app needs for one area, published as one versioned, read-only JSON file.",
+  "type": "object",
+  "properties": {
+    "area": {
+      "description": "The area this pack covers, for example personal-finance-dk.",
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "description": "Pack version; a higher number replaces a lower one.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "validAsOf": {
+      "description": "The oldest validAsOf of any lesson in the pack, as YYYY-MM-DD.",
+      "type": "string",
+      "format": "date"
+    },
+    "route": {
+      "description": "Node ids in the order the path shows them. Every node in the pack appears once.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "concept-node.schema.json"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "concept-edge.schema.json"
+      }
+    },
+    "lessons": {
+      "type": "array",
+      "items": {
+        "$ref": "lesson.schema.json"
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "$ref": "question.schema.json"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "source.schema.json"
+      }
+    }
+  },
+  "required": ["area", "version", "validAsOf", "route", "nodes", "edges", "lessons", "questions", "sources"],
+  "additionalProperties": false
+}

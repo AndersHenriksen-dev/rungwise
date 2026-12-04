@@ -22,6 +22,10 @@ One line each: what I am taking to be true, and why nothing in the input settles
   at or above it.
 - A checkpoint opens when every node in its section is mastered at apply, and its 10 questions draw on every node up
   to it.
+- One person uses the backend, so two devices pushing at the same moment is rare; the 50-row pull overlap covers the
+  one race that remains (a sequence number handed out before its transaction commits).
+- Content ids (node, lesson, question) are stable across pack versions. Answers refer to them by id, and a pack import
+  never touches the answer log.
 
 ## Decisions
 
@@ -47,8 +51,54 @@ One line each: what I chose, and the reason. Include the options I chose against
 - The template evaluator in `engine/` is a hand-written recursive descent parser, not `eval` or a library: the grammar
   must refuse exactly what the Python checker refuses, and the shared fixture tests that agreement case by case.
 - The streak walks back day by day in my time zone; a freeze is only spent when a counting day lies behind the gap.
+- Drizzle ORM 0.45 and drizzle-kit 0.31, the current stable releases, not the 1.0 release candidates the Drizzle docs
+  now point at: a data layer should not sit on a release candidate.
+- Data functions take `AppDatabase`, the sync Drizzle type both expo-sqlite and better-sqlite3 produce, so the tests
+  run the real migrations and queries against in-memory SQLite instead of a mock. better-sqlite3 is a dev dependency only.
+- Lessons, questions and sources are stored as id columns plus the full pack entry as JSON, so the content shape can
+  grow without a migration.
+- The sync cursor is the server's `seq` column (arrival order), not `answered_at`: a phone that was offline for a week
+  pushes old answers late, and a time cursor would skip them on other devices.
+- Push uses `insert ... on conflict do nothing`, so `answer_events` needs only select and insert policies. With no
+  update or delete policy, the log is append only through the API.
+- All event times are stored in UTC, so the text column sorts in time order.
+- The content-packs bucket is public: the web demo loads content without a login, and the content is public anyway.
+- The web build is always the demo (no Supabase client is created on web). Demo answers are made on first open from
+  the installed content and stay in the browser.
+- The database is opened with `openDatabaseAsync`: on web, `openDatabaseSync` throws until the SQLite worker loads.
+  Checked by exporting the web build and loading it in Chromium.
+- Hermes has no `crypto.getRandomValues`, so the app installs the one from expo-crypto before making UUIDv7 ids.
+- Questions are templates evaluated on the phone: params, derived values and an answer as small expressions. The
+  app draws fresh numbers offline, and Python checks every template on hundreds of draws before it ships.
+- The expression language is the shared subset of Python and JavaScript arithmetic, with `round` defined as half away
+  from zero, so one string means the same number on both sides.
+- `generate.mjs` inlines `$ref`s before calling `json-schema-to-zod`, which otherwise turns every ref into `z.any()`.
+- Pydantic models are generated with `datamodel-code-generator` into `src/app/lib/schema/`, so the factory and the app
+  read one JSON Schema. Array string items carry no `minLength`, because the generator would wrap each in a class.
 - The web deploy job exists but is off until the repository variable `EXPO_WEB_DEPLOY` is `true` and the `EXPO_TOKEN`
   secret is set.
+- The app look is mockup option A, "Ladder" (warm paper ground, the path as literal rungs, one dark Next rung card),
+  picked over a dark trail and a light card list. The mockup is in `docs/design/`.
+- NativeWind 4.2.7 with Tailwind 3, not NativeWind 5: 5 is a release candidate and its docs say it is not for
+  production. All colours, radii and type sizes come from `app/src/theme/tokens.json`.
+- Answer colour tokens are `correct` and `incorrect`, not `right` and `wrong`: a token called `right` makes Tailwind's
+  `text-right` also set the colour.
+- Right answers are green and wrong ones red. A ✓ or ✗ beside each checked option and the words "Right." and "Not
+  quite." keep them apart for red-green colour blindness.
+- Screens read through a small `LearningRepository` interface in `app/src/screen-data/`, served by sample data for
+  now. Questions there are "presented" questions (template drawn, text rendered, options shuffled), so screens never
+  see placeholders. Wiring them to the SQLite hooks and the engine's template evaluator is the next PR.
+- A flatter version 2 of the look (white, hairlines, 4 px corners, one orange accent) was built and compared side
+  by side; I kept version 1, which was better on every count.
+- Lessons are longer than one screen: the lesson scrolls under a fixed header with a reading progress bar, and Start
+  questions stays pinned at the bottom so it never needs a scroll to the end.
+- Ordering is tap-to-place, not drag-and-drop: dragging is unreliable with one thumb on a moving train.
+- A scenario question is right only when both the winner and the reason are right.
+- Lesson Markdown is read by a 60-line parser (headings, paragraphs, lists, bold), not a library: that is all the
+  content format allows.
+- The stats screen draws bars as Views and the rank trend with `react-native-svg`. d3 waits until a chart needs axes.
+- The checkpoint summary uses the engine's pass mark (8 of 10) through `app/src/questions/checkpoint.ts`; whether a
+  checkpoint counts as passed comes from the engine's `isCheckpointPassed` once the screens read the answer log.
 
 ## Data I do not trust
 

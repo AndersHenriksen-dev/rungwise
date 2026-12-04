@@ -1,0 +1,337 @@
+{
+  "expressions": [
+    {
+      "expression": "1 + 2 * 3",
+      "variables": {},
+      "expected": 7.0
+    },
+    {
+      "expression": "(1 + 2) * 3",
+      "variables": {},
+      "expected": 9.0
+    },
+    {
+      "expression": "2 ** 3 ** 2",
+      "variables": {},
+      "expected": 512.0
+    },
+    {
+      "expression": "-(2 ** 2)",
+      "variables": {},
+      "expected": -4.0
+    },
+    {
+      "expression": "2 ** -1",
+      "variables": {},
+      "expected": 0.5
+    },
+    {
+      "expression": "(-2) ** 2",
+      "variables": {},
+      "expected": 4.0
+    },
+    {
+      "expression": "10 / 4",
+      "variables": {},
+      "expected": 2.5
+    },
+    {
+      "expression": "1 - -1",
+      "variables": {},
+      "expected": 2.0
+    },
+    {
+      "expression": "pv * (1 + r) ** n",
+      "variables": {
+        "pv": 10000.0,
+        "r": 0.05,
+        "n": 10.0
+      },
+      "expected": 16288.94626777442
+    },
+    {
+      "expression": "pmt * ((1 + r) ** n - 1) / r",
+      "variables": {
+        "pmt": 1000.0,
+        "r": 0.004,
+        "n": 120.0
+      },
+      "expected": 153631.95901040128
+    },
+    {
+      "expression": "ln(2) / ln(1 + r)",
+      "variables": {
+        "r": 0.07
+      },
+      "expected": 10.244768351058712
+    },
+    {
+      "expression": "log10(1000)",
+      "variables": {},
+      "expected": 3.0
+    },
+    {
+      "expression": "exp(1)",
+      "variables": {},
+      "expected": 2.718281828459045
+    },
+    {
+      "expression": "sqrt(2)",
+      "variables": {},
+      "expected": 1.4142135623730951
+    },
+    {
+      "expression": "abs(-3.5)",
+      "variables": {},
+      "expected": 3.5
+    },
+    {
+      "expression": "min(3, 1, 2)",
+      "variables": {},
+      "expected": 1.0
+    },
+    {
+      "expression": "max(3, 1, 2)",
+      "variables": {},
+      "expected": 3.0
+    },
+    {
+      "expression": "floor(-2.5)",
+      "variables": {},
+      "expected": -3.0
+    },
+    {
+      "expression": "ceil(-2.5)",
+      "variables": {},
+      "expected": -2.0
+    },
+    {
+      "expression": "round(2.5, 0)",
+      "variables": {},
+      "expected": 3.0
+    },
+    {
+      "expression": "round(-2.5, 0)",
+      "variables": {},
+      "expected": -3.0
+    },
+    {
+      "expression": "round(1.005, 2)",
+      "variables": {},
+      "expected": 1.01
+    },
+    {
+      "expression": "round(0.125, 2)",
+      "variables": {},
+      "expected": 0.13
+    },
+    {
+      "expression": "round(-0.125, 2)",
+      "variables": {},
+      "expected": -0.13
+    },
+    {
+      "expression": "round(1234.5678, -2)",
+      "variables": {},
+      "expected": 1200.0
+    },
+    {
+      "expression": "round(x, 0)",
+      "variables": {
+        "x": 0.49999999
+      },
+      "expected": 0.0
+    },
+    {
+      "expression": "1 / x",
+      "variables": {
+        "x": 0.0
+      },
+      "expected": null,
+      "error": true
+    },
+    {
+      "expression": "ln(x)",
+      "variables": {
+        "x": -1.0
+      },
+      "expected": null,
+      "error": true
+    },
+    {
+      "expression": "sqrt(x)",
+      "variables": {
+        "x": -4.0
+      },
+      "expected": null,
+      "error": true
+    },
+    {
+      "expression": "x ** 0.5",
+      "variables": {
+        "x": -4.0
+      },
+      "expected": null,
+      "error": true
+    },
+    {
+      "expression": "unknown + 1",
+      "variables": {},
+      "expected": null,
+      "error": true
+    }
+  ],
+  "rejected": [
+    {
+      "expression": "-x ** 2"
+    },
+    {
+      "expression": "-2 ** 2"
+    },
+    {
+      "expression": "1 + -ln(x) ** 2"
+    },
+    {
+      "expression": "-(x) ** 2"
+    },
+    {
+      "expression": "x ^ 2"
+    },
+    {
+      "expression": "x % 2"
+    },
+    {
+      "expression": "x // 2"
+    },
+    {
+      "expression": "pow(x, 2)"
+    },
+    {
+      "expression": "x.real"
+    },
+    {
+      "expression": "x if x else 1"
+    },
+    {
+      "expression": "'text'"
+    },
+    {
+      "expression": "round(x, n=2)"
+    },
+    {
+      "expression": "x < 2"
+    },
+    {
+      "expression": "1_000 + x"
+    }
+  ],
+  "renders": [
+    {
+      "template": "{x}",
+      "values": {
+        "x": 12345.678
+      },
+      "expected": "12,345.68"
+    },
+    {
+      "template": "{x}",
+      "values": {
+        "x": 5.0
+      },
+      "expected": "5"
+    },
+    {
+      "template": "{x}",
+      "values": {
+        "x": 0.1
+      },
+      "expected": "0.1"
+    },
+    {
+      "template": "{x:kr}",
+      "values": {
+        "x": 12345.678
+      },
+      "expected": "12,346 kr"
+    },
+    {
+      "template": "{x:kr}",
+      "values": {
+        "x": -1500.5
+      },
+      "expected": "-1,501 kr"
+    },
+    {
+      "template": "{x:kr}",
+      "values": {
+        "x": -0.3
+      },
+      "expected": "0 kr"
+    },
+    {
+      "template": "{x:int}",
+      "values": {
+        "x": 1234567.5
+      },
+      "expected": "1,234,568"
+    },
+    {
+      "template": "{r:pct}",
+      "values": {
+        "r": 0.05
+      },
+      "expected": "5%"
+    },
+    {
+      "template": "{r:pct}",
+      "values": {
+        "r": 0.0525
+      },
+      "expected": "5.25%"
+    },
+    {
+      "template": "{r:pct}",
+      "values": {
+        "r": 0.00125
+      },
+      "expected": "0.13%"
+    },
+    {
+      "template": "{r:pct1}",
+      "values": {
+        "r": 0.0525
+      },
+      "expected": "5.3%"
+    },
+    {
+      "template": "{r:pct2}",
+      "values": {
+        "r": 0.07
+      },
+      "expected": "7.00%"
+    },
+    {
+      "template": "{x:d1} and {x:d4}",
+      "values": {
+        "x": 3.14159
+      },
+      "expected": "3.1 and 3.1416"
+    },
+    {
+      "template": "{x:d2}",
+      "values": {
+        "x": 0.005
+      },
+      "expected": "0.01"
+    },
+    {
+      "template": "You invest {pv:kr} at {r:pct} for {n} years.",
+      "values": {
+        "pv": 25000.0,
+        "r": 0.07,
+        "n": 12.0
+      },
+      "expected": "You invest 25,000 kr at 7% for 12 years."
+    }
+  ]
+}

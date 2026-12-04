@@ -1,0 +1,197 @@
+import type { AreaPath, Lesson, Question, Stats } from "./types";
+
+/**
+ * Sample content for the stub repository and the web demo until real content packs arrive. Maths only, so nothing
+ * here can go stale; Danish rules come with cited content from the content thread.
+ */
+
+export const SAMPLE_PATH: AreaPath = {
+  areaId: "personal-finance-dk",
+  areaTitle: "Personal finance",
+  items: [
+    { id: "percentages", kind: "lesson", title: "Percentages", status: "mastered", minutes: 5 },
+    { id: "growth-rates", kind: "lesson", title: "Growth rates", status: "mastered", minutes: 5 },
+    { id: "inflation", kind: "lesson", title: "Inflation", status: "due", minutes: 6 },
+    { id: "real-return", kind: "lesson", title: "Real return", status: "mastered", minutes: 6 },
+    { id: "checkpoint-1", kind: "checkpoint", title: "Checkpoint 1", status: "mastered", minutes: 8 },
+    { id: "compound-interest", kind: "lesson", title: "Compound interest", status: "next", minutes: 7 },
+    { id: "effective-rate", kind: "lesson", title: "Effective annual rate", status: "locked", minutes: 6 },
+    { id: "index-funds", kind: "lesson", title: "Index funds", status: "locked", minutes: 7 },
+  ],
+};
+
+const COMPOUND_INTEREST_LESSON: Lesson = {
+  nodeId: "compound-interest",
+  title: "Compound interest",
+  minutes: 7,
+  sources: [],
+  body: [
+    "## The idea",
+    "",
+    "When interest stays in the account, next year's interest is paid on it too. Growth builds on growth. This is compound interest, and it is the single most important idea in personal finance: it works for you when you save and against you when you borrow.",
+    "",
+    "Simple interest is the opposite case. With simple interest, you earn the same amount every year, because the rate is only ever applied to the amount you started with. Compound interest applies the rate to the whole balance, including the interest that has already been added.",
+    "",
+    "## The formula",
+    "",
+    "After n years at a yearly rate r, a starting amount P becomes **P × (1 + r)ⁿ**.",
+    "",
+    "Each part has a job:",
+    "",
+    "- P is the starting amount, sometimes called the principal.",
+    "- r is the rate per period, written as a decimal: 5% is 0.05.",
+    "- (1 + r) is the growth factor. Multiplying by it adds one year of interest.",
+    "- n is the number of periods. Raising the factor to the power n applies it n times.",
+    "",
+    "## Worked example",
+    "",
+    "You put 10,000 kr in an account that pays 5% a year and leave it alone.",
+    "",
+    "1. After year 1: 10,000 × 1.05 = 10,500 kr.",
+    "2. After year 2: 10,500 × 1.05 = 11,025 kr.",
+    "3. After year 3: 11,025 × 1.05 = 11,576.25 kr.",
+    "",
+    "The formula gives the same answer in one step: 10,000 × 1.05³ = 11,576.25 kr. With simple interest you would have 11,500 kr after three years, so compounding has earned an extra 76.25 kr. That gap looks small at first. It does not stay small.",
+    "",
+    "## Why time matters most",
+    "",
+    "The exponent is where the power sits. Doubling the rate roughly doubles the growth in the first few years, but adding years makes the growth curve bend upwards.",
+    "",
+    "Take the same 10,000 kr at 5%:",
+    "",
+    "- After 10 years: 10,000 × 1.05¹⁰ = 16,289 kr.",
+    "- After 20 years: 10,000 × 1.05²⁰ = 26,533 kr.",
+    "- After 40 years: 10,000 × 1.05⁴⁰ = 70,400 kr.",
+    "",
+    "The second 20 years add more than four times as much as the first 20. Nothing about the rate changed; the balance it was applied to simply grew.",
+    "",
+    "## The rule of 72",
+    "",
+    "A quick way to estimate how long money takes to double: divide 72 by the rate in percent. At 6%, money doubles in about 72 / 6 = 12 years. At 9%, about 8 years.",
+    "",
+    "The rule is an approximation. The exact doubling time is ln 2 / ln(1 + r). At 6% that is 11.9 years, so the rule is close for rates between about 4% and 12%, and drifts further out at very low or very high rates.",
+    "",
+    "## Compounding more often",
+    "",
+    "Interest is not always added once a year. A savings account may add it monthly, and a loan may charge it monthly. With a yearly rate r added m times a year, the balance after one year is **P × (1 + r/m)ᵐ**.",
+    "",
+    "At 6% a year added monthly, the growth factor is 1.005¹² = 1.0617, so the effective yearly rate is 6.17%, not 6%. The more often interest is added, the higher the effective rate, though the gain shrinks quickly: daily compounding at 6% gives 6.18%.",
+    "",
+    "This is why two rates are not comparable until they are converted to the same compounding period. A loan at 6.0% added monthly costs more than one at 6.1% added once a year.",
+    "",
+    "## The same maths on debt",
+    "",
+    "Compound interest does not care which side of the account you are on. Unpaid interest on a credit card is added to the balance, and next month's interest is charged on it. A balance of 10,000 kr at 2% a month, left unpaid, becomes 10,000 × 1.02¹² = 12,682 kr after a year. That is an effective yearly rate of almost 27%.",
+    "",
+    "## Common mistakes",
+    "",
+    "- Multiplying the rate by the number of years (5% × 3 = 15%) instead of compounding it. That is simple interest.",
+    "- Writing the rate as 5 instead of 0.05 in the formula.",
+    "- Comparing rates with different compounding periods without converting them first.",
+    "- Forgetting that a rate per month and a rate per year need n counted in the same unit.",
+    "",
+    "## What to remember",
+    "",
+    "Compound growth is P × (1 + r)ⁿ. Time in the exponent matters more than small differences in the rate, and the same rule that grows savings grows debt.",
+  ].join("\n"),
+};
+
+const COMPOUND_INTEREST_QUESTIONS: readonly Question[] = [
+  {
+    id: "compound-interest/why-bigger",
+    nodeId: "compound-interest",
+    depth: "understand",
+    format: "multipleChoice",
+    prompt: "You save 10,000 kr at 5% a year and leave the interest in. Why is year 2's interest bigger than year 1's?",
+    options: [
+      { text: "The rate goes up in year 2", correct: false },
+      { text: "Interest is paid on last year's interest too", correct: true },
+      { text: "Banks add a loyalty bonus", correct: false },
+      { text: "Inflation increases the balance", correct: false },
+    ],
+    explanation: "Year 2 earns 5% on 10,500 kr, so 525 kr instead of 500 kr.",
+  },
+  {
+    id: "compound-interest/two-years",
+    nodeId: "compound-interest",
+    depth: "apply",
+    format: "numeric",
+    prompt: "You save 10,000 kr at 5% a year, interest left in. What is the balance after 2 years?",
+    expected: 11025,
+    tolerance: { absolute: 1 },
+    unit: "kr",
+    explanation: "10,000 × 1.05 × 1.05 = 11,025 kr.",
+  },
+  {
+    id: "compound-interest/steps",
+    nodeId: "compound-interest",
+    depth: "apply",
+    format: "ordering",
+    prompt: "Put the steps for working out 3 years of compound growth in order.",
+    steps: [
+      "Write the rate as a decimal: 4% is 0.04",
+      "Add 1 to get the growth factor: 1.04",
+      "Raise the factor to the number of years: 1.04³",
+      "Multiply by the starting amount",
+    ],
+    explanation: "Rate, factor, power, then scale by the starting amount.",
+  },
+  {
+    id: "compound-interest/wrong-line",
+    nodeId: "compound-interest",
+    depth: "analyse",
+    format: "spotTheError",
+    prompt: "This working for 2 years at 10% on 1,000 kr has one wrong line. Tap it.",
+    lines: [
+      "Growth factor: 1 + 0.10 = 1.10",
+      "After year 1: 1,000 × 1.10 = 1,100",
+      "After year 2: 1,100 + 100 = 1,200",
+    ],
+    errorLine: 2,
+    explanation: "Year 2 earns 10% of 1,100, which is 110, so the balance is 1,210 kr.",
+  },
+  {
+    id: "compound-interest/two-loans",
+    nodeId: "compound-interest",
+    depth: "evaluate",
+    format: "scenario",
+    prompt:
+      "Two loans of 100,000 kr, no fees. Loan A charges 6.0% added monthly; loan B 6.1% added once a year. Which costs less over a year?",
+    options: [
+      { text: "Loan A: 6.0%, added monthly", correct: false },
+      { text: "Loan B: 6.1%, added yearly", correct: true },
+    ],
+    reasons: [
+      { text: "Monthly compounding makes A's yearly rate about 6.17%", correct: true },
+      { text: "A lower headline rate always costs less", correct: false },
+      { text: "Yearly interest is paid later, so it is cheaper in itself", correct: false },
+    ],
+    explanation: "Monthly compounding turns 6.0% into 1.005¹² − 1 = 6.17% a year, which is more than 6.1%.",
+  },
+];
+
+export const SAMPLE_LESSONS: Readonly<Record<string, Lesson>> = {
+  [COMPOUND_INTEREST_LESSON.nodeId]: COMPOUND_INTEREST_LESSON,
+};
+
+export const SAMPLE_QUESTIONS: readonly Question[] = COMPOUND_INTEREST_QUESTIONS;
+
+export const SAMPLE_STATS: Stats = {
+  streakDays: 12,
+  rank: 23,
+  rankTrend: [14, 16, 17, 17, 19, 21, 23],
+  masteredByDepth: { remember: 5, understand: 5, apply: 4, analyse: 2, evaluate: 1 },
+  retentionNext7Days: [0.95, 0.93, 0.92, 0.9, 0.89, 0.87, 0.86],
+  accuracyByFormat: {
+    multipleChoice: 0.86,
+    numeric: 0.71,
+    ordering: 0.78,
+    spotTheError: 0.64,
+    scenario: 0.69,
+  },
+  weakestPrerequisites: [
+    { title: "Percentages", failures: 4 },
+    { title: "Growth rates", failures: 2 },
+  ],
+  reviewsDue: 4,
+};

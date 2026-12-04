@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AndersHenriksen-dev/rungwise/schema/source.schema.json",
+  "title": "Source",
+  "description": "A document that lessons and questions cite, with the licence it is used under.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "Stable kebab-case identifier that lessons and questions cite.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "title": {
+      "description": "Title of the page or document.",
+      "type": "string",
+      "minLength": 1
+    },
+    "publisher": {
+      "description": "Who publishes it, for example Skatteforvaltningen.",
+      "type": "string",
+      "minLength": 1
+    },
+    "url": {
+      "description": "Where to read it.",
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "licence": {
+      "description": "The terms the content is used under, for example CC BY 4.0, or the publisher's reuse terms.",
+      "type": "string",
+      "minLength": 1
+    },
+    "accessedOn": {
+      "description": "The day the source was last read and checked, as YYYY-MM-DD.",
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": ["id", "title", "publisher", "url", "licence", "accessedOn"],
+  "additionalProperties": false
+}

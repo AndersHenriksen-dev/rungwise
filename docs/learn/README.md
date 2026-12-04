@@ -12,7 +12,14 @@ A page is written in the same pull request that introduces the tool, and updated
 | [biome.md](biome.md) | Biome |
 | [typescript-strict.md](typescript-strict.md) | TypeScript strict mode |
 | [jest-and-rntl.md](jest-and-rntl.md) | Jest and React Native Testing Library |
-| [zod-and-json-schema.md](zod-and-json-schema.md) | Zod and JSON Schema code generation |
+| [zod-and-json-schema.md](zod-and-json-schema.md) | Zod, Pydantic and JSON Schema code generation |
 | [expo-router.md](expo-router.md) | Expo Router |
 | [claude-code-hooks.md](claude-code-hooks.md) | Claude Code hooks |
 | [fsrs-and-ts-fsrs.md](fsrs-and-ts-fsrs.md) | FSRS spaced repetition and `ts-fsrs` |
+| [nativewind.md](nativewind.md) | NativeWind and Tailwind |
+| [component-library.md](component-library.md) | The app's own small component library |
+| [mobile-ergonomics.md](mobile-ergonomics.md) | Thumb zones, touch targets and accessibility |
+| [react-native-svg.md](react-native-svg.md) | react-native-svg |
+| [drizzle-expo-sqlite.md](drizzle-expo-sqlite.md) | Drizzle with expo-sqlite |
+| [offline-sync.md](offline-sync.md) | The offline-first event log and sync |
+| [supabase.md](supabase.md) | Supabase |
