@@ -38,6 +38,14 @@
         "editor.tabSize": 4,
         "editor.insertSpaces": true
     },
+    // TypeScript packages: Biome formats and fixes, matching biome.json.
+    "[typescript]": {
+        "editor.defaultFormatter": "biomejs.biome"
+    },
+    "[typescriptreact]": {
+        "editor.defaultFormatter": "biomejs.biome"
+    },
+    "typescript.tsdk": "node_modules/typescript/lib",
     // Types are checked by mypy, configured in pyproject.toml under [tool.mypy], so the editor and
     // CI always agree. Run it with `uv run mypy src`.
     "python.testing.pytestArgs": [
@@ -60,7 +68,9 @@
         "**/.pytest_cache": true,
         "**/__pycache__": true,
         "**/.mypy_cache": true,
-        "**/.ruff_cache": true
+        "**/.ruff_cache": true,
+        "**/node_modules": true,
+        "**/.expo": true
     },
     "explorer.copyRelativePathSeparator": "/",
     // Git. The commit-message lengths match the convention in .claude/reference/git-workflow.md.
