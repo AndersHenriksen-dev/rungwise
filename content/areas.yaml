@@ -8,3 +8,22 @@
     - geometric-series
     - logarithms
     - average-returns
+- id: personal-finance-dk
+  title: Personal finance (Denmark)
+  route:
+    - percentages-and-growth-factors
+    - exponents-and-roots
+    - geometric-series
+    - logarithms
+    - average-returns
+    - compound-growth
+    - after-tax-return
+    - matching-periods
+    - real-returns
+    - present-value
+    - fv-of-regular-deposits
+    - pv-of-payment-stream
+    - perpetuity
+    - solving-for-any-unknown
+    - year-by-year-simulation
+    - monte-carlo-and-sequence-risk

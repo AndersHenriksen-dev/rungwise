@@ -87,6 +87,9 @@ One line each: what I chose, and the reason. Include the options I chose against
   a 1,000-word lesson over.
 - Lessons use only the Markdown the app's lesson reader shows (headings to ###, paragraphs, one-line lists, bold,
   italic, pipe tables), and the checker rejects anything else, so a lesson cannot reach the phone half rendered.
+- The personal finance ladder has 11 nodes, from compound growth to Monte Carlo and sequence risk. Its examples use
+  round, generic rates and taxes (such as a flat 27%) so the maths stays separate from the Danish rules, which have
+  their own nodes and sources.
 - Every template was also rendered by the engine's TypeScript evaluator (200 draws each) before the first content PR,
   so the Python checker and the app agree on the grammar.
 - The web deploy job exists but is off until the repository variable `EXPO_WEB_DEPLOY` is `true` and the `EXPO_TOKEN`

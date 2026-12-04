@@ -1,0 +1,258 @@
+# remember
+- id: perpetuity-formula
+  depth: remember
+  format: multipleChoice
+  prompt: Which formula gives the present value of a payment PMT received every year forever, at a rate r?
+  options:
+    - { text: "PMT ÷ r", correct: true }
+    - { text: "PMT × r", correct: false }
+    - { text: "PMT ÷ (1 + r)", correct: false }
+    - { text: "PMT × (1 + r) ÷ r²", correct: false }
+  explanation: "The annuity formula PMT × (1 − (1 + r)⁻ⁿ) ÷ r loses the (1 + r)⁻ⁿ term as n grows without limit, leaving PMT ÷ r."
+
+- id: perpetuity-value
+  depth: remember
+  format: numeric
+  params:
+    pmt: { min: 20000, max: 300000, step: 10000 }
+    r: { values: [0.025, 0.03, 0.035, 0.04, 0.05] }
+  derived:
+    pv: pmt / r
+  prompt: What is the present value of {pmt:kr} a year forever at {r:pct1}? Answer in kroner.
+  answer: { expression: pv, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "{pmt:int} ÷ {r:d3} = {pv:kr}."
+
+- id: withdrawal-from-pot
+  depth: remember
+  format: numeric
+  params:
+    pv: { min: 1000000, max: 8000000, step: 500000 }
+    r: { values: [0.025, 0.03, 0.035, 0.04] }
+  derived:
+    pmt: pv * r
+  prompt: A pot of {pv:kr} earns {r:pct1} a year. How much can you withdraw each year, forever, without shrinking it? Answer in kroner.
+  answer: { expression: pmt, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "Withdraw exactly the yearly return: {pv:int} × {r:d3} = {pmt:kr}. The pot stays at {pv:kr}."
+
+- id: growing-formula
+  depth: remember
+  format: multipleChoice
+  prompt: A payment starts at PMT in one year and then grows by g a year forever. At a rate r above g, what is its present value?
+  options:
+    - { text: "PMT ÷ (r − g)", correct: true }
+    - { text: "PMT ÷ (r + g)", correct: false }
+    - { text: "PMT × (1 + g) ÷ r", correct: false }
+    - { text: "PMT ÷ r − g", correct: false }
+  explanation: Each payment is (1 + g) ÷ (1 + r) times the previous one in present value, so the series sums to PMT ÷ (r − g). It only converges when g is below r.
+
+# understand
+- id: why-finite
+  depth: understand
+  format: multipleChoice
+  prompt: An infinite number of payments has a finite present value. Why?
+  options:
+    - { text: "Payments far in the future are discounted so heavily that their present values shrink towards zero fast enough to add up to a limit", correct: true }
+    - { text: "The payments stop once the capital is used up", correct: false }
+    - { text: "Inflation eventually makes the payments zero", correct: false }
+    - { text: "It is a rounding convention; the true value is infinite", correct: false }
+  explanation: The present values form a geometric series with ratio 1 ÷ (1 + r), which is below 1, so the sum converges to PMT ÷ r.
+
+- id: early-share
+  depth: understand
+  format: numeric
+  params:
+    r: { values: [0.03, 0.04, 0.05, 0.06] }
+    n: { values: [10, 20, 25, 30, 40, 50] }
+  derived:
+    s: (1 - (1 + r) ** -n) * 100
+  prompt: At {r:pct}, what share of a level perpetuity's present value comes from the first {n} payments? Give the percent with one decimal.
+  answer: { expression: s, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "The first {n} payments are an annuity worth (1 − (1 + r)⁻ⁿ) of the perpetuity: 1 − (1 + {r:d2})^-{n} = {s:d1}%."
+
+- id: growing-versus-level
+  depth: understand
+  format: scenario
+  params:
+    pmt: { values: [100000] }
+    r: { values: [0.04, 0.05] }
+    g: { values: [0.02] }
+  derived:
+    level: pmt / r
+    grow: pmt / (r - g)
+  prompt: "Stream L pays {pmt:kr} a year forever. Stream G starts at {pmt:kr} and grows {g:pct} a year forever. At {r:pct}, which is worth more today?"
+  options:
+    - { text: "Stream G", correct: true }
+    - { text: "Stream L", correct: false }
+    - { text: "They are worth the same", correct: false }
+  reasons:
+    - { text: "G is worth {grow:kr} against {level:kr} for L, because its later payments are larger", correct: true }
+    - { text: "Growth is ignored once you discount", correct: false }
+    - { text: "L is safer, so it is always worth more", correct: false }
+  explanation: "{pmt:int} ÷ ({r:d2} − {g:d2}) = {grow:kr}, against {pmt:int} ÷ {r:d2} = {level:kr}. A small growth rate changes the value a lot because it acts on every payment, forever."
+
+- id: wrong-withdrawal
+  depth: understand
+  format: spotTheError
+  params:
+    pv: { values: [3000000, 4000000, 5000000] }
+    r: { values: [0.04] }
+  derived:
+    right: pv * r
+    wrong: pv / r
+  prompt: Which line of this plan is wrong?
+  lines:
+    - "My pot is {pv:kr} and earns a steady {r:pct} after tax and costs."
+    - "I want to spend the return and keep the capital intact."
+    - "So I can spend {pv:int} ÷ {r:d2} = {wrong:kr} a year."
+    - "The pot will still be {pv:kr} at the end of every year."
+  errorLine: 2
+  explanation: "Dividing by r turns a payment into a pot. To go from a pot to a payment you multiply: {pv:int} × {r:d2} = {right:kr} a year."
+
+# apply
+- id: pot-for-spending-real
+  depth: apply
+  format: numeric
+  params:
+    pmt: { min: 200000, max: 500000, step: 25000 }
+    i: { values: [0.05, 0.06, 0.07] }
+    pi: { values: [0.02, 0.025, 0.03] }
+  derived:
+    rr: (1 + i) / (1 + pi) - 1
+    pv: pmt / ((1 + i) / (1 + pi) - 1)
+  prompt: You want to spend {pmt:kr} a year in today's money, forever, rising with prices. The pot earns {i:pct} nominal after tax and costs, and inflation is {pi:pct1}. How large must the pot be? Answer in kroner.
+  answer: { expression: pv, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "The real rate is (1 + {i:d2}) ÷ (1 + {pi:d3}) − 1 = {rr:pct2}. The pot is {pmt:int} divided by that real rate: {pv:kr}."
+
+- id: growing-value
+  depth: apply
+  format: numeric
+  params:
+    pmt: { min: 20000, max: 200000, step: 10000 }
+    r: { values: [0.05, 0.06, 0.07, 0.08] }
+    g: { values: [0.01, 0.02, 0.03] }
+  derived:
+    pv: pmt / (r - g)
+  prompt: A payment of {pmt:kr} arrives in one year and then grows {g:pct} a year forever. At {r:pct}, what is it worth today? Answer in kroner.
+  answer: { expression: pv, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "{pmt:int} ÷ ({r:d2} − {g:d2}) = {pv:kr}."
+
+- id: rate-from-price
+  depth: apply
+  format: numeric
+  params:
+    pmt: { values: [10000, 20000, 25000, 40000] }
+    k: { values: [20, 25, 30, 40] }
+  derived:
+    pv: pmt * k
+    r: 100 / k
+  prompt: A perpetual payment of {pmt:kr} a year sells for {pv:kr}. What yearly return does the buyer get? Give the rate in percent with two decimals.
+  answer: { expression: r, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: "From PV = PMT ÷ r, r = PMT ÷ PV = {pmt:int} ÷ {pv:int} = {r:d2}%."
+
+- id: steps-sustainable-spending
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to work out how much a pot can pay each year in today's money without shrinking in real terms.
+  steps:
+    - Estimate the pot's nominal return after tax and costs
+    - Convert it to a real rate with (1 + i) ÷ (1 + π) − 1
+    - Multiply the pot by the real rate to get this year's spending
+    - Raise the spending each year by inflation
+  explanation: Tax and costs come out of the return before anything is spendable, and the real rate is what keeps buying power constant. Spending then rises with prices so it stays the same in today's money.
+
+# analyse
+- id: spend-down-versus-forever
+  depth: analyse
+  format: numeric
+  params:
+    r: { values: [0.03, 0.04, 0.05] }
+    n: { values: [25, 30, 40] }
+  derived:
+    more: (1 / (1 - (1 + r) ** -n) - 1) * 100
+  prompt: With a real return of {r:pct}, how many percent more can you spend each year if you empty the pot over {n} years instead of living off the return forever? Give one decimal.
+  answer: { expression: more, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "The perpetuity pays PV × r; the {n}-year annuity pays PV × r ÷ (1 − (1 + r)⁻ⁿ). The ratio is 1 ÷ (1 − (1 + {r:d2})^-{n}), so the spend-down allows {more:d1}% more."
+
+- id: rate-drop
+  depth: analyse
+  format: scenario
+  params:
+    pmt: { values: [300000] }
+    r1: { values: [0.04] }
+    r2: { values: [0.03] }
+  derived:
+    pv1: pmt / r1
+    pv2: pmt / r2
+    up: (r1 / r2 - 1) * 100
+  prompt: "You need {pmt:kr} a year forever in real terms. Your estimate of the real return falls from {r1:pct} to {r2:pct}. What happens to the pot you need?"
+  options:
+    - { text: "It rises by about {up:d1}%", correct: true }
+    - { text: "It rises by about 1%", correct: false }
+    - { text: "It falls, because lower rates make money cheaper", correct: false }
+  reasons:
+    - { text: "The pot is PMT ÷ r, so it scales with 1 ÷ r: from {pv1:kr} to {pv2:kr}", correct: true }
+    - { text: "One percentage point of return changes the pot by one percent", correct: false }
+    - { text: "Lower returns reduce the payment you need", correct: false }
+  explanation: "{pmt:int} ÷ {r1:d2} = {pv1:kr} and {pmt:int} ÷ {r2:d2} = {pv2:kr}. A quarter less return needs a third more capital."
+
+- id: nominal-rate-mistake
+  depth: analyse
+  format: spotTheError
+  params:
+    pv: { values: [4000000, 6000000] }
+    i: { values: [0.06] }
+    pi: { values: [0.025] }
+  derived:
+    nominal: pv * i
+    rr: (1 + i) / (1 + pi) - 1
+    real: pv * ((1 + i) / (1 + pi) - 1)
+  prompt: Which line of this plan is wrong?
+  lines:
+    - "My pot of {pv:kr} earns {i:pct} nominal after tax and costs."
+    - "Inflation is {pi:pct1} a year, and I want my spending to keep its buying power."
+    - "So I can spend {pv:int} × {i:d2} = {nominal:kr} a year, raised with inflation, forever."
+    - "Each year I withdraw that amount adjusted for prices."
+  errorLine: 2
+  explanation: "Spending that rises with prices must come from the real rate, {rr:pct2}: {real:kr} a year. Taking the full nominal return and raising it with inflation eats the capital."
+
+# evaluate
+- id: judge-forever-plan
+  depth: evaluate
+  format: multipleChoice
+  prompt: "A 65-year-old plans to spend only the expected real return, so that \"the pot lasts forever\". How do you judge the plan?"
+  options:
+    - { text: "Safe on paper but costly: it spends less than a long spend-down would, and still assumes a constant return that real markets do not give", correct: true }
+    - { text: "Risk-free, because the capital is never touched", correct: false }
+    - { text: "Too aggressive, because a perpetuity always runs out", correct: false }
+    - { text: "Only valid if the return is nominal", correct: false }
+  explanation: The perpetuity rule leaves the capital as a buffer and a bequest, but it is no guarantee. A run of bad years early on can still shrink the pot below what the rule assumes.
+
+- id: judge-high-growth
+  depth: evaluate
+  format: scenario
+  params:
+    pmt: { values: [50000] }
+    r: { values: [0.06] }
+    g: { values: [0.05, 0.055] }
+  derived:
+    pv: pmt / (r - g)
+  prompt: "A seller values an income of {pmt:kr} a year, growing {g:pct1} a year forever, at {r:pct}: PMT ÷ (r − g) = {pv:kr}. Should you trust that price?"
+  options:
+    - { text: "No, treat it with great caution", correct: true }
+    - { text: "Yes, the formula is exact", correct: false }
+  reasons:
+    - { text: "With g close to r, a small change in either moves the value enormously, and no income grows that fast forever", correct: true }
+    - { text: "The formula only works for level payments", correct: false }
+    - { text: "Growth rates above zero are never allowed", correct: false }
+  explanation: The denominator r − g is tiny, so an error of half a percentage point in either rate can double the value or make it unbounded. Long-run growth above the economy's growth is not plausible for any single income.
+
+- id: judge-pre-tax-rate
+  depth: evaluate
+  format: multipleChoice
+  prompt: A plan to live off a pot uses the fund's 7% long-run return before tax and costs as r. What is the main weakness?
+  options:
+    - { text: "Tax and costs come out of the return first, so the spendable rate, and the safe withdrawal, are lower", correct: true }
+    - { text: "7% is too low for shares", correct: false }
+    - { text: "The perpetuity formula needs a monthly rate", correct: false }
+    - { text: "There is no weakness if the fund is diversified", correct: false }
+  explanation: Only what is left after yearly tax and fund costs can be withdrawn without eating capital. Use the after-tax, after-cost real rate.

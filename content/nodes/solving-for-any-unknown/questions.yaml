@@ -1,0 +1,279 @@
+# remember
+- id: rate-has-no-formula
+  depth: remember
+  format: multipleChoice
+  prompt: In a plan with regular deposits, which of the five quantities has no closed-form solution?
+  options:
+    - { text: "The rate r", correct: true }
+    - { text: "The number of periods n", correct: false }
+    - { text: "The deposit PMT", correct: false }
+    - { text: "The final balance FV", correct: false }
+  explanation: The rate appears both in the exponent and in the denominator, and no algebra separates them, so you search for it. The number of periods solves with logarithms.
+
+- id: tool-for-time
+  depth: remember
+  format: multipleChoice
+  prompt: Which tool brings the number of periods n out of (1 + r)ⁿ?
+  options:
+    - { text: "A logarithm: n = ln(x) ÷ ln(1 + r)", correct: true }
+    - { text: "A square root", correct: false }
+    - { text: "Dividing by r", correct: false }
+    - { text: "Bisection is the only way", correct: false }
+  explanation: Taking logarithms turns the exponent into a factor, since ln((1 + r)ⁿ) = n × ln(1 + r).
+
+- id: lump-rate
+  depth: remember
+  format: numeric
+  params:
+    pv: { values: [100000, 200000, 500000] }
+    m: { values: [1.5, 2, 3] }
+    n: { min: 5, max: 25, step: 1 }
+  derived:
+    fv: pv * m
+    r: (m ** (1 / n) - 1) * 100
+  prompt: What yearly return turns {pv:kr} into {fv:kr} in {n} years? Give the rate in percent with two decimals.
+  answer: { expression: r, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: "r = ({fv:int} ÷ {pv:int})^(1/{n}) − 1 = {r:d2}%."
+
+- id: what-is-bisection
+  depth: remember
+  format: multipleChoice
+  prompt: What does bisection do when solving for a rate?
+  options:
+    - { text: "It traps the answer between a rate that gives too little and one that gives too much, then halves the gap repeatedly", correct: true }
+    - { text: "It divides the goal by two and solves each half", correct: false }
+    - { text: "It averages the yearly and monthly rates", correct: false }
+    - { text: "It halves the number of periods until the formula works", correct: false }
+  explanation: Because the balance rises steadily with the rate, each test tells you which half of the interval holds the answer.
+
+# understand
+- id: round-up-time
+  depth: understand
+  format: multipleChoice
+  params:
+    m: { values: [196.7, 138.9, 151.2] }
+  prompt: The formula says a goal is reached after {m:d1} months. How many months should the plan show?
+  options:
+    - { text: "Round up to the next whole month, because the balance only reaches the goal at the end of a whole period", correct: true }
+    - { text: "Round to the nearest month", correct: false }
+    - { text: "Round down, since the goal is nearly reached", correct: false }
+    - { text: "Keep the decimal; months can be split", correct: false }
+  explanation: Deposits and returns arrive at the end of each period. After the whole part of {m:d1} months the balance is still short of the goal.
+
+- id: double-the-deposit
+  depth: understand
+  format: scenario
+  params:
+    p: { values: [2000, 3000] }
+    j: { values: [0.004, 0.005] }
+    fv: { values: [1000000] }
+  derived:
+    p2: 2 * p
+    n1: ln(1 + fv * j / p) / ln(1 + j) / 12
+    n2: ln(1 + fv * j / p2) / ln(1 + j) / 12
+  prompt: "Saving {p:kr} a month at {j:pct1} a month reaches {fv:kr} in {n1:d1} years. What happens to the time if you save {p2:kr} a month instead?"
+  options:
+    - { text: "It falls, but by less than half", correct: true }
+    - { text: "It halves exactly", correct: false }
+    - { text: "It falls by more than half", correct: false }
+  reasons:
+    - { text: "Growth does more of the work in a long plan, so the shorter plan loses some of it: {n2:d1} years", correct: true }
+    - { text: "Twice the deposits always means half the time", correct: false }
+    - { text: "Larger deposits earn a higher rate", correct: false }
+  explanation: "In the longer plan, compounding supplies a larger share of the goal. Halving the time gives growth less to do, so the deposits must cover more of it: {n2:d1} years, not {n1:d1} ÷ 2."
+
+- id: mixed-periods
+  depth: understand
+  format: spotTheError
+  params:
+    p: { values: [2000, 3000, 4000] }
+    r: { values: [0.06] }
+    fv: { values: [800000, 1000000] }
+  derived:
+    j: r / 12
+    n: ln(1 + fv * (r / 12) / p) / ln(1 + r / 12)
+  prompt: Which line of this calculation is wrong?
+  lines:
+    - "I save {p:kr} a month towards {fv:kr}, at {r:pct} a year."
+    - "n = ln(1 + FV × r ÷ PMT) ÷ ln(1 + r)."
+    - "With r = {r:d2} and monthly deposits, n = ln(1 + {fv:int} × {r:d2} ÷ {p:int}) ÷ ln(1 + {r:d2})."
+    - "So the goal is reached after n months."
+  errorLine: 2
+  explanation: "Monthly deposits need the monthly rate {r:d2} ÷ 12. With it, n = {n:d1} months."
+
+- id: why-search
+  depth: understand
+  format: multipleChoice
+  prompt: Why can bisection be trusted to find the rate in a saving plan?
+  options:
+    - { text: "The final balance rises steadily as the rate rises, so a single rate hits the goal", correct: true }
+    - { text: "Because the formula is linear in r", correct: false }
+    - { text: "Because rates are always between 0% and 10%", correct: false }
+    - { text: "It is only an estimate and cannot be trusted", correct: false }
+  explanation: A higher rate grows every deposit more, so the balance only goes up with r. Each test then points to one side, and the interval shrinks towards the one answer.
+
+# apply
+- id: monthly-deposit-for-goal
+  depth: apply
+  format: numeric
+  params:
+    fv: { min: 300000, max: 2000000, step: 100000 }
+    r: { values: [0.04, 0.05, 0.06, 0.07] }
+    y: { min: 10, max: 35, step: 1 }
+  derived:
+    j: r / 12
+    n: y * 12
+    pmt: fv * (r / 12) / ((1 + r / 12) ** (y * 12) - 1)
+  prompt: How much must you save at the end of each month to reach {fv:kr} in {y} years at {r:pct} a year, compounded monthly? Answer in kroner.
+  answer: { expression: pmt, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "The monthly rate is j = {r:d2} ÷ 12, over {n:int} months. PMT = {fv:int} × j ÷ ((1 + j)^{n:int} − 1) = {pmt:kr}."
+
+- id: years-to-goal
+  depth: apply
+  format: numeric
+  params:
+    p: { min: 1000, max: 6000, step: 500 }
+    r: { values: [0.04, 0.05, 0.06, 0.07] }
+    fv: { values: [500000, 750000, 1000000] }
+  derived:
+    j: r / 12
+    m: ln(1 + fv * (r / 12) / p) / ln(1 + r / 12)
+    y: ln(1 + fv * (r / 12) / p) / ln(1 + r / 12) / 12
+  prompt: Saving {p:kr} at the end of each month at {r:pct} a year, compounded monthly, how many years until you have {fv:kr}? Give one decimal.
+  answer: { expression: y, unit: years, tolerance: { absolute: 0.06 } }
+  explanation: "With the monthly rate j = {r:d2} ÷ 12, n = ln(1 + {fv:int} × j ÷ {p:int}) ÷ ln(1 + j) = {m:d1} months, or {y:d1} years."
+
+- id: deposit-with-head-start
+  depth: apply
+  format: numeric
+  params:
+    pv: { values: [50000, 100000, 200000, 300000] }
+    fv: { values: [1000000, 1500000] }
+    r: { values: [0.05, 0.06] }
+    n: { values: [15, 20, 25] }
+  derived:
+    grown: pv * (1 + r) ** n
+    pmt: (fv - pv * (1 + r) ** n) * r / ((1 + r) ** n - 1)
+  prompt: You have {pv:kr} today and want {fv:kr} in {n} years at {r:pct} a year. How much must you add at the end of each year? Answer in kroner.
+  answer: { expression: pmt, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "The pot grows to {pv:int} × (1 + {r:d2})^{n} = {grown:kr}. The deposits cover the rest: PMT = ({fv:int} − {grown:int}) × {r:d2} ÷ ((1 + {r:d2})^{n} − 1) = {pmt:kr}."
+
+- id: bisection-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps of a bisection search for the rate in order.
+  steps:
+    - Find a rate whose balance falls short of the goal and one whose balance exceeds it
+    - Compute the balance at the midpoint of the two rates
+    - Replace the bound on the same side of the goal as the midpoint's balance
+    - Repeat until the interval is narrower than the precision you need
+  explanation: The two bounds must straddle the goal before you start. Each midpoint replaces one bound, so the interval halves every step.
+
+# analyse
+- id: years-with-head-start
+  depth: analyse
+  format: numeric
+  params:
+    pv: { values: [100000, 200000, 300000] }
+    p: { values: [2000, 3000, 4000] }
+    r: { values: [0.05, 0.06] }
+    fv: { values: [1000000, 1500000] }
+  derived:
+    j: r / 12
+    k: p / (r / 12)
+    y: ln((fv + p / (r / 12)) / (pv + p / (r / 12))) / ln(1 + r / 12) / 12
+  prompt: You start with {pv:kr} and add {p:kr} at the end of each month at {r:pct} a year, compounded monthly. How many years until you have {fv:kr}? Give one decimal.
+  answer: { expression: y, unit: years, tolerance: { absolute: 0.06 } }
+  explanation: "With the monthly rate j = {r:d2} ÷ 12, PMT ÷ j = {k:kr}. n = ln(({fv:int} + {k:int}) ÷ ({pv:int} + {k:int})) ÷ ln(1 + j) months, which is {y:d1} years."
+
+- id: next-bisection-step
+  depth: analyse
+  format: scenario
+  params:
+    p: { values: [2500] }
+    goal: { values: [2000000] }
+    lo: { values: [0.06] }
+    hi: { values: [0.07] }
+  derived:
+    mid: (lo + hi) / 2
+    fvmid: p * ((1 + (lo + hi) / 24) ** 300 - 1) / ((lo + hi) / 24)
+  prompt: "You search for the rate at which {p:kr} a month for 25 years reaches {goal:kr}. At {lo:pct} the balance is too low; at {hi:pct} it is too high. At the midpoint {mid:pct1}, the balance is {fvmid:kr}. Where is the answer?"
+  options:
+    - { text: "Between {mid:pct1} and {hi:pct}", correct: true }
+    - { text: "Between {lo:pct} and {mid:pct1}", correct: false }
+    - { text: "Exactly {mid:pct1}", correct: false }
+  reasons:
+    - { text: "The midpoint still falls short of the goal, so a higher rate is needed", correct: true }
+    - { text: "The balance falls as the rate rises", correct: false }
+    - { text: "The midpoint is always the answer after one step", correct: false }
+  explanation: "{fvmid:kr} is below {goal:kr}, so {mid:pct1} becomes the new lower bound. The search then continues between {mid:pct1} and {hi:pct}."
+
+- id: head-start-not-grown
+  depth: analyse
+  format: spotTheError
+  params:
+    pv: { values: [100000, 200000] }
+    fv: { values: [1000000] }
+    r: { values: [0.06] }
+    n: { values: [20] }
+  derived:
+    grown: pv * (1 + r) ** n
+    pmt: (fv - pv * (1 + r) ** n) * r / ((1 + r) ** n - 1)
+  prompt: Which line of this calculation is wrong?
+  lines:
+    - "I have {pv:kr} and want {fv:kr} in {n} years at {r:pct}."
+    - "The deposits must cover {fv:int} − {pv:int}, since I already have {pv:kr}."
+    - "PMT = shortfall × r ÷ ((1 + r)ⁿ − 1)."
+    - "I add that amount at the end of each year."
+  errorLine: 1
+  explanation: "The starting pot also grows, to {grown:kr}, so the deposits only cover {fv:int} − {grown:int}. That gives {pmt:kr} a year, not the larger figure from subtracting the pot as it is today."
+
+# evaluate
+- id: judge-required-return
+  depth: evaluate
+  format: multipleChoice
+  params:
+    pv: { values: [100000] }
+    fv: { values: [1000000] }
+    n: { values: [15, 20] }
+  derived:
+    r: ((fv / pv) ** (1 / n) - 1) * 100
+  prompt: Someone wants to turn {pv:kr} into {fv:kr} in {n} years with no further deposits. The solved rate is {r:d1}% a year. How do you judge the plan?
+  options:
+    - { text: "Unrealistic: that return is well above what a diversified share portfolio has delivered over long periods, so the plan needs deposits or more time", correct: true }
+    - { text: "Fine, since the formula is exact", correct: false }
+    - { text: "Fine, as long as the money is in a savings account", correct: false }
+    - { text: "Too cautious; the rate could be lower", correct: false }
+  explanation: The algebra gives the rate the goal needs, not a rate the market offers. A required return above long-run share returns is a sign to change the inputs you control.
+
+- id: deposit-or-return
+  depth: evaluate
+  format: scenario
+  params:
+    fv: { values: [1500000] }
+    y: { values: [20] }
+    r1: { values: [0.04] }
+    r2: { values: [0.08] }
+  derived:
+    p1: fv * (r1 / 12) / ((1 + r1 / 12) ** (y * 12) - 1)
+    p2: fv * (r2 / 12) / ((1 + r2 / 12) ** (y * 12) - 1)
+  prompt: "To reach {fv:kr} in {y} years you need {p1:kr} a month at {r1:pct}, or {p2:kr} a month at {r2:pct}. You can afford {p1:kr}. Which plan is sounder?"
+  options:
+    - { text: "Save {p1:kr} a month", correct: true }
+    - { text: "Save {p2:kr} and count on {r2:pct}", correct: false }
+  reasons:
+    - { text: "It still reaches the goal if returns disappoint, while the cheaper plan only works if a high return arrives every year", correct: true }
+    - { text: "Higher deposits always earn higher returns", correct: false }
+    - { text: "The lower rate is guaranteed by law", correct: false }
+  explanation: The deposit is under your control; the return is not. Planning on a modest rate and saving more leaves room for bad years.
+
+- id: judge-plug-back
+  depth: evaluate
+  format: multipleChoice
+  prompt: A solved deposit, put back into the master equation with the other four inputs, gives a final balance 12 times too large. What is the most likely cause?
+  options:
+    - { text: "A yearly figure was mixed with monthly periods somewhere", correct: true }
+    - { text: "Rounding the deposit to whole kroner", correct: false }
+    - { text: "The master equation does not hold for monthly plans", correct: false }
+    - { text: "Nothing; plugging back is not a valid check", correct: false }
+  explanation: A factor of 12 points at periods. Rounding moves the result by a few kroner, not by a multiple.
