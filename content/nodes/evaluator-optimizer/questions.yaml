@@ -1,0 +1,221 @@
+# remember
+- id: shape
+  depth: remember
+  format: multipleChoice
+  prompt: What is an evaluator and optimizer loop?
+  options:
+    - { text: "One call drafts, another judges and gives feedback, and the draft is revised until it passes or the loop stops", correct: true }
+    - { text: "Several calls answer at once and the majority wins", correct: false }
+    - { text: "A classifier sends each input to a specialised prompt", correct: false }
+    - { text: "A fixed chain with a code check between steps", correct: false }
+  explanation: It is the workflow with a cycle; the others run each step once.
+
+- id: fit-signs
+  depth: remember
+  format: multipleChoice
+  prompt: Which two signs, per Anthropic's guide, show a task fits an evaluator and optimizer loop?
+  options:
+    - { text: "Human feedback visibly improves the output, and a model can write such feedback itself", correct: true }
+    - { text: "The task is long, and the model is large", correct: false }
+    - { text: "The output is JSON, and a schema exists", correct: false }
+    - { text: "Latency does not matter, and the budget is large", correct: false }
+  explanation: If feedback does not help or a model cannot give it, extra rounds only spend money.
+
+- id: exits
+  depth: remember
+  format: multipleChoice
+  prompt: Which set of exits should every evaluator loop have?
+  options:
+    - { text: "Pass, a round or token budget, and a no-progress check", correct: true }
+    - { text: "Pass only; the loop runs until the draft is right", correct: false }
+    - { text: "A budget only; the evaluator is advisory", correct: false }
+    - { text: "Whatever the generator decides", correct: false }
+  explanation: Without a budget and a no-progress check, a draft the generator cannot fix loops until money runs out.
+
+- id: pass-prob
+  depth: remember
+  format: numeric
+  params:
+    q: { values: [0.4, 0.5, 0.6, 0.7, 0.8] }
+    k: { min: 1, max: 5, step: 1 }
+  derived:
+    p: (1 - (1 - q) ** k) * 100
+  prompt: "Each draft independently passes a perfect evaluator with probability {q}. With at most {k} rounds, what is the chance the loop ends with a pass, in percent? Give one decimal."
+  answer: { expression: p, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "It fails only if all {k} drafts fail: 1 − (1 − {q})^{k} = {p:d1}%."
+
+# understand
+- id: evaluator-rank
+  depth: understand
+  format: ordering
+  prompt: Order evaluators from most to least trustworthy pass.
+  steps:
+    - Tests that run the generated code
+    - A model judge with pass or fail criteria and quoted evidence
+    - A model judge asked whether the draft is good
+  explanation: A deterministic pass means something; a vague judge is easily satisfied.
+
+- id: self-judge
+  depth: understand
+  format: multipleChoice
+  prompt: Why does a model judging its own draft, with the same prompt and context, catch few errors?
+  options:
+    - { text: "It shares the blind spots that produced the errors", correct: true }
+    - { text: "Models cannot read their own output", correct: false }
+    - { text: "The API forbids it", correct: false }
+    - { text: "Judging needs a larger context window", correct: false }
+  explanation: Give the evaluator a different role, explicit criteria and, where possible, tools or ground truth the generator lacked.
+
+- id: feedback-quality
+  depth: understand
+  format: scenario
+  prompt: "Feedback A: \"Make it better.\" Feedback B: \"Section 3 states a 2025 rate; the brief requires the 2026 rate from the attached table.\" Which drives a useful revision, and why?"
+  options:
+    - { text: "Feedback B", correct: true }
+    - { text: "Feedback A", correct: false }
+    - { text: "Both equally", correct: false }
+  reasons:
+    - { text: "It names the failing criterion, the evidence and the fix", correct: true }
+    - { text: "Longer feedback is always better", correct: false }
+    - { text: "Vague feedback lets the generator be creative", correct: false }
+  explanation: Actionable feedback is criterion, evidence and fix. Vague feedback sends the revision in a random direction.
+
+- id: stamped-failures
+  depth: understand
+  format: spotTheError
+  prompt: Notes on a loop with a model judge. Which line is wrong?
+  lines:
+    - "The judge sometimes rejects good drafts, which costs an extra round."
+    - "The judge sometimes accepts bad drafts, which ends the loop."
+    - "So every output that passed the loop is correct."
+    - "We sample passed outputs for human review each week."
+  errorLine: 2
+  explanation: A judge that accepts bad drafts lets failures through stamped "passed". That is why passed outputs still need sampling.
+
+# apply
+- id: expected-rounds
+  depth: apply
+  format: numeric
+  params:
+    q: { values: [0.3, 0.4, 0.5, 0.6, 0.7] }
+    k: { min: 2, max: 6, step: 1 }
+  derived:
+    e: (1 - (1 - q) ** k) / q
+  prompt: "Each draft passes with probability {q}, independently, and the loop allows {k} rounds. What is the expected number of rounds? Give two decimals."
+  answer: { expression: e, unit: rounds, tolerance: { absolute: 0.006 } }
+  explanation: "Round i + 1 happens if the first i failed: Σ (1 − {q})^i for i = 0 to {k} − 1 = (1 − (1 − {q})^{k}) ÷ {q} = {e:d2}."
+
+- id: loop-cost
+  depth: apply
+  format: numeric
+  params:
+    q: { values: [0.5, 0.6, 0.7] }
+    k: { values: [3, 4] }
+    g: { values: [0.01, 0.02] }
+    j: { values: [0.004, 0.006] }
+    n: { min: 1000, max: 20000, step: 1000 }
+  derived:
+    e: (1 - (1 - q) ** k) / q
+    c: n * e * (g + j)
+  prompt: "A loop's draft costs {g} USD and each evaluation {j} USD. Drafts pass with probability {q}, at most {k} rounds. What do {n:int} tasks cost, in USD?"
+  answer: { expression: c, unit: USD, tolerance: { relative: 0.002 } }
+  explanation: "Expected rounds: (1 − (1 − {q})^{k}) ÷ {q} = {e:d2}. Cost: {n:int} × {e:d2} × ({g} + {j}) = {c:int} USD."
+
+- id: rounds-needed
+  depth: apply
+  format: numeric
+  params:
+    q: { values: [0.3, 0.4, 0.5, 0.6] }
+    target: { values: [0.9, 0.95, 0.99] }
+  derived:
+    k: ceil(ln(1 - target) / ln(1 - q))
+  prompt: "Drafts pass independently with probability {q}. What is the smallest round limit that gives at least a {target:pct} chance of a pass?"
+  answer: { expression: k, unit: rounds, tolerance: { absolute: 0.5 } }
+  explanation: "Need 1 − (1 − {q})^k ≥ {target}, so k ≥ ln(1 − {target}) ÷ ln(1 − {q}); rounded up, k = {k}."
+
+- id: trim-context
+  depth: apply
+  format: multipleChoice
+  prompt: Each round of a loop appends the new draft and critique to the history, and round 5 costs four times round 1. What fixes it?
+  options:
+    - { text: "Send only the task, the latest draft and the latest feedback each round", correct: true }
+    - { text: "Lower the round limit to 1", correct: false }
+    - { text: "Use a larger context window", correct: false }
+    - { text: "Ask the evaluator for shorter feedback", correct: false }
+  explanation: Older drafts and critiques rarely help the next revision; keeping only the latest keeps cost per round flat.
+
+# analyse
+- id: oscillation
+  depth: analyse
+  format: spotTheError
+  prompt: A loop trace. Which line should have triggered an early stop?
+  lines:
+    - "Round 1: judge fails criterion C2 (missing citation)."
+    - "Round 2: citation added; judge fails C4 (too long)."
+    - "Round 3: shortened, citation removed; judge fails C2 again."
+    - "Round 4: citation added; judge fails C4 again."
+  errorLine: 3
+  explanation: By round 4 the draft is oscillating between two failures. The no-progress check should stop and escalate with both objections.
+
+- id: cannot-fix
+  depth: analyse
+  format: multipleChoice
+  prompt: A loop keeps failing on "uses the customer's current contract terms", and revisions never fix it. What is the most likely cause?
+  options:
+    - { text: "The generator does not have the contract terms, so feedback cannot help; it needs a retrieval step or tool", correct: true }
+    - { text: "The round limit is too low", correct: false }
+    - { text: "The judge is too strict and should be relaxed", correct: false }
+    - { text: "The temperature is too low", correct: false }
+  explanation: Feedback only helps when the fix is within the generator's reach. Missing information needs a tool, not another round.
+
+- id: judge-error-share
+  depth: analyse
+  format: numeric
+  params:
+    q: { values: [0.7, 0.8, 0.9] }
+    a: { values: [0.05, 0.1, 0.2] }
+  derived:
+    bad: (1 - q) * a / (q + (1 - q) * a) * 100
+  prompt: "In a single round, a draft is good with probability {q}. The judge accepts every good draft and wrongly accepts a bad one with probability {a}. Of the drafts the judge accepts, what percent are bad? Give one decimal."
+  answer: { expression: bad, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "Accepted bad: (1 − {q}) × {a}. Accepted in total: {q} + (1 − {q}) × {a}. Share bad: {bad:d1}%."
+
+# evaluate
+- id: worth-it
+  depth: evaluate
+  format: scenario
+  prompt: "A first draft passes 98% of the time. Adding an evaluator costs 0.004 USD per task and would catch most of the 2%. A failure costs 1 USD to fix by hand. Add the loop?"
+  options:
+    - { text: "Yes", correct: true }
+    - { text: "No", correct: false }
+    - { text: "Only with a larger model", correct: false }
+  reasons:
+    - { text: "Expected failure cost is about 0.02 USD per task, five times the evaluator's cost", correct: true }
+    - { text: "Loops are always worth adding", correct: false }
+    - { text: "98% is good enough for any task", correct: false }
+  explanation: Price the loop against the cost of the errors it catches. At 0.01 USD per failure, the same loop would not pay.
+
+- id: return-on-fail
+  depth: evaluate
+  format: multipleChoice
+  prompt: A loop hits its round limit without a pass. What should it return?
+  options:
+    - { text: "The best draft with the remaining objections attached, flagged for a person", correct: true }
+    - { text: "The last draft, as if it had passed", correct: false }
+    - { text: "Nothing, and log an error", correct: false }
+    - { text: "Restart with a fresh round budget", correct: false }
+  explanation: The cases a loop cannot fix are the ones that most need a human; hiding them defeats the loop.
+
+- id: judge-design
+  depth: evaluate
+  format: scenario
+  prompt: "A code-writing loop uses a model to judge whether the code is correct. The repository has a fast test suite. What is the best evaluator?"
+  options:
+    - { text: "Run the tests, and use the model judge only for style criteria the tests cannot check", correct: true }
+    - { text: "Keep the model judge for everything", correct: false }
+    - { text: "Ask the generator whether its code is correct", correct: false }
+  reasons:
+    - { text: "A deterministic pass means something, and test failures are precise feedback", correct: true }
+    - { text: "Model judges cannot read code", correct: false }
+    - { text: "Tests are slower than model calls", correct: false }
+  explanation: Use the most trustworthy evaluator for each criterion, and a model only where code cannot judge.
