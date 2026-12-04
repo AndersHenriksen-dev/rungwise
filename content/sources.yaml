@@ -95,3 +95,75 @@
   url: https://finansdanmark.dk/media/dtjoqsga/guide-til-laesning-af-investeringsomkostninger.pdf
   licence: No reuse licence stated; facts only, no text copied
   accessedOn: 2026-12-04
+- id: anthropic-pricing
+  title: Pricing
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/about-claude/pricing
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-models-overview
+  title: Models overview
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/about-claude/models/overview
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-context-windows
+  title: Context windows
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/build-with-claude/context-windows
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-thinking
+  title: Thinking
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/build-with-claude/thinking
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-thinking-steering
+  title: Steering thinking, cost and pricing
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-effort
+  title: Effort
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/build-with-claude/effort
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-tool-use
+  title: Tool use with Claude
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-define-tools
+  title: Define tools
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/implement-tool-use
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-handle-tool-calls
+  title: Handle tool calls
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-parallel-tool-use
+  title: Parallel tool use
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-structured-outputs
+  title: Structured outputs
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/build-with-claude/structured-outputs
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-prompt-caching
+  title: Prompt caching
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04

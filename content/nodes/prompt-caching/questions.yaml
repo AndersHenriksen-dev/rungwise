@@ -1,0 +1,224 @@
+# remember
+- id: prefix-order
+  depth: remember
+  format: ordering
+  prompt: Put the parts of a request in the order the prompt cache's prefix covers them.
+  steps:
+    - Tools
+    - System
+    - Messages
+  explanation: The prefix runs tools, then system, then messages, which is also the order of fragility.
+
+- id: multipliers
+  depth: remember
+  format: multipleChoice
+  prompt: On most Claude models (as of 2026-12-04), what do a 5-minute cache write and a cache read cost, as multiples of the base input price?
+  options:
+    - { text: "1.25 to write, 0.1 to read", correct: true }
+    - { text: "1 to write, 0.5 to read", correct: false }
+    - { text: "2 to write, 0.25 to read", correct: false }
+    - { text: "Writes are free, reads cost 0.1", correct: false }
+  explanation: The 1-hour write is 2 times. Reads are 0.05 times on Opus 5.5 and Sonnet 5.5, and 0.025 times on Fable and Mythos 5.1 and 5.2.
+
+- id: minimum
+  depth: remember
+  format: multipleChoice
+  prompt: You mark a 400-token system prompt for caching on Claude Sonnet 5.5. What happens?
+  options:
+    - { text: "It is processed without caching, with no error, because it is under the 512-token minimum", correct: true }
+    - { text: "The API returns a 400 error", correct: false }
+    - { text: "It is padded to 512 tokens and cached", correct: false }
+    - { text: "It is cached but billed as 512 tokens", correct: false }
+  explanation: Shorter prefixes are silently not cached; both cache fields in usage are zero.
+
+- id: refresh
+  depth: remember
+  format: multipleChoice
+  prompt: What does a cache read do to the entry's lifetime?
+  options:
+    - { text: "Refreshes it at no extra cost", correct: true }
+    - { text: "Nothing; the entry expires 5 minutes after the write", correct: false }
+    - { text: "Refreshes it at the write price", correct: false }
+    - { text: "Ends it; each entry can be read once", correct: false }
+  explanation: A busy prefix stays warm, which is why the 5-minute cache suits steady traffic.
+
+# understand
+- id: timestamp
+  depth: understand
+  format: spotTheError
+  prompt: A system prompt template for a cached assistant. Which line ruins the cache?
+  lines:
+    - "Current time: (inserted per request)"
+    - "You are the support assistant for a Danish bank."
+    - "Policy handbook (12,000 tokens) follows."
+    - "Answer in the customer's language."
+  errorLine: 0
+  explanation: A value that changes on every request at the top of the prefix changes the hash of everything after it. Put it after the breakpoint.
+
+- id: lookback-meaning
+  depth: understand
+  format: multipleChoice
+  prompt: The breakpoint sits on a block that changes each request, and the stable 8,000 tokens before it were never marked. Will the lookback find them?
+  options:
+    - { text: "No: the lookback finds entries earlier requests wrote, and writes happen only at breakpoints", correct: true }
+    - { text: "Yes: it walks back up to 20 blocks to find stable content", correct: false }
+    - { text: "Yes, but only with the 1-hour cache", correct: false }
+    - { text: "Only if automatic caching is also on", correct: false }
+  explanation: Move the breakpoint to the last block that stays the same across requests.
+
+- id: one-hour-when
+  depth: understand
+  format: scenario
+  prompt: "An agent pauses for human approval, usually for 10 to 40 minutes, then continues with the same 60,000-token context. Which cache lifetime fits, and why?"
+  options:
+    - { text: "1 hour", correct: true }
+    - { text: "5 minutes", correct: false }
+    - { text: "No caching", correct: false }
+  reasons:
+    - { text: "The gap outlasts a 5-minute entry, and the 2× write pays off within a few reuses", correct: true }
+    - { text: "The 1-hour cache has cheaper reads", correct: false }
+    - { text: "5-minute entries cannot hold 60,000 tokens", correct: false }
+  explanation: Reads cost the same; the 1-hour write buys survival across gaps longer than 5 minutes.
+
+- id: tool-change
+  depth: understand
+  format: multipleChoice
+  prompt: Halfway through a cached conversation, the agent adds one tool to its tool list. What is invalidated?
+  options:
+    - { text: "Everything: tools are first in the prefix", correct: true }
+    - { text: "Only the messages", correct: false }
+    - { text: "Nothing; tools are not part of the cache", correct: false }
+    - { text: "Only the system prompt", correct: false }
+  explanation: Changing tool definitions invalidates the whole cache. Freeze tools for the conversation.
+
+# apply
+- id: break-even
+  depth: apply
+  format: numeric
+  params:
+    w: { values: [1.25, 2] }
+    r: { values: [0.1, 0.05] }
+  derived:
+    n: (w - r) / (1 - r)
+  prompt: "A cache write costs {w} times the input price and a read {r} times. Above how many requests sharing the prefix does caching become cheaper? Give two decimals."
+  answer: { expression: n, unit: requests, tolerance: { absolute: 0.006 } }
+  explanation: "P w + (n − 1) P r < n P gives n > (w − r) ÷ (1 − r) = ({w} − {r}) ÷ (1 − {r}) = {n:d2}."
+
+- id: loop-saving
+  depth: apply
+  format: numeric
+  params:
+    s: { min: 3000, max: 8000, step: 1000 }
+    k: { min: 1000, max: 4000, step: 500 }
+    n: { min: 10, max: 40, step: 5 }
+    r: { values: [0.1, 0.05] }
+  derived:
+    total: n * s + k * n * (n + 1) / 2
+    written: s + n * k
+    read: total - written
+    units: written * 1.25 + read * r
+    cut: (1 - units / total) * 100
+  prompt: "An agent run: prefix {s:int} tokens, {k:int} tokens added per turn, {n} turns. With a breakpoint on each request's last block, about {written:int} tokens are written (1.25×) and the rest read ({r}×). By what percent does caching cut input cost? Give one decimal."
+  answer: { expression: cut, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "Uncached: {total:int} units. Cached: {written:int} × 1.25 + {read:int} × {r} = {units:int}. Cut: {cut:d1}%."
+
+- id: cached-cost
+  depth: apply
+  format: numeric
+  params:
+    p: { min: 10000, max: 80000, step: 5000 }
+    n: { min: 50, max: 500, step: 50 }
+    pin: { values: [2, 4] }
+  derived:
+    c: (p * 1.25 + (n - 1) * p * 0.05) * pin / 1000000
+  prompt: "A {p:int}-token prefix is used by {n} requests within its lifetime on a model with input at {pin} USD per MTok, writes at 1.25× and reads at 0.05×. What does the prefix cost in total, in USD? Give two decimals."
+  answer: { expression: c, unit: USD, tolerance: { absolute: 0.006 } }
+  explanation: "One write and {n} − 1 reads: ({p:int} × 1.25 + ({n} − 1) × {p:int} × 0.05) × {pin} ÷ 10⁶ = {c:d2} USD."
+
+- id: layout
+  depth: apply
+  format: ordering
+  prompt: Order the parts of a cached RAG prompt from first to last.
+  steps:
+    - Tool definitions
+    - Fixed instructions and policy
+    - Long reference document shared by all users
+    - Cache breakpoint
+    - Retrieved passages for this question
+    - The user's question
+  explanation: Stable and shared first, per-request last, with the breakpoint at the end of what every request shares.
+
+# analyse
+- id: zero-hits
+  depth: analyse
+  format: spotTheError
+  prompt: "Usage shows zero cache reads and zero cache writes on every request of a chatbot. Which line of its setup explains it?"
+  lines:
+    - "Tools: none."
+    - "System prompt: 380 tokens of instructions, marked for caching."
+    - "Model: Claude Sonnet 5.5."
+    - "Requests arrive every few seconds."
+  errorLine: 1
+  explanation: 380 tokens is under the 512-token minimum, so nothing is cached and no error is returned.
+
+- id: effort-toggle
+  depth: analyse
+  format: multipleChoice
+  prompt: An agent's cache read share falls from 90% to 30% after a change that switches effort between low and high per turn. Why?
+  options:
+    - { text: "Effort is rendered into the prompt, so each switch invalidates the cached messages", correct: true }
+    - { text: "High effort turns caching off", correct: false }
+    - { text: "Thinking tokens cannot be read from cache", correct: false }
+    - { text: "Effort changes the tool definitions", correct: false }
+  explanation: Keep effort and thinking settings fixed per conversation; use per-message effort where a single turn needs a change.
+
+- id: wide-turns
+  depth: analyse
+  format: multipleChoice
+  prompt: A document agent appends 30 separate user and assistant text blocks in one step, with a single breakpoint on the last block. The next request misses the cache. What is the likely cause and fix?
+  options:
+    - { text: "The last write fell outside the 20-block lookback; add a second breakpoint nearer the end of the shared prefix", correct: true }
+    - { text: "Text blocks cannot be cached; merge them into the system prompt", correct: false }
+    - { text: "A single breakpoint can only cache 20 blocks in total", correct: false }
+    - { text: "The cache expired; switch to the 1-hour lifetime", correct: false }
+  explanation: The lookback checks at most 20 positions back from the breakpoint. A run of consecutive tool calls or tool results counts as one position, but separate text blocks each count.
+
+# evaluate
+- id: one-hour-or-not
+  depth: evaluate
+  format: scenario
+  prompt: "A batch job sends 2,000 requests over 40 minutes, each sharing a 30,000-token prefix, about one every 1.2 seconds. Which cache lifetime is best?"
+  options:
+    - { text: "5 minutes", correct: true }
+    - { text: "1 hour", correct: false }
+    - { text: "No caching", correct: false }
+  reasons:
+    - { text: "Each read refreshes the entry, so steady traffic never lets a 5-minute entry expire, and its write is cheaper", correct: true }
+    - { text: "The 1-hour cache cannot be used with the Batch API", correct: false }
+    - { text: "Caching does not pay at this volume", correct: false }
+  explanation: The 1-hour write costs 2× instead of 1.25× and buys nothing when traffic keeps the entry warm.
+
+- id: per-user
+  depth: evaluate
+  format: scenario
+  prompt: "A tutor app puts each user's name and progress summary at the top of the system prompt, then a shared 20,000-token curriculum. Which change helps most?"
+  options:
+    - { text: "Move the shared curriculum before the per-user content and put the breakpoint after it", correct: true }
+    - { text: "Use the 1-hour cache for each user", correct: false }
+    - { text: "Shorten the user summary", correct: false }
+  reasons:
+    - { text: "Every user then shares one cached prefix instead of each user paying for their own copy", correct: true }
+    - { text: "Per-user content is not billed", correct: false }
+    - { text: "The curriculum is too long to cache", correct: false }
+  explanation: Stable and shared first. With the per-user text first, no two users share a prefix.
+
+- id: claim-check
+  depth: evaluate
+  format: multipleChoice
+  prompt: "A vendor says: \"With caching, agent cost grows linearly with the number of turns.\" How accurate is that?"
+  options:
+    - { text: "Not quite: input still grows with the square of turns, but most of it is billed at the read price", correct: true }
+    - { text: "Exact: cached tokens are free", correct: false }
+    - { text: "Exact: each turn pays only for its new tokens", correct: false }
+    - { text: "Wrong in the other direction: caching makes cost grow faster", correct: false }
+  explanation: Reads are cheap, not free. The quadratic term remains, at a tenth or a twentieth of the input price.

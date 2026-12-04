@@ -167,6 +167,12 @@ One line each: what I chose, and the reason. Include the options I chose against
   the path shows locked lessons (as open); the engine still plans the next step and counts mastery as usual, so
   turning it off puts the path back exactly as it was. Checkpoints stay gated, since a checkpoint needs the engine
   to pick its questions.
+- The AI area "Agent and workflow patterns" is written by hand now, ahead of the spec's milestone 3, as the finance
+  content was; the factory can regenerate it later. 21 nodes in four sections, approved before writing.
+- Every provider fact in the AI lessons (prices, limits, defaults) comes from the provider's current docs, cited in
+  `sources.yaml`, and every AI node sets `validAsOf`, because these facts change every few months.
+- Prices in lessons are written as USD, never with a dollar sign, which the lesson checker reads as maths.
+- Numeric AI questions take prices as parameters in the prompt, so they stay correct when the price list changes.
 
 ## Data I do not trust
 
