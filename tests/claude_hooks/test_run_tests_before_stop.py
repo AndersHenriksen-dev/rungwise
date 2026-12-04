@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
 from pathlib import Path
 from types import ModuleType
 
@@ -14,6 +15,7 @@ def load_hook() -> ModuleType:
     spec = importlib.util.spec_from_file_location("run_tests_before_stop", HOOK_PATH)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module  # dataclasses look their module up here while building the class
     spec.loader.exec_module(module)
     return module
 
@@ -39,3 +41,11 @@ def test_unreadable_payload_counts_as_first_stop() -> None:
 
 def test_tail_keeps_the_summary_lines() -> None:
     assert hook.tail("a\nb\nc\nd\n", 2) == "c\nd"
+
+
+def test_pytest_always_runs(tmp_path: Path) -> None:
+    assert hook.checks_to_run(tmp_path)[0].name == "pytest"
+
+
+def test_typescript_checks_wait_for_an_installed_workspace(tmp_path: Path) -> None:
+    assert [check.name for check in hook.checks_to_run(tmp_path)] == ["pytest"]
