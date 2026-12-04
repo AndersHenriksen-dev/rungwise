@@ -117,9 +117,9 @@
   derived:
     e: (1 - (1 - q) ** k) / q
     c: n * e * (g + j)
-  prompt: "A loop's draft costs {g} USD and each evaluation {j} USD. Drafts pass with probability {q}, at most {k} rounds. What do {n:int} tasks cost, in USD?"
+  prompt: "A loop's draft costs {g} USD and each evaluation {j} USD. Drafts pass with probability {q}, at most {k} rounds. What do {n:int} tasks cost, in USD? Do not round the expected rounds."
   answer: { expression: c, unit: USD, tolerance: { relative: 0.002 } }
-  explanation: "Expected rounds: (1 − (1 − {q})^{k}) ÷ {q} = {e:d2}. Cost: {n:int} × {e:d2} × ({g} + {j}) = {c:int} USD."
+  explanation: "Expected rounds: (1 − (1 − {q})^{k}) ÷ {q} = {e:d2}. Cost: {n:int} × {e:d2} × ({g} + {j}) = {c:d2} USD."
 
 - id: rounds-needed
   depth: apply
@@ -148,14 +148,14 @@
 - id: oscillation
   depth: analyse
   format: spotTheError
-  prompt: A loop trace. Which line should have triggered an early stop?
+  prompt: A loop trace. At which line has the same criterion failed twice, so the no-progress stop is due?
   lines:
     - "Round 1: judge fails criterion C2 (missing citation)."
     - "Round 2: citation added; judge fails C4 (too long)."
     - "Round 3: shortened, citation removed; judge fails C2 again."
     - "Round 4: citation added; judge fails C4 again."
-  errorLine: 3
-  explanation: By round 4 the draft is oscillating between two failures. The no-progress check should stop and escalate with both objections.
+  errorLine: 2
+  explanation: In round 3 C2 fails a second time and the draft is flipping between two failures. Stop there and escalate with both objections; round 4 only repeats round 2.
 
 - id: cannot-fix
   depth: analyse

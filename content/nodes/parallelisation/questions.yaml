@@ -49,7 +49,7 @@
 - id: below-half
   depth: understand
   format: multipleChoice
-  prompt: Each run of a hard question is right 40% of the time. What does majority voting over many runs do?
+  prompt: Each run of a hard yes-or-no question is right 40% of the time. What does majority voting over many runs do?
   options:
     - { text: "Makes things worse: the majority converges on a wrong answer", correct: true }
     - { text: "Always improves accuracy, just more slowly", correct: false }
@@ -85,7 +85,7 @@
 - id: free-text-vote
   depth: understand
   format: spotTheError
-  prompt: A plan for voting on generated summaries. Which line hides a new source of error?
+  prompt: A plan for voting on generated summaries. Which line is the false claim?
   lines:
     - "Generate five summaries of each report in parallel."
     - "A judge model groups summaries that say the same thing."
@@ -193,7 +193,7 @@
     - { text: "A costs 0.006 USD and its 89.6% is an upper bound that correlation lowers; B's 90% is measured", correct: true }
     - { text: "Voting never helps", correct: false }
     - { text: "Large models are always more accurate than any vote", correct: false }
-  explanation: Voting's formula assumes independence. Measure the vote before trusting it, and compare at equal cost.
+  explanation: Voting's formula assumes independence. Measure the vote before trusting it, and compare accuracy and cost together.
 
 - id: when-not-fanout
   depth: evaluate

@@ -142,8 +142,7 @@
   prompt: Order the steps to introduce a cost router safely.
   steps:
     - Label a sample of real inputs as easy or hard
-    - Measure each model's accuracy on each kind
-    - Measure the router's confusion matrix on the same sample
+    - Measure each model's accuracy on each kind, and the router's confusion matrix, on that sample
     - Compute the blended accuracy and cost
     - Ship with every route logged
   explanation: You cannot judge a router without per-kind model accuracy and the router's own errors; logging makes later misroutes traceable.
@@ -152,16 +151,16 @@
 - id: threshold-shift
   depth: analyse
   format: scenario
-  prompt: "Raising the router's threshold for \"easy\" sends 10% more easy tickets to the large model and 4% fewer hard tickets to the small model. Hard tickets on the small model are right 50% of the time. Is it worth it?"
+  prompt: "Raising the router's threshold for \"easy\" sends 10% more easy tickets to the large model and 4% fewer hard tickets to the small model. Hard tickets on the small model are right 50% of the time, and one wrong hard answer costs more than sending 20 easy tickets to the large model. Is it worth it?"
   options:
-    - { text: "Usually yes", correct: true }
+    - { text: "Yes", correct: true }
     - { text: "No, it only adds cost", correct: false }
     - { text: "It makes no difference to accuracy", correct: false }
   reasons:
     - { text: "Each hard ticket kept off the small model avoids a 50% failure, while extra easy tickets on the large model are answered well at a small extra cost", correct: true }
     - { text: "The large model is cheaper for easy tickets", correct: false }
     - { text: "Thresholds do not change which model answers", correct: false }
-  explanation: The errors are asymmetric, so trading cost on easy inputs for safety on hard ones is usually right. Price it with your own numbers.
+  explanation: Per wrong hard answer avoided you pay for well under 20 easy reroutes at these rates, and each avoided error is worth more than 20. The asymmetry favours the capable path.
 
 - id: hidden-drop
   depth: analyse

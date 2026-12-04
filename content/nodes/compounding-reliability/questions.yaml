@@ -182,7 +182,7 @@
     - { text: "Correlated errors cluster in some runs, which then fail badly, while the average looks fine", correct: true }
     - { text: "Averages are always below pⁿ", correct: false }
     - { text: "pⁿ ignores the cost of tokens", correct: false }
-    - { text: "Successful runs may contain hidden failures", correct: false }
+    - { text: "Averages hide nothing when errors are silent", correct: false }
   explanation: Look at the distribution of failures, not just the mean. One category of input may fail every time.
 
 # evaluate
@@ -205,7 +205,7 @@
   format: multipleChoice
   prompt: "A vendor shows each of its agent's 12 tools succeeding 99% of the time and claims \"99% reliable\". How do you judge the claim?"
   options:
-    - { text: "Misleading: a run using all 12 is at most about 88.6% if errors are fatal, and only an end-to-end eval settles it", correct: true }
+    - { text: "Misleading: a run using all 12 succeeds about 88.6% of the time if errors are independent and fatal, and only an end-to-end eval settles it", correct: true }
     - { text: "Fair: the weakest tool sets the reliability", correct: false }
     - { text: "Fair: tool success is run success", correct: false }
     - { text: "Too pessimistic: errors cancel out", correct: false }
