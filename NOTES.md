@@ -66,6 +66,13 @@ One line each: what I chose, and the reason. Include the options I chose against
 - The database is opened with `openDatabaseAsync`: on web, `openDatabaseSync` throws until the SQLite worker loads.
   Checked by exporting the web build and loading it in Chromium.
 - Hermes has no `crypto.getRandomValues`, so the app installs the one from expo-crypto before making UUIDv7 ids.
+- Questions are templates evaluated on the phone: params, derived values and an answer as small expressions. The
+  app draws fresh numbers offline, and Python checks every template on hundreds of draws before it ships.
+- The expression language is the shared subset of Python and JavaScript arithmetic, with `round` defined as half away
+  from zero, so one string means the same number on both sides.
+- `generate.mjs` inlines `$ref`s before calling `json-schema-to-zod`, which otherwise turns every ref into `z.any()`.
+- Pydantic models are generated with `datamodel-code-generator` into `src/app/lib/schema/`, so the factory and the app
+  read one JSON Schema. Array string items carry no `minLength`, because the generator would wrap each in a class.
 - The web deploy job exists but is off until the repository variable `EXPO_WEB_DEPLOY` is `true` and the `EXPO_TOKEN`
   secret is set.
 - The app look is mockup option A, "Ladder" (warm paper ground, the path as literal rungs, one dark Next rung card),
