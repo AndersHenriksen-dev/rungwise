@@ -8,7 +8,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "generate": "node scripts/generate.mjs && biome check --write src/generated",
+    "generate": "node scripts/generate.mjs && biome check --write src/generated && bash scripts/generate_pydantic.sh",
     "typecheck": "tsc --noEmit",
     "test": "jest"
   },

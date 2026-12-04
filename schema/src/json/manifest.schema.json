@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AndersHenriksen-dev/rungwise/schema/manifest.schema.json",
+  "title": "Manifest",
+  "description": "The list of published content packs, which the app reads to decide what to download.",
+  "type": "object",
+  "properties": {
+    "packs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "description": "The area the pack covers.",
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "description": "Pack version; a higher number replaces a lower one.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "url": {
+            "description": "Where to download the pack.",
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "sha256": {
+            "description": "Hex SHA-256 of the pack file, checked after download.",
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": ["area", "version", "url", "sha256"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["packs"],
+  "additionalProperties": false
+}

@@ -115,11 +115,17 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
       - run: pnpm install --frozen-lockfile
+      - run: uv sync --locked
       - run: pnpm --filter @rungwise/schema generate
-      # The Pydantic models join this check once the factory generates them (milestone 2).
       - name: Fail if the committed files differ from what the JSON Schema generates
-        run: git diff --exit-code -- schema/src/generated
+        run: |
+          git add --intent-to-add schema/src/generated src/app/lib/schema
+          git diff --exit-code -- schema/src/generated src/app/lib/schema
 
   web-deploy:
     name: Deploy the web demo

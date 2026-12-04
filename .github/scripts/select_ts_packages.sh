@@ -5,7 +5,7 @@
 #
 # Prints three outputs:
 #   ts=true|false       any TypeScript package or the workspace config changed
-#   schema=true|false   schema/ changed, so the generated files must be checked for drift
+#   schema=true|false   schema/, the generated Pydantic models or uv.lock changed, so the generated files must be checked for drift
 #   app=true|false      app/ changed, so the web demo needs a new deploy once on main
 #
 # Every case this cannot settle (a new branch, a force push) counts as "everything changed", the same
@@ -36,7 +36,7 @@ changed=$(git diff --name-only "$BASE" "$HEAD")
 WORKSPACE='^(app/|engine/|schema/|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig\.base\.json|biome\.json|\.nvmrc|\.github/)'
 
 if grep -qE "$WORKSPACE" <<<"$changed"; then emit ts true; else emit ts false; fi
-if grep -qE '^schema/' <<<"$changed"; then emit schema true; else emit schema false; fi
+if grep -qE '^(schema/|src/app/lib/schema/|uv\.lock)' <<<"$changed"; then emit schema true; else emit schema false; fi
 if grep -qE '^app/' <<<"$changed"; then emit app true; else emit app false; fi
 # Workspace-wide files change how every package builds, so they turn off package filtering.
 if grep -qE '^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig\.base\.json|biome\.json|\.nvmrc|\.github/)' <<<"$changed"; then

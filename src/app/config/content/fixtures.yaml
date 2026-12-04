@@ -1,0 +1,68 @@
+# The fixture engine/ tests its TypeScript evaluator against. Expected values are computed by the Python reference.
+target: schema/fixtures/expression-cases.json
+# [expression, variables]. A case whose expression has no value here is recorded with "error": true.
+expressions:
+  - ["1 + 2 * 3", {}]
+  - ["(1 + 2) * 3", {}]
+  - ["2 ** 3 ** 2", {}]
+  - ["-(2 ** 2)", {}]
+  - ["2 ** -1", {}]
+  - ["(-2) ** 2", {}]
+  - ["10 / 4", {}]
+  - ["1 - -1", {}]
+  - ["pv * (1 + r) ** n", {pv: 10000, r: 0.05, n: 10}]
+  - ["pmt * ((1 + r) ** n - 1) / r", {pmt: 1000, r: 0.004, n: 120}]
+  - ["ln(2) / ln(1 + r)", {r: 0.07}]
+  - ["log10(1000)", {}]
+  - ["exp(1)", {}]
+  - ["sqrt(2)", {}]
+  - ["abs(-3.5)", {}]
+  - ["min(3, 1, 2)", {}]
+  - ["max(3, 1, 2)", {}]
+  - ["floor(-2.5)", {}]
+  - ["ceil(-2.5)", {}]
+  - ["round(2.5, 0)", {}]
+  - ["round(-2.5, 0)", {}]
+  - ["round(1.005, 2)", {}]
+  - ["round(0.125, 2)", {}]
+  - ["round(-0.125, 2)", {}]
+  - ["round(1234.5678, -2)", {}]
+  - ["round(x, 0)", {x: 0.49999999}]
+  - ["1 / x", {x: 0}]
+  - ["ln(x)", {x: -1}]
+  - ["sqrt(x)", {x: -4}]
+  - ["x ** 0.5", {x: -4}]
+  - ["unknown + 1", {}]
+# Outside the shared grammar: the evaluator must refuse to parse these.
+rejected:
+  - "-x ** 2"
+  - "-2 ** 2"
+  - "1 + -ln(x) ** 2"
+  - "-(x) ** 2"
+  - "x ^ 2"
+  - "x % 2"
+  - "x // 2"
+  - "pow(x, 2)"
+  - "x.real"
+  - "x if x else 1"
+  - "'text'"
+  - "round(x, n=2)"
+  - "x < 2"
+  - "1_000 + x"
+# [template, values]
+renders:
+  - ["{x}", {x: 12345.678}]
+  - ["{x}", {x: 5}]
+  - ["{x}", {x: 0.1}]
+  - ["{x:kr}", {x: 12345.678}]
+  - ["{x:kr}", {x: -1500.5}]
+  - ["{x:kr}", {x: -0.3}]
+  - ["{x:int}", {x: 1234567.5}]
+  - ["{r:pct}", {r: 0.05}]
+  - ["{r:pct}", {r: 0.0525}]
+  - ["{r:pct}", {r: 0.00125}]
+  - ["{r:pct1}", {r: 0.0525}]
+  - ["{r:pct2}", {r: 0.07}]
+  - ["{x:d1} and {x:d4}", {x: 3.14159}]
+  - ["{x:d2}", {x: 0.005}]
+  - ["You invest {pv:kr} at {r:pct} for {n} years.", {pv: 25000, r: 0.07, n: 12}]
