@@ -173,6 +173,10 @@ One line each: what I chose, and the reason. Include the options I chose against
   `sources.yaml`, and every AI node sets `validAsOf`, because these facts change every few months.
 - Prices in lessons are written as USD, never with a dollar sign, which the lesson checker reads as maths.
 - Numeric AI questions take prices as parameters in the prompt, so they stay correct when the price list changes.
+- The theme is derived from one primary hue. `tokens.json` stays the palette at the default hue (42 degrees); any other
+  hue turns every token's HSV hue by the same amount and keeps its saturation and value, so neutrals stay faintly
+  tinted and the accent keeps its strength. Correct and incorrect keep green and red. Text on the accent is dark or
+  white, whichever contrasts more. Twelve hue swatches rather than a free picker: one tap, and every choice works.
 
 ## Data I do not trust
 

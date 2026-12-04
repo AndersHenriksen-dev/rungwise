@@ -1,16 +1,30 @@
 import { Text, View } from "react-native";
 import Svg, { Circle, Path } from "react-native-svg";
-import { color } from "@/theme/theme";
+import { usePreferences } from "@/settings/preferences";
+import { themeFor } from "@/theme/theme";
 
-/** Rising bars for Finance on the honey accent; a small node graph for AI on ink. Fixed colours in both themes. */
-const ACCENT = color("light", "accent");
-const INK = color("light", "ink");
-const GROUND = color("light", "ground");
+/**
+ * Rising bars for Finance on the accent; a small node graph for AI on ink. Always the light palette, so the marks look
+ * the same in both themes, in my primary hue.
+ */
+function useLogoColors() {
+  const { colors } = themeFor("light", usePreferences().hue);
+  return { ACCENT: colors.accent, ON_ACCENT: colors["on-accent"], INK: colors.ink, GROUND: colors.ground };
+}
 
 function Glyph({ topicId }: { topicId: string }) {
+  const { ON_ACCENT, GROUND } = useLogoColors();
   if (topicId === "finance") {
     return (
-      <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={INK} strokeWidth={2.2} strokeLinecap="round">
+      <Svg
+        width={24}
+        height={24}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke={ON_ACCENT}
+        strokeWidth={2.2}
+        strokeLinecap="round"
+      >
         <Path d="M5 19V13M10 19V9M15 19V11M20 19V5" />
       </Svg>
     );
@@ -30,6 +44,7 @@ function Glyph({ topicId }: { topicId: string }) {
 
 /** A topic's mark, a 40 px tile: what shows top left as the current topic, and beside each topic in the drawer. */
 export function TopicLogo({ topicId }: { topicId: string }) {
+  const { ACCENT, INK } = useLogoColors();
   return (
     <View
       className="h-10 w-10 items-center justify-center rounded-md"
