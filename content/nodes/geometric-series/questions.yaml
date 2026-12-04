@@ -1,0 +1,264 @@
+# remember
+- id: sum-formula
+  depth: remember
+  format: multipleChoice
+  prompt: "Which formula gives a + aq + aq² + … + aqⁿ⁻¹ when q is not 1?"
+  options:
+    - { text: "a × (qⁿ − 1) ÷ (q − 1)", correct: true }
+    - { text: "a × (qⁿ⁻¹ − 1) ÷ (q − 1)", correct: false }
+    - { text: "a × qⁿ ÷ (q − 1)", correct: false }
+    - { text: "n × a × qⁿ⁻¹", correct: false }
+  explanation: The series has n terms, so the closed form has qⁿ, not qⁿ⁻¹. The last option is n copies of the largest term, which overstates the sum.
+
+- id: count-the-terms
+  depth: remember
+  format: numeric
+  params:
+    k: { min: 5, max: 30, step: 1 }
+  derived:
+    n: k + 1
+  prompt: How many terms are in 1 + q + q² + … + q^{k}?
+  answer: { expression: n, tolerance: { absolute: 0.01 } }
+  explanation: The exponents run from 0 to {k}, which is {n} terms. Counting the exponent of the last term gives one too few.
+
+- id: infinite-sum-formula
+  depth: remember
+  format: multipleChoice
+  prompt: When 0 ≤ q < 1, what does the infinite series a + aq + aq² + … add up to?
+  options:
+    - { text: "a ÷ (1 − q)", correct: true }
+    - { text: "a ÷ q", correct: false }
+    - { text: "a × (1 − q)", correct: false }
+    - { text: "It has no finite sum because it never stops", correct: false }
+  explanation: In a(1 − qⁿ) ÷ (1 − q), qⁿ shrinks towards 0 as n grows, leaving a ÷ (1 − q).
+
+- id: equal-ratio-sum
+  depth: remember
+  format: numeric
+  params:
+    a: { min: 100, max: 900, step: 50 }
+    n: { min: 4, max: 20, step: 1 }
+  derived:
+    s: n * a
+  prompt: "What is the sum of a geometric series with first term {a}, common ratio 1 and {n} terms?"
+  answer: { expression: s, tolerance: { absolute: 0.5 } }
+  explanation: With ratio 1 every term equals {a}, so the sum is {n} × {a} = {s:int}. The usual formula divides by q − 1 = 0 and does not apply.
+
+# understand
+- id: why-subtract
+  depth: understand
+  format: multipleChoice
+  prompt: In the derivation, why does subtracting S from qS give such a short result?
+  options:
+    - { text: "Every term except a and aqⁿ appears in both sums and cancels", correct: true }
+    - { text: "Multiplying by q makes every term equal", correct: false }
+    - { text: "The terms of qS are all larger than those of S, so S drops out", correct: false }
+    - { text: "Subtraction turns the series into an arithmetic one", correct: false }
+  explanation: qS is S shifted along by one term. Only the first term of S and the last of qS have no partner, so qS − S = aqⁿ − a.
+
+- id: identify-a-q-n
+  depth: understand
+  format: multipleChoice
+  params:
+    pmt: { min: 500, max: 3000, step: 100 }
+    r: { values: [0.03, 0.04, 0.05, 0.06] }
+    n: { min: 5, max: 20, step: 1 }
+  derived:
+    q: 1 + r
+    last: n - 1
+  prompt: You save {pmt:kr} at the end of each year for {n} years at {r:pct}. Read from the newest deposit to the oldest, the balance is a geometric series. What are a, q and the number of terms?
+  options:
+    - { text: "a = {pmt:int}, q = {q:d2}, {n} terms", correct: true }
+    - { text: "a = {pmt:int}, q = {r:d2}, {n} terms", correct: false }
+    - { text: "a = {pmt:int}, q = {q:d2}, {last} terms", correct: false }
+    - { text: "a = {pmt:int} × {q:d2}, q = {q:d2}, {n} terms", correct: false }
+  explanation: The newest deposit has not grown, so a = {pmt:int}. Each older deposit has grown once more, so q = 1 + {r:d2}. There is one term per deposit, {n} in all.
+
+- id: infinite-sum-intuition
+  depth: understand
+  format: scenario
+  prompt: "Series A: 1 + 0.5 + 0.25 + 0.125 + … forever. Series B: 1 + 1 + 1 for three terms. Which has the larger sum?"
+  options:
+    - { text: "Series B", correct: true }
+    - { text: "Series A", correct: false }
+    - { text: "They are equal", correct: false }
+  reasons:
+    - { text: "A never gets past 1 ÷ (1 − 0.5) = 2, while B is 3", correct: true }
+    - { text: "An infinite number of positive terms always adds up to more than any finite sum", correct: false }
+    - { text: "Both have a first term of 1, and the first term decides the sum", correct: false }
+  explanation: Infinitely many terms can have a finite sum when each shrinks by a fixed ratio below 1. A approaches 2 and never reaches 3.
+
+- id: off-by-one
+  depth: understand
+  format: spotTheError
+  params:
+    pmt: { min: 1000, max: 5000, step: 500 }
+    r: { values: [0.04, 0.05, 0.06] }
+    n: { min: 8, max: 15, step: 1 }
+  derived:
+    last: n - 1
+    s: pmt * ((1 + r) ** n - 1) / r
+  prompt: Which line of this working is wrong?
+  lines:
+    - "Deposits of {pmt:kr} at the end of each year for {n} years, at {r:pct}."
+    - "The oldest deposit grows {last} times; the newest does not grow."
+    - "So the series has {last} terms, with ratio 1 + {r:d2}."
+    - "The sum is {pmt:int} × ((1 + {r:d2})^{last} − 1) ÷ {r:d2}."
+  errorLine: 2
+  explanation: There is one term per deposit, so {n} terms; {last} is the largest exponent. The balance is {s:kr}.
+
+# apply
+- id: savings-balance
+  depth: apply
+  format: numeric
+  params:
+    pmt: { min: 1000, max: 12000, step: 500 }
+    r: { min: 0.02, max: 0.08, step: 0.005 }
+    n: { min: 5, max: 30, step: 1 }
+  derived:
+    s: pmt * ((1 + r) ** n - 1) / r
+  prompt: You deposit {pmt:kr} at the end of each year for {n} years and earn {r:pct} a year. What is the balance right after the last deposit? Round to the nearest krone.
+  answer: { expression: s, unit: kr, tolerance: { relative: 0.0005 } }
+  explanation: "{pmt:int} × ((1 + {r:d3})^{n} − 1) ÷ {r:d3} = {s:kr}."
+
+- id: finite-sum
+  depth: apply
+  format: numeric
+  params:
+    a: { min: 10, max: 90, step: 10 }
+    q: { values: [0.5, 0.8, 1.1, 1.2, 1.5] }
+    n: { min: 4, max: 9, step: 1 }
+  derived:
+    s: a * (q ** n - 1) / (q - 1)
+  prompt: "Add up the first {n} terms of the geometric series that starts at {a} and has ratio {q}. Give two decimals."
+  answer: { expression: s, tolerance: { absolute: 0.006 } }
+  explanation: "{a} × ({q}^{n} − 1) ÷ ({q} − 1) = {s:d2}."
+
+- id: infinite-sum-value
+  depth: apply
+  format: numeric
+  params:
+    a: { min: 100, max: 1000, step: 50 }
+    r: { values: [0.02, 0.03, 0.04, 0.05, 0.08] }
+  derived:
+    q: 1 / (1 + r)
+    s: a / (1 - q)
+  prompt: "Find the sum of {a} + {a} × q + {a} × q² + … forever, where q = 1 ÷ (1 + {r:d2}). Give two decimals."
+  answer: { expression: s, tolerance: { absolute: 0.006 } }
+  explanation: "Here 1 − q = {r:d2} ÷ (1 + {r:d2}), so the sum a ÷ (1 − q) becomes {a} × (1 + {r:d2}) ÷ {r:d2} = {s:d2}."
+
+- id: derivation-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps of the derivation of the geometric series formula in order.
+  steps:
+    - "Write S = a + aq + … + aqⁿ⁻¹"
+    - "Multiply every term by q to get qS = aq + … + aqⁿ"
+    - "Subtract S from qS so the shared terms cancel: qS − S = aqⁿ − a"
+    - "Factor out S: S(q − 1) = a(qⁿ − 1)"
+    - "Divide by q − 1, which needs q ≠ 1"
+  explanation: The key is the shift. qS holds the same terms as S moved one place along, so subtracting leaves only the two ends.
+
+# analyse
+- id: start-versus-end-deposits
+  depth: analyse
+  format: scenario
+  params:
+    pmt: { min: 1000, max: 5000, step: 500 }
+    r: { values: [0.04, 0.05, 0.06] }
+    n: { min: 10, max: 25, step: 5 }
+  derived:
+    s_end: pmt * ((1 + r) ** n - 1) / r
+    s_start: s_end * (1 + r)
+  prompt: "Ann deposits {pmt:kr} at the start of each year for {n} years. Ben deposits the same at the end of each year. Both earn {r:pct}. Who has more right after year {n} ends?"
+  options:
+    - { text: "Ann", correct: true }
+    - { text: "Ben", correct: false }
+    - { text: "They have the same", correct: false }
+  reasons:
+    - { text: "Each of Ann's deposits grows one year longer, so her whole sum is multiplied by 1 + {r:d2}", correct: true }
+    - { text: "Ann makes one more deposit than Ben", correct: false }
+    - { text: "They deposit the same total, so the balances match", correct: false }
+  explanation: Ben has {s_end:kr}. Ann has {s_start:kr}, exactly (1 + {r:d2}) times as much. Both make {n} deposits.
+
+- id: is-it-geometric
+  depth: analyse
+  format: multipleChoice
+  prompt: Which of these savings plans can be valued with a single geometric series formula?
+  options:
+    - { text: "5,000 kr every year at a fixed 4%", correct: true }
+    - { text: "5,000 kr in year one, rising by 500 kr a year, at a fixed 4%", correct: false }
+    - { text: "5,000 kr every year at 2% for five years and 6% after that", correct: false }
+    - { text: "5,000 kr in odd years and 2,000 kr in even years at a fixed 4%", correct: false }
+  explanation: A single series needs a constant ratio between neighbouring terms. Deposits that grow by a fixed amount, a rate that changes, or alternating sizes all break it.
+
+- id: limit-mistake
+  depth: analyse
+  format: spotTheError
+  params:
+    a: { values: [100, 200, 500] }
+    q: { values: [0.6, 0.75, 0.8] }
+  derived:
+    wrong: a / q
+    gap: 1 - q
+    right: a / (1 - q)
+  prompt: Which line of this working is wrong?
+  lines:
+    - "The series {a} + {a} × {q} + {a} × {q}² + … goes on forever."
+    - "Its ratio {q} lies between 0 and 1, so it has a finite sum."
+    - "The sum is the first term divided by the ratio: {a} ÷ {q} = {wrong:d2}."
+    - "So the payments are worth {wrong:d2} in total."
+  errorLine: 2
+  explanation: The infinite sum is a ÷ (1 − q) = {a} ÷ {gap:d2} = {right:d2}. Dividing by q has no basis in the derivation.
+
+# evaluate
+- id: judge-a-savings-claim
+  depth: evaluate
+  format: multipleChoice
+  params:
+    pmt: { min: 1000, max: 3000, step: 500 }
+    r: { values: [0.05, 0.06, 0.07] }
+    n: { values: [30, 35, 40] }
+  derived:
+    paid: pmt * n
+    s: pmt * ((1 + r) ** n - 1) / r
+    share: 1 - pmt * n / (pmt * ((1 + r) ** n - 1) / r)
+  prompt: Saving {pmt:kr} a year for {n} years at {r:pct} gives {s:kr}. A friend says "most of that is just what you paid in". How good is that claim?
+  options:
+    - { text: "Wrong: you paid in {paid:kr}, so growth is {share:pct} of the balance", correct: true }
+    - { text: "Right: deposits are always the larger part of a savings balance", correct: false }
+    - { text: "Right: the formula only adds interest to the last deposit", correct: false }
+    - { text: "Wrong: growth is exactly half of the balance at any rate", correct: false }
+  explanation: Over long periods the early deposits compound for decades, so growth overtakes deposits. Over short periods the friend would be right.
+
+- id: perpetual-payments
+  depth: evaluate
+  format: scenario
+  params:
+    pmt: { values: [10000, 20000] }
+    r: { values: [0.04, 0.05] }
+    lump_extra: { values: [0.9, 0.95] }
+  derived:
+    forever: pmt / r
+    lump: pmt / r * lump_extra
+  prompt: "Valued at {r:pct} a year, which is worth more today: {pmt:kr} at the end of every year forever, or {lump:kr} now?"
+  options:
+    - { text: "The payments forever", correct: true }
+    - { text: "The lump sum now", correct: false }
+    - { text: "Neither; infinitely many payments are worth infinitely much", correct: false }
+  reasons:
+    - { text: "Discounted, the payments form a series with ratio 1 ÷ (1 + {r:d2}) that sums to {forever:kr}", correct: true }
+    - { text: "Money now always beats money later", correct: false }
+    - { text: "Any infinite series of positive payments has no limit", correct: false }
+  explanation: "The first payment is worth {pmt:int} ÷ (1 + {r:d2}), and each later one 1 ÷ (1 + {r:d2}) times the one before. The infinite sum simplifies to {pmt:int} ÷ {r:d2} = {forever:kr}."
+
+- id: when-the-shortcut-fails
+  depth: evaluate
+  format: multipleChoice
+  prompt: A spreadsheet adds yearly deposits one cell at a time. When should you trust it over the closed formula?
+  options:
+    - { text: "When deposits or rates change from year to year, since the formula assumes both are constant", correct: true }
+    - { text: "Never; the closed formula is always more accurate", correct: false }
+    - { text: "Only when the number of years is below 10", correct: false }
+    - { text: "Only when the rate is below 1%", correct: false }
+  explanation: The closed formula is exact for a constant deposit and rate. Once either changes, the series is no longer geometric and the cell-by-cell sum is the right tool.

@@ -5,7 +5,7 @@
 #
 # Prints `tests=` with one of:
 #   all      run the whole suite
-#   none     nothing Python changed, so ruff, mypy and pytest have nothing to look at
+#   none     nothing Python, no config and no content changed, so ruff, mypy and pytest have nothing to look at
 #   <paths>  the test files that cover the modules which changed
 #
 # Tests are selected by the mirror in .claude/reference/python-style.md: the module
@@ -43,11 +43,28 @@ if grep -qE "$SUITE_WIDE" <<<"$changed"; then
 fi
 
 python_changed=$(grep -E '^(src|tests)/.*\.py$' <<<"$changed" || true)
-if [[ -z $python_changed ]]; then
+config_changed=$(grep -E '^src/app/config/.*\.yaml$' <<<"$changed" || true)
+content_changed=$(grep -E '^content/' <<<"$changed" || true)
+if [[ -z $python_changed && -z $config_changed && -z $content_changed ]]; then
   emit none
 fi
 
 selected=()
+# Lessons and questions are checked by the content checker's tests, which read the whole content/ folder.
+if [[ -n $content_changed ]]; then
+  selected+=(tests/content/test_check.py tests/content/test_pack.py)
+fi
+# A module's config sits at the mirrored path, so its tests are the module's tests.
+while IFS= read -r file; do
+  [[ -z $file ]] && continue
+  relative=${file#src/app/config/}
+  candidate="tests/$(dirname "$relative")/test_$(basename "$relative" .yaml).py"
+  if [[ ! -f $candidate ]]; then
+    emit all
+  fi
+  selected+=("$candidate")
+done <<<"$config_changed"
+
 while IFS= read -r file; do
   case $file in
     tests/*)
@@ -73,6 +90,6 @@ while IFS= read -r file; do
     emit all
   fi
   selected+=("$candidate")
-done <<<"$python_changed"
+done < <(grep -v "^$" <<<"$python_changed" || true)
 
 emit "$(printf '%s\n' "${selected[@]}" | sort -u | tr '\n' ' ')"

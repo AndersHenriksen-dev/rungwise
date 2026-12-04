@@ -1,0 +1,282 @@
+# remember
+- id: factor-for-a-fall
+  depth: remember
+  format: multipleChoice
+  params:
+    p: { min: 0.03, max: 0.09, step: 0.01 }
+  derived:
+    down: 1 - p
+    up: 1 + p
+  prompt: A balance falls by {p:pct}. Which number do you multiply the balance by to get the new value?
+  options:
+    - { text: "{down:d2}", correct: true }
+    - { text: "{up:d2}", correct: false }
+    - { text: "{p:d2}", correct: false }
+    - { text: "-{p:d2}", correct: false }
+  explanation: A fall of {p:pct} means r = -{p:d2}, so the factor is 1 + r = {down:d2}. Multiplying by {p:d2} would give the size of the fall, not what is left.
+
+- id: growth-factor-number
+  depth: remember
+  format: numeric
+  params:
+    p: { min: 0.005, max: 0.125, step: 0.005 }
+  derived:
+    f: 1 + p
+  prompt: What growth factor belongs to a rise of {p:pct}? Give it as a decimal.
+  answer: { expression: f, tolerance: { absolute: 0.0005 } }
+  explanation: The factor is 1 + r with r written as a decimal, so 1 + {p:d3} = {f:d3}.
+
+- id: undo-a-factor
+  depth: remember
+  format: multipleChoice
+  prompt: A value has been multiplied by a growth factor f. How do you get back the value before the change?
+  options:
+    - { text: "Divide the new value by f", correct: true }
+    - { text: "Multiply the new value by f again", correct: false }
+    - { text: "Multiply the new value by 2 − f", correct: false }
+    - { text: "Subtract f − 1 from the new value", correct: false }
+  explanation: Undoing a multiplication is a division. Multiplying by 2 − f looks symmetric but takes the change off the new, larger base, so it overshoots.
+
+- id: points-versus-percent
+  depth: remember
+  format: multipleChoice
+  params:
+    a: { values: [0.01, 0.015, 0.02, 0.025] }
+    d: { values: [0.005, 0.0075] }
+  derived:
+    b: a + d
+    dp: d * 100
+    rel: d / a
+  prompt: A savings rate goes from {a:pct} to {b:pct}. Which description is correct?
+  options:
+    - { text: "It rose {dp} percentage points, which is a rise of {rel:pct}", correct: true }
+    - { text: "It rose {dp} percent, which is a rise of {rel:pct} percentage points", correct: false }
+    - { text: "It rose {dp} percentage points, which is also a rise of {dp}%", correct: false }
+    - { text: "It rose {rel:pct} percentage points", correct: false }
+  explanation: Points compare by subtraction ({b:pct} − {a:pct} = {dp} percentage points). Percent compares by division ({b:pct} ÷ {a:pct} − 1 = {rel:pct}).
+
+# understand
+- id: up-then-down
+  depth: understand
+  format: multipleChoice
+  params:
+    p: { values: [0.1, 0.2, 0.3, 0.4, 0.5] }
+  derived:
+    sq: p ** 2
+    twice: 2 * p
+  prompt: A fund rises {p:pct} one year and falls {p:pct} the next. What is the change over both years?
+  options:
+    - { text: "A fall of {sq:pct}", correct: true }
+    - { text: "No change", correct: false }
+    - { text: "A rise of {sq:pct}", correct: false }
+    - { text: "A fall of {twice:pct}", correct: false }
+  explanation: (1 + {p:d2}) × (1 − {p:d2}) = 1 − {p:d2}², a fall of {sq:pct}. The fall acts on the larger base left by the rise.
+
+- id: order-of-changes
+  depth: understand
+  format: scenario
+  params:
+    p: { values: [0.1, 0.15, 0.2, 0.25] }
+  derived:
+    f: (1 + p) * (1 - p)
+  prompt: Shop A raises a price by {p:pct} and later discounts it by {p:pct}. Shop B discounts the same starting price by {p:pct} and later raises it by {p:pct}. Which ends up cheaper?
+  options:
+    - { text: "They end at the same price", correct: true }
+    - { text: "Shop A", correct: false }
+    - { text: "Shop B", correct: false }
+  reasons:
+    - { text: "Both apply the same two factors, and the order of a multiplication does not matter", correct: true }
+    - { text: "In shop A the discount is taken from a higher price, so it removes more", correct: false }
+    - { text: "In shop B the rise acts on a lower price, so it adds less", correct: false }
+    - { text: "The two changes cancel in both shops, so both are back at the start", correct: false }
+  explanation: Both prices end at the start × {f:d4}. Each claim about bases is true on its own, but the two effects offset exactly. Neither is back at the start.
+
+- id: wrong-base
+  depth: understand
+  format: spotTheError
+  params:
+    a: { min: 150, max: 400, step: 10 }
+    delta: { min: 20, max: 60, step: 5 }
+  derived:
+    b: a + delta
+    wrong: delta / a
+    right: delta / b
+  prompt: A share falls from its old price to a new one. Which line of this working is wrong?
+  lines:
+    - "Old price: {b:int} kr. New price: {a:int} kr."
+    - "Change in kroner: {a:int} − {b:int} = −{delta:int} kr."
+    - "Percentage change: −{delta:int} ÷ {a:int} = −{wrong:pct1}."
+    - "So the share fell by {wrong:pct1}."
+  errorLine: 2
+  explanation: A change is measured against the value you start from. The fall is {delta:int} ÷ {b:int} = {right:pct1}, not {wrong:pct1}.
+
+- id: why-recovery-is-harder
+  depth: understand
+  format: multipleChoice
+  prompt: After a 30% loss you need more than a 30% gain to break even. Why?
+  options:
+    - { text: "The gain is earned on the smaller amount left after the loss", correct: true }
+    - { text: "Losses are taxed more heavily than gains", correct: false }
+    - { text: "Percentage gains are always smaller than percentage losses of the same size", correct: false }
+    - { text: "Fees are charged on the loss before the recovery starts", correct: false }
+  explanation: After the loss you hold 0.7 of the start. To get back you need a factor of 1 ÷ 0.7 = 1.43, a 43% gain, because it works on 70, not 100.
+
+# apply
+- id: remove-a-markup
+  depth: apply
+  format: numeric
+  params:
+    price: { min: 400, max: 2500, step: 10 }
+    p: { values: [0.1, 0.15, 0.2, 0.25, 0.3] }
+  derived:
+    before: price / (1 + p)
+  prompt: A price of {price:kr} includes a markup of {p:pct}. What was the price before the markup? Round to the nearest krone.
+  answer: { expression: before, unit: kr, tolerance: { absolute: 0.51 } }
+  explanation: "Divide by the factor: {price:int} ÷ (1 + {p:d2}) = {before:kr}. Taking {p:pct} off {price:kr} would subtract too much."
+
+- id: gain-to-recover
+  depth: apply
+  format: numeric
+  params:
+    l: { min: 0.1, max: 0.6, step: 0.05 }
+  derived:
+    g: (1 / (1 - l) - 1) * 100
+  prompt: A portfolio loses {l:pct}. What percentage gain does it need to get back to where it started? Give one decimal.
+  answer: { expression: g, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: After the loss you hold 1 − {l:d2} of the start, so you need 1 ÷ (1 − {l:d2}) − 1 = {g:d1}%.
+
+- id: chain-three-years
+  depth: apply
+  format: numeric
+  params:
+    a: { min: 0.02, max: 0.25, step: 0.01 }
+    b: { min: 0.05, max: 0.3, step: 0.01 }
+    c: { min: 0.02, max: 0.2, step: 0.01 }
+  derived:
+    total: ((1 + a) * (1 - b) * (1 + c) - 1) * 100
+  prompt: A fund returns +{a:pct}, then −{b:pct}, then +{c:pct}. What is the total change over the three years, in percent? Give one decimal, with a minus sign if it is a loss.
+  answer: { expression: total, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: Multiply the factors and subtract 1. (1 + {a:d2}) × (1 − {b:d2}) × (1 + {c:d2}) − 1 = {total:d1}%.
+
+- id: steps-for-a-total-change
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to find the total percentage change from a list of yearly returns.
+  steps:
+    - Write each yearly return as a decimal
+    - Turn each decimal into a growth factor by adding 1
+    - Multiply all the factors together
+    - Subtract 1 from the product
+    - Multiply by 100 to state the result in percent
+  explanation: The factors carry each year's change on to the next year's base. Only at the end do you go back from a factor to a change.
+
+# analyse
+- id: steady-versus-swinging
+  depth: analyse
+  format: scenario
+  params:
+    u: { values: [0.3, 0.35, 0.4] }
+    s: { values: [0.03] }
+  derived:
+    d: u - 0.08
+    avg: (u - d) / 2
+    fx: (1 + u) * (1 - d)
+    fy: (1 + s) ** 2
+  prompt: Fund X returns +{u:pct} then −{d:pct}, an average of {avg:pct} a year. Fund Y returns {s:pct} both years. You put the same amount in each. Which is worth more after two years?
+  options:
+    - { text: "Fund Y", correct: true }
+    - { text: "Fund X", correct: false }
+  reasons:
+    - { text: "The loss in X is taken from a larger base, so the swing costs more than X's higher average adds", correct: true }
+    - { text: "X has the higher average yearly return, and the average decides the result", correct: false }
+    - { text: "Two years is too short for the average to matter, so the steadier fund wins by default", correct: false }
+  explanation: X ends at {fx:d4} times the start, Y at {fy:d4}. An average of yearly returns ignores that each change acts on a different base.
+
+- id: recovery-working
+  depth: analyse
+  format: spotTheError
+  params:
+    v: { min: 50000, max: 200000, step: 10000 }
+    l: { values: [0.2, 0.25, 0.3, 0.4] }
+  derived:
+    after: v * (1 - l)
+    f: 1 - l
+    wrongf: 1 + l
+    need: 1 / (1 - l) - 1
+    short: v * (1 - l) * (1 + l)
+  prompt: Which line of this working holds the mistake?
+  lines:
+    - "The portfolio falls {l:pct} from {v:kr} to {after:kr}."
+    - "The factor for the fall is 1 − {l:d2} = {f:d2}."
+    - "To undo the fall, multiply by 1 + {l:d2} = {wrongf:d2}."
+    - "So a gain of {l:pct} brings the portfolio back to its start."
+  errorLine: 2
+  explanation: To undo a factor of {f:d2} you divide by it, which needs a gain of {need:pct1}. A gain of {l:pct} only reaches {short:kr}.
+
+- id: headline-rate-rise
+  depth: analyse
+  format: multipleChoice
+  params:
+    a: { values: [0.01, 0.015, 0.02, 0.025] }
+    d: { values: [0.005, 0.0075] }
+  derived:
+    b: a + d
+    dp: d * 100
+    rel: d / a
+  prompt: A deposit rate goes from {a:pct} to {b:pct}. One headline says "rates up {rel:pct}", another says "rates up {dp} points". Which judgement is right?
+  options:
+    - { text: "Both are correct; they measure the same change in two ways", correct: true }
+    - { text: "Only the points headline is correct; a rate cannot rise by {rel:pct}", correct: false }
+    - { text: "Only the percent headline is correct; points are not a unit of change", correct: false }
+    - { text: "Neither is correct; the rise is {b:pct}", correct: false }
+  explanation: The rate rose by {b:pct} − {a:pct} = {dp} points, which is {rel:pct} of the old rate. A headline that wants the change to look big picks the percent.
+
+# evaluate
+- id: two-discounts
+  depth: evaluate
+  format: scenario
+  params:
+    p1: { values: [0.1, 0.15, 0.2] }
+    p2: { values: [0.1, 0.2, 0.25] }
+  derived:
+    sum: p1 + p2
+    combined: 1 - (1 - p1) * (1 - p2)
+  prompt: "Offer A: {p1:pct} off, then a further {p2:pct} off the reduced price. Offer B: {sum:pct} off in one go. Which is cheaper?"
+  options:
+    - { text: "Offer B", correct: true }
+    - { text: "Offer A", correct: false }
+    - { text: "They cost the same", correct: false }
+  reasons:
+    - { text: "A's second discount is taken from an already reduced price, so A only takes off {combined:pct}", correct: true }
+    - { text: "Two discounts in a row add up to more than their sum", correct: false }
+    - { text: "Discounts add, so both take off the same amount", correct: false }
+  explanation: Offer A leaves (1 − {p1:d2}) × (1 − {p2:d2}) of the price, a total discount of {combined:pct}. Offer B takes off {sum:pct}.
+
+- id: brochure-average
+  depth: evaluate
+  format: multipleChoice
+  params:
+    u: { min: 0.2, max: 0.4, step: 0.05 }
+    d: { min: 0.05, max: 0.15, step: 0.05 }
+  derived:
+    avg: (u - d) / 2
+    twice: u - d
+    tot: (1 + u) * (1 - d) - 1
+  prompt: A fund returned +{u:pct} and then −{d:pct}. Its brochure says it "averaged {avg:pct1} a year". Which statement is the fairest?
+  options:
+    - { text: "The average is computed correctly, but your money changed by {tot:pct1} in total, less than two years at {avg:pct1}", correct: true }
+    - { text: "The brochure is right, and you earned {twice:pct1} in total", correct: false }
+    - { text: "The brochure is wrong, because an average of a gain and a loss is always zero", correct: false }
+    - { text: "Your money grew by exactly {avg:pct1} in total", correct: false }
+  explanation: (1 + {u:d2}) × (1 − {d:d2}) − 1 = {tot:pct1}. The simple average ignores that the loss was taken from a larger base.
+
+- id: when-adding-misleads
+  depth: evaluate
+  format: multipleChoice
+  prompt: A friend judges funds by adding up their yearly percentage returns. When does this mislead the most?
+  options:
+    - { text: "When the returns are large and swing between gains and losses", correct: true }
+    - { text: "When the returns are small and all positive", correct: false }
+    - { text: "When the fund is held for exactly one year", correct: false }
+    - { text: "Never, because percentages add exactly", correct: false }
+  explanation: Adding ignores the cross terms. Two returns a and b compound to a + b + ab, and ab is largest, and most negative, when big gains meet big losses.

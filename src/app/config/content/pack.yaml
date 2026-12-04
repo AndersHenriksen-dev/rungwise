@@ -1,0 +1,2 @@
+# Packs land under outputs/, which is git-ignored: a pack is rebuilt from content/ and the code.
+packs_subdir: packs
