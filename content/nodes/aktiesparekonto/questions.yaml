@@ -1,0 +1,229 @@
+# remember
+- id: rate
+  depth: remember
+  format: multipleChoice
+  prompt: How is the return in an aktiesparekonto taxed?
+  options:
+    - { text: "17% of each year's return, under lager", correct: true }
+    - { text: "27% when you withdraw", correct: false }
+    - { text: "17% when you sell", correct: false }
+    - { text: "It is tax-free up to the deposit cap", correct: false }
+  explanation: The account return is taxed yearly at 17% under the lagerprincip, and the bank pays it from the account.
+
+- id: cap-2026
+  depth: remember
+  format: multipleChoice
+  prompt: What is the deposit cap of the aktiesparekonto in 2026?
+  options:
+    - { text: "174,200 kr", correct: true }
+    - { text: "79,400 kr", correct: false }
+    - { text: "514,600 kr", correct: false }
+    - { text: "166,200 kr", correct: false }
+  explanation: 174,200 kr in 2026 and 179,300 kr in 2027. 514,600 kr is the agreed future cap, not yet law; 166,200 kr was 2025.
+
+- id: closing-with-loss
+  depth: remember
+  format: multipleChoice
+  prompt: What happens to unused negative tax when an aktiesparekonto is closed?
+  options:
+    - { text: "It is lost", correct: true }
+    - { text: "It is paid out in cash", correct: false }
+    - { text: "It moves to a new aktiesparekonto", correct: false }
+    - { text: "It offsets tax on your salary", correct: false }
+  explanation: Negative tax only offsets future tax in the same account, and it cannot be moved to a new one.
+
+- id: year-tax
+  depth: remember
+  format: numeric
+  params:
+    v0: { min: 50000, max: 170000, step: 10000 }
+    g: { values: [-0.1, 0.05, 0.08, 0.12, 0.2] }
+  derived:
+    ret: v0 * g
+    tax: v0 * g * 0.17
+  prompt: An aktiesparekonto is worth {v0:kr} on 1 January and returns {g:pct} over the year, with no deposits or withdrawals. What is the year's tax? Answer in kroner (negative for a negative tax).
+  answer: { expression: tax, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "The return is {ret:int} kr. 17% of it is {tax:int} kr. A negative amount is carried forward against future account tax."
+
+# understand
+- id: cap-counts-deposits
+  depth: understand
+  format: scenario
+  prompt: "In 2026 you deposited 174,200 kr, and the account has grown to 230,000 kr. Can you deposit more this year?"
+  options:
+    - { text: "No", correct: true }
+    - { text: "Yes, up to 174,200 kr more", correct: false }
+    - { text: "Yes, but only the gains", correct: false }
+  reasons:
+    - { text: "The cap counts the money put in, and you have put in the full 174,200 kr; growth does not use up or free room", correct: true }
+    - { text: "The cap applies to the value, which is now above it", correct: false }
+    - { text: "The cap is per calendar month", correct: false }
+  explanation: The value can grow beyond the cap. Only deposits are limited.
+
+- id: tie-explained
+  depth: understand
+  format: multipleChoice
+  prompt: The lesson found 538,992 kr in the account and 539,126 kr in a custody account taxed at a flat 27% on sale. Why so close?
+  options:
+    - { text: "Realisation's deferral is worth about as much as the 10 point lower rate over 20 years", correct: true }
+    - { text: "Because 17% and 27% are nearly the same", correct: false }
+    - { text: "Because the account has a deposit cap", correct: false }
+    - { text: "It is a coincidence of rounding", correct: false }
+  explanation: The account pays a lower rate but every year. The custody account pays a higher rate but once, letting the tax money compound.
+
+- id: negative-tax-use
+  depth: understand
+  format: spotTheError
+  prompt: Which line about an aktiesparekonto is wrong?
+  lines:
+    - "My account lost 20,000 kr this year."
+    - "The bank calculates a negative tax of 3,400 kr."
+    - "I can use the 3,400 kr to reduce tax on gains in my ordinary custody account."
+    - "Otherwise it is set against tax in the account's next good year."
+  errorLine: 2
+  explanation: Negative tax stays inside the account. It offsets only future tax on the same account.
+
+- id: who-can
+  depth: understand
+  format: multipleChoice
+  prompt: Which of these may have an aktiesparekonto?
+  options:
+    - { text: "A 10-year-old who is fully tax-liable to Denmark", correct: true }
+    - { text: "A married couple, as joint owners of one account", correct: false }
+    - { text: "A company", correct: false }
+    - { text: "A person with two valid accounts at different banks", correct: false }
+  explanation: Children may own one, taxed separately from their parents. Joint accounts, companies and a second valid account are not allowed.
+
+# apply
+- id: account-end-value
+  depth: apply
+  format: numeric
+  params:
+    s: { values: [100000, 150000, 174200] }
+    r: { values: [0.05, 0.06, 0.07, 0.08] }
+    n: { values: [10, 15, 20, 25, 30] }
+  derived:
+    net: r * 0.83
+    v: s * (1 + r * 0.83) ** n
+  prompt: "{s:kr} in an aktiesparekonto returns {r:pct} a year for {n} years, and the 17% tax is paid from the account each year. What is it worth at the end? Answer in kroner."
+  answer: { expression: v, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "Growth after tax: {r:d2} × 0.83 = {net:pct2}. {s:int} × (1 + {net:d4})^{n} = {v:kr}."
+
+- id: vs-abis-outside
+  depth: apply
+  format: numeric
+  params:
+    s: { values: [100000, 174200] }
+    r: { values: [0.06, 0.07, 0.08] }
+    n: { values: [10, 20, 30] }
+  derived:
+    ask: s * (1 + r * 0.83) ** n
+    out: s * (1 + r * 0.73) ** n
+    gap: s * (1 + r * 0.83) ** n - s * (1 + r * 0.73) ** n
+  prompt: "The same ABIS fund returns {r:pct} a year for {n} years on {s:kr}. How much more is left inside an aktiesparekonto (17% lager) than outside it (flat 27% lager)? Answer in kroner."
+  answer: { expression: gap, unit: kr, tolerance: { relative: 0.003 } }
+  explanation: "Inside: {ask:kr}. Outside: {out:kr}. Same clock, lower rate: {gap:kr} more."
+
+- id: room-left
+  depth: apply
+  format: numeric
+  params:
+    d1: { values: [40000, 60000, 90000, 120000] }
+    d2: { values: [10000, 20000, 30000] }
+  derived:
+    room: 174200 - d1 - d2
+  prompt: In 2026 you have deposited {d1:kr} into your aktiesparekonto in earlier years and {d2:kr} so far this year, with no withdrawals. How much more can you deposit in 2026? Answer in kroner.
+  answer: { expression: room, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "The cap counts total deposits: 174,200 − {d1:int} − {d2:int} = {room:kr}."
+
+- id: open-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to start using an aktiesparekonto well.
+  steps:
+    - Check that you have no other valid aktiesparekonto
+    - Open the account at a bank or broker that offers it
+    - Deposit up to the year's cap
+    - Buy shares, qualifying share funds or listed ABIS
+    - Keep some cash in the account for the yearly tax
+  explanation: Only one account can be valid, so that check comes first. The bank takes the tax from the account, so cash avoids forced sales.
+
+# analyse
+- id: progression-gap
+  depth: analyse
+  format: numeric
+  params:
+    s: { values: [174200] }
+    r: { values: [0.06, 0.07, 0.08] }
+    n: { values: [15, 20, 25] }
+  derived:
+    ask: s * (1 + r * 0.83) ** n
+    gain: s * ((1 + r) ** n - 1)
+    tax: 0.27 * min(s * ((1 + r) ** n - 1), 79400) + 0.42 * max(s * ((1 + r) ** n - 1) - 79400, 0)
+    dep: s * (1 + r) ** n - (0.27 * min(s * ((1 + r) ** n - 1), 79400) + 0.42 * max(s * ((1 + r) ** n - 1) - 79400, 0))
+    gap: s * (1 + r * 0.83) ** n - s * (1 + r) ** n + 0.27 * min(s * ((1 + r) ** n - 1), 79400) + 0.42 * max(s * ((1 + r) ** n - 1) - 79400, 0)
+  prompt: "{s:kr} grows {r:pct} a year for {n} years. Inside an aktiesparekonto it is taxed 17% under lager. Outside, in listed shares, a single person sells it all at the end and pays 27% up to 79,400 kr and 42% above (2026 rates). How much more is left in the account? Answer in kroner."
+  answer: { expression: gap, unit: kr, tolerance: { relative: 0.005 } }
+  explanation: "Account: {ask:kr}. Outside: the gain of {gain:kr} costs {tax:kr} in one year, leaving {dep:kr}. The account is {gap:kr} ahead."
+
+- id: loss-then-close
+  depth: analyse
+  format: scenario
+  prompt: "Your account fell 30,000 kr in its first year, giving 5,100 kr of negative tax. You plan to close it next year and use a custody account instead. What do you give up?"
+  options:
+    - { text: "The 5,100 kr of negative tax", correct: true }
+    - { text: "Nothing; it transfers to the custody account", correct: false }
+    - { text: "Nothing; it is paid out on closing", correct: false }
+  reasons:
+    - { text: "Negative tax only offsets future tax in the same account, and is lost when it closes", correct: true }
+    - { text: "Losses inside the account count as listed share losses outside", correct: false }
+    - { text: "The bank refunds negative tax on request", correct: false }
+  explanation: Keeping the account open until a good year uses the negative tax. Closing after a loss throws it away.
+
+- id: wrong-cap
+  depth: analyse
+  format: spotTheError
+  prompt: Which line of this plan, made in December 2026, is wrong?
+  lines:
+    - "I have deposited 174,200 kr in my aktiesparekonto."
+    - "The 2027 cap is 179,300 kr, so I can add 5,100 kr in 2027."
+    - "The tax agreement makes the cap 514,600 kr, so I will deposit 340,400 kr more in January."
+    - "My other savings go into a custody account."
+  errorLine: 2
+  explanation: The higher cap is a political agreement and phased in. Until the law passes, the 2027 cap is 179,300 kr; deposits above it break the rules.
+
+# evaluate
+- id: judge-first-choice
+  depth: evaluate
+  format: multipleChoice
+  prompt: A Danish saver with 300,000 kr to invest for 25 years in global shares asks where to start. Which plan is soundest under current law?
+  options:
+    - { text: "Fill the aktiesparekonto with a listed fund, and put the rest in a listed ABIS or shares in a custody account", correct: true }
+    - { text: "Skip the aktiesparekonto, because realisation always beats lager", correct: false }
+    - { text: "Put all 300,000 kr in the aktiesparekonto", correct: false }
+    - { text: "Choose an off-list ETF for lower costs and ignore tax", correct: false }
+  explanation: The account's 17% rate beats 27% under the same clock and 42% on large realised gains, but the cap limits it. The rest goes where the tax is best outside.
+
+- id: judge-short-horizon
+  depth: evaluate
+  format: scenario
+  prompt: "Someone will need the money in 2 years and expects a likely loss in the first year from a volatile stock. Is the aktiesparekonto clearly the better home?"
+  options:
+    - { text: "Not clearly", correct: true }
+    - { text: "Yes, always", correct: false }
+  reasons:
+    - { text: "If the account is closed with negative tax unused, the loss is wasted, while outside it can offset other share gains", correct: true }
+    - { text: "The account cannot hold single stocks", correct: false }
+    - { text: "Short holdings pay 42% inside the account", correct: false }
+  explanation: The account's advantage needs time and gains. Short, loss-prone holdings can do better outside.
+
+- id: judge-agreement-plan
+  depth: evaluate
+  format: multipleChoice
+  prompt: A plan written in December 2026 assumes the aktiesparekonto cap will be 514,600 kr. How should it be treated?
+  options:
+    - { text: "As a scenario to update once the law passes, with the current 179,300 kr cap for 2027 as the base case", correct: true }
+    - { text: "As certain, since the agreement was announced", correct: false }
+    - { text: "As wrong, since caps never rise", correct: false }
+    - { text: "As irrelevant, since the account is too small to matter", correct: false }
+  explanation: Agreements usually become law, but the details and timing can change. Plan on the law in force and keep the agreement as a marked scenario.

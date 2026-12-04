@@ -1,0 +1,231 @@
+# remember
+- id: lager-meaning
+  depth: remember
+  format: multipleChoice
+  prompt: What does the lagerprincip tax?
+  options:
+    - { text: "The change in value over each year, whether you sell or not", correct: true }
+    - { text: "Only gains on units you sell", correct: false }
+    - { text: "Only dividends paid out", correct: false }
+    - { text: "The total value of the holding each year", correct: false }
+  explanation: Lager taxes the year's change in value, realised or not. Realisation taxes only gains on sale.
+
+- id: which-clock-shares
+  depth: remember
+  format: multipleChoice
+  prompt: Which clock applies to listed shares held by an individual in an ordinary custody account?
+  options:
+    - { text: "Realisation", correct: true }
+    - { text: "Lager", correct: false }
+    - { text: "Neither; listed shares are tax-free", correct: false }
+    - { text: "Lager for gains and realisation for losses", correct: false }
+  explanation: Listed shares are taxed as aktieindkomst when sold.
+
+- id: which-clock-accumulating
+  depth: remember
+  format: multipleChoice
+  prompt: Which clock applies to an accumulating investeringsselskab (an investment company that does not pay out)?
+  options:
+    - { text: "Lager", correct: true }
+    - { text: "Realisation", correct: false }
+    - { text: "Realisation, with yearly tax on dividends only", correct: false }
+    - { text: "No tax until the fund closes", correct: false }
+  explanation: skat.dk lists investment companies under the lager principle. Whether the gain is aktieindkomst or kapitalindkomst depends on skat's share-based list.
+
+- id: lager-amount
+  depth: remember
+  format: numeric
+  params:
+    v0: { min: 100000, max: 600000, step: 10000 }
+    ch: { values: [-0.12, -0.05, 0.04, 0.09, 0.15] }
+  derived:
+    v1: v0 * (1 + ch)
+    gain: v0 * ch
+  prompt: An accumulating fund under lager is worth {v0:kr} on 1 January and {v1:kr} on 31 December, with no purchases or sales. What is the taxable amount for the year? Answer in kroner (negative for a loss).
+  answer: { expression: gain, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "End value minus start value: {v1:int} − {v0:int} = {gain:int} kr. Under lager a fall is a deductible loss in the same year."
+
+# understand
+- id: why-realisation-wins
+  depth: understand
+  format: multipleChoice
+  prompt: At the same flat tax rate, why does realisation usually leave more money than lager after many years?
+  options:
+    - { text: "The tax that lager would take each year stays invested and compounds until the sale", correct: true }
+    - { text: "Realisation uses a lower tax rate", correct: false }
+    - { text: "Lager also taxes the original deposit", correct: false }
+    - { text: "Realisation gains are partly tax-free", correct: false }
+  explanation: Deferral works like an interest-free loan of the tax. The rate is the same; the timing is not.
+
+- id: lager-needs-cash
+  depth: understand
+  format: scenario
+  prompt: "An accumulating fund under lager rose 60,000 kr this year. The owner sold nothing and received no money. What happens?"
+  options:
+    - { text: "Tax on the 60,000 kr is due this year anyway", correct: true }
+    - { text: "Nothing is due until units are sold", correct: false }
+    - { text: "The fund pays the tax and reports it", correct: false }
+  reasons:
+    - { text: "Lager taxes the change in value, so the owner pays from other money or sells units", correct: true }
+    - { text: "Gains without a sale are never taxed in Denmark", correct: false }
+    - { text: "Only distributing funds are taxed every year", correct: false }
+  explanation: The tax follows the value, not the cash. Plan for it before the bill arrives.
+
+- id: progression-twist
+  depth: understand
+  format: multipleChoice
+  prompt: How can lager beat realisation for aktieindkomst, despite losing the deferral benefit?
+  options:
+    - { text: "Spreading gains over many years keeps more of them under each year's 27% limit, while one large sale pays 42% on most of the gain", correct: true }
+    - { text: "Lager has a lower rate than realisation", correct: false }
+    - { text: "Lager gains are indexed for inflation", correct: false }
+    - { text: "It cannot; realisation always wins", correct: false }
+  explanation: The two-step rate makes the year in which a gain lands matter. Large one-off sales can cost more than deferral saves.
+
+- id: realised-loss-timing
+  depth: understand
+  format: spotTheError
+  prompt: Which line about an accumulating fund under lager is wrong?
+  lines:
+    - "My accumulating fund fell 30,000 kr this year."
+    - "I did not sell any units."
+    - "So the loss cannot be used until I sell."
+    - "The fund's value at year-end is next year's starting value."
+  errorLine: 2
+  explanation: Under lager a fall in value is a deductible loss in the year it happens, sold or not.
+
+# apply
+- id: lager-end-value
+  depth: apply
+  format: numeric
+  params:
+    s: { min: 100000, max: 500000, step: 50000 }
+    r: { values: [0.05, 0.06, 0.07, 0.08] }
+    t: { values: [0.27] }
+    n: { values: [10, 15, 20, 25] }
+  derived:
+    net: r * (1 - t)
+    v: s * (1 + r * (1 - t)) ** n
+  prompt: "{s:kr} grows {r:pct} a year for {n} years under lager, with a flat tax of {t:pct} paid from the pot each year. What is it worth at the end? Answer in kroner."
+  answer: { expression: v, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "The pot grows at {r:d2} × (1 − {t:d2}) = {net:pct2} a year: {s:int} × (1 + {net:d4})^{n} = {v:kr}."
+
+- id: realisation-end-value
+  depth: apply
+  format: numeric
+  params:
+    s: { min: 100000, max: 500000, step: 50000 }
+    r: { values: [0.05, 0.06, 0.07, 0.08] }
+    t: { values: [0.27] }
+    n: { values: [10, 15, 20, 25] }
+  derived:
+    gross: s * (1 + r) ** n
+    tax: t * (s * (1 + r) ** n - s)
+    v: s * (1 + r) ** n - t * (s * (1 + r) ** n - s)
+  prompt: "{s:kr} grows {r:pct} a year for {n} years and is sold at the end, with a flat tax of {t:pct} on the gain. What is left after tax? Answer in kroner."
+  answer: { expression: v, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "Before tax: {gross:kr}. Tax on the gain: {tax:kr}. Left: {v:kr}."
+
+- id: lager-year-tax
+  depth: apply
+  format: numeric
+  params:
+    v0: { min: 200000, max: 800000, step: 50000 }
+    buy: { values: [0, 25000, 50000] }
+    g: { values: [0.06, 0.1, 0.14] }
+  derived:
+    end: (v0 + buy) * (1 + g)
+    gain: (v0 + buy) * (1 + g) - v0 - buy
+    tax: 0.27 * min((v0 + buy) * g, 79400) + 0.42 * max((v0 + buy) * g - 79400, 0)
+  prompt: "A single person's ABIS fund under lager is worth {v0:kr} on 1 January. They buy units for {buy:kr} during the year, and the holding is worth {end:kr} on 31 December. With no other aktieindkomst in 2026, what is the tax? Answer in kroner."
+  answer: { expression: tax, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "The taxable change is {end:int} − {v0:int} − {buy:int} paid in = {gain:kr}. At 27% up to 79,400 kr and 42% above, the tax is {tax:kr}."
+
+- id: decide-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to compare lager and realisation for a planned investment.
+  steps:
+    - Decide the amount, the expected return and the holding period
+    - Simulate lager, taxing each year's gain at that year's rates
+    - Simulate realisation, taxing the whole gain in the year of sale
+    - Compare the amounts left after tax, and the cash each needs along the way
+  explanation: Both sides need the same inputs. Because of the two-step rate, a table year by year is safer than a flat-rate formula.
+
+# analyse
+- id: deferral-gap
+  depth: analyse
+  format: numeric
+  params:
+    s: { values: [100000, 200000, 300000] }
+    r: { values: [0.06, 0.07, 0.08] }
+    n: { values: [10, 20, 30] }
+  derived:
+    lag: s * (1 + r * 0.73) ** n
+    real: s * ((1 + r) ** n * 0.73 + 0.27)
+    gap: s * ((1 + r) ** n * 0.73 + 0.27) - s * (1 + r * 0.73) ** n
+  prompt: At a flat 27% tax, how much more does realisation leave than lager on {s:kr} growing {r:pct} a year for {n} years? Answer in kroner.
+  answer: { expression: gap, unit: kr, tolerance: { relative: 0.003 } }
+  explanation: "Realisation: {s:int} × ((1 + {r:d2})^{n} × 0.73 + 0.27) = {real:kr}. Lager: {s:int} × (1 + {r:d2} × 0.73)^{n} = {lag:kr}. The gap is {gap:kr}, and it grows with time."
+
+- id: big-sale
+  depth: analyse
+  format: scenario
+  prompt: "A single person will invest 500,000 kr for 20 years at 7% and then sell everything in one year. Using 2026 rates throughout, the lesson found 1,351,729 kr under lager and 1,344,118 kr under realisation. Why does lager win here?"
+  options:
+    - { text: "Because of the two-step rate", correct: true }
+    - { text: "Because lager has a lower rate", correct: false }
+    - { text: "Because realisation taxes the deposit too", correct: false }
+  reasons:
+    - { text: "The 1.43 million kr gain in one year is taxed at 42% above 79,400 kr, while lager's yearly gains stay mostly under the limit", correct: true }
+    - { text: "Lager is taxed as kapitalindkomst at a lower rate", correct: false }
+    - { text: "Realisation pays tax twice on the same gain", correct: false }
+  explanation: The deferral benefit is real, but paying 42% instead of 27% on most of a large gain costs more. Selling over several years would shift the result back.
+
+- id: flat-rate-model
+  depth: analyse
+  format: spotTheError
+  prompt: Which line of this comparison for a single Dane is wrong?
+  lines:
+    - "I will invest 800,000 kr for 25 years in shares and sell at the end."
+    - "Realisation defers the tax, so the money compounds untaxed."
+    - "At a flat 27% realisation always beats lager, so the result is settled."
+    - "I will check the cash I need for any yearly tax as well."
+  errorLine: 2
+  explanation: Aktieindkomst is not taxed at a flat 27%. A gain of this size realised in one year is mostly taxed at 42%, which can reverse the result.
+
+# evaluate
+- id: judge-choice
+  depth: evaluate
+  format: multipleChoice
+  prompt: An investor with 50,000 kr to invest for 30 years asks whether an accumulating ABIS fund (lager) or a distributing fund (realisation) is better for tax. How do you judge it?
+  options:
+    - { text: "With small sums and yearly gains well under the limit, realisation's deferral usually wins, but costs and the fund itself matter more than the clock", correct: true }
+    - { text: "Lager always wins because losses are deducted at once", correct: false }
+    - { text: "Realisation always wins at any size", correct: false }
+    - { text: "Tax clocks make no difference over 30 years", correct: false }
+  explanation: The tax clock changes the result by percents of the end value. A difference in yearly costs of half a percentage point can matter as much, as the costs lesson shows.
+
+- id: judge-never-sell
+  depth: evaluate
+  format: scenario
+  prompt: "Someone holds a realisation-taxed fund with a large gain. A cheaper fund tracks the same index. They refuse to switch because selling triggers tax. Is that sound?"
+  options:
+    - { text: "Not necessarily; compare the tax now with the lower costs over the remaining years", correct: true }
+    - { text: "Yes, never realise a gain", correct: false }
+  reasons:
+    - { text: "The tax is deferred, not avoided, so the question is whether the cost saving over time beats the value of further deferral", correct: true }
+    - { text: "Gains become tax-free if never sold", correct: false }
+    - { text: "Switching always costs more than it saves", correct: false }
+  explanation: The tax will be paid at some point. Staying keeps the deferral but also the higher costs. A comparison of both paths decides it.
+
+- id: judge-cash-plan
+  depth: evaluate
+  format: multipleChoice
+  prompt: A student puts all savings into an accumulating fund taxed under lager and keeps no other cash. What is the main weakness?
+  options:
+    - { text: "A good year brings a tax bill with no cash to pay it, forcing a sale", correct: true }
+    - { text: "Lager funds cannot fall in value", correct: false }
+    - { text: "Students cannot own lager-taxed funds", correct: false }
+    - { text: "There is no weakness", correct: false }
+  explanation: Lager tax is due on gains you have not received. Keep cash for it, or accept selling units to pay.

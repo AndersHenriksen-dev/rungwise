@@ -90,6 +90,16 @@ One line each: what I chose, and the reason. Include the options I chose against
 - The personal finance ladder has 11 nodes, from compound growth to Monte Carlo and sequence risk. Its examples use
   round, generic rates and taxes (such as a flat 27%) so the maths stays separate from the Danish rules, which have
   their own nodes and sources.
+- The Danish layer has 9 nodes: aktieindkomst, lager versus realisation, the ABIS list, the aktiesparekonto, PAL,
+  ratepension and livrente, aldersopsparing, pension ages, and costs. Every rate and limit is cited to skat.dk,
+  info.skat.dk, svmn.dk or borger.dk with the day it was checked, and all nodes are valid as of 2026-12-04.
+- skat.dk and svmn.dk state no reuse licence, so the lessons use their facts only and copy no text. borger.dk allows
+  reuse with attribution. Laws themselves are not protected by copyright (ophavsretsloven § 9).
+- The 12 November 2026 tax agreement (higher aktiesparekonto cap, higher aktieindkomst limit) is described as a
+  political agreement, not law. When the bills pass, aktieindkomst-tax, aktiesparekonto and their questions change.
+- The kapitalindkomst rate depends on each person's income, so questions that need one state an assumed rate.
+- ÅOP has been replaced since 2023 by the MiFID II and PRIIPs cost disclosures (Finans Danmark's guide), so the costs
+  lesson teaches it as the old figure.
 - Every template was also rendered by the engine's TypeScript evaluator (200 draws each) before the first content PR,
   so the Python checker and the app agree on the grammar.
 - The web deploy job exists but is off until the repository variable `EXPO_WEB_DEPLOY` is `true` and the `EXPO_TOKEN`

@@ -1,0 +1,222 @@
+# remember
+- id: tax-pattern
+  depth: remember
+  format: multipleChoice
+  prompt: How is an aldersopsparing taxed?
+  options:
+    - { text: "No deduction going in, PAL on the return, tax-free payout", correct: true }
+    - { text: "Deductible going in, taxed as income on payout", correct: false }
+    - { text: "Deductible going in, tax-free on payout", correct: false }
+    - { text: "No PAL, but taxed as income on payout", correct: false }
+  explanation: It reverses the ratepension pattern, apart from PAL, which every pension pays.
+
+- id: young-limit
+  depth: remember
+  format: multipleChoice
+  prompt: In 2026, how much can a 35-year-old pay into an aldersopsparing?
+  options:
+    - { text: "9,900 kr", correct: true }
+    - { text: "64,200 kr", correct: false }
+    - { text: "68,700 kr", correct: false }
+    - { text: "174,200 kr", correct: false }
+  explanation: 9,900 kr until 7 years before folkepensionsalder, then 64,200 kr.
+
+- id: early-cost
+  depth: remember
+  format: multipleChoice
+  prompt: What does early withdrawal from an aldersopsparing cost?
+  options:
+    - { text: "A 20% afgift", correct: true }
+    - { text: "A 60% afgift", correct: false }
+    - { text: "Nothing", correct: false }
+    - { text: "Income tax on the whole amount", correct: false }
+  explanation: 20% for aldersopsparing, against 60% for ratepension and ophørende livrente.
+
+- id: near-limit
+  depth: remember
+  format: multipleChoice
+  prompt: When does the higher aldersopsparing limit of 64,200 kr (2026) apply?
+  options:
+    - { text: "From 7 years before your folkepensionsalder", correct: true }
+    - { text: "From age 50", correct: false }
+    - { text: "Once your aktiesparekonto is full", correct: false }
+    - { text: "After you stop working", correct: false }
+  explanation: The limit rises in the last 7 years before folkepensionsalder, to let people near retirement save more in it.
+
+# understand
+- id: which-wins
+  depth: understand
+  format: scenario
+  prompt: "A 24-year-old student has a marginal tax rate of 37% now and expects 52% on pension income later. Ratepension or aldersopsparing for the next krone?"
+  options:
+    - { text: "Aldersopsparing", correct: true }
+    - { text: "Ratepension", correct: false }
+    - { text: "They tie", correct: false }
+  reasons:
+    - { text: "Paying tax now at 37% beats paying it later at 52%, and the growth factor is the same", correct: true }
+    - { text: "Aldersopsparing has no PAL", correct: false }
+    - { text: "Ratepension payouts are tax-free", correct: false }
+  explanation: The comparison is (1 − 0.37) against (1 − 0.52). With these rates the aldersopsparing keeps 31% more.
+
+- id: equal-rates-tie
+  depth: understand
+  format: multipleChoice
+  prompt: If your marginal rate is the same now and at payout, how do a ratepension and an aldersopsparing compare after all tax?
+  options:
+    - { text: "They give the same amount", correct: true }
+    - { text: "The ratepension always gives more", correct: false }
+    - { text: "The aldersopsparing always gives more", correct: false }
+    - { text: "It depends on the return", correct: false }
+  explanation: C(1 − t)(1 + r′)ⁿ either way. The return affects both equally.
+
+- id: wrong-deduct
+  depth: understand
+  format: spotTheError
+  prompt: Which line of this plan is wrong?
+  lines:
+    - "I pay 9,900 kr into my aldersopsparing in 2026."
+    - "I deduct the 9,900 kr on my tax return."
+    - "The return is taxed with PAL each year."
+    - "The payout will be tax-free."
+  errorLine: 1
+  explanation: Aldersopsparing contributions are not deductible. That is why the payout is tax-free.
+
+- id: why-small-gain
+  depth: understand
+  format: multipleChoice
+  prompt: Why does an aldersopsparing beat an aktiesparekonto by only a few percent over 25 years?
+  options:
+    - { text: "Both take taxed money, and the only tax difference is 15.3% against 17% on the return", correct: true }
+    - { text: "Because the aldersopsparing has a lower return", correct: false }
+    - { text: "Because the aktiesparekonto is tax-free", correct: false }
+    - { text: "Because of the 20% afgift", correct: false }
+  explanation: A 1.7 point lower rate on the return compounds slowly, so the lock-up buys little extra.
+
+# apply
+- id: end-value
+  depth: apply
+  format: numeric
+  params:
+    c: { values: [9900] }
+    r: { values: [0.05, 0.06, 0.07, 0.08] }
+    n: { values: [15, 20, 25, 30, 35] }
+  derived:
+    net: r * 0.847
+    v: c * ((1 + r * 0.847) ** n - 1) / (r * 0.847)
+  prompt: You pay {c:kr} into an aldersopsparing at the end of each year for {n} years, earning {r:pct} before PAL. What is the tax-free pot at the end? Answer in kroner.
+  answer: { expression: v, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "Growth after PAL: {net:pct2}. FV = {c:int} × ((1 + {net:d4})^{n} − 1) ÷ {net:d4} = {v:kr}."
+
+- id: compare-schemes
+  depth: apply
+  format: numeric
+  params:
+    c: { values: [10000] }
+    tin: { values: [0.37, 0.4] }
+    tout: { values: [0.42, 0.45, 0.52] }
+    r: { values: [0.06, 0.07] }
+    n: { values: [20, 30] }
+  derived:
+    ald: c * (1 - tin) * (1 + r * 0.847) ** n
+    rate: c * (1 - tout) * (1 + r * 0.847) ** n
+    gap: c * (tout - tin) * (1 + r * 0.847) ** n
+  prompt: "{c:kr} of salary is saved for {n} years at {r:pct} before PAL. Marginal rates are {tin:pct} now and {tout:pct} at payout. How much more does an aldersopsparing leave than a ratepension? Answer in kroner."
+  answer: { expression: gap, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "Aldersopsparing: {ald:kr}. Ratepension: {rate:kr}. Difference: {gap:kr}."
+
+- id: room-near-retirement
+  depth: apply
+  format: numeric
+  params:
+    paid: { min: 0, max: 60000, step: 5000 }
+  derived:
+    room: 64200 - paid
+  prompt: In 2026 someone 5 years from folkepensionsalder has paid {paid:kr} into an aldersopsparing this year. How much more can they pay in 2026? Answer in kroner.
+  answer: { expression: room, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "Within 7 years of folkepensionsalder the 2026 limit is 64,200 kr: 64,200 − {paid:int} = {room:kr}."
+
+- id: order-of-places
+  depth: apply
+  format: ordering
+  prompt: For a young saver who expects a higher tax rate later and wants some savings within reach, put these homes for spare money in a sensible order of priority.
+  steps:
+    - A cash buffer for emergencies
+    - The aktiesparekonto, up to its cap
+    - The aldersopsparing, up to 9,900 kr a year
+    - Further investing in a custody account
+  explanation: Money within reach comes first. The account's open access usually beats the aldersopsparing's small extra tax saving, which beats ordinary taxation of the rest.
+
+# analyse
+- id: break-even-rate
+  depth: analyse
+  format: scenario
+  prompt: "A saver's marginal rate now is 40%. Above what marginal rate at payout does the aldersopsparing beat a ratepension?"
+  options:
+    - { text: "Above 40%", correct: true }
+    - { text: "Above 15.3%", correct: false }
+    - { text: "Above 52%", correct: false }
+  reasons:
+    - { text: "The schemes differ only in (1 − t_in) against (1 − t_out), so they tie when the rates are equal", correct: true }
+    - { text: "PAL sets the break-even", correct: false }
+    - { text: "The aldersopsparing always needs a 12 point gap", correct: false }
+  explanation: The growth after PAL is identical, so only the rates at each end decide.
+
+- id: ratio
+  depth: analyse
+  format: numeric
+  params:
+    tin: { values: [0.37, 0.4, 0.42] }
+    tout: { values: [0.45, 0.5, 0.52] }
+  derived:
+    pct: ((1 - tin) / (1 - tout) - 1) * 100
+  prompt: With marginal rates of {tin:pct} now and {tout:pct} at payout, by how many percent does an aldersopsparing beat a ratepension after all tax? Give one decimal.
+  answer: { expression: pct, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "(1 − {tin:d2}) ÷ (1 − {tout:d2}) = 1 + {pct:d1}%."
+
+- id: wrong-limit
+  depth: analyse
+  format: spotTheError
+  prompt: Which line of this 2026 plan for a 40-year-old is wrong?
+  lines:
+    - "My aktiesparekonto is full."
+    - "I expect a higher tax rate in retirement, so the aldersopsparing suits me."
+    - "I will pay 64,200 kr into it this year."
+    - "The payout will be tax-free."
+  errorLine: 2
+  explanation: At 40, far from folkepensionsalder, the 2026 limit is 9,900 kr. The 64,200 kr limit starts 7 years before folkepensionsalder.
+
+# evaluate
+- id: judge-young-lockup
+  depth: evaluate
+  format: multipleChoice
+  prompt: A 22-year-old with an empty aktiesparekonto plans to save only in an aldersopsparing, "because it is taxed less". How do you judge it?
+  options:
+    - { text: "Weak: the tax saving over the aktiesparekonto is a few percent, while the money is locked for over 40 years", correct: true }
+    - { text: "Sound: lower tax always wins", correct: false }
+    - { text: "Wrong: 22-year-olds cannot have an aldersopsparing", correct: false }
+    - { text: "Sound, because the aldersopsparing has no limit", correct: false }
+  explanation: Flexibility has value for a young saver. The account comes first; the aldersopsparing is a good next step once the account is full.
+
+- id: judge-near-retirement
+  depth: evaluate
+  format: scenario
+  prompt: "A 62-year-old, 5 years from folkepensionsalder, has 400,000 kr in a custody account and expects a high tax rate on pension income. Should they consider moving money into an aldersopsparing?"
+  options:
+    - { text: "Yes, within the 64,200 kr yearly limit", correct: true }
+    - { text: "No, it is only for young people", correct: false }
+  reasons:
+    - { text: "The higher limit applies near retirement, the money is locked only a short time, and payouts are tax-free while the return pays only PAL", correct: true }
+    - { text: "The aldersopsparing gives a deduction at a high rate", correct: false }
+    - { text: "There is no limit near retirement", correct: false }
+  explanation: The lock-up, the main drawback, is short here. Selling from the custody account may realise gains, so check that tax first.
+
+- id: judge-ignore-access
+  depth: evaluate
+  format: multipleChoice
+  prompt: A spreadsheet ranks pension schemes only by after-tax end value. What is its main blind spot?
+  options:
+    - { text: "Access: money that can be reached in an emergency is worth more than the same amount locked until retirement", correct: true }
+    - { text: "It should use pre-tax values", correct: false }
+    - { text: "PAL is different for each scheme", correct: false }
+    - { text: "There is none", correct: false }
+  explanation: The afgift on early withdrawal, 20% or 60%, is the price of access. A ranking should show it.
