@@ -12,6 +12,30 @@ describe("parseInline", () => {
     ]);
   });
 
+  it("reads $...$ as inline math, and \\$ as a dollar sign", () => {
+    expect(parseInline("a factor of $(1 + r)^n$ costs \\$5")).toEqual([
+      plain("a factor of "),
+      { math: "(1 + r)^n" },
+      plain(" costs $5"),
+    ]);
+  });
+
+  it("does not read emphasis inside math", () => {
+    expect(parseInline("$a * b * c$")).toEqual([{ math: "a * b * c" }]);
+  });
+
+  it("lets emphasis wrap a formula", () => {
+    expect(parseInline("**the rate $r$ here**")).toEqual([
+      { text: "the rate ", bold: true, italic: false },
+      { math: "r" },
+      { text: " here", bold: true, italic: false },
+    ]);
+  });
+
+  it("keeps an escaped dollar inside a formula", () => {
+    expect(parseInline("$\\$5 + x$")).toEqual([{ math: "\\$5 + x" }]);
+  });
+
   it("keeps unpaired and spaced markers as text", () => {
     expect(parseInline("5 ** 2")).toEqual([plain("5 ** 2")]);
     expect(parseInline("2 * 3 * 4")).toEqual([plain("2 * 3 * 4")]);
@@ -32,6 +56,11 @@ describe("parseTable", () => {
     });
   });
 
+  it("keeps a | inside a formula in its cell", () => {
+    const table = parseTable(["| a | b |", "|---|---|", "| $|x|$ | 2 |"]);
+    expect(table).toMatchObject({ rows: [[[{ math: "|x|" }], [plain("2")]]] });
+  });
+
   it("pads a short row to the header's width", () => {
     const table = parseTable(["| a | b |", "|---|---|", "| 1 |"]);
     expect(table).toMatchObject({ rows: [[[plain("1")], []]] });
@@ -50,6 +79,16 @@ describe("parseMarkdown", () => {
     expect(blocks.map((block) => block.kind)).toEqual(["heading", "paragraph", "list", "list", "table", "paragraph"]);
     expect(blocks[1]).toEqual({ kind: "paragraph", content: [plain("Line one line two")] });
     expect(blocks[3]).toMatchObject({ kind: "list", ordered: true });
+  });
+
+  it("reads a $$...$$ paragraph as display math", () => {
+    expect(parseMarkdown("Before\n\n$$FV = P(1 + r)^n$$\n\nAfter").map((block) => block.kind)).toEqual([
+      "paragraph",
+      "math",
+      "paragraph",
+    ]);
+    expect(parseMarkdown("$$ x^2 $$")).toEqual([{ kind: "math", tex: "x^2" }]);
+    expect(parseMarkdown("$$a$$ and $$b$$")[0]?.kind).toBe("paragraph");
   });
 
   it("does not read an italic word at the start of a line as a bullet", () => {

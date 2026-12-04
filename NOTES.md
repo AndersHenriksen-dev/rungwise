@@ -151,6 +151,13 @@ One line each: what I chose, and the reason. Include the options I chose against
 - The web build only opens SQLite when the page is cross-origin isolated (`Cross-Origin-Opener-Policy: same-origin`,
   `Cross-Origin-Embedder-Policy: credentialless`). Any static host for the demo must send both headers.
 
+- Lesson formulas are TeX, rendered on the device by MathJax to SVG and drawn with react-native-svg: no WebView and
+  no network, the same on Android and web, and lessons stay plain Markdown. KaTeX was the alternative, but it outputs
+  HTML, which React Native can only show inside a WebView.
+- MathJax is pinned at `mathjax-full` 3.2.2, not the v4 `@mathjax/src`: 3.2.2 is the version checked on Hermes, Metro
+  and Jest here. The renderer refuses TeX over 500 characters, output over 2000 by 400 px and macro, spacing and link
+  commands, since a pack is input from outside the app.
+
 ## Data I do not trust
 
 From the `data-intake-check` skill, plus anything else noticed while building. One bullet per problem:
