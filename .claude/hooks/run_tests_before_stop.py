@@ -1,4 +1,8 @@
-"""Stop hook: run the tests, and send a failing run back to the agent once before it stops.
+"""Stop hook: run the checks, and send a failing run back to the agent once before it stops.
+
+The checks are pytest for the Python factory, then `tsc` and Jest across the TypeScript packages through pnpm. The
+TypeScript checks are skipped when pnpm is not installed or the workspace has no `node_modules` yet, since there is
+nothing they could run against.
 
 Wired up in .claude/settings.json. A `Stop` hook that exits 1 shows its output to the human only, so the agent can
 finish its turn saying the work is done while the suite is red. Exit code 2 blocks the stop and hands stderr to the
@@ -13,12 +17,22 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
+from dataclasses import dataclass
+from pathlib import Path
 
-# pytest exits 5 when it collects no tests, which is the state of a fresh template, not a failure.
-PASSING_EXIT_CODES = (0, 5)
 TAIL_LINES = 40
+
+
+@dataclass(frozen=True, slots=True)
+class Check:
+    """One command the stop waits on, and the exit codes that count as passing."""
+
+    name: str
+    command: list[str]
+    passing_exit_codes: tuple[int, ...] = (0,)
 
 
 def already_continuing(raw_payload: bytes) -> bool:
@@ -42,27 +56,41 @@ def tail(text: str, lines: int) -> str:
     return "\n".join(text.strip().splitlines()[-lines:])
 
 
+def checks_to_run(project_dir: Path) -> list[Check]:
+    """List the checks for the parts of the repo that exist on this machine.
+
+    Args:
+        project_dir: The repository root.
+
+    Returns:
+        pytest always (exit code 5, no tests collected, is the state of a fresh package, not a failure), then the
+        TypeScript type check and tests when pnpm and the installed workspace are both there.
+    """
+    checks = [Check("pytest", ["uv", "run", "--quiet", "pytest", "-q"], passing_exit_codes=(0, 5))]
+    pnpm = shutil.which("pnpm")  # resolves pnpm.cmd on Windows
+    if pnpm is not None and (project_dir / "node_modules").is_dir():
+        checks.append(Check("tsc", [pnpm, "-r", "--silent", "typecheck"]))
+        checks.append(Check("jest", [pnpm, "-r", "--silent", "test"]))
+    return checks
+
+
 def main() -> None:
-    """Run the suite and block the stop once if it fails."""
+    """Run every check and block the stop once if any fails."""
     if already_continuing(sys.stdin.buffer.read()):
         sys.exit(0)
 
-    result = subprocess.run(
-        ["uv", "run", "--quiet", "pytest", "-q"],
-        cwd=os.environ.get("CLAUDE_PROJECT_DIR", "."),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode in PASSING_EXIT_CODES:
-        sys.exit(0)
-
-    print(
-        f"The tests fail (pytest exit code {result.returncode}). Fix them before finishing, or, if they are meant to "
-        "fail for now, say which and why in your reply.\n\n" + tail(result.stdout + result.stderr, TAIL_LINES),
-        file=sys.stderr,
-    )
-    sys.exit(2)
+    project_dir = Path(os.environ.get("CLAUDE_PROJECT_DIR", "."))
+    for check in checks_to_run(project_dir):
+        result = subprocess.run(check.command, cwd=project_dir, capture_output=True, text=True, check=False)
+        if result.returncode in check.passing_exit_codes:
+            continue
+        summary = tail(result.stdout + result.stderr, TAIL_LINES)
+        print(
+            f"The {check.name} check fails (exit code {result.returncode}). Fix it before finishing, or, if it is "
+            f"meant to fail for now, say which and why in your reply.\n\n{summary}",
+            file=sys.stderr,
+        )
+        sys.exit(2)
 
 
 if __name__ == "__main__":

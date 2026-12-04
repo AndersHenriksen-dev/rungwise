@@ -1,0 +1,20 @@
+{
+  "name": "rungwise",
+  "private": true,
+  "description": "Workspace root for the TypeScript packages: app, engine and schema",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24 <25",
+    "pnpm": "12.26.0"
+  },
+  "scripts": {
+    "check": "biome check .",
+    "fix": "biome check --write .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "typescript": "~6.0.3"
+  }
+}

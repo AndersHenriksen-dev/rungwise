@@ -15,6 +15,10 @@ jobs:
     timeout-minutes: 5
     outputs:
       tests: ${{ steps.select.outputs.tests }}
+      ts: ${{ steps.select_ts.outputs.ts }}
+      ts_base: ${{ steps.select_ts.outputs.base }}
+      schema: ${{ steps.select_ts.outputs.schema }}
+      app: ${{ steps.select_ts.outputs.app }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -24,6 +28,11 @@ jobs:
         env:
           BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: bash .github/scripts/select_tests.sh "$BASE" "${{ github.sha }}"
+      - name: Select the TypeScript checks this commit needs
+        id: select_ts
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: bash .github/scripts/select_ts_packages.sh "$BASE" "${{ github.sha }}"
 
   checks:
     name: Lint, types and tests
@@ -61,6 +70,80 @@ jobs:
             echo "Only these cover what changed: $SELECTED"
             uv run pytest $SELECTED
           fi
+
+  ts-checks:
+    name: TypeScript lint, types and tests
+    needs: changes
+    if: needs.changes.outputs.ts == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # pnpm's "[<sha>]" filter compares with the base commit
+      - uses: pnpm/action-setup@v6 # reads the version from packageManager in package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec biome ci .
+      # With a base commit, only the packages that changed and the packages that depend on them run.
+      # Without one (a new branch, or a workspace-wide file changed), every package runs.
+      - name: Types and tests
+        env:
+          BASE: ${{ needs.changes.outputs.ts_base }}
+        run: |
+          if [ -n "$BASE" ]; then
+            pnpm --filter "...[$BASE]" typecheck
+            pnpm --filter "...[$BASE]" test
+          else
+            pnpm -r typecheck
+            pnpm -r test
+          fi
+
+  schema:
+    name: Generated schema files are current
+    needs: changes
+    if: needs.changes.outputs.schema == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @rungwise/schema generate
+      # The Pydantic models join this check once the factory generates them (milestone 2).
+      - name: Fail if the committed files differ from what the JSON Schema generates
+        run: git diff --exit-code -- schema/src/generated
+
+  web-deploy:
+    name: Deploy the web demo
+    needs: [changes, ts-checks]
+    # Switched on by setting the repository variable EXPO_WEB_DEPLOY to true, once the Expo project
+    # and the EXPO_TOKEN secret exist.
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      needs.changes.outputs.app == 'true' && vars.EXPO_WEB_DEPLOY == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @rungwise/app export:web
+      - working-directory: app
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: pnpm dlx eas-cli@latest deploy --prod
 
   secrets:
     name: Secret scan

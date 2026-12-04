@@ -35,7 +35,29 @@
       "PowerShell(git branch *)",
       "PowerShell(git switch *)",
       "PowerShell(git stash push *)",
-      "PowerShell(git stash list *)"
+      "PowerShell(git stash list *)",
+      "Bash(pnpm install:*)",
+      "Bash(pnpm -r typecheck:*)",
+      "Bash(pnpm -r test:*)",
+      "Bash(pnpm test:*)",
+      "Bash(pnpm typecheck:*)",
+      "Bash(pnpm check:*)",
+      "Bash(pnpm fix:*)",
+      "Bash(pnpm exec biome:*)",
+      "Bash(pnpm exec tsc:*)",
+      "Bash(pnpm exec jest:*)",
+      "Bash(pnpm generate:*)",
+      "PowerShell(pnpm install *)",
+      "PowerShell(pnpm -r typecheck *)",
+      "PowerShell(pnpm -r test *)",
+      "PowerShell(pnpm test *)",
+      "PowerShell(pnpm typecheck *)",
+      "PowerShell(pnpm check *)",
+      "PowerShell(pnpm fix *)",
+      "PowerShell(pnpm exec biome *)",
+      "PowerShell(pnpm exec tsc *)",
+      "PowerShell(pnpm exec jest *)",
+      "PowerShell(pnpm generate *)"
     ],
     "ask": [
       "Bash(git push:*)",
@@ -103,9 +125,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "uv run --no-project python \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_python_style_read.py\"",
+            "command": "uv run --no-project python \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_style_guide_read.py\"",
             "timeout": 15,
-            "statusMessage": "Checking python-style.md was read..."
+            "statusMessage": "Checking the style guide for this language was read..."
           }
         ]
       }
@@ -121,6 +143,17 @@
             "statusMessage": "ruff format and ruff check..."
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "uv run --no-project python \"$CLAUDE_PROJECT_DIR/.claude/hooks/format_typescript.py\"",
+            "timeout": 30,
+            "statusMessage": "biome check --write on the edited file..."
+          }
+        ]
       }
     ],
     "Stop": [
@@ -129,8 +162,8 @@
           {
             "type": "command",
             "command": "uv run --no-project python \"$CLAUDE_PROJECT_DIR/.claude/hooks/run_tests_before_stop.py\"",
-            "timeout": 120,
-            "statusMessage": "Running the tests..."
+            "timeout": 300,
+            "statusMessage": "Running pytest, tsc and Jest..."
           }
         ]
       }

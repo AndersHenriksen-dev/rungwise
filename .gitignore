@@ -29,3 +29,12 @@ CLAUDE.local.md
 .vscode/*
 !.vscode/settings.json
 .idea/
+
+# TypeScript packages (app/, engine/, schema/)
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+*.tsbuildinfo
+coverage/

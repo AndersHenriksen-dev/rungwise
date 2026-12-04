@@ -1,0 +1,10 @@
+packages:
+  - app
+  - engine
+  - schema
+
+# Packages whose install scripts may run. Everything else is blocked, which stops a compromised
+# dependency from running code on install. Both entries fetch a native binary for the platform.
+allowBuilds:
+  "@parcel/watcher": true
+  "@swc/core": true

@@ -5,7 +5,7 @@ other docs link here instead of repeating it. If a rule below conflicts with a c
 file wins unless that comment explains a concrete, documented exception.
 
 **Before writing or editing any `.py` file, read this file in full.** A `PreToolUse` hook
-([hooks/check_python_style_read.py](../hooks/check_python_style_read.py), wired up in
+([hooks/check_style_guide_read.py](../hooks/check_style_guide_read.py), wired up in
 [settings.json](../settings.json)) enforces this for agents: it blocks `Edit`/`Write`/`NotebookEdit` on a `.py` file
 until this file has been read earlier in the same session.
 

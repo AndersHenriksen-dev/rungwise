@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AndersHenriksen-dev/rungwise/schema/depth-level.schema.json",
+  "title": "DepthLevel",
+  "description": "A depth level of a node, following Bloom's taxonomy from the lowest to the highest.",
+  "type": "string",
+  "enum": ["remember", "understand", "apply", "analyse", "evaluate"]
+}
