@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { LessonVisual } from "./lesson-visual";
+import { ScrollLockContext } from "./scroll-lock";
 
 describe("LessonVisual", () => {
   it("says what a loss and its recovery come to, in the example's kroner", async () => {
@@ -14,6 +15,35 @@ describe("LessonVisual", () => {
     const slider = screen.getByRole("adjustable", { name: "Loss" });
     await fireEvent(slider, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
     expect(screen.getByText("+53.8%")).toBeOnTheScreen();
+  });
+
+  it("turns the lesson's scrolling off while the slider is dragged, and back on after", async () => {
+    const lock = jest.fn();
+    await render(
+      <ScrollLockContext.Provider value={lock}>
+        <LessonVisual source={"type: lossRecovery\nloss: 0.3\ninteractive: true"} />
+      </ScrollLockContext.Provider>,
+    );
+    const slider = screen.getByRole("adjustable", { name: "Loss" });
+    const touch = { nativeEvent: { pageX: 100, locationX: 50 } };
+    await fireEvent(slider, "responderGrant", touch);
+    expect(lock).toHaveBeenLastCalledWith(true);
+    await fireEvent(slider, "responderRelease", touch);
+    expect(lock).toHaveBeenLastCalledWith(false);
+  });
+
+  it("hands scrolling back when the slider goes away mid-drag", async () => {
+    const lock = jest.fn();
+    const { unmount } = await render(
+      <ScrollLockContext.Provider value={lock}>
+        <LessonVisual source={"type: lossRecovery\nloss: 0.3\ninteractive: true"} />
+      </ScrollLockContext.Provider>,
+    );
+    await fireEvent(screen.getByRole("adjustable", { name: "Loss" }), "responderGrant", {
+      nativeEvent: { pageX: 100, locationX: 50 },
+    });
+    await unmount();
+    expect(lock).toHaveBeenLastCalledWith(false);
   });
 
   it("states the compound and simple totals for growth", async () => {
