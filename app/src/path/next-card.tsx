@@ -28,9 +28,11 @@ function Card({
 
 function LessonCard({
   next,
+  areaId,
   onStart,
 }: {
   next: Extract<NextStep, { kind: "lesson" | "detour" }>;
+  areaId: string;
   onStart: (href: string) => void;
 }) {
   const lesson = useLesson(next.id);
@@ -45,18 +47,26 @@ function LessonCard({
         label={next.kind === "detour" ? "Review" : "Climb"}
         variant="accent"
         accessibilityLabel={`Start ${next.title}`}
-        onPress={() => onStart(nextHref(next))}
+        onPress={() => onStart(nextHref(next, areaId))}
       />
     </Card>
   );
 }
 
 /** The one thing the big button offers, as the engine picked it: a lesson, a detour, a checkpoint, or nothing left. */
-export function NextCard({ next, onStart }: { next: NextStep; onStart: (href: string) => void }) {
+export function NextCard({
+  next,
+  areaId,
+  onStart,
+}: {
+  next: NextStep;
+  areaId: string;
+  onStart: (href: string) => void;
+}) {
   switch (next.kind) {
     case "lesson":
     case "detour":
-      return <LessonCard next={next} onStart={onStart} />;
+      return <LessonCard next={next} areaId={areaId} onStart={onStart} />;
     case "checkpoint":
       return (
         <Card
@@ -68,7 +78,7 @@ export function NextCard({ next, onStart }: { next: NextStep; onStart: (href: st
             label="Start checkpoint"
             variant="accent"
             accessibilityLabel={`Start ${next.title}`}
-            onPress={() => onStart(nextHref(next))}
+            onPress={() => onStart(nextHref(next, areaId))}
           />
         </Card>
       );

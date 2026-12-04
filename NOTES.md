@@ -157,6 +157,12 @@ One line each: what I chose, and the reason. Include the options I chose against
 - MathJax is pinned at `mathjax-full` 3.2.2, not the v4 `@mathjax/src`: 3.2.2 is the version checked on Hermes, Metro
   and Jest here. The renderer refuses TeX over 500 characters, output over 2000 by 400 px and macro, spacing and link
   commands, since a pack is input from outside the app.
+- The home screen shows one topic's areas; the current topic sits top left as its logo and name, and tapping it (or
+  swiping in from the left edge) opens a drawer of topics with their progress. The last topic is remembered in
+  localStorage (expo-sqlite's on the phone). Each area has its own path at `/area/<id>`. Topic progress counts a lesson
+  once even when two of its areas share it.
+- Screens below a path carry the area in the URL (`?area=`), so a finished sitting or checkpoint returns to its own
+  path.
 
 ## Data I do not trust
 

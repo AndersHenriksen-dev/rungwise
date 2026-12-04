@@ -1,19 +1,6 @@
 import type { PathPlan } from "@rungwise/engine";
+import { areaTitle } from "./catalogue";
 import type { AreaPath, NextStep, PathItem } from "./types";
-
-/** Display names for areas. Packs carry only the area id; an unknown id is shown in a readable form. */
-const AREA_TITLES: Readonly<Record<string, string>> = {
-  "personal-finance-dk": "Personal finance",
-  "sample-maths": "Money maths",
-};
-
-/** "personal-finance-dk" becomes "Personal finance dk" when no title is listed. */
-export function areaTitle(areaId: string): string {
-  const listed = AREA_TITLES[areaId];
-  if (listed !== undefined) return listed;
-  const words = areaId.replace(/-/g, " ");
-  return words.charAt(0).toUpperCase() + words.slice(1);
-}
 
 function checkpointTitles(plan: PathPlan): Map<string, string> {
   const ids = plan.items.flatMap((item) => (item.kind === "checkpoint" ? [item.checkpointId] : []));

@@ -1,39 +1,48 @@
 import { useRouter } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import { PanResponder, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { Disclaimer } from "@/components/disclaimer";
 import { Pill } from "@/components/pill";
+import { ProgressBar } from "@/components/progress-bar";
 import { Screen } from "@/components/screen";
-import { Ladder } from "@/path/ladder";
-import { NextCard } from "@/path/next-card";
-import { itemHref } from "@/path/next-item";
-import { useAreaPath, useStats } from "@/screen-data/hooks";
+import { pathHref } from "@/path/next-item";
+import { useStats, useTopics } from "@/screen-data/hooks";
+import { AreaCard } from "@/topics/area-card";
+import { readLastTopic, saveLastTopic } from "@/topics/last-topic";
+import { TopicBadge } from "@/topics/topic-badge";
+import { TopicDrawer } from "@/topics/topic-drawer";
 
-export default function PathScreen() {
+/** A swipe of 40 px to the right from the left edge opens the drawer, as tapping the topic does. */
+const EDGE_WIDTH = 20;
+const SWIPE_OPEN = 40;
+
+export default function TopicScreen() {
   const router = useRouter();
-  const path = useAreaPath();
+  const topics = useTopics();
   const stats = useStats();
+  const [selected, setSelected] = useState(readLastTopic);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const topic = topics.find((candidate) => candidate.id === selected) ?? topics[0];
+  const edgeSwipe = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, gesture) => gesture.dx > 10 && Math.abs(gesture.dy) < gesture.dx,
+      onPanResponderRelease: (_, gesture) => {
+        if (gesture.dx > SWIPE_OPEN) setDrawerOpen(true);
+      },
+    }),
+  ).current;
 
-  if (path === undefined) {
-    return (
-      <Screen>
-        <View className="flex-1 justify-center gap-3">
-          <Text accessibilityRole="header" className="text-2xl font-bold text-ink">
-            No lessons yet
-          </Text>
-          <Text className="text-base text-muted">Lessons download the next time the phone is online.</Text>
-        </View>
-        <Disclaimer />
-      </Screen>
-    );
-  }
+  const pick = (topicId: string) => {
+    setSelected(topicId);
+    saveLastTopic(topicId);
+    setDrawerOpen(false);
+  };
 
-  const position = Math.max(1, path.items.findIndex((item) => item.status === "next") + 1);
+  if (topic === undefined) return null;
   return (
     <Screen>
-      <View className="flex-row items-center justify-between">
-        <Text accessibilityRole="header" className="text-xl font-bold text-ink">
-          {path.areaTitle}
-        </Text>
+      <View className="flex-row items-center justify-between gap-2">
+        <TopicBadge topicId={topic.id} title={topic.title} onPress={() => setDrawerOpen(true)} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Stats: ${stats.streakDays} day streak, rank ${stats.rank}`}
@@ -44,12 +53,33 @@ export default function PathScreen() {
           <Pill label={`Rank ${stats.rank}`} />
         </Pressable>
       </View>
-      <Text className="mt-1 text-sm text-muted">
-        Rung {position} of {path.items.length}. {path.reviewsDue} {path.reviewsDue === 1 ? "review" : "reviews"} due.
-      </Text>
-      <Ladder items={path.items} onOpen={(item) => router.push(itemHref(item))} />
-      <NextCard next={path.next} onStart={(href) => router.push(href)} />
+      {topic.available ? (
+        <View className="mt-4 flex-row items-center gap-3">
+          <ProgressBar value={topic.total === 0 ? 0 : topic.mastered / topic.total} label={`${topic.title} progress`} />
+          <Text className="text-sm text-muted">
+            {topic.mastered} of {topic.total} lessons
+          </Text>
+        </View>
+      ) : (
+        <Text className="mt-4 text-sm text-muted">No lessons in this topic yet.</Text>
+      )}
+      <ScrollView className="mt-4 flex-1" contentContainerClassName="gap-3 pb-4">
+        {topic.areas.map((area) => (
+          <AreaCard key={area.id} area={area} onOpen={(areaId) => router.push(pathHref(areaId))} />
+        ))}
+      </ScrollView>
       <Disclaimer />
+      {/* On web the strip would block clicks and text selection at the left edge; the badge opens the drawer there. */}
+      {Platform.OS !== "web" && !drawerOpen ? (
+        <View {...edgeSwipe.panHandlers} className="absolute bottom-0 left-0 top-0" style={{ width: EDGE_WIDTH }} />
+      ) : null}
+      <TopicDrawer
+        open={drawerOpen}
+        topics={topics}
+        current={topic.id}
+        onPick={pick}
+        onClose={() => setDrawerOpen(false)}
+      />
     </Screen>
   );
 }
