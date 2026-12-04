@@ -7,6 +7,7 @@ export {
   useAreas,
   useConceptEdges,
   useConceptNodes,
+  useEngineAnswers,
   useIsDemo,
   useLessons,
   useQuestions,

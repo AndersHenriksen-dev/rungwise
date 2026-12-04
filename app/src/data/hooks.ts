@@ -1,8 +1,9 @@
+import type { Answer } from "@rungwise/engine";
 import type { AnswerEvent } from "@rungwise/schema";
 import { asc, eq } from "drizzle-orm";
 import { useLiveQuery } from "drizzle-orm/expo-sqlite";
 import { useCallback, useMemo } from "react";
-import { type AnswerInput, recordAnswer, toAnswerEvent } from "./answers";
+import { type AnswerInput, recordAnswer, toAnswerEvent, toEngineAnswer } from "./answers";
 import { useDataContext } from "./provider";
 import { answerEvents, contentPacks, edges, lessons, nodes, questions } from "./schema";
 
@@ -41,6 +42,12 @@ export function useAnswerLog(): AnswerEvent[] {
     db.select().from(answerEvents).orderBy(asc(answerEvents.answeredAt), asc(answerEvents.id)),
   ).data;
   return useMemo(() => rows.map(toAnswerEvent), [rows]);
+}
+
+/** The answer log as `engine/` takes it: the same events, oldest first, with `answeredAt` as a `Date`. */
+export function useEngineAnswers(): Answer[] {
+  const log = useAnswerLog();
+  return useMemo(() => log.map(toEngineAnswer), [log]);
 }
 
 /**

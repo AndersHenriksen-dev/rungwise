@@ -1,3 +1,4 @@
+import type { Answer } from "@rungwise/engine";
 import type { AnswerEvent } from "@rungwise/schema";
 import { asc, eq, inArray, isNull } from "drizzle-orm";
 import { uuidv7 } from "uuidv7";
@@ -113,4 +114,16 @@ export function unsyncedAnswers(db: AppDatabase, limit: number): AnswerEvent[] {
     .limit(limit)
     .all()
     .map(toAnswerEvent);
+}
+
+/** Map a stored event to the engine's `Answer` shape. */
+export function toEngineAnswer(event: AnswerEvent): Answer {
+  const answer = {
+    nodeId: event.nodeId,
+    depth: event.depth,
+    correct: event.correct,
+    answeredAt: new Date(event.answeredAt),
+    context: event.context,
+  };
+  return event.checkpointId === undefined ? answer : { ...answer, checkpointId: event.checkpointId };
 }

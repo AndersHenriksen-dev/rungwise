@@ -1,5 +1,13 @@
 /** @jest-environment node */
-import { deviceId, insertEvents, listAnswers, markSynced, recordAnswer, unsyncedAnswers } from "./answers";
+import {
+  deviceId,
+  insertEvents,
+  listAnswers,
+  markSynced,
+  recordAnswer,
+  toEngineAnswer,
+  unsyncedAnswers,
+} from "./answers";
 import { createTestDatabase } from "./test-database";
 
 const ANSWER = {
@@ -55,5 +63,20 @@ describe("insertEvents", () => {
       null,
     );
     expect(listAnswers(db)[0]?.answeredAt).toBe("2026-12-03T22:30:00.000Z");
+  });
+});
+
+describe("toEngineAnswer", () => {
+  it("turns the time into a Date and keeps a checkpoint id", () => {
+    const db = createTestDatabase();
+    const event = recordAnswer(db, { ...ANSWER, context: "checkpoint", checkpointId: "interest" });
+    expect(toEngineAnswer(event)).toEqual({
+      nodeId: "interest",
+      depth: "apply",
+      correct: true,
+      answeredAt: new Date(event.answeredAt),
+      context: "checkpoint",
+      checkpointId: "interest",
+    });
   });
 });
