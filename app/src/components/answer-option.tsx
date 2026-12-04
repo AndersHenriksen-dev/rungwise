@@ -1,4 +1,4 @@
-import { Pressable, Text } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 /** How an option looks: before checking it is idle or selected, after checking it is right, wrong or idle. */
 export type OptionState = "idle" | "selected" | "right" | "wrong";
@@ -9,6 +9,9 @@ const CONTAINER: Record<OptionState, string> = {
   right: "border-2 border-correct bg-correct",
   wrong: "border-2 border-incorrect bg-incorrect-soft",
 };
+
+/** Marks beside a checked option, so right and wrong never rest on red and green alone. */
+export const STATE_MARK: Record<OptionState, string> = { idle: "", selected: "", right: "✓", wrong: "✗" };
 
 const LABEL: Record<OptionState, string> = {
   idle: "text-ink",
@@ -41,7 +44,17 @@ export function AnswerOption({
       onPress={onPress}
       className={`min-h-14 justify-center rounded-lg px-4 py-3 ${CONTAINER[state]}`}
     >
-      <Text className={`text-base font-medium ${LABEL[state]}`}>{label}</Text>
+      <View className="flex-row items-center gap-3">
+        <Text className={`flex-1 text-base font-medium ${LABEL[state]}`}>{label}</Text>
+        {STATE_MARK[state] === "" ? null : (
+          <Text
+            accessibilityLabel={state === "right" ? "correct" : "incorrect"}
+            className={`text-lg font-bold ${LABEL[state]}`}
+          >
+            {STATE_MARK[state]}
+          </Text>
+        )}
+      </View>
     </Pressable>
   );
 }

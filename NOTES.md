@@ -53,6 +53,8 @@ One line each: what I chose, and the reason. Include the options I chose against
   production. All colours, radii and type sizes come from `app/src/theme/tokens.json`.
 - Answer colour tokens are `correct` and `incorrect`, not `right` and `wrong`: a token called `right` makes Tailwind's
   `text-right` also set the colour.
+- Right answers are green and wrong ones red. A ✓ or ✗ beside each checked option and the words "Right." and "Not
+  quite." keep them apart for red-green colour blindness.
 - Screens read through a small `LearningRepository` interface in `app/src/screen-data/`, served by sample data for
   now. Questions there are "presented" questions (template drawn, text rendered, options shuffled), so screens never
   see placeholders. Wiring them to the SQLite hooks and the engine's template evaluator is the next PR.

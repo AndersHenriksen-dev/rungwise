@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { AnswerOption, type OptionState, optionState } from "@/components/answer-option";
+import { AnswerOption, type OptionState, optionState, STATE_MARK } from "@/components/answer-option";
 import type { Choice, ScenarioQuestion } from "@/screen-data/types";
 import type { FormatProps } from "./format-props";
 
@@ -35,19 +35,23 @@ export function Scenario({ question, checked, onDraft }: FormatProps<ScenarioQue
 
   return (
     <View className="gap-3">
-      {question.options.map((choice, index) => (
-        <Pressable
-          key={choice.text}
-          accessibilityRole="button"
-          accessibilityLabel={choice.text}
-          accessibilityState={{ selected: option === index, disabled: checked }}
-          disabled={checked}
-          onPress={() => update(index, reason)}
-          className={`min-h-16 justify-center rounded-xl px-4 py-4 ${CARD[optionState(index, option, correctIndex(question.options), checked)]}`}
-        >
-          <Text className="text-lg font-bold text-ink">{choice.text}</Text>
-        </Pressable>
-      ))}
+      {question.options.map((choice, index) => {
+        const state = optionState(index, option, correctIndex(question.options), checked);
+        return (
+          <Pressable
+            key={choice.text}
+            accessibilityRole="button"
+            accessibilityLabel={choice.text}
+            accessibilityState={{ selected: option === index, disabled: checked }}
+            disabled={checked}
+            onPress={() => update(index, reason)}
+            className={`min-h-16 flex-row items-center gap-3 rounded-xl px-4 py-4 ${CARD[state]}`}
+          >
+            <Text className="flex-1 text-lg font-bold text-ink">{choice.text}</Text>
+            {STATE_MARK[state] === "" ? null : <Text className="text-lg font-bold text-ink">{STATE_MARK[state]}</Text>}
+          </Pressable>
+        );
+      })}
       {option === null ? null : (
         <View className="gap-2.5">
           <Text className="mt-1 text-sm font-semibold text-muted">Why?</Text>

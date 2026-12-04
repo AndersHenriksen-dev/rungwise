@@ -14,7 +14,7 @@ usable in those conditions.
 - **Touch targets.** At least 48 dp on Android (Apple says 44 pt). Below that, misses climb fast. Rows here are 56 dp.
 - **Accessibility tree.** A screen reader reads `accessibilityRole`, `accessibilityLabel` and `accessibilityState`, not
   the pixels. Every control needs a label that makes sense heard alone ("Delete digit", not "⌫").
-- **Not colour alone.** Right and wrong also differ in lightness and come with words ("Right.", "Not quite."), and a
+- **Not colour alone.** Right (green) and wrong (red) also carry a ✓ or ✗ and words ("Right.", "Not quite."), and a
   short vibration through `expo-haptics`.
 
 ## How this repo uses it
