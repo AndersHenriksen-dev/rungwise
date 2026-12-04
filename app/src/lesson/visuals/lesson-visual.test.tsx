@@ -1,0 +1,44 @@
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { LessonVisual } from "./lesson-visual";
+
+describe("LessonVisual", () => {
+  it("says what a loss and its recovery come to, in the example's kroner", async () => {
+    await render(<LessonVisual source={"type: lossRecovery\nloss: 0.3\nstart: 100000"} />);
+    expect(screen.getByText(/100,000 kr falls/)).toBeOnTheScreen();
+    expect(screen.getByText("+42.9%")).toBeOnTheScreen();
+    expect(screen.queryByRole("adjustable")).toBeNull();
+  });
+
+  it("lets the reader move the loss when the block asks for a slider", async () => {
+    await render(<LessonVisual source={"type: lossRecovery\nloss: 0.3\ninteractive: true"} />);
+    const slider = screen.getByRole("adjustable", { name: "Loss" });
+    await fireEvent(slider, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
+    expect(screen.getByText("+53.8%")).toBeOnTheScreen();
+  });
+
+  it("states the compound and simple totals for growth", async () => {
+    await render(<LessonVisual source={"type: growth\nprincipal: 10000\nrate: 0.05\nyears: 30"} />);
+    expect(screen.getByText(/43,219 kr compound, 25,000 kr simple/)).toBeOnTheScreen();
+  });
+
+  it("states today's value of a future amount", async () => {
+    await render(<LessonVisual source={"type: discount\namount: 10000\nrate: 0.06\nyears: 8"} />);
+    expect(screen.getByText(/worth 6,274 kr today/)).toBeOnTheScreen();
+  });
+
+  it("describes bars and flows for a screen reader", async () => {
+    await render(
+      <LessonVisual
+        source={
+          "type: bars\nformat: kr\nbars:\n  - { label: Year 1, value: 10500 }\n  - { label: Year 2, value: 11025 }"
+        }
+      />,
+    );
+    expect(screen.getByLabelText("Bar chart: Year 1 10,500 kr, Year 2 11,025 kr")).toBeOnTheScreen();
+  });
+
+  it("draws nothing for a block it cannot read", async () => {
+    const { toJSON } = await render(<LessonVisual source="type: pie" />);
+    expect(toJSON()).toBeNull();
+  });
+});

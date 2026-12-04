@@ -102,6 +102,19 @@ One line each: what I chose, and the reason. Include the options I chose against
   lesson teaches it as the old figure.
 - Every template was also rendered by the engine's TypeScript evaluator (200 draws each) before the first content PR,
   so the Python checker and the app agree on the grammar.
+- Lesson visuals are fenced ```visual blocks of YAML inside `lesson.md`, not a separate field in the pack: the picture
+  sits where it is read, the pack builder copies the lesson as it is, and one JSON Schema checks it on both sides.
+- Visuals are still pictures of the lesson's worked example. Sliders are opt-in per block (`interactive: true`), used
+  only where moving a number teaches something a still picture cannot.
+- The app parses visual blocks with the `yaml` package (pure JS, about 100 KB) and Zod, and leaves out a block it
+  cannot read instead of breaking the lesson. The Python check refuses such a block before it ships.
+- The Python check reads visual blocks with a YAML 1.2 loader and validates them strictly as JSON, as Zod does:
+  PyYAML's 1.1 rules would pass `10_000` and `yes`, which the app reads as text and then drops.
+- The slider is plain Views and the responder system, not a library: React Native has none built in, and one slider
+  type did not justify a native dependency. It supports dragging on Android and the web, and the adjustable role for
+  screen readers.
+- Flow diagrams lay themselves out (ranks by longest path, loops routed outside the boxes), so content gives nodes and
+  edges, never coordinates. Labels shrink from 12 dp to 9 dp when a word would not fit a narrow box.
 - The web deploy job exists but is off until the repository variable `EXPO_WEB_DEPLOY` is `true` and the `EXPO_TOKEN`
   secret is set.
 - The app look is mockup option A, "Ladder" (warm paper ground, the path as literal rungs, one dark Next rung card),

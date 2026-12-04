@@ -118,6 +118,20 @@ class TestLessonMarkdown:
             "nodes/a/lesson.md:4: a link or an image, which the app cannot show",
         ]
 
+    def test_reads_a_visual_block_as_a_visual_not_as_markdown_or_maths(self) -> None:
+        lesson = node("a", [])
+        flow = "type: flow\nnodes:\n  - { id: a, label: A, kind: llm }\n  - { id: b, label: B, kind: end }\nedges:"
+        lesson.lesson.body = f"Text.\n\n```visual\n{flow}\n  - {{ from: a, to: b }}\n```\n\nCosts $5$."
+        assert check_lesson_markdown(lesson) == []
+        assert check_lesson_math(lesson) == []
+        assert check_lesson(lesson) == []
+
+    def test_reports_a_broken_visual_block_with_its_line(self) -> None:
+        lesson = node("a", [])
+        lesson.lesson.body = "Text.\n\n```visual\ntype: lossRecovery\nloss: 30\n```"
+        [problem] = check_lesson(lesson)
+        assert problem.startswith("nodes/a/lesson.md: line 3: lossRecovery visual does not match the schema")
+
 
 class TestQuestions:
     def test_needs_exactly_one_correct_option(self) -> None:
