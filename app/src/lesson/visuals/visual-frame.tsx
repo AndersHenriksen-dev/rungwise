@@ -79,7 +79,9 @@ export function Slider({
   const [width, setWidth] = useState(0);
   const trackLeft = useRef(0);
   const clamp = (next: number) => Math.min(max, Math.max(min, Math.round((next - min) / step) * step + min));
-  const fromPage = (pageX: number) => clamp(min + ((pageX - trackLeft.current) / Math.max(1, width)) * (max - min));
+  // The thumb's centre travels THUMB / 2 in from each end, so the finger and the thumb stay together.
+  const fromPage = (pageX: number) =>
+    clamp(min + ((pageX - trackLeft.current - THUMB / 2) / Math.max(1, width - THUMB)) * (max - min));
   const grant = (event: GestureResponderEvent) => {
     trackLeft.current = event.nativeEvent.pageX - event.nativeEvent.locationX;
     onChange(fromPage(event.nativeEvent.pageX));

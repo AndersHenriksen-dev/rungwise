@@ -108,6 +108,8 @@ One line each: what I chose, and the reason. Include the options I chose against
   only where moving a number teaches something a still picture cannot.
 - The app parses visual blocks with the `yaml` package (pure JS, about 100 KB) and Zod, and leaves out a block it
   cannot read instead of breaking the lesson. The Python check refuses such a block before it ships.
+- The Python check reads visual blocks with a YAML 1.2 loader and validates them strictly as JSON, as Zod does:
+  PyYAML's 1.1 rules would pass `10_000` and `yes`, which the app reads as text and then drops.
 - The slider is plain Views and the responder system, not a library: React Native has none built in, and one slider
   type did not justify a native dependency. It supports dragging on Android and the web, and the adjustable role for
   screen readers.

@@ -82,3 +82,27 @@ class TestCheckVisuals:
 def test_without_visuals_blanks_the_block_and_keeps_line_numbers() -> None:
     body = lesson("type: lossRecovery", "loss: 0.3")
     assert without_visuals(body).split("\n") == ["# Losses", "", "Some text.", *[""] * 6, "More text."]
+
+
+class TestReadsLikeTheApp:
+    def test_rejects_yaml_1_1_numbers_and_booleans_the_app_reads_as_text(self) -> None:
+        [error] = check_visuals(lesson("type: growth", "principal: 10_000", "rate: 0.05", "years: 30"))
+        assert "principal" in error
+        [error] = check_visuals(lesson("type: lossRecovery", "loss: 0.3", "interactive: yes"))
+        assert "interactive" in error
+
+    def test_rejects_an_infinite_value(self) -> None:
+        assert check_visuals(lesson("type: lossRecovery", "loss: 0.3", "start: 1e999")) == [
+            "line 5: visual block holds an infinite or not-a-number value"
+        ]
+
+    def test_rejects_a_block_that_is_too_long(self) -> None:
+        [error] = check_visuals(lesson("type: lossRecovery", "loss: 0.3", "caption: " + "x" * 5000))
+        assert "characters" in error
+
+    def test_still_reads_ordinary_numbers_and_booleans(self) -> None:
+        assert check_visuals(lesson("type: lossRecovery", "loss: 0.3", "start: 1e5", "interactive: true")) == []
+
+
+def test_without_visuals_blanks_the_closing_fence_of_a_block_with_a_blank_body() -> None:
+    assert without_visuals("```visual\n\n```\nText") == "\n\n\nText"

@@ -230,7 +230,8 @@
         "label": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 16
+          "maxLength": 12,
+          "description": "Up to 12 characters, which fit beside the bars on a phone."
         },
         "value": {
           "type": "number",

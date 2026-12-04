@@ -78,7 +78,8 @@ export function LessonBody({ markdown }: { markdown: string }) {
           );
         }
         if (block.kind === "table") return <Table key={key} block={block} />;
-        if (block.kind === "visual") return <LessonVisual key={key} source={block.source} />;
+        // Keyed by its source too, so a slider starts over when the lesson changes under the same screen.
+        if (block.kind === "visual") return <LessonVisual key={`${key}-${block.source}`} source={block.source} />;
         return (
           <View key={key} className="gap-2">
             {block.items.map((item, itemIndex) => (

@@ -1,0 +1,3 @@
+# A visual block is a few lines of YAML. The cap keeps a broken or hostile block from costing the parser much.
+# The app refuses blocks over the same length (app/src/lesson/visuals/parse-visual.ts).
+max_block_chars: 4000

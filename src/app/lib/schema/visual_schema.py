@@ -75,7 +75,10 @@ class Bar(BaseModel):
     model_config = ConfigDict(
         extra="forbid",
     )
-    label: Annotated[str, Field(max_length=16, min_length=1)]
+    label: Annotated[str, Field(max_length=12, min_length=1)]
+    """
+    Up to 12 characters, which fit beside the bars on a phone.
+    """
     value: Annotated[float, Field(ge=0.0)]
     highlight: bool | None = None
     """

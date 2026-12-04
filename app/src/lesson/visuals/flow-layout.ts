@@ -40,6 +40,8 @@ export type FlowLayout = {
 const GAP = 22;
 const ROW_GAP = 14;
 const MAX_BOX_WIDTH = 120;
+/** Narrower than this, a flow to the right is drawn downwards instead, where boxes share a row only when parallel. */
+const MIN_BOX_WIDTH = 56;
 const BOX_PADDING = 8;
 /** Label type is 12 dp, shrinking to 9 dp when the longest word would not fit a narrow box otherwise. */
 const MAX_FONT = 12;
@@ -179,9 +181,10 @@ function loopArrow(from: FlowBox, to: FlowBox, down: boolean, label: string | un
 
 /** Every box and arrow of a flow diagram drawn `width` dp wide, and the height it needs. */
 export function layoutFlow(input: FlowInput, width: number): FlowLayout {
-  const down = input.direction === "down";
   const back = backEdges(input);
   const rank = ranks(input, back);
+  const rankCount = new Set(rank.values()).size;
+  const down = input.direction === "down" || (width - (rankCount - 1) * GAP) / rankCount < MIN_BOX_WIDTH;
   const levels: FlowInput["nodes"][number][][] = [];
   for (const node of input.nodes) {
     const level = rank.get(node.id) ?? 0;

@@ -6,12 +6,25 @@ has to be caught here, before it ships.
 
 from __future__ import annotations
 
+import json
+import math
+import re
 from dataclasses import dataclass
 
 import yaml
 from pydantic import ValidationError
 
 from app.lib.schema.visual_schema import BarsVisual, DiscountVisual, FlowVisual, GrowthVisual, LossRecoveryVisual
+from app.lib.shared.settings import Strict, config_for
+
+
+class VisualsConfig(Strict):
+    """Limits on a visual block."""
+
+    max_block_chars: int
+
+
+CONFIG = config_for(__name__, VisualsConfig)
 
 MODELS: dict[str, type[LossRecoveryVisual | GrowthVisual | DiscountVisual | BarsVisual | FlowVisual]] = {
     "lossRecovery": LossRecoveryVisual,
@@ -25,11 +38,32 @@ FENCE_OPEN = "```visual"
 FENCE_CLOSE = "```"
 
 
+class Yaml12Loader(yaml.SafeLoader):
+    """PyYAML's safe loader with the YAML 1.2 core rules for booleans and numbers, which the app's parser follows.
+
+    PyYAML reads YAML 1.1, where `yes`, `1_000` and `1:30` are a boolean and two numbers; under 1.2 they are strings,
+    so the app would refuse a block this check had passed.
+    """
+
+
+Yaml12Loader.yaml_implicit_resolvers = {
+    first: [(tag, regex) for tag, regex in resolvers if tag.rsplit(":", 1)[-1] not in ("bool", "int", "float")]
+    for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+for _tag, _pattern, _first in [
+    ("tag:yaml.org,2002:bool", r"^(?:true|True|TRUE|false|False|FALSE)$", "tTfF"),
+    ("tag:yaml.org,2002:int", r"^(?:[-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+)$", "-+0123456789"),
+    ("tag:yaml.org,2002:float", r"^(?:[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?)$", "-+.0123456789"),
+]:
+    Yaml12Loader.add_implicit_resolver(_tag, re.compile(_pattern), list(_first))
+
+
 @dataclass(frozen=True, slots=True)
 class VisualBlock:
-    """The YAML source of one visual block, and the line its opening fence is on (counted from 1)."""
+    """The YAML source of one visual block, and the lines of its opening and closing fences (counted from 1)."""
 
     line: int
+    end_line: int
     source: str
 
 
@@ -47,7 +81,7 @@ def find_visual_blocks(markdown: str) -> tuple[list[VisualBlock], list[str]]:
         if open_line is None and line == FENCE_OPEN:
             open_line, body = number, []
         elif open_line is not None and line == FENCE_CLOSE:
-            blocks.append(VisualBlock(open_line, "\n".join(body)))
+            blocks.append(VisualBlock(open_line, number, "\n".join(body)))
             open_line = None
         elif open_line is not None:
             body.append(raw)
@@ -63,8 +97,7 @@ def without_visuals(markdown: str) -> str:
     lines = markdown.split("\n")
     blocks, _ = find_visual_blocks(markdown)
     for block in blocks:
-        length = block.source.count("\n") + 1 if block.source else 0
-        for index in range(block.line - 1, block.line + length + 1):
+        for index in range(block.line - 1, block.end_line):
             lines[index] = ""
     return "\n".join(lines)
 
@@ -78,18 +111,37 @@ def _flow_errors(flow: FlowVisual) -> list[str]:
     return errors
 
 
+def _non_finite(data: object) -> bool:
+    if isinstance(data, float):
+        return not math.isfinite(data)
+    if isinstance(data, dict):
+        return any(_non_finite(value) for value in data.values())
+    if isinstance(data, list):
+        return any(_non_finite(value) for value in data)
+    return False
+
+
 def check_visual(block: VisualBlock) -> list[str]:
-    """Every problem with one block: YAML that does not parse, a shape the schema refuses, or a broken flow edge."""
+    """Every problem with one block: too long, bad YAML, a shape the schema refuses, or a broken flow edge.
+
+    The block is read the way the app reads it, as YAML 1.2.
+    """
+    if len(block.source) > CONFIG.max_block_chars:
+        return [f"line {block.line}: visual block is over {CONFIG.max_block_chars} characters"]
     try:
-        data = yaml.safe_load(block.source)
+        # A SafeLoader subclass, so the YAML can build only plain values, never Python objects.
+        data = yaml.load(block.source, Loader=Yaml12Loader)
     except yaml.YAMLError as error:
         return [f"line {block.line}: visual block is not valid YAML: {error}"]
+    if _non_finite(data):
+        return [f"line {block.line}: visual block holds an infinite or not-a-number value"]
     kind = data.get("type") if isinstance(data, dict) else None
     model = MODELS.get(kind) if isinstance(kind, str) else None
     if model is None:
         return [f"line {block.line}: visual block needs a type, one of {', '.join(MODELS)}"]
     try:
-        visual = model.model_validate(data)
+        # Strict JSON validation, as Zod does it: the string "10_000" is not a number, whatever Python's float() says.
+        visual = model.model_validate_json(json.dumps(data), strict=True)
     except ValidationError as error:
         problems = "; ".join(f"{'.'.join(map(str, e['loc'])) or 'block'}: {e['msg']}" for e in error.errors())
         return [f"line {block.line}: {kind} visual does not match the schema: {problems}"]

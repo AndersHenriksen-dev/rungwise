@@ -136,11 +136,12 @@ start: 100000
 | `lossRecovery` | `loss` (0.05 to 0.8), `start` (kr, optional) | the start, the loss and the climb back as bars, then the gain needed for every loss as a curve |
 | `growth` | `principal`, `rate`, `years` (5 to 40) | compound against simple growth, with interest on interest shaded |
 | `discount` | `amount`, `rate`, `years` (2 to 12) | the amount stepped back to today, one bar per year |
-| `bars` | `bars`: 2 to 12 of `{ label, value, highlight? }`, `format` (`kr`, `int`, `pct`, `pct1`) | the example's numbers as labelled bars |
+| `bars` | `bars`: 2 to 12 of `{ label, value, highlight? }` (labels up to 12 characters), `format` (`kr`, `int`, `pct`, `pct1`) | the example's numbers as labelled bars |
 | `flow` | `nodes`: `{ id, label, kind }`, `edges`: `{ from, to, label? }`, `direction` (`right` or `down`) | boxes and arrows, laid out automatically; an edge back to an earlier box draws a loop |
 
 Every type takes an optional `caption`. Rates are fractions, as in templates. Flow kinds are `llm`, `tool`, `gate`,
-`human`, `data` and `end`; keep labels to about 14 characters, and use `direction: down` for more than four steps.
+`human`, `data` and `end`; keep labels to about 14 characters. A flow to the right that would not fit the phone is
+drawn downwards instead, so use `direction: down` for more than four steps.
 
 **Pick the numbers from the lesson's worked example**, so the picture shows the case the text just worked through.
 The visual states the result in a sentence above the picture, so the picture is never the only way to the finding.
@@ -149,7 +150,8 @@ Visuals are still pictures. `interactive: true` adds sliders to `lossRecovery`, 
 where moving a number teaches something a still picture cannot, such as watching the gain needed bend upwards as the
 loss grows.
 
-YAML values must not contain `$`, which the lesson checker reads as maths.
+YAML values must not contain `$`, which the lesson checker reads as maths. The check reads blocks as YAML 1.2, like
+the app, so `yes`, `10_000` and `1:30` are text, not a boolean or numbers. A block is at most 4,000 characters.
 
 ## What the checker enforces
 

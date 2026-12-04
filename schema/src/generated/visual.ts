@@ -82,7 +82,7 @@ export const visualSchema = z
           .array(
             z
               .object({
-                label: z.string().min(1).max(16),
+                label: z.string().min(1).max(12).describe("Up to 12 characters, which fit beside the bars on a phone."),
                 value: z.number().gte(0),
                 highlight: z
                   .boolean()

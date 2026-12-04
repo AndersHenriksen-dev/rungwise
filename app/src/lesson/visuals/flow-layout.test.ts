@@ -86,6 +86,17 @@ describe("layoutFlow", () => {
     expect(arrows[2]?.label?.text).toBe("revise");
   });
 
+  it("draws a long chain downwards when it would not fit across", () => {
+    const ids = ["a", "b", "c", "d", "e", "f", "g"];
+    const chain: FlowInput = {
+      nodes: ids.map((id) => ({ id, label: "Step", kind: "llm" })),
+      edges: ids.slice(1).map((id, index) => ({ from: ids[index] ?? "a", to: id })),
+    };
+    const { boxes } = layoutFlow(chain, 320);
+    expect(new Set(boxes.map((box) => box.x)).size).toBe(1);
+    expect(Math.min(...boxes.map((box) => box.width))).toBeGreaterThanOrEqual(56);
+  });
+
   it("skips an edge to a node that does not exist", () => {
     const broken = { ...loop, edges: [...loop.edges, { from: "out", to: "nowhere" }] };
     expect(layoutFlow(broken, 320).arrows).toHaveLength(4);
