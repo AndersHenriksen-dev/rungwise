@@ -1,5 +1,3 @@
-# Logarithms
-
 Exponents answer "what does this grow to?" Roots answer "at what rate?" The third question, "how long will it
 take?", needs logarithms, because the unknown sits in the exponent. Logarithms also explain the Rule of 72 and why
 long-run price charts are drawn on a log scale.

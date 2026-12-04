@@ -34,7 +34,7 @@ its `nodeId`.
 
 A lesson is plain Markdown in the small subset the app's lesson reader understands:
 
-- headings `#` to `###`;
+- headings `##` and `###` (no `#`: the lesson screen shows the node's title above the body);
 - paragraphs, which may wrap across lines;
 - `-` and `1.` lists, one line per item, never nested;
 - `**bold**` and `*italic*`;

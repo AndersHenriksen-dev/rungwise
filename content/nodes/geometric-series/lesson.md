@@ -1,5 +1,3 @@
-# Geometric series
-
 Regular saving produces a sum whose terms each grow by the same factor: the last deposit has had no time to grow, the
 one before it one period, and so on. Such a sum is a *geometric series*. Its closed formula, derived below in four
 lines, is the engine behind every savings, loan and pension formula in the personal finance ladder.

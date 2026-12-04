@@ -75,8 +75,15 @@ class TestFreshnessAndCounts:
 class TestLessonMarkdown:
     def test_accepts_the_supported_subset(self) -> None:
         lesson = node("a", [])
-        lesson.lesson.body = "# T\n\nSome *term* and **bold**.\n\n- one\n1. two\n\n| a | b |\n|---|---|\n| 1 | 2 |"
+        lesson.lesson.body = "## T\n\nSome *term* and **bold**.\n\n- one\n1. two\n\n| a | b |\n|---|---|\n| 1 | 2 |"
         assert check_lesson_markdown(lesson) == []
+
+    def test_flags_a_title_heading(self) -> None:
+        lesson = node("a", [])
+        lesson.lesson.body = "# A\n\ntext"
+        assert check_lesson_markdown(lesson) == [
+            "nodes/a/lesson.md:1: a # heading (the lesson screen shows the title already), which the app cannot show"
+        ]
 
     def test_flags_a_wrapped_list_item_and_a_link(self) -> None:
         lesson = node("a", [])

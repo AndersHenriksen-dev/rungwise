@@ -1,5 +1,3 @@
-# Exponents and roots
-
 The last lesson showed that a chain of changes is a product of growth factors. When the factor is the same every
 period, that product has a shorter name: a power. Exponents are how finance writes "the same growth, n times", and
 roots are how it answers "what growth, repeated n times, gives this total?"

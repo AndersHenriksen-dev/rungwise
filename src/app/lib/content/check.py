@@ -127,6 +127,7 @@ def check_lesson(node: Node) -> list[str]:
 # Markdown the app's lesson reader does not handle, with what to call it in the problem line.
 UNSUPPORTED_MARKDOWN = {
     re.compile(r"^\s+\S"): "an indented line (wrapped or nested list item, or code)",
+    re.compile(r"^#\s"): "a # heading (the lesson screen shows the title already)",
     re.compile(r"^#{4,}\s"): "a heading below ###",
     re.compile(r"^>"): "a block quote",
     re.compile(r"`"): "code",

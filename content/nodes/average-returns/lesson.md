@@ -1,5 +1,3 @@
-# Average returns and volatility drag
-
 "The fund averaged 3.6% a year" sounds like a single fact. It is not: there are two averages of a return series, they
 answer different questions, and the gap between them grows with how much the returns swing. This lesson ties the
 growth factors of the first lesson to the roots of the second and gives the gap a size.

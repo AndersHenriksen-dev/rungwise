@@ -1,5 +1,3 @@
-# Percentages and growth factors
-
 Every formula in personal finance starts here. The habit this lesson builds is simple: **turn every percentage change
 into a number you multiply by.** Once you do that, chains of changes, reversals and "how much do I need to get back"
 questions all become one line of arithmetic.
