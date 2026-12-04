@@ -1,0 +1,11 @@
+# Settings for the Supabase CLI (`supabase start` locally, `supabase db push` to the hosted project).
+# Only what differs from the CLI defaults is listed. The hosted project needs the same two auth switches set by hand
+# in the dashboard (Authentication > Sign In / Providers), because config.toml does not change a hosted project's auth.
+project_id = "rungwise"
+
+[auth]
+# Sign-ups off: the only account is mine, created once in the dashboard (SPEC section 4).
+enable_signup = false
+
+[auth.email]
+enable_signup = false

@@ -4,7 +4,10 @@ packages:
   - schema
 
 # Packages whose install scripts may run. Everything else is blocked, which stops a compromised
-# dependency from running code on install. Both entries fetch a native binary for the platform.
+# dependency from running code on install. Each entry fetches or checks a native binary for the
+# platform: better-sqlite3 runs the data layer tests against real SQLite, esbuild backs drizzle-kit.
 allowBuilds:
   "@parcel/watcher": true
   "@swc/core": true
+  better-sqlite3: true
+  esbuild: true
