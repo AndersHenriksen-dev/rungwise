@@ -1,0 +1,100 @@
+import { eq } from "drizzle-orm";
+import type { AppDatabase } from "./database";
+import { contentPacks, edges, lessons, nodes, questions, sources } from "./schema";
+
+/**
+ * The fields of a content pack the importer reads. The full pack is parsed with `contentPackSchema` from
+ * `@rungwise/schema` before it gets here; this type names only what the tables need, so a richer pack still fits.
+ */
+export type PackToImport = {
+  readonly area: string;
+  readonly version: number;
+  readonly validAsOf: string;
+  readonly route: readonly string[];
+  readonly nodes: readonly { readonly id: string; readonly title: string; readonly area: string }[];
+  readonly edges: readonly { readonly from: string; readonly to: string }[];
+  readonly lessons: readonly { readonly id: string; readonly nodeId: string; readonly title: string }[];
+  readonly questions: readonly {
+    readonly id: string;
+    readonly nodeId: string;
+    readonly depth: string;
+    readonly format: string;
+  }[];
+  readonly sources: readonly { readonly id: string }[];
+};
+
+function installedRow(pack: PackToImport) {
+  return { area: pack.area, version: pack.version, validAsOf: pack.validAsOf, route: [...pack.route] };
+}
+
+/** What happened to a pack offered to `importPack`. */
+export type ImportResult = "imported" | "already-current";
+
+/** The installed pack version for an area, or `undefined` when none is installed. */
+export function installedPackVersion(db: AppDatabase, area: string): number | undefined {
+  const row = db.select({ version: contentPacks.version }).from(contentPacks).where(eq(contentPacks.area, area)).get();
+  return row?.version;
+}
+
+function replaceAreaContent(tx: AppDatabase, pack: PackToImport): void {
+  for (const table of [nodes, edges, lessons, questions, sources]) {
+    tx.delete(table).where(eq(table.area, pack.area)).run();
+  }
+  if (pack.nodes.length > 0) {
+    tx.insert(nodes)
+      .values(pack.nodes.map((n) => ({ id: n.id, title: n.title, area: n.area })))
+      .run();
+  }
+  if (pack.edges.length > 0) {
+    tx.insert(edges)
+      .values(pack.edges.map((e) => ({ fromId: e.from, toId: e.to, area: pack.area })))
+      .onConflictDoNothing()
+      .run();
+  }
+  if (pack.lessons.length > 0) {
+    tx.insert(lessons)
+      .values(pack.lessons.map((l) => ({ id: l.id, nodeId: l.nodeId, area: pack.area, title: l.title, body: l })))
+      .run();
+  }
+  if (pack.questions.length > 0) {
+    tx.insert(questions)
+      .values(
+        pack.questions.map((q) => ({
+          id: q.id,
+          nodeId: q.nodeId,
+          area: pack.area,
+          depth: q.depth,
+          format: q.format,
+          body: q,
+        })),
+      )
+      .run();
+  }
+  if (pack.sources.length > 0) {
+    tx.insert(sources)
+      .values(pack.sources.map((s) => ({ id: s.id, area: pack.area, body: s })))
+      .run();
+  }
+}
+
+/**
+ * Install a content pack in one transaction: the area's old content goes and the pack's content comes in, or nothing
+ * changes. A pack that is not newer than the installed one is skipped, so offering the same pack twice is safe.
+ * Answer events are never touched: they refer to content by id, and the engine skips ids a pack no longer has.
+ *
+ * @param now When the import happens, as an ISO string; a parameter so tests control the clock.
+ */
+export function importPack(db: AppDatabase, pack: PackToImport, now: string): ImportResult {
+  const installed = installedPackVersion(db, pack.area);
+  if (installed !== undefined && installed >= pack.version) {
+    return "already-current";
+  }
+  db.transaction((tx) => {
+    replaceAreaContent(tx, pack);
+    tx.insert(contentPacks)
+      .values({ ...installedRow(pack), importedAt: now })
+      .onConflictDoUpdate({ target: contentPacks.area, set: { ...installedRow(pack), importedAt: now } })
+      .run();
+  });
+  return "imported";
+}
