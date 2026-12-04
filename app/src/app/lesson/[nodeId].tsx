@@ -1,15 +1,24 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { useState } from "react";
+import { type NativeScrollEvent, Pressable, ScrollView, Text, View } from "react-native";
 import { Button } from "@/components/button";
 import { Disclaimer } from "@/components/disclaimer";
+import { ProgressBar } from "@/components/progress-bar";
 import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
 import { LessonBody } from "@/lesson/lesson-body";
 import { useRepositoryValue } from "@/screen-data/repository-context";
 
+/** How far through the lesson the reader has scrolled, 0 to 1. A lesson that fits on one screen counts as read. */
+function readShare({ contentOffset, contentSize, layoutMeasurement }: NativeScrollEvent): number {
+  const scrollable = contentSize.height - layoutMeasurement.height;
+  return scrollable <= 0 ? 1 : contentOffset.y / scrollable;
+}
+
 export default function LessonScreen() {
   const router = useRouter();
   const nodeId = routeParam(useLocalSearchParams().nodeId) ?? "";
+  const [read, setRead] = useState(0);
   const lesson = useRepositoryValue((repository) => repository.getLesson(nodeId), `lesson:${nodeId}`);
 
   return (
@@ -23,11 +32,18 @@ export default function LessonScreen() {
         >
           <Text className="text-xl font-bold text-ink">‹</Text>
         </Pressable>
-        <Text className="text-sm text-muted">{lesson === undefined ? "" : `${lesson.minutes} min read`}</Text>
+        <ProgressBar value={read} label="Reading progress" />
+        <Text className="text-sm text-muted">{lesson === undefined ? "" : `${lesson.minutes} min`}</Text>
       </View>
       {lesson === undefined ? null : (
         <>
-          <ScrollView className="mt-4 flex-1" contentContainerClassName="pb-6">
+          <ScrollView
+            testID="lesson-scroll"
+            className="mt-4 flex-1"
+            contentContainerClassName="pb-6"
+            scrollEventThrottle={32}
+            onScroll={(event) => setRead(readShare(event.nativeEvent))}
+          >
             <Text accessibilityRole="header" className="text-3xl font-bold text-ink">
               {lesson.title}
             </Text>

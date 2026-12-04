@@ -5,6 +5,7 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
   const clamped = Math.min(1, Math.max(0, value));
   return (
     <View
+      accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}

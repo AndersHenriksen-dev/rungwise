@@ -58,6 +58,10 @@ One line each: what I chose, and the reason. Include the options I chose against
 - Screens read through a small `LearningRepository` interface in `app/src/screen-data/`, served by sample data for
   now. Questions there are "presented" questions (template drawn, text rendered, options shuffled), so screens never
   see placeholders. Wiring them to the SQLite hooks and the engine's template evaluator is the next PR.
+- A flatter version 2 of the look (white, hairlines, 4 px corners, one orange accent) was built and compared side
+  by side; I kept version 1, which was better on every count.
+- Lessons are longer than one screen: the lesson scrolls under a fixed header with a reading progress bar, and Start
+  questions stays pinned at the bottom so it never needs a scroll to the end.
 - Ordering is tap-to-place, not drag-and-drop: dragging is unreliable with one thumb on a moving train.
 - A scenario question is right only when both the winner and the reason are right.
 - Lesson Markdown is read by a 60-line parser (headings, paragraphs, lists, bold), not a library: that is all the
