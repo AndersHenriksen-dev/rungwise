@@ -5,7 +5,7 @@ export const conceptNodeSchema = z
   .object({
     id: z
       .string()
-      .regex(new RegExp("^[a-z0-9]+(-[a-z0-9]+)*$"))
+      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
       .describe("Stable kebab-case identifier, unique across every area."),
     title: z.string().min(1).describe("Short human-readable name."),
     area: z.string().min(1).describe("The area whose route this node sits on, for example personal-finance-dk."),

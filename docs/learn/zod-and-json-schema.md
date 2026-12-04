@@ -23,8 +23,8 @@ schema/src/json/*.schema.json  ──generate──>  schema/src/generated/*.ts 
 ## How this repo uses it
 
 - [schema/src/json/depth-level.schema.json](../../schema/src/json/depth-level.schema.json) is the first schema.
-- [schema/scripts/generate.mjs](../../schema/scripts/generate.mjs) runs `json-schema-to-zod` on every file and formats
-  the output with Biome.
+- [schema/scripts/generate.mjs](../../schema/scripts/generate.mjs) runs `json-schema-to-zod` on every file and runs
+  Biome's safe fixes and formatter over the output, so generated code passes the same lint as hand-written code.
 - [schema/src/index.ts](../../schema/src/index.ts) re-exports the schemas and types under clean names.
 - The `schema` CI job regenerates and fails if the committed files differ.
 
