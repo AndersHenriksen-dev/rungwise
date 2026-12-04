@@ -1,0 +1,223 @@
+# remember
+- id: rate
+  depth: remember
+  format: multipleChoice
+  prompt: What is the PAL tax rate on pension returns?
+  options:
+    - { text: "15.3%", correct: true }
+    - { text: "17%", correct: false }
+    - { text: "27%", correct: false }
+    - { text: "Your marginal income tax rate", correct: false }
+  explanation: Pensionsafkastskat is 15.3% of the return, for gains and losses alike. 17% is the aktiesparekonto rate.
+
+- id: who-pays
+  depth: remember
+  format: multipleChoice
+  prompt: Who pays the PAL tax to Skattestyrelsen?
+  options:
+    - { text: "The bank or pension company, from the scheme, on the customer's behalf", correct: true }
+    - { text: "The customer, through the yearly tax return", correct: false }
+    - { text: "The employer", correct: false }
+    - { text: "Nobody until the pension is paid out", correct: false }
+  explanation: The customer is the taxpayer, but the provider calculates and pays the tax from the scheme.
+
+- id: negative-pal
+  depth: remember
+  format: multipleChoice
+  prompt: What happens to negative PAL from a year with a loss?
+  options:
+    - { text: "It is carried forward with no time limit and set against future PAL", correct: true }
+    - { text: "It is paid out to the customer", correct: false }
+    - { text: "It expires after five years", correct: false }
+    - { text: "It reduces tax on salary", correct: false }
+  explanation: No new PAL is paid until the negative tax is used up.
+
+- id: pal-amount
+  depth: remember
+  format: numeric
+  params:
+    v0: { min: 100000, max: 2000000, step: 50000 }
+    g: { values: [-0.08, 0.04, 0.07, 0.11] }
+  derived:
+    ret: v0 * g
+    pal: v0 * g * 0.153
+  prompt: A bank pension account is worth {v0:kr} on 1 January and returns {g:pct} over the year, with no deposits. What is the PAL for the year? Answer in kroner (negative for negative PAL).
+  answer: { expression: pal, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "15.3% of the return of {ret:int} kr is {pal:int} kr."
+
+# understand
+- id: same-for-all
+  depth: understand
+  format: multipleChoice
+  prompt: Two people with the same pension account return, one earning 300,000 kr a year and one earning 900,000 kr, pay PAL at which rates?
+  options:
+    - { text: "Both 15.3%", correct: true }
+    - { text: "The higher earner pays more, because PAL follows income", correct: false }
+    - { text: "Both pay their marginal income tax rate", correct: false }
+    - { text: "The lower earner pays nothing", correct: false }
+  explanation: PAL is a flat rate on the return, independent of income.
+
+- id: carry-forward-use
+  depth: understand
+  format: scenario
+  prompt: "A pension account had negative PAL of 7,650 kr last year. This year PAL on the return is 8,262 kr. What is paid?"
+  options:
+    - { text: "612 kr", correct: true }
+    - { text: "8,262 kr", correct: false }
+    - { text: "Nothing, and 612 kr is carried forward", correct: false }
+  reasons:
+    - { text: "The carried-forward negative tax is used first, so only the excess is paid", correct: true }
+    - { text: "Negative PAL is refunded separately in cash", correct: false }
+    - { text: "Negative PAL can only be used after five years", correct: false }
+  explanation: 8,262 − 7,650 = 612 kr. Losses inside a long-lived pension are usually fully used.
+
+- id: missing-tax
+  depth: understand
+  format: spotTheError
+  prompt: Which line of this comparison is wrong?
+  lines:
+    - "My pension pays 15.3% PAL; my ABIS outside pays 27% under lager."
+    - "So the pension grows faster each year at the same return."
+    - "Therefore the pension leaves me more money to spend, with no other tax to consider."
+    - "I will compare the two over 30 years."
+  errorLine: 2
+  explanation: PAL is only the tax on returns. Contributions and payouts are taxed too, and that usually decides the comparison.
+
+- id: lager-for-banks
+  depth: understand
+  format: multipleChoice
+  prompt: For a bank pension account, what is PAL based on?
+  options:
+    - { text: "The change in value over the year, realised or not", correct: true }
+    - { text: "Only gains on investments sold during the year", correct: false }
+    - { text: "The deposits made during the year", correct: false }
+    - { text: "The payouts made during the year", correct: false }
+  explanation: Bank schemes use the lagerprincip, so unrealised gains and losses count.
+
+# apply
+- id: growth-after-pal
+  depth: apply
+  format: numeric
+  params:
+    r: { values: [0.03, 0.04, 0.05, 0.06, 0.07, 0.08] }
+  derived:
+    g: r * 0.847 * 100
+  prompt: A pension earns {r:pct} a year before PAL. What is the growth rate after PAL? Give the percent with two decimals.
+  answer: { expression: g, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: "{r:d2} × (1 − 0.153) = {g:d2}%."
+
+- id: lump-after-pal
+  depth: apply
+  format: numeric
+  params:
+    s: { min: 50000, max: 1000000, step: 50000 }
+    r: { values: [0.04, 0.05, 0.06, 0.07] }
+    n: { min: 10, max: 40, step: 5 }
+  derived:
+    net: r * 0.847
+    v: s * (1 + r * 0.847) ** n
+  prompt: "{s:kr} sits in a pension earning {r:pct} a year before PAL, for {n} years. What is it worth at the end, after PAL? Answer in kroner."
+  answer: { expression: v, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "Growth after PAL is {net:pct2}: {s:int} × (1 + {net:d4})^{n} = {v:kr}."
+
+- id: monthly-after-pal
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [1000, 2000, 3000, 4000] }
+    r: { values: [0.05, 0.06, 0.07] }
+    n: { values: [20, 25, 30, 35] }
+  derived:
+    net: r * 0.847
+    v: p * 12 * ((1 + r * 0.847) ** n - 1) / (r * 0.847)
+  prompt: "You pay {p:kr} a month into a pension, counted as {p:int} × 12 at the end of each year, earning {r:pct} before PAL for {n} years. What is the pot after PAL? Answer in kroner."
+  answer: { expression: v, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "Yearly deposit {p:int} × 12, growth {net:pct2}. FV = 12 × {p:int} × ((1 + {net:d4})^{n} − 1) ÷ {net:d4} = {v:kr}."
+
+- id: steps-two-years
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to work out the PAL paid in a year after a loss year.
+  steps:
+    - Compute last year's return and the negative PAL at 15.3%
+    - Carry the negative PAL forward
+    - Compute this year's return and its PAL at 15.3%
+    - Subtract the carried-forward amount and pay any excess
+  explanation: Negative PAL is always used before new PAL is paid.
+
+# analyse
+- id: pal-vs-ask
+  depth: analyse
+  format: numeric
+  params:
+    s: { values: [100000, 200000] }
+    r: { values: [0.06, 0.07, 0.08] }
+    n: { values: [20, 30, 40] }
+  derived:
+    pen: s * (1 + r * 0.847) ** n
+    ask: s * (1 + r * 0.83) ** n
+    gap: s * (1 + r * 0.847) ** n - s * (1 + r * 0.83) ** n
+  prompt: "{s:kr} earns {r:pct} a year for {n} years, taxed yearly at PAL 15.3% in one case and at the aktiesparekonto's 17% in the other. How much more is the PAL-taxed pot, ignoring all other taxes? Answer in kroner."
+  answer: { expression: gap, unit: kr, tolerance: { relative: 0.005 } }
+  explanation: "PAL: {pen:kr}. 17%: {ask:kr}. Gap: {gap:kr}. A small rate difference compounds, but it is tiny next to the tax on payouts."
+
+- id: drag-share
+  depth: analyse
+  format: scenario
+  prompt: "Over 30 years at 7%, 100,000 kr grows to 761,226 kr untaxed and 562,919 kr after PAL. A saver says PAL 'only takes 15.3%'. Is that a fair summary of its effect on the end value?"
+  options:
+    - { text: "No", correct: true }
+    - { text: "Yes", correct: false }
+  reasons:
+    - { text: "Taxing each year's return compounds: the end value is 26% lower, and the gain about 30% lower, not 15.3%", correct: true }
+    - { text: "PAL takes exactly 15.3% of the end value", correct: false }
+    - { text: "PAL takes nothing until payout", correct: false }
+  explanation: "562,919 ÷ 761,226 = 0.74. The gain falls from 661,226 to 462,919 kr, 30% less. A yearly tax costs more than its rate suggests over long periods."
+
+- id: pal-on-deposits
+  depth: analyse
+  format: spotTheError
+  prompt: Which line of this PAL calculation is wrong?
+  lines:
+    - "My pension account was worth 400,000 kr on 1 January."
+    - "I paid in 50,000 kr during the year, and it is worth 480,000 kr on 31 December."
+    - "So PAL is 15.3% of 80,000 kr = 12,240 kr."
+    - "The bank takes it from the account in January."
+  errorLine: 2
+  explanation: Deposits are not return. The return is 480,000 − 400,000 − 50,000 = 30,000 kr, so PAL is 4,590 kr.
+
+# evaluate
+- id: judge-pal-only
+  depth: evaluate
+  format: multipleChoice
+  prompt: A newsletter ranks "where to invest" only by the yearly tax on returns, and puts pensions first because 15.3% is lowest. What is the main weakness?
+  options:
+    - { text: "It ignores the deduction on contributions and the tax on payouts, which matter more, and that pension money is locked until the payout age", correct: true }
+    - { text: "15.3% is not the lowest rate", correct: false }
+    - { text: "PAL applies only to bonds", correct: false }
+    - { text: "There is no weakness", correct: false }
+  explanation: The yearly drag is one part of the picture. Access to the money and the tax at both ends are the rest.
+
+- id: judge-loss-close
+  depth: evaluate
+  format: scenario
+  prompt: "After a year with negative PAL, someone worries the loss is wasted, as it would be when closing an aktiesparekonto. Is the worry justified for a pension they will keep for 20 more years?"
+  options:
+    - { text: "Mostly not", correct: true }
+    - { text: "Yes, fully", correct: false }
+  reasons:
+    - { text: "Negative PAL carries forward with no time limit, and 20 years of returns will almost surely use it", correct: true }
+    - { text: "Negative PAL is paid out in cash at once", correct: false }
+    - { text: "Pensions cannot have negative returns", correct: false }
+  explanation: The loss is used as soon as later returns are positive. The risk is only a scheme that ends before then.
+
+- id: judge-bond-share
+  depth: evaluate
+  format: multipleChoice
+  prompt: Someone holds bonds in their pension and shares outside it "because shares are taxed less outside". How do you judge the reasoning?
+  options:
+    - { text: "It has a point: PAL is the same for both, while outside, bond returns are kapitalindkomst and shares aktieindkomst, so the tax placement can matter; risk and access still come first", correct: true }
+    - { text: "Wrong: PAL is higher for shares", correct: false }
+    - { text: "Wrong: bonds cannot be held in a pension", correct: false }
+    - { text: "Irrelevant: all investments are taxed the same everywhere", correct: false }
+  explanation: Since PAL treats all assets alike, where each asset sits changes only the outside tax. It is a second-order choice after the overall mix.

@@ -1,0 +1,224 @@
+# remember
+- id: rates
+  depth: remember
+  format: multipleChoice
+  prompt: What are the two tax rates on aktieindkomst in 2026?
+  options:
+    - { text: "27% up to the limit and 42% above it", correct: true }
+    - { text: "17% up to the limit and 27% above it", correct: false }
+    - { text: "27% on everything", correct: false }
+    - { text: "37% up to the limit and 52% above it", correct: false }
+  explanation: Personskatteloven § 8 a sets 27% up to the progressionsgrænse and 42% above it.
+
+- id: limit-2026
+  depth: remember
+  format: multipleChoice
+  prompt: What is the progressionsgrænse for aktieindkomst per person in 2026?
+  options:
+    - { text: "79,400 kr", correct: true }
+    - { text: "61,000 kr", correct: false }
+    - { text: "174,200 kr", correct: false }
+    - { text: "89,600 kr", correct: false }
+  explanation: 79,400 kr in 2026, rising to 89,600 kr in 2027 by indexation. 174,200 kr is the 2026 aktiesparekonto deposit limit.
+
+- id: what-counts
+  depth: remember
+  format: multipleChoice
+  prompt: Which of these is taxed as aktieindkomst for a Danish individual?
+  options:
+    - { text: "A gain on selling listed shares held in an ordinary custody account", correct: true }
+    - { text: "Interest on a savings account", correct: false }
+    - { text: "A gain on a bond fund", correct: false }
+    - { text: "Salary paid in shares' value as a bonus", correct: false }
+  explanation: Share gains and dividends are aktieindkomst. Interest and bond funds are kapitalindkomst.
+
+- id: realisation-timing
+  depth: remember
+  format: multipleChoice
+  prompt: When is a gain on shares held in an ordinary custody account taxed?
+  options:
+    - { text: "In the year the shares are sold", correct: true }
+    - { text: "Every year, on the change in value", correct: false }
+    - { text: "Only when the money is moved to a bank account", correct: false }
+    - { text: "Never, if held for more than three years", correct: false }
+  explanation: Ordinary shares follow the realisation principle. Yearly taxation of value changes (the lager principle) applies to other holdings, covered next.
+
+# understand
+- id: marginal-vs-average
+  depth: understand
+  format: multipleChoice
+  params:
+    a: { values: [120000, 150000, 200000] }
+  derived:
+    tax: 0.27 * 79400 + 0.42 * (a - 79400)
+    avg: (0.27 * 79400 + 0.42 * (a - 79400)) / a
+  prompt: In 2026 a single person has {a:kr} of aktieindkomst and pays {tax:kr} in tax, an average of {avg:pct1}. What is the tax on one more krone of gain?
+  options:
+    - { text: "42 øre, the marginal rate", correct: true }
+    - { text: "{avg:pct1} of a krone, the average rate", correct: false }
+    - { text: "27 øre", correct: false }
+    - { text: "Nothing, the limit is used up", correct: false }
+  explanation: Above the limit every extra krone is taxed at 42%. The average rate only describes the total.
+
+- id: married-limit
+  depth: understand
+  format: scenario
+  prompt: "In 2026, one spouse sells shares with a gain of 150,000 kr; the other has no aktieindkomst. They are married. What rate applies to the gain?"
+  options:
+    - { text: "27% on all of it", correct: true }
+    - { text: "27% up to 79,400 kr and 42% above", correct: false }
+    - { text: "42% on all of it", correct: false }
+  reasons:
+    - { text: "Married couples share a doubled limit of 158,800 kr, and 150,000 kr fits under it", correct: true }
+    - { text: "Each spouse's limit can only be used by that spouse", correct: false }
+    - { text: "Large gains are always taxed at the top rate", correct: false }
+  explanation: The doubled limit of 2 × 79,400 = 158,800 kr is shared, so the tax is 0.27 × 150,000 = 40,500 kr.
+
+- id: loss-against-salary
+  depth: understand
+  format: spotTheError
+  prompt: Which line of this reasoning is wrong?
+  lines:
+    - "I sold listed shares this year at a loss of 40,000 kr."
+    - "The loss counts because the purchase was reported to Skattestyrelsen."
+    - "I can deduct it from my salary income this year."
+    - "Any part I cannot use, I carry forward."
+  errorLine: 2
+  explanation: A loss on listed shares only offsets gains and dividends on other listed shares and share-based funds, then a spouse's, then later years. It never reduces tax on salary.
+
+- id: kink
+  depth: understand
+  format: multipleChoice
+  prompt: Why can it pay to split a large share gain across two tax years?
+  options:
+    - { text: "Each year has its own limit, so more of the gain is taxed at 27% instead of 42%", correct: true }
+    - { text: "Gains split across years are tax-free", correct: false }
+    - { text: "The rate falls the longer you hold", correct: false }
+    - { text: "It does not; the total tax is the same", correct: false }
+  explanation: The limit is per year. A gain that crosses it in one year can fit under it in two.
+
+# apply
+- id: tax-on-gain
+  depth: apply
+  format: numeric
+  params:
+    a: { min: 20000, max: 300000, step: 5000 }
+  derived:
+    low: 0.27 * min(a, 79400)
+    high: 0.42 * max(a - 79400, 0)
+    tax: 0.27 * min(a, 79400) + 0.42 * max(a - 79400, 0)
+  prompt: In 2026 a single person has {a:kr} of aktieindkomst and nothing else in that category. What is the tax? Answer in kroner.
+  answer: { expression: tax, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "27% of the first part, min({a:int}, 79,400), is {low:kr}. 42% of anything above 79,400 is {high:kr}. Total {tax:kr}."
+
+- id: average-rate
+  depth: apply
+  format: numeric
+  params:
+    a: { min: 100000, max: 400000, step: 10000 }
+  derived:
+    tax: 0.27 * 79400 + 0.42 * (a - 79400)
+    avg: (0.27 * 79400 + 0.42 * (a - 79400)) / a * 100
+  prompt: In 2026 a single person has {a:kr} of aktieindkomst. What is the average tax rate? Give the percent with one decimal.
+  answer: { expression: avg, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "The tax is 0.27 × 79,400 + 0.42 × ({a:int} − 79,400) = {tax:kr}, which is {avg:d1}% of {a:int}."
+
+- id: split-saving
+  depth: apply
+  format: numeric
+  params:
+    a: { min: 100000, max: 158000, step: 2000 }
+  derived:
+    one: 0.27 * 79400 + 0.42 * (a - 79400)
+    two: 0.27 * a
+    saving: 0.42 * (a - 79400) - 0.27 * (a - 79400)
+  prompt: A single person can realise a gain of {a:kr} all in 2026, or half in December 2026 and half in January 2027. Using the 2026 limit of 79,400 kr for both years, how much tax does splitting save? Answer in kroner.
+  answer: { expression: saving, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "In one year: {one:kr}. Split, each half is under the limit, so 27% of {a:int} = {two:kr}. The saving is 15% of the part above the limit: {saving:kr}. (The real 2027 limit is higher, which only helps.)"
+
+- id: steps-tax
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to work out the tax on a year's aktieindkomst for a single person.
+  steps:
+    - Add up the year's share dividends and realised gains
+    - Subtract realised losses on listed shares, and any losses carried forward
+    - Tax the result at 27% up to the year's limit
+    - Tax any part above the limit at 42%
+  explanation: Losses come off before the rates are applied, and the limit splits the net amount into the two rates.
+
+# analyse
+- id: married-saving
+  depth: analyse
+  format: numeric
+  params:
+    a: { min: 90000, max: 158000, step: 2000 }
+  derived:
+    single: 0.27 * 79400 + 0.42 * (a - 79400)
+    married: 0.27 * a
+    saving: 0.15 * (a - 79400)
+  prompt: In 2026, a gain of {a:kr} is realised by someone with no other aktieindkomst. How much less tax is paid if they are married to a spouse with no aktieindkomst, compared with being single? Answer in kroner.
+  answer: { expression: saving, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "Single: {single:kr}. Married, with a shared limit of 158,800 kr: {married:kr}. The difference is 15 percentage points on the {a:int} − 79,400 above the single limit: {saving:kr}."
+
+- id: rate-drag-on-deferral
+  depth: analyse
+  format: scenario
+  prompt: "Two investors both make 8% a year for 20 years on 200,000 kr in shares. A sells and rebuys every year, realising the gain each year. B holds for 20 years and sells once. Who ends with more after tax, if both pay the same rate on gains?"
+  options:
+    - { text: "B", correct: true }
+    - { text: "A", correct: false }
+    - { text: "The same", correct: false }
+  reasons:
+    - { text: "B's untaxed gains keep compounding until the single sale; A pays tax out of the pot every year", correct: true }
+    - { text: "Yearly selling resets the purchase price and lowers the tax", correct: false }
+    - { text: "Tax is a fixed share of gains, so timing cannot matter", correct: false }
+  explanation: Deferral is an interest-free loan of the tax from the state. The after-tax-return lesson computed its size. With a progressive tax, B's single large sale can pay more at 42%, which works against deferral, so check both effects.
+
+- id: limit-confusion
+  depth: analyse
+  format: spotTheError
+  prompt: Which line of this 2026 calculation for a single person is wrong?
+  lines:
+    - "My aktieindkomst this year is 100,000 kr."
+    - "The limit is 79,400 kr."
+    - "Because I am over the limit, all 100,000 kr is taxed at 42%: 42,000 kr."
+    - "So my average rate is 42%."
+  errorLine: 2
+  explanation: Only the part above the limit is taxed at 42%. The tax is 0.27 × 79,400 + 0.42 × 20,600 = 21,438 + 8,652 = 30,090 kr, an average of 30.1%.
+
+# evaluate
+- id: judge-agreement
+  depth: evaluate
+  format: multipleChoice
+  prompt: In late 2026 an article says "the limit for aktieindkomst is now 113,300 kr". How do you judge it?
+  options:
+    - { text: "Premature: that comes from the 12 November 2026 political agreement, which needs bills passed and is phased in, so the law still says 79,400 kr for 2026", correct: true }
+    - { text: "Correct: agreements take effect when announced", correct: false }
+    - { text: "Wrong: the limit is fixed and never changes", correct: false }
+    - { text: "Correct for married couples only", correct: false }
+  explanation: A political agreement is a plan. Until Folketinget passes the law, plan with the limits in force, and mark anything that depends on the agreement.
+
+- id: judge-sell-for-loss
+  depth: evaluate
+  format: scenario
+  prompt: "In December, an investor has a realised gain of 100,000 kr on listed shares and holds another listed share showing a 20,000 kr loss, which they still want to own. Selling and rebuying it would realise the loss. Is that worth considering?"
+  options:
+    - { text: "Yes, if trading costs are small", correct: true }
+    - { text: "No, a loss is never useful", correct: false }
+  reasons:
+    - { text: "The realised loss offsets 20,000 kr of the gain, all of it above the limit at 42%, saving about 8,400 kr this year", correct: true }
+    - { text: "The loss can be deducted from salary at a higher rate", correct: false }
+    - { text: "Rebuying makes the original loss disappear for tax purposes", correct: false }
+  explanation: The net gain falls from 100,000 to 80,000 kr, so 20,000 kr less is taxed at 42%. The rebuy resets the purchase price lower, so part of the saving is a deferral, not a gift, and the costs of trading count against it.
+
+- id: judge-ignore-tax
+  depth: evaluate
+  format: multipleChoice
+  prompt: A friend compares a share portfolio with a pension account using pre-tax returns for both. What is the main weakness?
+  options:
+    - { text: "The two are taxed differently, at different times and rates, so pre-tax returns do not compare what each leaves you", correct: true }
+    - { text: "Pre-tax returns are always higher than after-tax returns", correct: false }
+    - { text: "Pension accounts have no tax", correct: false }
+    - { text: "None; tax is the same for all investments", correct: false }
+  explanation: Aktieindkomst at 27 and 42% on realisation, PAL at 15.3% every year, and the aktiesparekonto at 17% every year give different after-tax results from the same pre-tax return.

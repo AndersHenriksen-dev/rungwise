@@ -1,0 +1,225 @@
+# remember
+- id: what-aop-was
+  depth: remember
+  format: multipleChoice
+  prompt: What was ÅOP?
+  options:
+    - { text: "A Danish yearly cost figure for funds, in percent, assuming a 7-year holding period", correct: true }
+    - { text: "The fund's expected yearly return", correct: false }
+    - { text: "A tax on fund gains", correct: false }
+    - { text: "A broker's fee per trade", correct: false }
+  explanation: ÅOP means årlige omkostninger i procent. Since 2023 it has been replaced by the European cost disclosures under MiFID II and PRIIPs.
+
+- id: kurtage-meaning
+  depth: remember
+  format: multipleChoice
+  prompt: What is kurtage?
+  options:
+    - { text: "The commission a bank or broker charges for each trade", correct: true }
+    - { text: "A fund's yearly management charge", correct: false }
+    - { text: "The tax on share gains", correct: false }
+    - { text: "The interest on a savings account", correct: false }
+  explanation: Kurtage is paid per trade, often as a minimum fee plus a percentage.
+
+- id: running-costs-visible
+  depth: remember
+  format: multipleChoice
+  prompt: How do you pay a fund's running costs (løbende omkostninger)?
+  options:
+    - { text: "They are taken from the fund's value, so the return you see is already net of them", correct: true }
+    - { text: "Your bank sends a monthly bill", correct: false }
+    - { text: "They are added to your tax", correct: false }
+    - { text: "Only when you sell", correct: false }
+  explanation: You never pay them directly, which is why they are easy to overlook.
+
+- id: fee-share
+  depth: remember
+  format: numeric
+  params:
+    fee: { values: [19, 29, 39] }
+    amt: { values: [500, 1000, 2000, 5000] }
+  derived:
+    pct: fee / amt * 100
+  prompt: A purchase of {amt:kr} pays a minimum kurtage of {fee:kr}. What share of the amount is that? Give the percent with two decimals.
+  answer: { expression: pct, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: "{fee:int} ÷ {amt:int} = {pct:d2}%."
+
+# understand
+- id: why-compound
+  depth: understand
+  format: multipleChoice
+  prompt: Why does a 1% yearly cost take far more than 1% of the end value after 30 years?
+  options:
+    - { text: "It lowers the growth rate every year, so the lost amount compounds too", correct: true }
+    - { text: "The cost rises each year by law", correct: false }
+    - { text: "Costs are charged on deposits only", correct: false }
+    - { text: "It does not; it takes exactly 1%", correct: false }
+  explanation: The end value is (1 + r − c)ⁿ instead of (1 + r)ⁿ. At 7% for 30 years, 1% takes about 25%.
+
+- id: small-monthly
+  depth: understand
+  format: scenario
+  prompt: "Your broker charges a 29 kr minimum per purchase. You can invest 1,000 kr every month or 3,000 kr every third month. Which costs less?"
+  options:
+    - { text: "3,000 kr every third month", correct: true }
+    - { text: "1,000 kr every month", correct: false }
+    - { text: "The same", correct: false }
+  reasons:
+    - { text: "The same money pays one minimum fee instead of three: 0.97% instead of 2.9%", correct: true }
+    - { text: "Monthly purchases always get a better price", correct: false }
+    - { text: "Kurtage is a percentage, so the size does not matter", correct: false }
+  explanation: With a fixed minimum fee, fewer and larger purchases cost less. A free månedsopsparing removes the problem.
+
+- id: holding-period
+  depth: understand
+  format: spotTheError
+  prompt: Which line of this comparison is wrong?
+  lines:
+    - "Fund A has 0.2% running costs and a 1% fee to buy."
+    - "Fund B has 0.6% running costs and no fee to buy."
+    - "A is always cheaper, whatever the holding period."
+    - "I will compare the yearly cost over the years I expect to hold."
+  errorLine: 2
+  explanation: Held 1 year, A costs about 1.2% and B 0.6%. Held 10 years, A costs about 0.3% a year. The holding period decides.
+
+- id: round-trip
+  depth: understand
+  format: multipleChoice
+  prompt: A broker charges a 0.25% currency spread when you buy a fund in euros and again when you sell. What does a round trip cost?
+  options:
+    - { text: "About 0.5% of the amount", correct: true }
+    - { text: "0.25%", correct: false }
+    - { text: "Nothing, if the exchange rate is unchanged", correct: false }
+    - { text: "0.0625%", correct: false }
+  explanation: The spread is paid on the way in and on the way out.
+
+# apply
+- id: end-value-cost
+  depth: apply
+  format: numeric
+  params:
+    s: { min: 50000, max: 500000, step: 50000 }
+    r: { values: [0.06, 0.07, 0.08] }
+    c: { values: [0.001, 0.002, 0.005, 0.01, 0.015] }
+    n: { values: [10, 20, 30] }
+  derived:
+    net: r - c
+    v: s * (1 + r - c) ** n
+  prompt: "{s:kr} is invested for {n} years in a fund returning {r:pct} before costs, with yearly costs of {c:pct1}. Treating the net return as {r:pct} minus the costs, what is it worth at the end? Answer in kroner."
+  answer: { expression: v, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "The net return is {net:pct2}: {s:int} × (1 + {net:d4})^{n} = {v:kr}."
+
+- id: share-lost
+  depth: apply
+  format: numeric
+  params:
+    r: { values: [0.06, 0.07, 0.08] }
+    c: { values: [0.005, 0.01, 0.015, 0.02] }
+    n: { values: [20, 30, 40] }
+  derived:
+    lost: (1 - ((1 + r - c) / (1 + r)) ** n) * 100
+  prompt: At {r:pct} gross, what share of the end value does a yearly cost of {c:pct1} take after {n} years? Give the percent with one decimal.
+  answer: { expression: lost, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "1 − ((1 + {r:d2} − {c:d3}) ÷ (1 + {r:d2}))^{n} = {lost:d1}%."
+
+- id: yearly-equivalent
+  depth: apply
+  format: numeric
+  params:
+    run: { values: [0.001, 0.002, 0.004, 0.006] }
+    once: { values: [0.005, 0.01, 0.02] }
+    n: { values: [1, 2, 5, 10, 20] }
+  derived:
+    y: (run + once / n) * 100
+  prompt: A fund has running costs of {run:pct1} a year and one-off costs of {once:pct1}. Using the lesson's approximation, what is its yearly cost if held {n} years? Give the percent with two decimals.
+  answer: { expression: y, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: "{run:d3} + {once:d3} ÷ {n} = {y:d2}% a year."
+
+- id: compare-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to compare the total cost of two ways to invest.
+  steps:
+    - List every cost of each, running and one-off
+    - Estimate how long you will hold and how often you will trade
+    - Turn each into a yearly percentage over that holding period
+    - Compare the yearly totals, then check the effect on the end value
+  explanation: The holding period has to come before the yearly figure, because it spreads the one-off costs.
+
+# analyse
+- id: saving-cost-gap
+  depth: analyse
+  format: numeric
+  params:
+    p: { values: [12000, 24000, 36000] }
+    r: { values: [0.06, 0.07, 0.08] }
+    c: { values: [0.005, 0.01] }
+    n: { values: [20, 30] }
+  derived:
+    gross: p * ((1 + r) ** n - 1) / r
+    net: p * ((1 + r - c) ** n - 1) / (r - c)
+    gap: p * ((1 + r) ** n - 1) / r - p * ((1 + r - c) ** n - 1) / (r - c)
+  prompt: "You save {p:kr} at the end of each year for {n} years at {r:pct} before costs. How much does a yearly cost of {c:pct1} take from the end value? Answer in kroner."
+  answer: { expression: gap, unit: kr, tolerance: { relative: 0.003 } }
+  explanation: "Without costs: {gross:kr}. With costs: {net:kr}. The costs take {gap:kr}."
+
+- id: cheap-but-off-list
+  depth: analyse
+  format: scenario
+  prompt: "Fund A costs 0.07% a year but is not on the ABIS list. Fund B costs 0.20% and is listed. A long-term Danish investor with a kapitalindkomst rate above 27% weighs them. What decides it?"
+  options:
+    - { text: "Tax, more than cost", correct: true }
+    - { text: "Cost, since it is certain", correct: false }
+  reasons:
+    - { text: "The 0.13 point cost gap is far smaller than the yearly tax gap on a 6 to 8% return", correct: true }
+    - { text: "Listed funds are tax-free", correct: false }
+    - { text: "Costs compound but taxes do not", correct: false }
+  explanation: Costs matter, but compare everything that comes out of the return. Here the tax treatment dominates.
+
+- id: aop-today
+  depth: analyse
+  format: spotTheError
+  prompt: Which line of this cost check, made in 2026, is wrong?
+  lines:
+    - "I want to know what a Danish fund costs."
+    - "I look for its ÅOP, which every fund must still publish."
+    - "I also check the key information document for its costs."
+    - "My bank's yearly statement shows the costs I paid in kroner."
+  errorLine: 1
+  explanation: Since 2023 ÅOP has been replaced by the European disclosures under MiFID II and PRIIPs. The key information document and the yearly cost statement are where to look.
+
+# evaluate
+- id: judge-past-return
+  depth: evaluate
+  format: multipleChoice
+  prompt: A fund charging 1.5% a year beat a 0.1% index fund last year. A friend says the fee "paid for itself". How do you judge that?
+  options:
+    - { text: "One year proves little: returns vary, while the 1.4 point cost gap is charged every year and compounds", correct: true }
+    - { text: "Correct: higher fees buy better returns", correct: false }
+    - { text: "Correct, as long as it also beats inflation", correct: false }
+    - { text: "Wrong: index funds cannot be beaten", correct: false }
+  explanation: The fee is certain and permanent; one year's outperformance is not. Over 30 years the gap takes about a third of the end value.
+
+- id: judge-free-plan
+  depth: evaluate
+  format: scenario
+  prompt: "A broker offers a free månedsopsparing in a fund with 0.4% running costs. Another fund on the same index costs 0.1% but every purchase pays a 29 kr minimum kurtage. You invest 500 kr a month for 20 years. Which is cheaper?"
+  options:
+    - { text: "The free monthly plan, at least at the start", correct: true }
+    - { text: "The 0.1% fund", correct: false }
+  reasons:
+    - { text: "29 kr on 500 kr is 5.8% of every purchase, far more than a 0.3 point higher running cost on a small balance", correct: true }
+    - { text: "Running costs never matter", correct: false }
+    - { text: "Kurtage is refunded after a year", correct: false }
+  explanation: As the balance grows, the 0.3 point gap grows in kroner too, so recheck later; switching to larger, rarer purchases in the cheaper fund may win then.
+
+- id: judge-ignore-small
+  depth: evaluate
+  format: multipleChoice
+  prompt: Someone ignores a 0.5 point cost difference between two index funds as "too small to matter" for a 30-year pension. How do you judge it?
+  options:
+    - { text: "Mistaken: at 7%, 0.5 point a year takes about 13% of the end value over 30 years", correct: true }
+    - { text: "Right: half a percent is noise", correct: false }
+    - { text: "Right, because pensions pay no costs", correct: false }
+    - { text: "Mistaken, because costs double every year", correct: false }
+  explanation: Small yearly costs compound into large shares of the end value. Over decades, cost is one of the few things you control.
