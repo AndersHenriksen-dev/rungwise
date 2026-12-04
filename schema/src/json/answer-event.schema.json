@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AndersHenriksen-dev/rungwise/schema/answer-event.schema.json",
+  "title": "AnswerEvent",
+  "description": "One answer to one question: a row in the append-only event log that the phone writes and Supabase stores. Mastery and FSRS state are recomputed from these, so a row is never changed after it is written.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "questionId", "nodeId", "depth", "format", "context", "correct", "answeredAt", "deviceId"],
+  "properties": {
+    "id": {
+      "description": "UUIDv7 made on the device, so ids sort by creation time and a resend is recognised as the same event.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    },
+    "questionId": { "type": "string", "minLength": 1 },
+    "nodeId": { "type": "string", "minLength": 1 },
+    "depth": {
+      "description": "The question's depth level. Inline rather than a $ref, because the generator does not resolve references across files.",
+      "type": "string",
+      "enum": ["remember", "understand", "apply", "analyse", "evaluate"]
+    },
+    "format": {
+      "type": "string",
+      "enum": ["multipleChoice", "numeric", "ordering", "spotTheError", "scenario", "freeText"]
+    },
+    "context": {
+      "description": "Where the answer was given: a new lesson, a spaced review or a checkpoint.",
+      "type": "string",
+      "enum": ["lesson", "review", "checkpoint"]
+    },
+    "checkpointId": {
+      "description": "Set on checkpoint answers only: the id of the last node the checkpoint covers.",
+      "type": "string",
+      "minLength": 1
+    },
+    "correct": { "type": "boolean" },
+    "answeredAt": {
+      "description": "When the answer was given, ISO 8601 with a time zone.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "deviceId": {
+      "description": "A random id per install, so a merged log still says where each answer came from.",
+      "type": "string",
+      "minLength": 1
+    },
+    "response": {
+      "description": "What was answered, in the question format's own shape. Kept for the stats screen and later re-grading."
+    }
+  }
+}
