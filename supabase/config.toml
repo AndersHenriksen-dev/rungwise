@@ -6,6 +6,3 @@ project_id = "rungwise"
 [auth]
 # Sign-ups off: the only account is mine, created once in the dashboard (SPEC section 4).
 enable_signup = false
-
-[auth.email]
-enable_signup = false

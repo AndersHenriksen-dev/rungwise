@@ -67,6 +67,9 @@ One line each: what I chose, and the reason. Include the options I chose against
   the installed content and stay in the browser.
 - The database is opened with `openDatabaseAsync`: on web, `openDatabaseSync` throws until the SQLite worker loads.
   Checked by exporting the web build and loading it in Chromium.
+- On the phone, content comes from `manifest.json` in the public `content-packs` bucket, derived from the Supabase
+  URL, so no extra setting is needed. Until a pack is published there the manifest request fails, the error is logged,
+  and the installed content stays as it is.
 - Hermes has no `crypto.getRandomValues`, so the app installs the one from expo-crypto before making UUIDv7 ids.
 - Questions are templates evaluated on the phone: params, derived values and an answer as small expressions. The
   app draws fresh numbers offline, and Python checks every template on hundreds of draws before it ships.

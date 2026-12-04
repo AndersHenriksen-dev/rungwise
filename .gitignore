@@ -38,3 +38,6 @@ web-build/
 expo-env.d.ts
 *.tsbuildinfo
 coverage/
+
+# Supabase CLI link metadata, made by `supabase link`
+supabase/.temp/
