@@ -1,0 +1,289 @@
+# remember
+- id: negative-exponent-meaning
+  depth: remember
+  format: multipleChoice
+  params:
+    n: { min: 2, max: 9, step: 1 }
+  prompt: What does 1.05^-{n} equal?
+  options:
+    - { text: "1 ÷ 1.05^{n}", correct: true }
+    - { text: "-(1.05^{n})", correct: false }
+    - { text: "1.05 ÷ {n}", correct: false }
+    - { text: "1 − 1.05^{n}", correct: false }
+  explanation: A negative exponent is the reciprocal of the positive power. It runs {n} periods of growth backwards, and the result is still a positive number.
+
+- id: zero-exponent
+  depth: remember
+  format: multipleChoice
+  prompt: What is 1.07⁰, and what does it mean for money growing at 7% a year?
+  options:
+    - { text: "1: after zero years the money is unchanged", correct: true }
+    - { text: "0: after zero years nothing is left", correct: false }
+    - { text: "1.07: one year of growth is always counted", correct: false }
+    - { text: "It is undefined, because you cannot multiply by a number zero times", correct: false }
+  explanation: aⁿ ÷ aⁿ is both 1 and a⁰, so a⁰ = 1. Zero periods of growth multiply the balance by 1.
+
+- id: fractional-exponent-meaning
+  depth: remember
+  format: multipleChoice
+  params:
+    n: { values: [4, 12] }
+  prompt: What does a^(1/{n}) mean?
+  options:
+    - { text: "The number whose {n}th power is a", correct: true }
+    - { text: "a divided by {n}", correct: false }
+    - { text: "a multiplied by itself {n} times", correct: false }
+    - { text: "1 divided by a^{n}", correct: false }
+  explanation: By the power rule, (a^(1/{n}))^{n} = a, so a^(1/{n}) is the {n}th root of a.
+
+- id: product-rule
+  depth: remember
+  format: numeric
+  params:
+    m: { min: 2, max: 9, step: 1 }
+    k: { min: 2, max: 12, step: 1 }
+  derived:
+    total: m + k
+  prompt: 1.04^{m} × 1.04^{k} = 1.04^x. What is x?
+  answer: { expression: total, tolerance: { absolute: 0.01 } }
+  explanation: Multiplying powers of the same base adds the exponents, because you are counting factors. {m} + {k} = {total}.
+
+# understand
+- id: why-not-divide-the-rate
+  depth: understand
+  format: multipleChoice
+  params:
+    r: { values: [0.04, 0.06, 0.08, 0.12] }
+  derived:
+    naive: r / 12
+    yearly: (1 + r / 12) ** 12 - 1
+  prompt: A savings account pays {r:pct} a year. Why is {naive:pct2} a month the wrong monthly rate for the same growth?
+  options:
+    - { text: "Each month's interest earns interest in later months, so {naive:pct2} a month compounds to {yearly:pct2} a year", correct: true }
+    - { text: "Months have different numbers of days, so the rate must be adjusted for each month", correct: false }
+    - { text: "Banks round monthly rates down, so the true monthly rate is a little higher", correct: false }
+    - { text: "It is the right rate; dividing by 12 is exact for any yearly rate", correct: false }
+  explanation: Twelve months at {naive:pct2} give (1 + {naive:d4})¹² − 1 = {yearly:pct2}, more than {r:pct}. The exact monthly factor is the 12th root of 1 + {r:d2}.
+
+- id: linear-versus-exponential
+  depth: understand
+  format: scenario
+  params:
+    pv: { min: 10000, max: 50000, step: 5000 }
+    r: { values: [0.05, 0.06, 0.07] }
+    n: { min: 20, max: 40, step: 5 }
+  derived:
+    lin: pv * (1 + r * n)
+    expo: pv * (1 + r) ** n
+  prompt: "Plan A adds {r:pct} of the starting {pv:kr} every year. Plan B grows the whole balance by {r:pct} every year. Which is worth more after {n} years?"
+  options:
+    - { text: "Plan B", correct: true }
+    - { text: "Plan A", correct: false }
+    - { text: "They are worth the same", correct: false }
+  reasons:
+    - { text: "B earns growth on its past growth too, so its yearly gain keeps rising", correct: true }
+    - { text: "A's fixed yearly amount is larger in the first year", correct: false }
+    - { text: "Both earn the same rate, so the balances must match", correct: false }
+  explanation: A reaches {lin:kr}. B reaches {expo:kr}. Both gain the same in year one; after that B's base keeps growing.
+
+- id: exponent-touches-only-its-base
+  depth: understand
+  format: spotTheError
+  params:
+    pv: { min: 5000, max: 40000, step: 1000 }
+    r: { values: [0.03, 0.04, 0.05, 0.06] }
+    n: { min: 5, max: 15, step: 1 }
+  derived:
+    f: (1 + r) ** n
+    fv: pv * (1 + r) ** n
+  prompt: Which line of this working is wrong?
+  lines:
+    - "Start with {pv:kr} growing at {r:pct} a year for {n} years."
+    - "The yearly factor is 1 + {r:d2}."
+    - "The value is ({pv:int} × (1 + {r:d2}))^{n}."
+    - "Then evaluate the power and multiply out."
+  errorLine: 2
+  explanation: Only the factor is raised to the power. The value is {pv:int} × (1 + {r:d2})^{n} = {pv:int} × {f:d4} = {fv:kr}.
+
+- id: power-of-a-power
+  depth: understand
+  format: multipleChoice
+  params:
+    a: { values: [2, 3, 4] }
+    b: { values: [3, 5, 6] }
+  derived:
+    total: a * b
+    added: a + b
+  prompt: A fund's value grows by the factor g every {a} years. By what factor does it grow over {total} years?
+  options:
+    - { text: "g^{b}", correct: true }
+    - { text: "g × {b}", correct: false }
+    - { text: "g^{total}", correct: false }
+    - { text: "g^{added}", correct: false }
+  explanation: "{total} years is {b} blocks of {a} years, and each block multiplies by g. That is g^{b}."
+
+# apply
+- id: annual-to-monthly
+  depth: apply
+  format: numeric
+  params:
+    r: { min: 0.02, max: 0.1, step: 0.005 }
+  derived:
+    m: ((1 + r) ** (1 / 12) - 1) * 100
+  prompt: An investment grows {r:pct} a year. What steady monthly rate gives exactly the same yearly growth? Give the answer in percent with three decimals.
+  answer: { expression: m, unit: "%", tolerance: { absolute: 0.0006 } }
+  explanation: The monthly factor is (1 + {r:d3})^(1/12), so the monthly rate is {m:d3}%. Dividing by 12 would give slightly too much.
+
+- id: total-to-yearly
+  depth: apply
+  format: numeric
+  params:
+    pv: { min: 50000, max: 200000, step: 10000 }
+    g: { values: [1.3, 1.5, 1.8, 2.0, 2.5] }
+    n: { min: 5, max: 15, step: 1 }
+  derived:
+    fv: pv * g
+    r: (g ** (1 / n) - 1) * 100
+  prompt: A fund turned {pv:kr} into {fv:kr} over {n} years. What steady yearly return gives that result? Give two decimals.
+  answer: { expression: r, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: The total factor is {g}. The yearly factor is {g}^(1/{n}), so the yearly return is {r:d2}%.
+
+- id: growth-over-years
+  depth: apply
+  format: numeric
+  params:
+    pv: { min: 10000, max: 90000, step: 5000 }
+    r: { min: 0.02, max: 0.08, step: 0.005 }
+    n: { min: 5, max: 30, step: 1 }
+  derived:
+    fv: pv * (1 + r) ** n
+  prompt: You put {pv:kr} aside at {r:pct} a year with no further deposits. What is it worth after {n} years? Round to the nearest krone.
+  answer: { expression: fv, unit: kr, tolerance: { relative: 0.0005 } }
+  explanation: "{pv:kr} × (1 + {r:d3})^{n} = {fv:kr}."
+
+- id: steps-yearly-from-total
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to find the steady yearly return from a start value, an end value and a number of years.
+  steps:
+    - Divide the end value by the start value to get the total growth factor
+    - Raise the total factor to the power 1 divided by the number of years
+    - Subtract 1 to turn the yearly factor into a yearly rate
+    - Multiply by 100 to state the rate in percent
+  explanation: The root undoes the compounding. Dividing the total gain by the number of years would skip it and overstate the yearly return.
+
+# analyse
+- id: compare-monthly-quotes
+  depth: analyse
+  format: scenario
+  params:
+    r: { values: [0.05, 0.06, 0.07] }
+    bump: { values: [0.0001, 0.0002] }
+  derived:
+    exact: (1 + r) ** (1 / 12) - 1
+    monthly_b: exact + bump
+    year_b: (1 + monthly_b) ** 12 - 1
+  prompt: Account A pays {r:pct} a year, credited yearly. Account B pays {monthly_b:pct2} a month, credited monthly. Which grows faster?
+  options:
+    - { text: "Account B", correct: true }
+    - { text: "Account A", correct: false }
+    - { text: "They grow at the same speed", correct: false }
+  reasons:
+    - { text: "B's monthly rate compounds to {year_b:pct2} a year, which beats {r:pct}", correct: true }
+    - { text: "A's rate is the larger number, and a larger rate always wins", correct: false }
+    - { text: "Twelve times B's rate is about {r:pct}, so they are equal", correct: false }
+  explanation: Compare factors over the same period. The monthly rate that exactly matches {r:pct} a year is {exact:pct2}; B pays a little more than that.
+
+- id: doubling-claim
+  depth: analyse
+  format: spotTheError
+  params:
+    n: { values: [8, 10, 12] }
+  derived:
+    simple: 100 / n
+    exact: (2 ** (1 / n) - 1) * 100
+  prompt: An advert says a fund "doubled in {n} years". Which line of this working is wrong?
+  lines:
+    - "Doubling means a total growth factor of 2."
+    - "Over {n} years, the yearly factor f satisfies f^{n} = 2."
+    - "So the yearly return is 100% ÷ {n} = {simple:d2}%."
+    - "That yearly return, repeated {n} times, doubles the money."
+  errorLine: 2
+  explanation: The yearly factor is 2^(1/{n}), a return of {exact:d2}%. Dividing 100% by {n} ignores compounding and overstates it.
+
+- id: which-rule-applies
+  depth: analyse
+  format: multipleChoice
+  params:
+    m: { values: [12, 15, 20] }
+    k: { values: [3, 5, 8] }
+  derived:
+    left: m - k
+  prompt: A balance grew by the factor 1.06^{m} over {m} years. You know the value after {k} years. Which expression gives the growth from year {k} to year {m}?
+  options:
+    - { text: "1.06^{m} ÷ 1.06^{k} = 1.06^{left}", correct: true }
+    - { text: "1.06^{m} − 1.06^{k}", correct: false }
+    - { text: "(1.06^{m})^{k}", correct: false }
+    - { text: "1.06^{m} × 1.06^{k}", correct: false }
+  explanation: Dividing powers of the same base subtracts the exponents. What remains is {left} years of growth.
+
+# evaluate
+- id: judge-a-shortcut
+  depth: evaluate
+  format: multipleChoice
+  params:
+    r: { values: [0.03, 0.06, 0.1, 0.2] }
+  derived:
+    naive: r / 12 * 100
+    exact: ((1 + r) ** (1 / 12) - 1) * 100
+    gap: (r / 12) / ((1 + r) ** (1 / 12) - 1) - 1
+  prompt: A colleague turns yearly rates into monthly ones by dividing by 12. For a yearly rate of {r:pct}, this gives {naive:d3}% a month instead of {exact:d3}%. When is the shortcut acceptable?
+  options:
+    - { text: "When the rate is small, since the error grows with the rate; here it overstates the monthly rate by {gap:pct1} of its size", correct: true }
+    - { text: "Always, because the error cancels over a year", correct: false }
+    - { text: "Never, because it gets the sign of the monthly rate wrong", correct: false }
+    - { text: "Only for loans, because savings compound but loans do not", correct: false }
+  explanation: The shortcut drops the interest on interest within the year, which matters little at low rates and more at high ones. Loans compound too.
+
+- id: compare-fund-claims
+  depth: evaluate
+  format: scenario
+  params:
+    ga: { values: [1.4, 1.45] }
+    na: { values: [5] }
+    gb: { values: [2.6] }
+    nb: { values: [15] }
+  derived:
+    ra: ga ** (1 / na) - 1
+    rb: gb ** (1 / nb) - 1
+    sa: (ga - 1) / na
+    sb: (gb - 1) / nb
+  prompt: "Fund A grew {ga}-fold over {na} years. Fund B grew {gb}-fold over {nb} years. Which had the higher steady yearly return?"
+  options:
+    - { text: "Fund A", correct: true }
+    - { text: "Fund B", correct: false }
+    - { text: "They are equal", correct: false }
+  reasons:
+    - { text: "Taking the root of each total gives {ra:pct2} for A and {rb:pct2} for B", correct: true }
+    - { text: "B's total growth is larger, and total growth is what counts", correct: false }
+    - { text: "Dividing each total gain by its years gives {sa:pct2} for A and {sb:pct2} for B, so B is ahead", correct: false }
+  explanation: Totals over different periods are only comparable after converting them to the same period with a root. Dividing by the years flatters the longer period, because its total includes more compounding, and here it ranks the funds the wrong way round.
+
+- id: rate-for-a-goal
+  depth: evaluate
+  format: multipleChoice
+  params:
+    pv: { min: 100000, max: 300000, step: 25000 }
+    goal: { values: [2, 3] }
+    n: { min: 10, max: 25, step: 1 }
+  derived:
+    target: pv * goal
+    r: goal ** (1 / n) - 1
+    simple: (goal - 1) / n
+  prompt: You want {pv:kr} to become {target:kr} in {n} years with no more deposits. Your bank pays 2% a year. Which judgement is right?
+  options:
+    - { text: "You need {r:pct2} a year, so the 2% account cannot get there in time", correct: true }
+    - { text: "You need {simple:pct2} a year, the total gain divided by {n}", correct: false }
+    - { text: "Any positive return gets there eventually, so 2% is enough", correct: false }
+    - { text: "You need {goal}% a year, since the money must grow {goal}-fold", correct: false }
+  explanation: The required yearly factor is {goal}^(1/{n}), a return of {r:pct2}. At 2% the money grows only 1.02^{n}-fold in {n} years.

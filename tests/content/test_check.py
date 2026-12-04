@@ -8,6 +8,7 @@ from datetime import date
 from pydantic import TypeAdapter
 
 from app.lib.content.check import (
+    check_content,
     check_freshness,
     check_graph,
     check_lesson_markdown,
@@ -16,8 +17,9 @@ from app.lib.content.check import (
     check_structure,
     check_template,
 )
-from app.lib.content.load import AreaFile, Content, Node, NodeFile, Question
+from app.lib.content.load import AreaFile, Content, Node, NodeFile, Question, load_content
 from app.lib.schema.lesson_schema import Lesson
+from app.lib.shared.settings import REPO_ROOT
 
 TODAY = date(2026, 12, 4)
 
@@ -120,3 +122,7 @@ class TestQuestions:
     def test_finds_a_derived_value_read_before_it_is_defined(self) -> None:
         q = question(format="ordering", steps=["1", "2", "3"], params={"a": {"values": [1]}}, derived={"b": "c + a"})
         assert check_template(q, random.Random(0)) == ["a/q: derived b reads c before it is defined"]
+
+
+def test_the_repo_content_passes_every_check() -> None:
+    assert check_content(load_content(REPO_ROOT / "content"), date.today()) == []

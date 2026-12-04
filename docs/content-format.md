@@ -110,7 +110,7 @@ instead of compound interest, the nominal instead of the real rate, end-of-perio
 
 ## What the checker enforces
 
-`uv run python -m app.lib.content.check` (added with the first content) reads `content/`, parses every file through the generated Pydantic models,
+`uv run content-check` reads `content/`, parses every file through the generated Pydantic models,
 and fails on:
 
 - a broken reference: an unknown prerequisite, area, route entry or source;

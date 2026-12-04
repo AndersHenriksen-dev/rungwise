@@ -1,0 +1,271 @@
+# remember
+- id: geometric-formula
+  depth: remember
+  format: multipleChoice
+  prompt: Which expression is the geometric mean of yearly returns r₁ … rₙ?
+  options:
+    - { text: "((1 + r₁) × … × (1 + rₙ))^(1/n) − 1", correct: true }
+    - { text: "(r₁ + … + rₙ) ÷ n", correct: false }
+    - { text: "(r₁ × … × rₙ)^(1/n)", correct: false }
+    - { text: "((1 + r₁) × … × (1 + rₙ)) ÷ n − 1", correct: false }
+  explanation: Multiply the growth factors, not the returns, then take the n-th root to get one steady factor. Taking the root of the returns themselves fails as soon as one is negative.
+
+- id: which-is-larger
+  depth: remember
+  format: multipleChoice
+  prompt: For returns that are not all equal, how do the arithmetic mean A and the geometric mean G compare?
+  options:
+    - { text: "G is below A", correct: true }
+    - { text: "G is above A", correct: false }
+    - { text: "They are always equal", correct: false }
+    - { text: "It depends on whether the average is positive", correct: false }
+  explanation: G equals A only when every return is the same. Any spread pulls G below A, whatever the sign of the average.
+
+- id: drag-formula
+  depth: remember
+  format: multipleChoice
+  prompt: Which approximation links the geometric mean G, the arithmetic mean A and the standard deviation σ of returns?
+  options:
+    - { text: "G ≈ A − σ² ÷ 2", correct: true }
+    - { text: "G ≈ A − σ ÷ 2", correct: false }
+    - { text: "G ≈ A + σ² ÷ 2", correct: false }
+    - { text: "G ≈ A × (1 − σ)", correct: false }
+  explanation: The drag is half the variance, so it grows with the square of the volatility, and it always lowers G.
+
+- id: cagr-name
+  depth: remember
+  format: multipleChoice
+  prompt: A fund report quotes an "annualised return" over 10 years. Which average is that?
+  options:
+    - { text: "The geometric mean of the yearly returns", correct: true }
+    - { text: "The arithmetic mean of the yearly returns", correct: false }
+    - { text: "The median yearly return", correct: false }
+    - { text: "The total return divided by 10", correct: false }
+  explanation: Annualised return, or compound annual growth rate, is the steady rate that reproduces the actual end value. That is the geometric mean.
+
+# understand
+- id: plus-minus-same
+  depth: understand
+  format: multipleChoice
+  params:
+    p: { values: [0.2, 0.3, 0.4, 0.5] }
+  derived:
+    g: sqrt(1 - p ** 2) - 1
+  prompt: A fund returns +{p:pct} and then −{p:pct}. Its arithmetic mean is 0%. What is its geometric mean per year?
+  options:
+    - { text: "{g:pct1}", correct: true }
+    - { text: "0%", correct: false }
+    - { text: "-{p:pct}", correct: false }
+    - { text: "+{p:pct}", correct: false }
+  explanation: The factors multiply to (1 + {p:d2})(1 − {p:d2}) = 1 − {p:d2}². Its square root minus 1 is {g:pct1} a year.
+
+- id: why-geometric-for-history
+  depth: understand
+  format: multipleChoice
+  prompt: Why does the geometric mean, not the arithmetic mean, describe what an investor actually earned?
+  options:
+    - { text: "Compounding at the geometric mean reproduces the real end balance; the arithmetic mean overstates it", correct: true }
+    - { text: "The geometric mean leaves out the worst year", correct: false }
+    - { text: "The arithmetic mean cannot handle negative returns", correct: false }
+    - { text: "The geometric mean is always the more cautious number, so it is safer to quote", correct: false }
+  explanation: G is defined as the steady rate that gives the same end value. Being lower than A is a consequence, not the reason.
+
+- id: same-mean-different-end
+  depth: understand
+  format: scenario
+  params:
+    a: { values: [0.05, 0.06] }
+    s_low: { values: [0.05] }
+    s_high: { values: [0.25] }
+  derived:
+    up_x: a + s_low
+    down_x: a - s_low
+    up_y: a + s_high
+    down_y: a - s_high
+    gx: sqrt((1 + up_x) * (1 + down_x)) - 1
+    gy: sqrt((1 + up_y) * (1 + down_y)) - 1
+  prompt: "Fund X alternates {up_x:pct} and {down_x:pct}. Fund Y alternates {up_y:pct} and {down_y:pct}. Both average {a:pct} a year. After 20 years, which is worth more?"
+  options:
+    - { text: "Fund X", correct: true }
+    - { text: "Fund Y", correct: false }
+    - { text: "They are worth the same", correct: false }
+  reasons:
+    - { text: "Y's bigger swings cause more volatility drag: X compounds at {gx:pct2} and Y at {gy:pct2}", correct: true }
+    - { text: "Y's high years are higher, and high years count most when compounding", correct: false }
+    - { text: "Equal arithmetic means give equal end values", correct: false }
+  explanation: Compounding rewards steadiness. With the same arithmetic mean, the fund with the smaller spread has the higher geometric mean.
+
+- id: wrong-cagr
+  depth: understand
+  format: spotTheError
+  params:
+    pv: { values: [100000, 200000] }
+    g: { values: [1.4, 1.6, 1.8] }
+    n: { values: [5, 8, 10] }
+  derived:
+    fv: pv * g
+    wrong: (g - 1) / n
+    right: g ** (1 / n) - 1
+  prompt: A fund grew from {pv:kr} to {fv:kr} in {n} years. Which line of the working is wrong?
+  lines:
+    - "The total growth factor is {fv:int} ÷ {pv:int} = {g}."
+    - "The total return is {g} − 1."
+    - "The annualised return is that total return ÷ {n} = {wrong:pct2}."
+    - "So the fund grew about {wrong:pct2} a year."
+  errorLine: 2
+  explanation: Annualising needs the n-th root of the factor, not division of the return. {g}^(1/{n}) − 1 = {right:pct2}.
+
+# apply
+- id: compute-geometric
+  depth: apply
+  format: numeric
+  params:
+    r1: { min: -0.2, max: 0.3, step: 0.01 }
+    r2: { min: -0.2, max: 0.3, step: 0.01 }
+    r3: { min: -0.2, max: 0.3, step: 0.01 }
+  derived:
+    g: (((1 + r1) * (1 + r2) * (1 + r3)) ** (1 / 3) - 1) * 100
+  prompt: "Three yearly returns: {r1:pct}, {r2:pct}, {r3:pct}. What is the geometric mean return per year, in percent? Give two decimals."
+  answer: { expression: g, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: Multiply the three factors, take the cube root, subtract 1. The result is {g:d2}%.
+
+- id: compute-arithmetic-gap
+  depth: apply
+  format: numeric
+  params:
+    r1: { min: -0.25, max: 0.35, step: 0.05 }
+    r2: { min: -0.25, max: 0.35, step: 0.05 }
+  derived:
+    a: (r1 + r2) / 2
+    g: sqrt((1 + r1) * (1 + r2)) - 1
+    gap: (a - g) * 100
+  prompt: "Two yearly returns: {r1:pct} and {r2:pct}. By how many percentage points does the arithmetic mean exceed the geometric mean? Give two decimals."
+  answer: { expression: gap, unit: points, tolerance: { absolute: 0.006 } }
+  explanation: A = {a:pct2}, G = {g:pct2}, so the gap is {gap:d2} points. It is zero only when the two returns are equal.
+
+- id: estimate-drag
+  depth: apply
+  format: numeric
+  params:
+    a: { min: 0.04, max: 0.1, step: 0.005 }
+    s: { min: 0.05, max: 0.3, step: 0.01 }
+  derived:
+    g: (a - s ** 2 / 2) * 100
+  prompt: A portfolio has an arithmetic mean return of {a:pct} and a standard deviation of {s:pct}. Estimate its geometric mean with the volatility drag formula, in percent. Give two decimals.
+  answer: { expression: g, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: "G ≈ {a:d3} − {s:d2}² ÷ 2 = {g:d2}%."
+
+- id: steps-annualise
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to find a fund's annualised return from its yearly returns.
+  steps:
+    - Turn each yearly return into a growth factor
+    - Multiply the factors to get the total growth factor
+    - Take the n-th root, where n is the number of years
+    - Subtract 1 and state the result in percent
+  explanation: The product carries the real compounding, and the root spreads it evenly over the years.
+
+# analyse
+- id: drag-scales-with-square
+  depth: analyse
+  format: multipleChoice
+  params:
+    s: { values: [0.1, 0.12, 0.15, 0.2] }
+  derived:
+    s2: 2 * s
+    d1: s ** 2 / 2
+    d2: (2 * s) ** 2 / 2
+  prompt: Fund A has volatility {s:pct}, fund B {s2:pct}, and both have the same arithmetic mean. Roughly how does B's volatility drag compare with A's?
+  options:
+    - { text: "Four times as large: {d2:pct2} against {d1:pct2} a year", correct: true }
+    - { text: "Twice as large: drag is proportional to volatility", correct: false }
+    - { text: "The same, since the arithmetic means are equal", correct: false }
+    - { text: "Half as large, because higher volatility brings higher returns", correct: false }
+  explanation: Drag is σ² ÷ 2, so doubling σ multiplies it by 4.
+
+- id: approximation-limits
+  depth: analyse
+  format: multipleChoice
+  params:
+    p: { values: [0.4, 0.5, 0.6] }
+  derived:
+    exact: sqrt(1 - p ** 2) - 1
+    approx: -(p ** 2) / 2
+  prompt: Returns alternate +{p:pct} and −{p:pct}, so A = 0 and σ = {p:pct}. The drag formula gives G ≈ {approx:pct1}, but the exact geometric mean is {exact:pct1}. Why do they differ?
+  options:
+    - { text: "The formula rests on ln(1 + r) ≈ r − r² ÷ 2, which is only accurate for small returns", correct: true }
+    - { text: "The exact formula ignores the order of the returns", correct: false }
+    - { text: "σ should be halved before it is squared", correct: false }
+    - { text: "The formula is exact; the gap is rounding", correct: false }
+  explanation: The drag formula is a small-return approximation. For swings of tens of percent, the neglected terms of the logarithm matter, so compute G from the factors.
+
+- id: misleading-chart-mean
+  depth: analyse
+  format: spotTheError
+  params:
+    pv: { values: [100000] }
+    a: { values: [0.07, 0.08] }
+    s: { values: [0.2, 0.25] }
+    n: { values: [20, 30] }
+  derived:
+    g: a - s ** 2 / 2
+    fv_a: pv * (1 + a) ** n
+    fv_g: pv * (1 + g) ** n
+  prompt: A planner works out a typical outcome for {pv:kr} over {n} years. Which line is the mistake?
+  lines:
+    - "Historical yearly returns have arithmetic mean {a:pct} and volatility {s:pct}."
+    - "A typical long-run path compounds at about the geometric mean."
+    - "So the typical outcome is {pv:int} × (1 + {a:d2})^{n} = {fv_a:kr}."
+    - "This is the figure to show the client."
+  errorLine: 2
+  explanation: The planner says the typical path compounds at G, then uses A. G ≈ {g:pct2}, which gives about {fv_g:kr}.
+
+# evaluate
+- id: brochure-claim
+  depth: evaluate
+  format: multipleChoice
+  params:
+    r1: { values: [0.3, 0.4] }
+    r2: { values: [-0.2, -0.25] }
+    r3: { values: [0.15, 0.2] }
+  derived:
+    a: (r1 + r2 + r3) / 3
+    g: ((1 + r1) * (1 + r2) * (1 + r3)) ** (1 / 3) - 1
+  prompt: "A fund returned {r1:pct}, {r2:pct} and {r3:pct}. The brochure says it \"averaged {a:pct1} a year\". Which judgement is fairest?"
+  options:
+    - { text: "Correct arithmetic but misleading: an investor compounded at {g:pct1} a year", correct: true }
+    - { text: "Fair: the arithmetic mean is the standard way to report past returns", correct: false }
+    - { text: "Wrong: the average of these returns is negative", correct: false }
+    - { text: "Too modest: compounding makes the true yearly return higher than {a:pct1}", correct: false }
+  explanation: Past performance should be reported as the annualised (geometric) return, because only it reproduces what an investor ended with.
+
+- id: planning-rate
+  depth: evaluate
+  format: scenario
+  params:
+    a: { values: [0.08] }
+    s: { values: [0.18, 0.2] }
+  derived:
+    g: a - s ** 2 / 2
+  prompt: "Stocks have an arithmetic mean of {a:pct} and volatility of {s:pct}. You are planning what a 30-year savings plan will typically reach. Which rate should you assume?"
+  options:
+    - { text: "About {g:pct1}", correct: true }
+    - { text: "{a:pct}", correct: false }
+    - { text: "{s:pct}", correct: false }
+  reasons:
+    - { text: "Over many years a typical outcome compounds at roughly the geometric mean, which is the arithmetic mean less the drag", correct: true }
+    - { text: "The arithmetic mean is the expected return, so it is the right rate for any horizon", correct: false }
+    - { text: "Volatility is the return investors are paid for bearing risk", correct: false }
+  explanation: Using the arithmetic mean over 30 years overstates the typical outcome, and the gap compounds. The arithmetic mean is the right input for one year ahead.
+
+- id: steadier-fund
+  depth: evaluate
+  format: multipleChoice
+  prompt: A friend says "volatility does not matter for a long-term investor, only the average return does". What is wrong with that?
+  options:
+    - { text: "Volatility lowers the compound growth rate itself, by about σ²/2 a year, even if you never sell in a panic", correct: true }
+    - { text: "Nothing; over long periods the ups and downs cancel out", correct: false }
+    - { text: "Volatility only matters because of trading costs", correct: false }
+    - { text: "Volatility raises long-run growth, because big up years compound", correct: false }
+  explanation: With the same arithmetic mean, more volatility means lower geometric growth. The drag is a mathematical effect, not a behavioural one.
