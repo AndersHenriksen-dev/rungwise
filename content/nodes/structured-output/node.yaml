@@ -1,0 +1,5 @@
+title: Structured output and constrained decoding
+area: agent-patterns
+prerequisites: [tool-calling]
+sources: [anthropic-structured-outputs]
+validAsOf: 2026-12-04

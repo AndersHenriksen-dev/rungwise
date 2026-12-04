@@ -36,3 +36,11 @@
     - aldersopsparing
     - pension-ages
     - costs-and-fees
+- id: agent-patterns
+  title: Agent and workflow patterns
+  route:
+    - tokens-and-cost-model
+    - reasoning-and-effort
+    - tool-calling
+    - structured-output
+    - prompt-caching
