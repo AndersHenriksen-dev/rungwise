@@ -1,0 +1,221 @@
+# remember
+- id: two-variants
+  depth: remember
+  format: multipleChoice
+  prompt: What are the two variants of parallel fan-out in Anthropic's guide?
+  options:
+    - { text: "Sectioning (independent parts side by side) and voting (the same task several times)", correct: true }
+    - { text: "Routing and chaining", correct: false }
+    - { text: "Orchestration and delegation", correct: false }
+    - { text: "Caching and batching", correct: false }
+  explanation: Sectioning splits the work; voting repeats it for confidence.
+
+- id: majority-formula
+  depth: remember
+  format: multipleChoice
+  prompt: With three independent runs each right with probability p, what is the probability the majority is right?
+  options:
+    - { text: "p³ + 3p²(1 − p)", correct: true }
+    - { text: "3p", correct: false }
+    - { text: "1 − (1 − p)³", correct: false }
+    - { text: "p³", correct: false }
+  explanation: The majority is right when all three or exactly two are right. 1 − (1 − p)³ is "at least one right".
+
+- id: fanout-latency
+  depth: remember
+  format: numeric
+  params:
+    a: { min: 1, max: 5, step: 0.5 }
+    b: { min: 2, max: 9, step: 0.5 }
+    c: { min: 1, max: 7, step: 0.5 }
+  derived:
+    t: max(a, max(b, c))
+  prompt: "Three independent checks take {a} s, {b} s and {c} s. Run in parallel, how long does the fan-out take, in seconds, ignoring the merge?"
+  answer: { expression: t, unit: s, tolerance: { absolute: 0.05 } }
+  explanation: A fan-out waits for its slowest branch, {t} s. In a chain it would be the sum.
+
+- id: merge-is
+  depth: remember
+  format: multipleChoice
+  prompt: In fan-out, what merges the branch outputs?
+  options:
+    - { text: "Ordinary code: concatenation, a vote count or a rule", correct: true }
+    - { text: "The slowest branch", correct: false }
+    - { text: "The provider's API, automatically", correct: false }
+    - { text: "The first branch to finish", correct: false }
+  explanation: Merging is programmatic. When it needs judgement, you have added a judge model and its errors.
+
+# understand
+- id: below-half
+  depth: understand
+  format: multipleChoice
+  prompt: Each run of a hard yes-or-no question is right 40% of the time. What does majority voting over many runs do?
+  options:
+    - { text: "Makes things worse: the majority converges on a wrong answer", correct: true }
+    - { text: "Always improves accuracy, just more slowly", correct: false }
+    - { text: "Leaves accuracy at 40%", correct: false }
+    - { text: "Raises accuracy to 50%", correct: false }
+  explanation: Voting amplifies whatever is more likely. It helps only when each run is right more than half the time (with two options).
+
+- id: correlation
+  depth: understand
+  format: scenario
+  prompt: "The formula says 3-run voting at 80% per run gives 89.6%. Measured, it gives 83%. What is the likely reason?"
+  options:
+    - { text: "The runs are correlated", correct: true }
+    - { text: "The formula is wrong", correct: false }
+    - { text: "Voting only works with five runs", correct: false }
+  reasons:
+    - { text: "The same model and prompt share blind spots, so wrong runs tend to be wrong together", correct: true }
+    - { text: "Parallel calls are less accurate than sequential ones", correct: false }
+    - { text: "The third run is always ignored", correct: false }
+  explanation: Diversify the runs with different prompts, context order or models to get closer to independence.
+
+- id: tail
+  depth: understand
+  format: multipleChoice
+  prompt: Why can a wide fan-out be slow far more often than any single call?
+  options:
+    - { text: "The run waits for the slowest branch, so a rare slow call becomes likely when there are many branches", correct: true }
+    - { text: "Parallel calls share a rate limit and run one at a time", correct: false }
+    - { text: "Each branch adds its time to the total", correct: false }
+    - { text: "The merge step grows with the square of the branches", correct: false }
+  explanation: With a slow chance s per call, 1 − (1 − s)ⁿ of runs hit at least one slow call.
+
+- id: free-text-vote
+  depth: understand
+  format: spotTheError
+  prompt: A plan for voting on generated summaries. Which line is the false claim?
+  lines:
+    - "Generate five summaries of each report in parallel."
+    - "A judge model groups summaries that say the same thing."
+    - "Keep the summary from the largest group."
+    - "Voting removes model error, so no eval is needed."
+  errorLine: 3
+  explanation: Free text cannot be compared by code, so the judge decides agreement and adds its own errors. Voting reduces error, it does not remove it.
+
+# apply
+- id: majority-three
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9] }
+  derived:
+    m: (p ** 3 + 3 * p ** 2 * (1 - p)) * 100
+  prompt: "Three independent runs are each right with probability {p}. What is the chance the majority is right, in percent? Give one decimal."
+  answer: { expression: m, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "{p}³ + 3 × {p}² × (1 − {p}) = {m:d1}%."
+
+- id: any-recall
+  depth: apply
+  format: numeric
+  params:
+    r: { values: [0.5, 0.6, 0.7, 0.8] }
+    n: { min: 2, max: 6, step: 1 }
+  derived:
+    any: (1 - (1 - r) ** n) * 100
+  prompt: "{n} independent reviewers each catch a real issue with probability {r}. Under the rule \"flag if any reviewer flags\", what is the chance a real issue is flagged, in percent? Give one decimal."
+  answer: { expression: any, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "It is missed only if every reviewer misses: 1 − (1 − {r})^{n} = {any:d1}%."
+
+- id: false-alarms
+  depth: apply
+  format: numeric
+  params:
+    f: { values: [0.02, 0.03, 0.05, 0.08] }
+    n: { min: 2, max: 8, step: 1 }
+  derived:
+    fa: (1 - (1 - f) ** n) * 100
+  prompt: "{n} independent reviewers each wrongly flag clean code with probability {f}. Under \"flag if any\", what share of clean files get flagged, in percent? Give one decimal."
+  answer: { expression: fa, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "1 − (1 − {f})^{n} = {fa:d1}%. Wider any-of-n catches more and cries wolf more."
+
+- id: slow-runs
+  depth: apply
+  format: numeric
+  params:
+    s: { values: [0.01, 0.02, 0.05] }
+    n: { min: 5, max: 30, step: 5 }
+  derived:
+    slow: (1 - (1 - s) ** n) * 100
+  prompt: "Each call is slow with probability {s}, independently. A fan-out has {n} branches and waits for all of them. What share of runs are slow, in percent? Give one decimal."
+  answer: { expression: slow, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "1 − (1 − {s})^{n} = {slow:d1}%. Set per-branch timeouts."
+
+# analyse
+- id: sectioning-or-chain
+  depth: analyse
+  format: scenario
+  prompt: "A moderation pipeline screens each message, then answers it. Both steps take about 2 seconds. Option A runs them in sequence. Option B runs them in parallel and discards the answer if the screen fails. Which is better for a chat product, and why?"
+  options:
+    - { text: "Option B", correct: true }
+    - { text: "Option A", correct: false }
+    - { text: "Neither; merge them into one call", correct: false }
+  reasons:
+    - { text: "The answer does not depend on the screen, so running them together halves the wait, and the guide notes separate calls do better than one call doing both", correct: true }
+    - { text: "Parallel calls cost half as much", correct: false }
+    - { text: "The screen must see the answer first", correct: false }
+  explanation: The wasted answer on the few blocked messages is the price of the speed.
+
+- id: not-independent
+  depth: analyse
+  format: spotTheError
+  prompt: A design that claims to use sectioning. Which line shows it is not sectioning?
+  lines:
+    - "Branch 1 extracts the parties from the contract."
+    - "Branch 2 extracts the payment terms."
+    - "Branch 3 checks the payment terms against each party's credit limit."
+    - "Code merges the three outputs into one record."
+  errorLine: 2
+  explanation: Branch 3 needs outputs of branches 1 and 2, so it cannot run alongside them. It is a chain step after the fan-out.
+
+- id: rule-choice
+  depth: analyse
+  format: multipleChoice
+  prompt: An automated pipeline deletes any file that a majority of three classifiers mark as "spam", with no human check. Which rule change lowers the risk most?
+  options:
+    - { text: "Require all three to agree before deleting", correct: true }
+    - { text: "Delete if any one marks spam", correct: false }
+    - { text: "Add two more classifiers with a majority rule", correct: false }
+    - { text: "Run the classifiers in sequence", correct: false }
+  explanation: With an irreversible action and no human, false alarms are the costly error, so the strictest rule fits. "Any" is for cheap actions with a human behind them.
+
+# evaluate
+- id: vote-or-model
+  depth: evaluate
+  format: scenario
+  prompt: "Option A: three votes on a small model at 0.002 USD each, 80% per run, runs partly correlated. Option B: one call to a large model at 0.010 USD, 90% right. Which is the safer choice for a classification step?"
+  options:
+    - { text: "Option B", correct: true }
+    - { text: "Option A", correct: false }
+    - { text: "They are equivalent", correct: false }
+  reasons:
+    - { text: "A costs 0.006 USD and its 89.6% is an upper bound that correlation lowers; B's 90% is measured", correct: true }
+    - { text: "Voting never helps", correct: false }
+    - { text: "Large models are always more accurate than any vote", correct: false }
+  explanation: Voting's formula assumes independence. Measure the vote before trusting it, and compare accuracy and cost together.
+
+- id: when-not-fanout
+  depth: evaluate
+  format: multipleChoice
+  prompt: In which case is parallel fan-out the wrong choice?
+  options:
+    - { text: "The sub-questions to research depend on what the first search finds", correct: true }
+    - { text: "Grading an answer on accuracy, tone and safety separately", correct: false }
+    - { text: "Screening a request while drafting the answer", correct: false }
+    - { text: "Translating one text into five languages", correct: false }
+  explanation: Fan-out needs branches known in advance. When the input decides the branches, use orchestrator and workers.
+
+- id: timeout-policy
+  depth: evaluate
+  format: scenario
+  prompt: "A 12-branch fan-out grades essays on 12 criteria. One branch is often late. What should the merge do?"
+  options:
+    - { text: "Time out the late branch and return the result marked as partial, with the missing criterion named", correct: true }
+    - { text: "Wait for all branches, however long it takes", correct: false }
+    - { text: "Drop the late criterion silently", correct: false }
+  reasons:
+    - { text: "It bounds the wait and keeps the gap visible to whoever uses the grade", correct: true }
+    - { text: "Late branches are always wrong", correct: false }
+    - { text: "The API retries late branches automatically", correct: false }
+  explanation: Tail latency grows with width, so a fan-out needs an explicit policy for missing branches.

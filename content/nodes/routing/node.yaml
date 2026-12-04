@@ -1,0 +1,5 @@
+title: Routers
+area: agent-patterns
+prerequisites: [prompt-chaining]
+sources: [anthropic-building-effective-agents, anthropic-structured-outputs]
+validAsOf: 2026-12-04

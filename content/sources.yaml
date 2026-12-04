@@ -167,3 +167,9 @@
   url: https://platform.claude.com/docs/en/build-with-claude/prompt-caching
   licence: No reuse licence stated; facts only, no text copied
   accessedOn: 2026-12-04
+- id: anthropic-building-effective-agents
+  title: Building effective agents
+  publisher: Anthropic (engineering blog)
+  url: https://www.anthropic.com/engineering/building-effective-agents
+  licence: No reuse licence stated; ideas only, no text copied
+  accessedOn: 2026-12-04
