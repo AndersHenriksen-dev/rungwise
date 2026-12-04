@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Option A: Ladder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1d3b8f}a:hover{color:#132a68}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#f6f4ef;font-family:Inter,system-ui,sans-serif;color:#1b1a17;position:relative;overflow:hidden">
+<sc-if value="{{ onPath }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;height:844px;box-sizing:border-box;padding:24px 20px 20px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px">Personal finance</div>
+<div style="display:flex;gap:8px">
+<div style="background:#fff;border:1px solid #ddd8cc;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600">12 day streak</div>
+<div style="background:#fff;border:1px solid #ddd8cc;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600">Rank 23</div>
+</div>
+</div>
+<div style="font-size:13px;color:#5c574d;margin-top:4px">Rung 6 of 25. 4 reviews due.</div>
+<div style="flex:1;position:relative;margin-top:16px;overflow:hidden">
+<div style="position:absolute;left:44px;top:0;bottom:0;width:4px;background:#d8d2c4"></div>
+<div style="position:absolute;right:44px;top:0;bottom:0;width:4px;background:#d8d2c4"></div>
+<div style="position:absolute;inset:0;display:flex;flex-direction:column-reverse;justify-content:space-between;padding:8px 0">
+<sc-for list="{{ rungs }}" as="r" hint-placeholder-count="8">
+<div style="height:52px;margin:0 30px;border-radius:12px;display:flex;align-items:center;gap:12px;padding:0 14px;box-sizing:border-box;background:{{ r.bg }};color:{{ r.fg }};border:{{ r.border }}">
+<div style="width:26px;height:26px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:{{ r.dotBg }};color:{{ r.dotFg }}">{{ r.n }}</div>
+<div style="flex:1;font-size:14px;font-weight:600">{{ r.title }}</div>
+<div style="font-size:12px;font-weight:600">{{ r.tag }}</div>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="background:#1b1a17;color:#f6f4ef;border-radius:20px;padding:18px;margin-top:16px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#c9c2b2">Next rung</div>
+<div style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700">Compound interest</div>
+<div style="font-size:13px;color:#c9c2b2">6 min lesson, then 4 questions</div>
+<button onClick="{{ start }}" aria-label="Start lesson: compound interest" style="height:56px;border:0;border-radius:14px;background:#e9b949;color:#1b1a17;font-size:17px;font-weight:700;cursor:pointer">Climb</button>
+</div>
+<div style="font-size:11px;color:#5c574d;text-align:center;margin-top:10px">Education, not financial advice.</div>
+</div>
+</sc-if>
+<sc-if value="{{ onQuestion }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;height:844px;box-sizing:border-box;padding:20px">
+<div style="display:flex;align-items:center;gap:12px">
+<button onClick="{{ back }}" aria-label="Back to the path" style="width:48px;height:48px;border-radius:12px;border:1px solid #ddd8cc;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1b1a17" stroke-width="2.4" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+</button>
+<div style="flex:1;height:8px;background:#e3ddd0;border-radius:999px;overflow:hidden"><div style="width:50%;height:8px;background:#1b1a17"></div></div>
+<div style="font-size:13px;font-weight:600">2 / 4</div>
+</div>
+<div style="margin-top:28px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#5c574d">Compound interest · Understand</div>
+<div style="margin-top:10px;font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;line-height:1.25">You save 10,000 kr. at 5% a year and leave the interest in. Why is year 2's interest bigger than year 1's?</div>
+<div style="flex:1"></div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ options }}" as="o" hint-placeholder-count="4">
+<button onClick="{{ o.pick }}" aria-label="{{ o.label }}" style="min-height:56px;text-align:left;padding:12px 16px;border-radius:14px;font-size:15px;font-weight:500;cursor:pointer;background:{{ o.bg }};color:{{ o.fg }};border:{{ o.border }}">{{ o.label }}</button>
+</sc-for>
+</div>
+<sc-if value="{{ showFeedback }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top:12px;padding:12px 14px;border-radius:12px;font-size:14px;background:{{ fbBg }};color:{{ fbFg }}">{{ feedback }}</div>
+</sc-if>
+<button onClick="{{ check }}" aria-label="{{ cta }}" style="margin-top:12px;height:56px;border:0;border-radius:14px;background:{{ ctaBg }};color:{{ ctaFg }};font-size:17px;font-weight:700;cursor:pointer">{{ cta }}</button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p){super(p);this.state={screen:'path',picked:null,checked:false};}
+  renderVals(){
+    const s=this.state;
+    const rungDefs=[
+      ['1','Percentages','done'],['2','Growth rates','done'],['3','Inflation','done'],['4','Real return','done'],['5','Checkpoint','done'],
+      ['6','Compound interest','next'],['7','Aktiesparekonto','locked'],['8','Index funds','locked']];
+    const rungs=rungDefs.map(([n,title,st])=>({n,title,
+      tag:st==='done'?'Mastered':st==='next'?'Now':'',
+      bg:st==='next'?'#e9b949':st==='done'?'#fff':'transparent',
+      fg:st==='locked'?'#6f695d':'#1b1a17',
+      border:st==='locked'?'1px dashed #c4bdad':st==='done'?'1px solid #ddd8cc':'2px solid #1b1a17',
+      dotBg:st==='done'?'#1b1a17':st==='next'?'#fff':'#e3ddd0',
+      dotFg:st==='done'?'#f6f4ef':'#1b1a17'}));
+    const opts=[
+      'The rate goes up in year 2',
+      'Interest is paid on last year’s interest too',
+      'Banks add a loyalty bonus',
+      'Inflation increases the balance'];
+    const correct=1;
+    const options=opts.map((label,i)=>{
+      const sel=s.picked===i;let bg='#fff',fg='#1b1a17',border='1px solid #ddd8cc';
+      if(sel){border='2px solid #1b1a17';bg='#efe9dc';}
+      if(s.checked&&i===correct){bg='#1d3b8f';fg='#fff';border='2px solid #1d3b8f';}
+      else if(s.checked&&sel){bg='#fbe3d2';fg='#7a2e05';border='2px solid #b4530f';}
+      return {label,bg,fg,border,pick:()=>{if(!s.checked)this.setState({picked:i});}};
+    });
+    const right=s.picked===correct;
+    return {
+      onPath:s.screen==='path',onQuestion:s.screen==='q',rungs,options,
+      start:()=>this.setState({screen:'q',picked:null,checked:false}),
+      back:()=>this.setState({screen:'path'}),
+      check:()=>{if(s.picked===null)return; if(s.checked)this.setState({screen:'path'}); else this.setState({checked:true});},
+      cta:s.checked?'Continue':'Check',
+      ctaBg:s.picked===null?'#d8d2c4':'#1b1a17',ctaFg:s.picked===null?'#5c574d':'#f6f4ef',
+      showFeedback:s.checked,
+      feedback:right?'Right. Year 2 earns 5% on 10,500 kr., so 525 kr. instead of 500 kr.':'Not quite. Year 2 earns 5% on 10,500 kr. (the original plus year 1’s interest).',
+      fbBg:right?'#dde6fb':'#fbe3d2',fbFg:right?'#132a68':'#7a2e05'
+    };
+  }
+}
+</script>
+</body>
+</html>
