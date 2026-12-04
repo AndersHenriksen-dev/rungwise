@@ -19,6 +19,14 @@ $$\frac{100{,}000}{1.05^{10}} = 61{,}391 \text{ kr today}$$
 The meaning is concrete: 61,391 kr invested at 5% today grows to exactly 100,000 kr in 10 years. Anyone offering you
 the future payment for less than 61,391 kr today is offering a good deal; for more, a bad one.
 
+```visual
+type: discount
+amount: 100000
+rate: 0.05
+years: 10
+caption: Each step back is one more division by 1.05.
+```
+
 ## The discount rate is an opportunity cost
 
 The rate $r$ in discounting is the return you give up by waiting: what the money could earn elsewhere at similar risk.

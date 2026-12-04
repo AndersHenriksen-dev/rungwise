@@ -30,6 +30,17 @@ years at 7% gross:
 A 1.5% fund costs a third of the end value. The share lost is $1 - \left(\frac{1 + r - c}{1 + r}\right)^n$, which grows with both the
 cost and the time.
 
+```visual
+type: bars
+format: kr
+caption: 100,000 kr for 30 years at 7% a year before costs.
+bars:
+  - { label: 0.1% a year, value: 740169, highlight: true }
+  - { label: 0.5% a year, value: 661437 }
+  - { label: 1.0% a year, value: 574349 }
+  - { label: 1.5% a year, value: 498395 }
+```
+
 The same holds for saving. 2,000 kr a month (24,000 kr a year) for 30 years grows to 2,267,059 kr at 7% and 1,897,396
 kr at 6%: one percentage point of cost takes 369,663 kr.
 
