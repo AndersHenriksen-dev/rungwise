@@ -1,0 +1,280 @@
+# remember
+- id: exact-formula
+  depth: remember
+  format: multipleChoice
+  prompt: Which formula gives the exact real return from a nominal return r and inflation π?
+  options:
+    - { text: "(1 + r) ÷ (1 + π) − 1", correct: true }
+    - { text: "r − π", correct: false }
+    - { text: "(1 + r) × (1 − π) − 1", correct: false }
+    - { text: "r ÷ π", correct: false }
+  explanation: Buying power grows by the ratio of the money factor to the price factor. r − π is only an approximation.
+
+- id: real-rate-number
+  depth: remember
+  format: numeric
+  params:
+    r: { min: 0.02, max: 0.1, step: 0.005 }
+    p: { min: 0.01, max: 0.05, step: 0.005 }
+  derived:
+    real: ((1 + r) / (1 + p) - 1) * 100
+  prompt: A fund returns {r:pct} a year and inflation is {p:pct}. What is the exact real return, in percent? Give two decimals.
+  answer: { expression: real, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: (1 + {r:d3}) ÷ (1 + {p:d3}) − 1 = {real:d2}%.
+
+- id: cash-loses
+  depth: remember
+  format: multipleChoice
+  prompt: Cash that earns 0% while prices rise 3% a year has what real return?
+  options:
+    - { text: "About −2.9% a year", correct: true }
+    - { text: "0%, since the amount in kroner does not change", correct: false }
+    - { text: "+3%, since prices are moving", correct: false }
+    - { text: "Exactly −3% a year", correct: false }
+  explanation: 1 ÷ 1.03 − 1 = −2.91%. The kroner stay the same, but each buys less.
+
+- id: tax-order
+  depth: remember
+  format: multipleChoice
+  prompt: In which order do you apply a yearly tax and inflation to get the real after-tax return?
+  options:
+    - { text: "Tax the nominal return first, then divide by the inflation factor", correct: true }
+    - { text: "Deflate first, then tax the real return", correct: false }
+    - { text: "Subtract tax and inflation from the return in any order", correct: false }
+    - { text: "Tax does not matter for real returns", correct: false }
+  explanation: Tax is charged on the nominal return, including the part that only keeps up with inflation, so it must come first.
+
+# understand
+- id: why-divide
+  depth: understand
+  format: multipleChoice
+  prompt: Why is the real return found by dividing factors, not by subtracting rates?
+  options:
+    - { text: "It counts baskets of goods: money grows by 1 + r while each basket costs 1 + π times as much", correct: true }
+    - { text: "Because inflation is always smaller than returns", correct: false }
+    - { text: "Because subtraction gives a negative number", correct: false }
+    - { text: "Dividing is a rounding convention; subtraction is equally exact", correct: false }
+  explanation: The number of baskets you can buy is money divided by price. That ratio is (1 + r) ÷ (1 + π).
+
+- id: approx-error
+  depth: understand
+  format: scenario
+  params:
+    r: { values: [0.12, 0.15, 0.2] }
+    p: { values: [0.08, 0.1] }
+  derived:
+    approx: r - p
+    exact: (1 + r) / (1 + p) - 1
+  prompt: "Nominal return {r:pct}, inflation {p:pct}. Estimate E subtracts the two; estimate D divides the factors. Which is right, and why does the gap matter here?"
+  options:
+    - { text: "D is right", correct: true }
+    - { text: "E is right", correct: false }
+    - { text: "Both are equally right", correct: false }
+  reasons:
+    - { text: "Subtraction overstates the real rate by the factor 1 + π, which is large at high inflation: {approx:pct2} against {exact:pct2}", correct: true }
+    - { text: "Subtraction understates the real rate when inflation is high", correct: false }
+    - { text: "The two only differ when the nominal return is negative", correct: false }
+  explanation: The exact real rate is (r − π) ÷ (1 + π). At low inflation the gap is tiny; at high inflation it compounds into real money.
+
+- id: two-routes
+  depth: understand
+  format: multipleChoice
+  params:
+    pv: { values: [50000, 100000] }
+    r: { values: [0.06, 0.07] }
+    p: { values: [0.02, 0.025] }
+    n: { values: [20, 30] }
+  derived:
+    nominal: pv * (1 + r) ** n
+    real: pv * ((1 + r) / (1 + p)) ** n
+  prompt: "{pv:kr} grows at {r:pct} for {n} years to {nominal:kr}. With inflation at {p:pct}, what is that worth in today's kroner?"
+  options:
+    - { text: "{real:kr}, by dividing by (1 + {p:d3})^{n} or growing at the real rate", correct: true }
+    - { text: "{nominal:kr}, since kroner are kroner", correct: false }
+    - { text: "{pv:kr}, since inflation cancels growth", correct: false }
+    - { text: "It cannot be known without future prices", correct: false }
+  explanation: Deflating the future amount and growing at the real rate give the same {real:kr}. Planning with an assumed inflation rate is what makes this possible.
+
+- id: tax-on-inflation
+  depth: understand
+  format: spotTheError
+  params:
+    r: { values: [0.06, 0.07] }
+    p: { values: [0.025, 0.03] }
+    t: { values: [0.27, 0.42] }
+  derived:
+    real: (1 + r) / (1 + p) - 1
+    wrong: ((1 + r) / (1 + p) - 1) * (1 - t)
+    right: (1 + r * (1 - t)) / (1 + p) - 1
+  prompt: A return of {r:pct} is taxed at {t:pct} every year, and inflation is {p:pct}. Which line is wrong?
+  lines:
+    - "The real return before tax is {real:pct2}."
+    - "Tax takes {t:pct} of what is earned each year."
+    - "So the real return after tax is {real:pct2} × (1 − {t:d2}) = {wrong:pct2}."
+    - "That is what my buying power grows at."
+  errorLine: 2
+  explanation: Tax falls on the nominal return. After tax the nominal rate is {r:d2} × (1 − {t:d2}), and deflating gives {right:pct2}, less than {wrong:pct2}.
+
+# apply
+- id: deflate-future
+  depth: apply
+  format: numeric
+  params:
+    fv: { min: 500000, max: 5000000, step: 100000 }
+    p: { values: [0.015, 0.02, 0.025, 0.03] }
+    n: { min: 10, max: 40, step: 1 }
+  derived:
+    today: fv / (1 + p) ** n
+  prompt: A projection says you will have {fv:kr} in {n} years. With inflation at {p:pct} a year, what is that in today's kroner? Round to the nearest krone.
+  answer: { expression: today, unit: kr, tolerance: { relative: 0.0005 } }
+  explanation: "{fv:int} ÷ (1 + {p:d3})^{n} = {today:kr}."
+
+- id: real-after-tax
+  depth: apply
+  format: numeric
+  params:
+    r: { min: 0.04, max: 0.09, step: 0.005 }
+    t: { values: [0.17, 0.27, 0.42] }
+    p: { values: [0.02, 0.025, 0.03] }
+  derived:
+    real: ((1 + r * (1 - t)) / (1 + p) - 1) * 100
+  prompt: A return of {r:pct} is taxed at {t:pct} every year, and inflation is {p:pct}. What is the real after-tax return, in percent? Give two decimals.
+  answer: { expression: real, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: After tax the nominal rate is {r:d3} × (1 − {t:d2}). Deflating gives (1 + that) ÷ (1 + {p:d3}) − 1 = {real:d2}%.
+
+- id: target-in-future-kroner
+  depth: apply
+  format: numeric
+  params:
+    target: { min: 200000, max: 500000, step: 25000 }
+    p: { values: [0.02, 0.025] }
+    n: { min: 15, max: 35, step: 5 }
+  derived:
+    future: target * (1 + p) ** n
+  prompt: You want a yearly income worth {target:kr} in today's money, starting in {n} years. At {p:pct} inflation, how many kroner a year is that when it starts? Round to the nearest krone.
+  answer: { expression: future, unit: kr, tolerance: { relative: 0.0005 } }
+  explanation: "Prices grow by (1 + {p:d3})^{n}, so you need {target:int} × that = {future:kr}."
+
+- id: steps-real-projection
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to project a lump sum in today's kroner, with yearly tax and inflation.
+  steps:
+    - Take the nominal return
+    - Apply the yearly tax to get the after-tax nominal rate
+    - Divide by the inflation factor to get the real after-tax rate
+    - Grow today's amount at that rate for n years
+  explanation: Tax first, because it falls on the nominal return. Then deflate, so the result is in today's prices.
+
+# analyse
+- id: mixing-units
+  depth: analyse
+  format: spotTheError
+  params:
+    pv: { values: [500000] }
+    r: { values: [0.06] }
+    p: { values: [0.025] }
+    n: { values: [25] }
+    target: { values: [2000000] }
+  derived:
+    nominal: pv * (1 + r) ** n
+    real: pv * ((1 + r) / (1 + p)) ** n
+  prompt: A savings goal is {target:kr} in today's money in {n} years. Which line of the plan is wrong?
+  lines:
+    - "I have {pv:kr} today, expecting {r:pct} a year before inflation."
+    - "In {n} years that grows to {nominal:kr}."
+    - "My target of {target:kr} is in today's money."
+    - "{nominal:kr} is above {target:kr}, so I reach my goal."
+  errorLine: 3
+  explanation: The plan compares future kroner with a target in today's kroner. In today's money the projection is {real:kr}, below the target.
+
+- id: negative-real
+  depth: analyse
+  format: multipleChoice
+  params:
+    d: { values: [0.01, 0.015, 0.02] }
+    p: { values: [0.025, 0.03, 0.035] }
+  derived:
+    real: (1 + d) / (1 + p) - 1
+  prompt: A deposit account pays {d:pct} a year while inflation is {p:pct}. What happens to the money's buying power?
+  options:
+    - { text: "It falls by about {real:pct2} a year, even though the balance grows in kroner", correct: true }
+    - { text: "It grows by {d:pct} a year", correct: false }
+    - { text: "It is unchanged, since the balance never falls", correct: false }
+    - { text: "It falls by exactly {p:pct} a year", correct: false }
+  explanation: (1 + {d:d3}) ÷ (1 + {p:d3}) − 1 is negative. Growth in kroner below inflation is a real loss.
+
+- id: inflation-raises-tax
+  depth: analyse
+  format: scenario
+  params:
+    real: { values: [0.04] }
+    t: { values: [0.27] }
+    p_low: { values: [0.01] }
+    p_high: { values: [0.05] }
+  derived:
+    r_low: (1 + real) * (1 + p_low) - 1
+    r_high: (1 + real) * (1 + p_high) - 1
+    after_low: (1 + r_low * (1 - t)) / (1 + p_low) - 1
+    after_high: (1 + r_high * (1 - t)) / (1 + p_high) - 1
+  prompt: "Two worlds with the same {real:pct} real return before tax and a {t:pct} yearly tax. Inflation is {p_low:pct} in world L and {p_high:pct} in world H. Where is the real after-tax return higher?"
+  options:
+    - { text: "World L", correct: true }
+    - { text: "World H", correct: false }
+    - { text: "The same in both", correct: false }
+  reasons:
+    - { text: "Tax hits the inflation part of the nominal return too: {after_low:pct2} in L against {after_high:pct2} in H", correct: true }
+    - { text: "Higher inflation raises nominal returns, which raises real after-tax returns", correct: false }
+    - { text: "Real returns are the same, so taxes must be the same", correct: false }
+  explanation: The higher the inflation, the more of the nominal return is taxed without adding buying power.
+
+# evaluate
+- id: judge-projection
+  depth: evaluate
+  format: multipleChoice
+  params:
+    fv: { values: [3000000, 4000000, 5000000] }
+    n: { values: [30, 35] }
+    p: { values: [0.02] }
+  derived:
+    today: fv / (1 + p) ** n
+  prompt: A pension statement projects {fv:kr} in {n} years and does not say whether this is in today's money. What should you do?
+  options:
+    - { text: "Find out; if it is in future kroner, it buys about what {today:kr} buys today at 2% inflation", correct: true }
+    - { text: "Assume it is in today's money, as projections always are", correct: false }
+    - { text: "Ignore inflation, since it cancels out over long periods", correct: false }
+    - { text: "Divide by {n} to get the yearly inflation effect", correct: false }
+  explanation: The two readings differ by a factor of (1.02)^{n}. Without knowing which one you have, you cannot judge whether the plan is enough.
+
+- id: judge-deposit-safety
+  depth: evaluate
+  format: scenario
+  params:
+    d: { values: [0.015, 0.02] }
+    s: { values: [0.065, 0.07] }
+    p: { values: [0.025] }
+    n: { values: [30] }
+  derived:
+    real_d: ((1 + d) / (1 + p)) ** n
+    real_s: ((1 + s) / (1 + p)) ** n
+  prompt: "For money you will not need for {n} years, a friend prefers a deposit at {d:pct} over a stock fund expected to return {s:pct}, calling the deposit \"safe\". With {p:pct} inflation, which judgement is fairest?"
+  options:
+    - { text: "The deposit is safe in kroner but expected to lose buying power", correct: true }
+    - { text: "The deposit is safe in every sense", correct: false }
+    - { text: "Both are equally risky", correct: false }
+  reasons:
+    - { text: "Expected buying power after {n} years: {real_d:d2} times today's with the deposit, {real_s:d2} with the fund", correct: true }
+    - { text: "Inflation does not affect bank deposits", correct: false }
+    - { text: "The fund is guaranteed to return {s:pct}", correct: false }
+  explanation: The fund's return is uncertain, but the deposit's loss of buying power is close to certain. Over long horizons both risks matter.
+
+- id: indexed-pension
+  depth: evaluate
+  format: multipleChoice
+  prompt: A payout is promised as "20,000 kr a month for life, fixed". Over a 25-year retirement with 2% inflation, how should you judge it?
+  options:
+    - { text: "Its buying power falls steadily: the last payment buys about 61% of the first", correct: true }
+    - { text: "Fixed means its value is protected", correct: false }
+    - { text: "Inflation only matters before retirement", correct: false }
+    - { text: "It gains value, because prices fall over time", correct: false }
+  explanation: 1 ÷ 1.02²⁵ = 0.61. A fixed nominal payment is a falling real payment.

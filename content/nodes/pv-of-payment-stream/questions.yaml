@@ -1,0 +1,284 @@
+# remember
+- id: pv-annuity-formula
+  depth: remember
+  format: multipleChoice
+  prompt: Which formula gives today's value of n end-of-period payments of PMT at rate r?
+  options:
+    - { text: "PMT × (1 − (1 + r)⁻ⁿ) ÷ r", correct: true }
+    - { text: "PMT × ((1 + r)ⁿ − 1) ÷ r", correct: false }
+    - { text: "PMT × n ÷ (1 + r)ⁿ", correct: false }
+    - { text: "PMT ÷ r", correct: false }
+  explanation: The second option is the value at the end, not today. PMT ÷ r is the perpetuity, for payments that never stop.
+
+- id: loan-payment-formula
+  depth: remember
+  format: multipleChoice
+  prompt: Which formula gives the fixed payment on a loan of PV over n periods at rate r?
+  options:
+    - { text: "PV × r ÷ (1 − (1 + r)⁻ⁿ)", correct: true }
+    - { text: "PV ÷ n × (1 + r)", correct: false }
+    - { text: "PV × (1 + r)ⁿ ÷ n", correct: false }
+    - { text: "PV × r", correct: false }
+  explanation: It is the present-value formula solved for PMT. PV × r only pays the interest and never repays the loan.
+
+- id: first-interest
+  depth: remember
+  format: numeric
+  params:
+    pv: { min: 50000, max: 400000, step: 10000 }
+    j: { values: [0.036, 0.048, 0.06, 0.072, 0.09] }
+  derived:
+    interest: pv * j / 12
+  prompt: A loan of {pv:kr} costs {j:pct} a year, nominal, charged monthly. How much interest is in the first monthly payment?
+  answer: { expression: interest, unit: kr, tolerance: { absolute: 0.5 } }
+  explanation: The monthly rate is {j:pct} ÷ 12, charged on the whole balance in month one. {pv:int} × {j:d3} ÷ 12 = {interest:kr}.
+
+- id: zero-rate-loan
+  depth: remember
+  format: numeric
+  params:
+    pv: { min: 12000, max: 120000, step: 6000 }
+    n: { values: [12, 24, 36, 48, 60] }
+  derived:
+    pmt: pv / n
+  prompt: An interest-free loan of {pv:kr} is repaid in {n} equal monthly payments. How large is each payment?
+  answer: { expression: pmt, unit: kr, tolerance: { absolute: 0.5 } }
+  explanation: "With r = 0 the stream is just {n} equal parts of the loan: {pv:int} ÷ {n} = {pmt:kr}."
+
+# understand
+- id: interest-share-over-time
+  depth: understand
+  format: multipleChoice
+  prompt: In a fixed-payment loan, how does the interest part of each payment change over the loan's life?
+  options:
+    - { text: "It falls, because interest is charged on a balance that shrinks with every payment", correct: true }
+    - { text: "It stays the same, because the payment is fixed", correct: false }
+    - { text: "It rises, because interest compounds", correct: false }
+    - { text: "It is zero after the first year", correct: false }
+  explanation: The payment is fixed, but the balance falls, so less of each payment goes to interest and more to repayment.
+
+- id: why-pot-lasts
+  depth: understand
+  format: scenario
+  params:
+    pv: { values: [1500000, 2000000, 3000000] }
+    r: { values: [0.03, 0.04] }
+    n: { values: [20, 25, 30] }
+  derived:
+    pmt: pv * r / (1 - (1 + r) ** -n)
+    total: pv * r / (1 - (1 + r) ** -n) * n
+    plain: pv / n
+  prompt: "A pot of {pv:kr} earns a real {r:pct} a year. Plan P withdraws {plain:kr} a year; plan F withdraws {pmt:kr} a year. Both are meant to last {n} years. Which plan ends the {n} years with money still left?"
+  options:
+    - { text: "Plan P", correct: true }
+    - { text: "Plan F", correct: false }
+    - { text: "Both end at exactly zero", correct: false }
+  reasons:
+    - { text: "P ignores that the remaining pot keeps earning; F's formula spends that growth too, taking {total:kr} in all", correct: true }
+    - { text: "F withdraws more, so it must run out first", correct: false }
+    - { text: "Dividing the pot by the years is exactly right", correct: false }
+  explanation: The spend-down formula pays out the pot and its growth over {n} years. Dividing the pot by {n} leaves the growth unspent.
+
+- id: long-loan-limit
+  depth: understand
+  format: multipleChoice
+  params:
+    pv: { values: [1000000] }
+    r: { values: [0.04, 0.05] }
+  derived:
+    p30: pv * r / (1 - (1 + r) ** -30)
+    p100: pv * r / (1 - (1 + r) ** -100)
+    interest: pv * r
+  prompt: A loan of {pv:kr} at {r:pct} a year costs {p30:kr} a year over 30 years and {p100:kr} over 100 years. What does the payment approach as the term grows without limit?
+  options:
+    - { text: "{interest:kr}, the interest alone", correct: true }
+    - { text: "Zero, because the loan is spread over infinitely many years", correct: false }
+    - { text: "{pv:kr} ÷ 100", correct: false }
+    - { text: "It grows without limit", correct: false }
+  explanation: (1 + r)⁻ⁿ goes to 0, so the payment goes to PV × r. You pay the interest forever and never repay the loan.
+
+- id: discount-the-fv
+  depth: understand
+  format: spotTheError
+  params:
+    pmt: { values: [10000, 20000] }
+    r: { values: [0.04, 0.05] }
+    n: { values: [10, 15] }
+  derived:
+    fv: pmt * ((1 + r) ** n - 1) / r
+    pv: pmt * (1 - (1 + r) ** -n) / r
+  prompt: Which line of this working is wrong?
+  lines:
+    - "{n} yearly payments of {pmt:kr} at {r:pct} are worth {fv:kr} at the end of year {n}."
+    - "To value them today, I discount that amount by {n} years."
+    - "{fv:int} ÷ (1 + {r:d2})^{n} = {fv:kr}, since the payments do not change."
+    - "So the stream is worth {fv:kr} today."
+  errorLine: 2
+  explanation: Discounting {fv:kr} by {n} years gives {pv:kr}, which matches PMT × (1 − (1 + r)⁻ⁿ) ÷ r. Line 3 skipped the division.
+
+# apply
+- id: loan-payment-monthly
+  depth: apply
+  format: numeric
+  params:
+    pv: { min: 50000, max: 500000, step: 25000 }
+    j: { values: [0.036, 0.048, 0.06, 0.072, 0.084] }
+    years: { values: [3, 5, 7, 10] }
+  derived:
+    r: j / 12
+    n: years * 12
+    pmt: pv * (j / 12) / (1 - (1 + j / 12) ** -(years * 12))
+  prompt: You borrow {pv:kr} at {j:pct} a year, nominal, compounded monthly, repaid in equal monthly payments over {years} years. What is the monthly payment? Round to the nearest krone.
+  answer: { expression: pmt, unit: kr, tolerance: { absolute: 1 } }
+  explanation: r = {j:d3} ÷ 12, n = {n}. PMT = {pv:int} × r ÷ (1 − (1 + r)^-{n}) = {pmt:kr}.
+
+- id: total-interest
+  depth: apply
+  format: numeric
+  params:
+    pv: { min: 100000, max: 300000, step: 50000 }
+    j: { values: [0.048, 0.06, 0.072] }
+    years: { values: [5, 10] }
+  derived:
+    pmt: pv * (j / 12) / (1 - (1 + j / 12) ** -(years * 12))
+    interest: pv * (j / 12) / (1 - (1 + j / 12) ** -(years * 12)) * years * 12 - pv
+  prompt: A loan of {pv:kr} at {j:pct} nominal, monthly, is repaid over {years} years. How much interest is paid in total? Round to the nearest krone.
+  answer: { expression: interest, unit: kr, tolerance: { absolute: 5 } }
+  explanation: The payment is {pmt:kr}; {years} × 12 of them total {pv:int} plus {interest:kr} of interest.
+
+- id: spend-down
+  depth: apply
+  format: numeric
+  params:
+    pv: { min: 500000, max: 5000000, step: 250000 }
+    r: { values: [0.02, 0.03, 0.04, 0.05] }
+    n: { min: 15, max: 35, step: 5 }
+  derived:
+    pmt: pv * r / (1 - (1 + r) ** -n)
+  prompt: A pot of {pv:kr} earns a real {r:pct} a year. What equal amount can you withdraw at the end of each year for {n} years, ending at zero? Round to the nearest krone.
+  answer: { expression: pmt, unit: kr, tolerance: { relative: 0.0005 } }
+  explanation: "PMT = {pv:int} × {r:d2} ÷ (1 − (1 + {r:d2})^-{n}) = {pmt:kr}, in today's money."
+
+- id: steps-loan
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to compute a monthly loan payment from a yearly nominal rate.
+  steps:
+    - Divide the nominal yearly rate by 12 to get the monthly rate
+    - Count the payments in months
+    - Compute 1 − (1 + r)⁻ⁿ
+    - Divide PV × r by that number
+  explanation: The quoted nominal rate gives the monthly rate by division. The payment formula then needs r and n in months.
+
+# analyse
+- id: term-tradeoff
+  depth: analyse
+  format: scenario
+  params:
+    pv: { values: [200000, 300000] }
+    j: { values: [0.06, 0.072] }
+  derived:
+    p5: pv * (j / 12) / (1 - (1 + j / 12) ** -60)
+    p10: pv * (j / 12) / (1 - (1 + j / 12) ** -120)
+    i5: pv * (j / 12) / (1 - (1 + j / 12) ** -60) * 60 - pv
+    i10: pv * (j / 12) / (1 - (1 + j / 12) ** -120) * 120 - pv
+  prompt: "A loan of {pv:kr} at {j:pct}: over 5 years it costs {p5:kr} a month, over 10 years {p10:kr}. Which costs more in total interest, and why?"
+  options:
+    - { text: "The 10-year loan", correct: true }
+    - { text: "The 5-year loan", correct: false }
+    - { text: "They cost the same", correct: false }
+  reasons:
+    - { text: "The balance is repaid more slowly, so interest runs on more money for longer: {i10:kr} against {i5:kr}", correct: true }
+    - { text: "Its monthly payment is lower, so it must cost less", correct: false }
+    - { text: "The rate is the same, so the interest is the same", correct: false }
+  explanation: A lower payment buys time, and time on a loan costs interest.
+
+- id: wrong-rate-unit
+  depth: analyse
+  format: spotTheError
+  params:
+    pv: { values: [150000, 250000] }
+    j: { values: [0.06, 0.072] }
+    years: { values: [5] }
+  derived:
+    n: years * 12
+    r: j / 12
+    pmt: pv * (j / 12) / (1 - (1 + j / 12) ** -60)
+  prompt: Which line of this loan calculation is wrong?
+  lines:
+    - "Loan: {pv:kr} over {years} years, paid monthly, at {j:pct} a year nominal."
+    - "Number of payments: n = {n}."
+    - "Rate per payment: r = {j:d3}."
+    - "Payment: PV × r ÷ (1 − (1 + r)⁻ⁿ)."
+  errorLine: 2
+  explanation: The rate must be per month, {j:d3} ÷ 12 = {r:d4}. With that, the payment is {pmt:kr}.
+
+- id: equal-payment-vs-equal-repayment
+  depth: analyse
+  format: multipleChoice
+  params:
+    pv: { values: [120000] }
+    j: { values: [0.06] }
+  derived:
+    pmt: pv * (j / 12) / (1 - (1 + j / 12) ** -12)
+    first_int: pv * j / 12
+    first_rep: pv * (j / 12) / (1 - (1 + j / 12) ** -12) - pv * j / 12
+  prompt: A loan of {pv:kr} at {j:pct} nominal is repaid in 12 equal monthly payments of {pmt:kr}. How much of the first payment repays the loan itself?
+  options:
+    - { text: "{first_rep:kr}, the payment minus {first_int:kr} of interest", correct: true }
+    - { text: "{pmt:kr}, all of it", correct: false }
+    - { text: "10,000 kr, a twelfth of the loan", correct: false }
+    - { text: "{first_int:kr}", correct: false }
+  explanation: Interest on the full balance is paid first. The rest of the payment repays the loan, and that part grows each month.
+
+# evaluate
+- id: judge-pot-plan
+  depth: evaluate
+  format: multipleChoice
+  params:
+    pv: { values: [2000000, 3000000] }
+    r: { values: [0.03] }
+    n: { values: [25] }
+  derived:
+    pmt: pv * r / (1 - (1 + r) ** -n)
+    plain: pv / n
+  prompt: Someone retiring with {pv:kr} plans to withdraw {plain:kr} a year for {n} years, "the pot divided by the years". The pot can earn a real {r:pct}. How do you judge the plan?
+  options:
+    - { text: "Too cautious if the return holds: about {pmt:kr} a year would empty the pot exactly in {n} years", correct: true }
+    - { text: "Exactly right, since the pot must last {n} years", correct: false }
+    - { text: "Too aggressive: the pot will run out early", correct: false }
+    - { text: "Impossible to judge without the inflation rate", correct: false }
+  explanation: The plain division ignores the return on the money not yet spent. Whether to rely on that return is a question about risk, not arithmetic.
+
+- id: judge-low-payment
+  depth: evaluate
+  format: scenario
+  params:
+    pv: { values: [150000] }
+    j: { values: [0.09] }
+  derived:
+    p3: pv * (j / 12) / (1 - (1 + j / 12) ** -36)
+    p10: pv * (j / 12) / (1 - (1 + j / 12) ** -120)
+    i3: pv * (j / 12) / (1 - (1 + j / 12) ** -36) * 36 - pv
+    i10: pv * (j / 12) / (1 - (1 + j / 12) ** -120) * 120 - pv
+  prompt: "A dealer offers {pv:kr} at {j:pct} either over 3 years ({p3:kr} a month) or over 10 years ({p10:kr} a month), \"so it's easier on your budget\". You can afford either. Which is the better choice?"
+  options:
+    - { text: "The 3-year loan", correct: true }
+    - { text: "The 10-year loan", correct: false }
+    - { text: "No difference", correct: false }
+  reasons:
+    - { text: "It saves {i10:kr} − {i3:kr} of interest, when you can afford the higher payment", correct: true }
+    - { text: "A lower monthly payment always means a cheaper loan", correct: false }
+    - { text: "Longer loans have lower rates, so they are cheaper", correct: false }
+  explanation: The monthly payment is not the cost. At the same rate, the shorter loan pays far less interest.
+
+- id: judge-real-rate
+  depth: evaluate
+  format: multipleChoice
+  prompt: A spend-down plan uses a nominal 6% return to set fixed withdrawals in kroner for 30 years. What is the main weakness?
+  options:
+    - { text: "The withdrawals are fixed in kroner, so their buying power falls every year with inflation", correct: true }
+    - { text: "Nominal rates cannot be used in the formula", correct: false }
+    - { text: "It withdraws too little, because 6% is low", correct: false }
+    - { text: "There is no weakness; nominal and real plans give the same spending", correct: false }
+  explanation: A nominal rate gives withdrawals that are constant in kroner. To keep buying power constant, use a real rate and let the kroner amount grow with prices.

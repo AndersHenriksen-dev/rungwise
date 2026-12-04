@@ -1,0 +1,248 @@
+# remember
+- id: monthly-from-yearly
+  depth: remember
+  format: multipleChoice
+  prompt: Which monthly rate gives exactly the same growth as an effective yearly rate r?
+  options:
+    - { text: "(1 + r)^(1/12) − 1", correct: true }
+    - { text: "r ÷ 12", correct: false }
+    - { text: "(1 + r ÷ 12)¹² − 1", correct: false }
+    - { text: "(1 + r)¹² − 1", correct: false }
+  explanation: Twelve months at the monthly rate must equal one year at r, so the monthly factor is the 12th root of 1 + r.
+
+- id: nominal-meaning
+  depth: remember
+  format: multipleChoice
+  prompt: A loan is quoted at "6% a year, compounded monthly". What is the monthly rate?
+  options:
+    - { text: "0.5%, the quoted rate divided by 12", correct: true }
+    - { text: "0.4868%, the 12th root of 1.06 minus 1", correct: false }
+    - { text: "6%, applied every month", correct: false }
+    - { text: "0.6%, rounded up for safety", correct: false }
+  explanation: A nominal rate is a quoting convention. Its period rate is the nominal rate divided by the number of periods, here 6% ÷ 12.
+
+- id: effective-from-monthly
+  depth: remember
+  format: numeric
+  params:
+    m: { min: 0.002, max: 0.01, step: 0.0005 }
+  derived:
+    y: ((1 + m) ** 12 - 1) * 100
+  prompt: An account grows {m:pct2} a month. What is its effective yearly rate, in percent? Give two decimals.
+  answer: { expression: y, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: (1 + {m:d4})¹² − 1 = {y:d2}%. Multiplying by 12 would miss a year's worth of interest on interest.
+
+- id: months-in-plan
+  depth: remember
+  format: numeric
+  params:
+    years: { min: 2, max: 40, step: 1 }
+  derived:
+    n: years * 12
+  prompt: A savings plan runs for {years} years with monthly deposits and a monthly rate. What n do you use in the formulas?
+  answer: { expression: n, unit: months, tolerance: { absolute: 0.01 } }
+  explanation: The period is a month, so n counts months. {years} × 12 = {n}.
+
+# understand
+- id: why-root-not-divide
+  depth: understand
+  format: multipleChoice
+  params:
+    r: { values: [0.06, 0.08, 0.1] }
+  derived:
+    naive: r / 12
+    over: (1 + r / 12) ** 12 - 1
+  prompt: A fund returns {r:pct} a year. Why is {naive:pct2} a month too high as its monthly rate?
+  options:
+    - { text: "Twelve months of {naive:pct2} compound to {over:pct2}, more than the {r:pct} the fund earns", correct: true }
+    - { text: "Funds pay nothing in some months, so the average must be lower", correct: false }
+    - { text: "Monthly rates are always quoted after tax", correct: false }
+    - { text: "It is not too high; dividing by 12 is exact", correct: false }
+  explanation: Dividing ignores the compounding within the year. The exact monthly rate takes the 12th root of the yearly factor.
+
+- id: two-readings
+  depth: understand
+  format: scenario
+  params:
+    j: { values: [0.04, 0.05, 0.06, 0.07] }
+  derived:
+    nominal_eff: (1 + j / 12) ** 12 - 1
+  prompt: "Bank N quotes {j:pct} a year compounded monthly. Bank E pays an effective {j:pct} a year. Which pays more on the same deposit?"
+  options:
+    - { text: "Bank N", correct: true }
+    - { text: "Bank E", correct: false }
+    - { text: "They pay the same", correct: false }
+  reasons:
+    - { text: "N's monthly rate compounds to an effective {nominal_eff:pct2} a year", correct: true }
+    - { text: "Both quote the same number, so both pay the same", correct: false }
+    - { text: "Effective rates already include compounding, so E must be higher", correct: false }
+  explanation: Compare effective yearly rates. {j:pct} nominal, compounded monthly, is {nominal_eff:pct2} effective.
+
+- id: frequency-limits
+  depth: understand
+  format: multipleChoice
+  params:
+    j: { values: [0.05, 0.06, 0.08] }
+  derived:
+    monthly: (1 + j / 12) ** 12 - 1
+    daily: (1 + j / 365) ** 365 - 1
+  prompt: At a nominal {j:pct}, monthly compounding gives an effective {monthly:pct2} and daily compounding {daily:pct2}. What does this show?
+  options:
+    - { text: "More frequent compounding helps, but with fast-shrinking gains beyond monthly", correct: true }
+    - { text: "Daily compounding roughly doubles the effective rate", correct: false }
+    - { text: "Compounding frequency never matters", correct: false }
+    - { text: "Daily compounding lowers the effective rate", correct: false }
+  explanation: The effective rate rises with frequency towards a limit (e^j − 1). Most of the gain comes from moving off yearly compounding.
+
+- id: unit-mismatch
+  depth: understand
+  format: spotTheError
+  params:
+    pmt: { values: [1000, 2000, 3000] }
+    r: { values: [0.05, 0.06, 0.07] }
+    years: { values: [10, 20] }
+  derived:
+    n: years * 12
+    m: (1 + r) ** (1 / 12) - 1
+  prompt: A plan deposits {pmt:kr} a month for {years} years in a fund returning {r:pct} a year. Which line is wrong?
+  lines:
+    - "Deposits are monthly, so the period is one month."
+    - "Number of periods: n = {years} × 12 = {n}."
+    - "Rate per period: r = {r:d2}."
+    - "Then use the deposit formula with these n and r."
+  errorLine: 2
+  explanation: The rate must be monthly too. The monthly rate is (1 + {r:d2})^(1/12) − 1 = {m:pct2}.
+
+# apply
+- id: exact-monthly
+  depth: apply
+  format: numeric
+  params:
+    r: { min: 0.02, max: 0.12, step: 0.005 }
+  derived:
+    m: ((1 + r) ** (1 / 12) - 1) * 100
+  prompt: A fund returns an effective {r:pct} a year. What is the equivalent monthly rate, in percent? Give four decimals.
+  answer: { expression: m, unit: "%", tolerance: { absolute: 0.00006 } }
+  explanation: (1 + {r:d3})^(1/12) − 1 = {m:d4}%.
+
+- id: effective-from-nominal
+  depth: apply
+  format: numeric
+  params:
+    j: { min: 0.02, max: 0.2, step: 0.005 }
+    m: { values: [4, 12, 52] }
+  derived:
+    eff: ((1 + j / m) ** m - 1) * 100
+  prompt: A rate of {j:pct} a year is compounded {m} times a year. What is the effective yearly rate, in percent? Give three decimals.
+  answer: { expression: eff, unit: "%", tolerance: { absolute: 0.0006 } }
+  explanation: (1 + {j:d3} ÷ {m})^{m} − 1 = {eff:d3}%.
+
+- id: fractional-growth
+  depth: apply
+  format: numeric
+  params:
+    pv: { min: 10000, max: 90000, step: 10000 }
+    r: { values: [0.03, 0.04, 0.05, 0.06] }
+    months: { values: [6, 18, 30, 42] }
+  derived:
+    fv: pv * (1 + r) ** (months / 12)
+  prompt: "{pv:kr} grows at an effective {r:pct} a year. What is it worth after {months} months? Round to the nearest krone."
+  answer: { expression: fv, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{months} months is {months} ÷ 12 years, so {pv:int} × (1 + {r:d2})^({months}/12) = {fv:kr}."
+
+- id: steps-set-up
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to set up a monthly savings calculation from a fund's yearly return.
+  steps:
+    - Choose the month as the period, because the deposits are monthly
+    - Count the periods in months
+    - Convert the yearly return to a monthly rate with the 12th root
+    - Put the monthly rate and the month count into the formula
+  explanation: The deposit frequency decides the period. Both the rate and the count then follow that choice.
+
+# analyse
+- id: contract-reading-cost
+  depth: analyse
+  format: numeric
+  params:
+    pv: { values: [100000, 250000, 500000] }
+    j: { values: [0.04, 0.05, 0.06] }
+    years: { values: [10, 20] }
+  derived:
+    nominal: pv * (1 + j / 12) ** (years * 12)
+    effective: pv * (1 + j) ** years
+    gap: pv * (1 + j / 12) ** (years * 12) - pv * (1 + j) ** years
+  prompt: A debt of {pv:kr} grows at "{j:pct} a year" for {years} years with nothing paid. How many kroner more is owed if {j:pct} is nominal compounded monthly rather than effective yearly? Round to the nearest krone.
+  answer: { expression: gap, unit: kr, tolerance: { absolute: 2 } }
+  explanation: Nominal monthly gives {nominal:kr}, effective yearly gives {effective:kr}. The difference is {gap:kr}.
+
+- id: which-is-effective
+  depth: analyse
+  format: multipleChoice
+  prompt: Which of these figures should you treat as an effective yearly rate?
+  options:
+    - { text: "A fund's reported return of 7.2% for last year", correct: true }
+    - { text: "A loan advertised at 4.5% a year, interest charged monthly", correct: false }
+    - { text: "A savings account at 2% a year, interest added quarterly", correct: false }
+    - { text: "A credit card at 1.5% a month", correct: false }
+  explanation: A fund's yearly return is the actual growth over the year, so it is already effective. The others are quoted per period or as nominal rates with a frequency.
+
+- id: annualise-error
+  depth: analyse
+  format: spotTheError
+  params:
+    m: { values: [0.01, 0.015, 0.02] }
+  derived:
+    simple: m * 12
+    eff: (1 + m) ** 12 - 1
+  prompt: A credit card charges {m:pct} a month on unpaid balances. Which line is wrong?
+  lines:
+    - "The monthly rate is {m:pct}."
+    - "Unpaid interest is added to the balance each month."
+    - "So the yearly cost is {m:pct} × 12 = {simple:pct}."
+    - "That is the rate to compare with other loans."
+  errorLine: 2
+  explanation: Interest added monthly compounds. The effective yearly cost is (1 + {m:d3})¹² − 1 = {eff:pct2}.
+
+# evaluate
+- id: compare-offers
+  depth: evaluate
+  format: scenario
+  params:
+    a: { values: [0.05] }
+    b: { values: [0.048, 0.0485] }
+  derived:
+    eff_b: (1 + b / 12) ** 12 - 1
+  prompt: "Two savings accounts: A pays an effective {a:pct} a year. B pays {b:pct2} a year, compounded monthly. Which pays more?"
+  options:
+    - { text: "Account A", correct: true }
+    - { text: "Account B", correct: false }
+    - { text: "They pay the same", correct: false }
+  reasons:
+    - { text: "B's effective rate is {eff_b:pct2}, still below {a:pct}", correct: true }
+    - { text: "Monthly compounding always beats yearly compounding", correct: false }
+    - { text: "B quotes a lower number, so it pays less by exactly that much", correct: false }
+  explanation: Convert both to effective yearly rates before comparing. Frequency helps B, but not enough here.
+
+- id: spreadsheet-review
+  depth: evaluate
+  format: multipleChoice
+  prompt: A colleague's pension spreadsheet uses n = 360 months and r = 7% for a fund returning 7% a year. What is the best judgement?
+  options:
+    - { text: "Badly wrong: it compounds 7% every month, so the result is wildly too high", correct: true }
+    - { text: "Slightly high, because 7% should be divided by 12", correct: false }
+    - { text: "Correct, since 360 months is 30 years", correct: false }
+    - { text: "Slightly low, because monthly compounding adds interest", correct: false }
+  explanation: With r = 7% per month, the growth factor over 360 months is 1.07³⁶⁰, an absurd number. Use the monthly rate 1.07^(1/12) − 1.
+
+- id: best-period
+  depth: evaluate
+  format: multipleChoice
+  prompt: You deposit monthly into a fund quoted with yearly returns. Which set-up gives the most trustworthy result?
+  options:
+    - { text: "Monthly periods with the exact monthly rate (1 + r)^(1/12) − 1", correct: true }
+    - { text: "Yearly periods with 12 times the monthly deposit, paid at the start of each year", correct: false }
+    - { text: "Monthly periods with r ÷ 12", correct: false }
+    - { text: "Yearly periods with the yearly return and the monthly deposit unchanged", correct: false }
+  explanation: Matching the period to the deposits keeps the timing of every deposit right. Lumping a year's deposits at the start credits growth that never happened.

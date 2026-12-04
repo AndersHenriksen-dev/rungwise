@@ -1,0 +1,265 @@
+# remember
+- id: pv-formula
+  depth: remember
+  format: multipleChoice
+  prompt: Which formula gives the value today of FV received in n years, at a discount rate r?
+  options:
+    - { text: "FV ÷ (1 + r)ⁿ", correct: true }
+    - { text: "FV × (1 + r)ⁿ", correct: false }
+    - { text: "FV × (1 − r)ⁿ", correct: false }
+    - { text: "FV ÷ (1 + r × n)", correct: false }
+  explanation: Discounting runs compounding backwards, so you divide by the growth factor. Multiplying by (1 − r)ⁿ shrinks the amount too fast.
+
+- id: discount-factor
+  depth: remember
+  format: numeric
+  params:
+    r: { values: [0.02, 0.03, 0.04, 0.05, 0.06, 0.08] }
+    n: { min: 1, max: 30, step: 1 }
+  derived:
+    f: (1 + r) ** -n
+  prompt: What is the discount factor for {n} years at {r:pct}? Give four decimals.
+  answer: { expression: f, tolerance: { absolute: 0.00006 } }
+  explanation: (1 + {r:d2})^-{n} = {f:d4}. One krone in {n} years is worth {f:d4} kroner today.
+
+- id: rate-meaning
+  depth: remember
+  format: multipleChoice
+  prompt: What should the discount rate represent when you value a future payment?
+  options:
+    - { text: "The return you could earn elsewhere at similar risk while you wait", correct: true }
+    - { text: "The expected inflation rate", correct: false }
+    - { text: "The interest rate the central bank sets, whatever your alternatives", correct: false }
+    - { text: "Your income tax rate", correct: false }
+  explanation: Discounting prices the return you give up by waiting. Inflation is a separate adjustment for prices.
+
+- id: pvs-add
+  depth: remember
+  format: multipleChoice
+  prompt: How do you find the present value of several payments at different dates?
+  options:
+    - { text: "Discount each payment by its own number of periods and add the results", correct: true }
+    - { text: "Add the payments and discount the total by the average number of periods", correct: false }
+    - { text: "Discount only the last payment", correct: false }
+    - { text: "Add the payments; timing does not matter", correct: false }
+  explanation: Present values are additive once every amount is moved to the same date. Discounting the total by an average period gives a different, wrong answer.
+
+# understand
+- id: pv-meaning
+  depth: understand
+  format: multipleChoice
+  params:
+    fv: { values: [50000, 100000, 200000] }
+    r: { values: [0.04, 0.05, 0.06] }
+    n: { values: [5, 10, 15] }
+  derived:
+    pv: fv / (1 + r) ** n
+  prompt: At {r:pct}, the present value of {fv:kr} in {n} years is {pv:kr}. What does that mean?
+  options:
+    - { text: "{pv:kr} invested at {r:pct} today grows to exactly {fv:kr} in {n} years", correct: true }
+    - { text: "Inflation will reduce {fv:kr} to {pv:kr}", correct: false }
+    - { text: "You lose {pv:kr} by waiting", correct: false }
+    - { text: "The payment will be taxed down to {pv:kr}", correct: false }
+  explanation: The present value is the amount that, invested at the discount rate, replicates the future payment.
+
+- id: rate-sensitivity
+  depth: understand
+  format: scenario
+  params:
+    fv: { values: [100000] }
+    r: { values: [0.03] }
+    r2: { values: [0.06] }
+    n1: { values: [5] }
+    n2: { values: [30] }
+  derived:
+    near_fall: 1 - (1 + r) ** n1 / (1 + r2) ** n1
+    far_fall: 1 - (1 + r) ** n2 / (1 + r2) ** n2
+  prompt: "The discount rate rises from {r:pct} to {r2:pct}. Payment N is {fv:kr} in {n1} years; payment F is {fv:kr} in {n2} years. Whose present value falls by the larger share?"
+  options:
+    - { text: "Payment F", correct: true }
+    - { text: "Payment N", correct: false }
+    - { text: "Both fall by the same share", correct: false }
+  reasons:
+    - { text: "The rate change compounds over every year of waiting: N loses {near_fall:pct1}, F loses {far_fall:pct1}", correct: true }
+    - { text: "A rate change affects every payment equally", correct: false }
+    - { text: "Near payments are riskier, so they react more", correct: false }
+  explanation: The discount factor is (1 + r)⁻ⁿ, so the longer the wait, the more a rate change moves it.
+
+- id: offers-total-trap
+  depth: understand
+  format: multipleChoice
+  prompt: Offer A is 100,000 kr now. Offer B is 104,000 kr in two years. Why is "B pays more" not enough to choose B?
+  options:
+    - { text: "Money at different dates must be moved to the same date before it is compared", correct: true }
+    - { text: "B is taxed at a higher rate", correct: false }
+    - { text: "B is always worse because later money is worthless", correct: false }
+    - { text: "A is always better because it is paid first", correct: false }
+  explanation: At 2% B is worth 104,000 ÷ 1.02² = 99,962 kr today, slightly less than A. At 1% it is worth more. The comparison needs a rate.
+
+- id: wrong-direction
+  depth: understand
+  format: spotTheError
+  params:
+    fv: { values: [80000, 120000, 150000] }
+    r: { values: [0.04, 0.05] }
+    n: { values: [8, 12] }
+  derived:
+    wrong: fv * (1 + r) ** n
+    right: fv / (1 + r) ** n
+  prompt: Which line of this valuation is wrong?
+  lines:
+    - "I will receive {fv:kr} in {n} years."
+    - "I could earn {r:pct} a year on money I hold today."
+    - "Its value today is {fv:int} × (1 + {r:d2})^{n} = {wrong:kr}."
+    - "So I would not sell the claim for less than that."
+  errorLine: 2
+  explanation: That compounds the payment forward. Its value today is {fv:int} ÷ (1 + {r:d2})^{n} = {right:kr}.
+
+# apply
+- id: pv-single
+  depth: apply
+  format: numeric
+  params:
+    fv: { min: 20000, max: 500000, step: 10000 }
+    r: { min: 0.02, max: 0.09, step: 0.005 }
+    n: { min: 2, max: 35, step: 1 }
+  derived:
+    pv: fv / (1 + r) ** n
+  prompt: What is {fv:kr} paid in {n} years worth today at a discount rate of {r:pct}? Round to the nearest krone.
+  answer: { expression: pv, unit: kr, tolerance: { relative: 0.0005 } }
+  explanation: "{fv:int} ÷ (1 + {r:d3})^{n} = {pv:kr}."
+
+- id: compare-two-offers
+  depth: apply
+  format: numeric
+  params:
+    now: { min: 40000, max: 60000, step: 5000 }
+    later: { min: 50000, max: 70000, step: 5000 }
+    r: { values: [0.03, 0.04, 0.05, 0.06] }
+    n: { values: [2, 3, 4] }
+  derived:
+    pv_b: now + later / (1 + r) ** n
+  prompt: Offer B pays {now:kr} now and {later:kr} in {n} years. At a discount rate of {r:pct}, what is offer B worth today? Round to the nearest krone.
+  answer: { expression: pv_b, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{now:int} + {later:int} ÷ (1 + {r:d2})^{n} = {pv_b:kr}."
+
+- id: pv-of-few-payments
+  depth: apply
+  format: numeric
+  params:
+    pmt: { min: 10000, max: 50000, step: 5000 }
+    r: { values: [0.03, 0.04, 0.05, 0.06] }
+  derived:
+    pv: pmt * ((1 + r) ** -1 + (1 + r) ** -2 + (1 + r) ** -3)
+  prompt: You will receive {pmt:kr} at the end of each of the next three years. At {r:pct}, what are the three payments worth today? Round to the nearest krone.
+  answer: { expression: pv, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "Discount each payment separately: {pmt:int} ÷ (1 + {r:d2}) + {pmt:int} ÷ (1 + {r:d2})² + {pmt:int} ÷ (1 + {r:d2})³ = {pv:kr}."
+
+- id: steps-compare
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to choose between two payment offers with different timing.
+  steps:
+    - Choose a discount rate that reflects what you could earn at similar risk
+    - List each payment of both offers with its date
+    - Discount every payment to today
+    - Add up the present values for each offer
+    - Pick the offer with the higher total present value
+  explanation: The rate comes first because every discount factor depends on it. Totals in kroner are only compared once every amount is at the same date.
+
+# analyse
+- id: breakeven-rate
+  depth: analyse
+  format: numeric
+  params:
+    now: { values: [100000] }
+    later: { values: [104000, 106000, 110000, 115000] }
+    n: { values: [2, 3] }
+  derived:
+    r: ((later / now) ** (1 / n) - 1) * 100
+  prompt: Offer A pays {now:kr} now; offer B pays {later:kr} in {n} years. Above which discount rate is A worth more? Give the rate in percent with two decimals.
+  answer: { expression: r, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: The offers are equal when {later:int} ÷ (1 + r)^{n} = {now:int}, so r = ({later:int} ÷ {now:int})^(1/{n}) − 1 = {r:d2}%. Above that, waiting costs more than B adds.
+
+- id: inflation-vs-discounting
+  depth: analyse
+  format: multipleChoice
+  prompt: A plan states every amount in today's money. Which discount rate belongs in it?
+  options:
+    - { text: "A real rate, because the amounts already exclude inflation", correct: true }
+    - { text: "A nominal rate, because discount rates are always nominal", correct: false }
+    - { text: "The inflation rate", correct: false }
+    - { text: "No rate; amounts in today's money need no discounting", correct: false }
+  explanation: Real amounts go with real rates and nominal amounts with nominal rates. Amounts in today's money still need discounting for the return you give up by waiting.
+
+- id: averaging-error
+  depth: analyse
+  format: spotTheError
+  params:
+    pmt: { values: [20000, 40000] }
+    r: { values: [0.05, 0.06] }
+  derived:
+    total: pmt * 2
+    wrong: pmt * 2 / (1 + r) ** 5.5
+    right: pmt / (1 + r) + pmt / (1 + r) ** 10
+  prompt: You receive {pmt:kr} in 1 year and {pmt:kr} in 10 years. Which line of this valuation is wrong?
+  lines:
+    - "The payments total {total:kr}."
+    - "The discount rate is {r:pct}."
+    - "On average they arrive in 5.5 years, so their value is {total:int} ÷ (1 + {r:d2})^5.5 = {wrong:kr}."
+    - "That is what the two payments are worth today."
+  errorLine: 2
+  explanation: Discounting is not linear in time, so the average date gives the wrong value. Discounted separately, the payments are worth {right:kr}.
+
+# evaluate
+- id: judge-lottery
+  depth: evaluate
+  format: scenario
+  params:
+    lump: { values: [650000, 700000] }
+    pmt: { values: [50000] }
+    n: { values: [20] }
+    r: { values: [0.05] }
+  derived:
+    pv: pmt * (1 - (1 + r) ** -n) / r
+    total: pmt * n
+  prompt: "A prize is either {lump:kr} now or {pmt:kr} at the end of each year for {n} years ({total:kr} in total). You could earn {r:pct} elsewhere. Which is worth more?"
+  options:
+    - { text: "The lump sum now", correct: true }
+    - { text: "The yearly payments", correct: false }
+    - { text: "They are worth the same", correct: false }
+  reasons:
+    - { text: "At {r:pct} the payments are worth only {pv:kr} today", correct: true }
+    - { text: "The payments total {total:kr}, more than the lump sum", correct: false }
+    - { text: "A lump sum is always worth more than payments", correct: false }
+  explanation: Discount every payment before comparing. The total in kroner ignores {n} years of waiting.
+
+- id: judge-high-rate
+  depth: evaluate
+  format: multipleChoice
+  prompt: A friend values a pension payment due in 30 years with a 15% discount rate and concludes "pension saving is pointless". What is the best response?
+  options:
+    - { text: "The conclusion comes from the rate: 15% a year is far above what similar-risk savings earn, and it shrinks money 30 years away to almost nothing", correct: true }
+    - { text: "Right: any payment 30 years away is worthless", correct: false }
+    - { text: "Wrong only because pensions are adjusted for inflation", correct: false }
+    - { text: "Right: discounting always proves that money now beats money later", correct: false }
+  explanation: 1 ÷ 1.15³⁰ = 0.015, so the rate does all the work. A realistic rate gives a very different answer; always test the rate you assume.
+
+- id: judge-settlement
+  depth: evaluate
+  format: multipleChoice
+  params:
+    claim: { values: [200000, 300000] }
+    n: { values: [5, 8] }
+    r: { values: [0.04, 0.05] }
+    disc: { values: [0.85, 0.9] }
+  derived:
+    pv: claim / (1 + r) ** n
+    offer: claim * disc
+  prompt: You are owed {claim:kr} in {n} years, safely. A buyer offers {offer:kr} for the claim today. You could earn {r:pct} at similar risk. What should you conclude?
+  options:
+    - { text: "Sell: the offer is above the claim's present value of {pv:kr}", correct: true }
+    - { text: "Keep it: {claim:kr} is more than {offer:kr}", correct: false }
+    - { text: "Sell only if inflation is above {r:pct}", correct: false }
+    - { text: "It makes no difference", correct: false }
+  explanation: Compare the offer with the present value, not with the face value. Invested at {r:pct}, the offer grows to more than the claim pays.
