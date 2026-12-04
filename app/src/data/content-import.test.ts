@@ -63,10 +63,44 @@ describe("importPack", () => {
     ]);
   });
 
+  it("installs two areas whose packs share nodes, in either order", () => {
+    for (const order of [
+      ["maths", "finance"],
+      ["finance", "maths"],
+    ]) {
+      const db = createTestDatabase();
+      const packs: Record<string, PackToImport> = {
+        maths: { ...pack(1, ["percent"]), area: "maths" },
+        finance: { ...pack(1, ["percent", "interest"]), area: "finance" },
+      };
+      for (const area of order) expect(importPack(db, packs[area] as PackToImport, NOW)).toBe("imported");
+      expect(installedPackVersion(db, "maths")).toBe(1);
+      expect(installedPackVersion(db, "finance")).toBe(1);
+      expect(db.select().from(questions).all()).toHaveLength(2);
+    }
+  });
+
+  it("keeps a shared node when one area's newer pack is imported", () => {
+    const db = createTestDatabase();
+    importPack(db, { ...pack(1, ["percent"]), area: "maths" }, NOW);
+    importPack(db, { ...pack(1, ["percent", "interest"]), area: "finance" }, NOW);
+    importPack(db, { ...pack(2, ["percent", "inflation"]), area: "finance" }, NOW);
+    expect(
+      db
+        .select({ id: lessons.id })
+        .from(lessons)
+        .all()
+        .map((l) => l.id)
+        .sort(),
+    ).toEqual(["inflation-lesson", "percent-lesson"]);
+  });
+
   it("changes nothing when a pack fails half way", () => {
     const db = createTestDatabase();
     importPack(db, pack(1, ["percent"]), NOW);
-    const broken = { ...pack(2, ["interest", "interest"]) };
+    const valid = pack(2, ["interest"]);
+    // A null depth breaks the NOT NULL rule on the last insert, after nodes and lessons are already written.
+    const broken = { ...valid, questions: valid.questions.map((q) => ({ ...q, depth: null as unknown as string })) };
     expect(() => importPack(db, broken, NOW)).toThrow();
     expect(db.select({ id: nodes.id }).from(nodes).all()).toEqual([{ id: "percent" }]);
     expect(installedPackVersion(db, "personal-finance-dk")).toBe(1);

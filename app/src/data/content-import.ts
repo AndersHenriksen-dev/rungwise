@@ -1,4 +1,5 @@
-import { eq } from "drizzle-orm";
+import { eq, type SQL, sql } from "drizzle-orm";
+import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import type { AppDatabase } from "./database";
 import { contentPacks, edges, lessons, nodes, questions, sources } from "./schema";
 
@@ -36,6 +37,17 @@ export function installedPackVersion(db: AppDatabase, area: string): number | un
   return row?.version;
 }
 
+/** `excluded.<column>` for an upsert: the value the row being inserted carries. */
+function incoming(column: SQLiteColumn): SQL {
+  return sql.raw(`excluded.${column.name}`);
+}
+
+/**
+ * Packs share rows: every area's pack carries the maths foundation nodes on its route, with their lessons and
+ * questions. So nodes, lessons, questions and sources are upserted, and the pack imported last sets a shared row.
+ * Deleting by area first still drops what a new version of a pack removed; any shared row it deletes is in the pack
+ * and comes straight back.
+ */
 function replaceAreaContent(tx: AppDatabase, pack: PackToImport): void {
   for (const table of [nodes, edges, lessons, questions, sources]) {
     tx.delete(table).where(eq(table.area, pack.area)).run();
@@ -43,6 +55,7 @@ function replaceAreaContent(tx: AppDatabase, pack: PackToImport): void {
   if (pack.nodes.length > 0) {
     tx.insert(nodes)
       .values(pack.nodes.map((n) => ({ id: n.id, title: n.title, area: n.area })))
+      .onConflictDoUpdate({ target: nodes.id, set: { title: incoming(nodes.title), area: incoming(nodes.area) } })
       .run();
   }
   if (pack.edges.length > 0) {
@@ -54,6 +67,15 @@ function replaceAreaContent(tx: AppDatabase, pack: PackToImport): void {
   if (pack.lessons.length > 0) {
     tx.insert(lessons)
       .values(pack.lessons.map((l) => ({ id: l.id, nodeId: l.nodeId, area: pack.area, title: l.title, body: l })))
+      .onConflictDoUpdate({
+        target: lessons.id,
+        set: {
+          nodeId: incoming(lessons.nodeId),
+          area: incoming(lessons.area),
+          title: incoming(lessons.title),
+          body: incoming(lessons.body),
+        },
+      })
       .run();
   }
   if (pack.questions.length > 0) {
@@ -68,11 +90,22 @@ function replaceAreaContent(tx: AppDatabase, pack: PackToImport): void {
           body: q,
         })),
       )
+      .onConflictDoUpdate({
+        target: questions.id,
+        set: {
+          nodeId: incoming(questions.nodeId),
+          area: incoming(questions.area),
+          depth: incoming(questions.depth),
+          format: incoming(questions.format),
+          body: incoming(questions.body),
+        },
+      })
       .run();
   }
   if (pack.sources.length > 0) {
     tx.insert(sources)
       .values(pack.sources.map((s) => ({ id: s.id, area: pack.area, body: s })))
+      .onConflictDoUpdate({ target: sources.id, set: { area: incoming(sources.area), body: incoming(sources.body) } })
       .run();
   }
 }
