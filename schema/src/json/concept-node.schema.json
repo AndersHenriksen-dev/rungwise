@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AndersHenriksen-dev/rungwise/schema/concept-node.schema.json",
+  "title": "ConceptNode",
+  "description": "One concept in the shared graph: one idea, taught by one lesson.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "Stable kebab-case identifier, unique across every area.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "title": { "description": "Short human-readable name.", "type": "string", "minLength": 1 },
+    "area": {
+      "description": "The area whose route this node sits on, for example personal-finance-dk.",
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": ["id", "title", "area"],
+  "additionalProperties": false
+}

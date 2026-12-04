@@ -8,7 +8,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "generate": "node scripts/generate.mjs && biome format --write src/generated",
+    "generate": "node scripts/generate.mjs && biome check --write src/generated",
     "typecheck": "tsc --noEmit",
     "test": "jest"
   },
