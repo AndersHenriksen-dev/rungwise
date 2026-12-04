@@ -1,3 +1,4 @@
+import { memo, useMemo } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { type Align, type Block, type Inline, parseMarkdown } from "./markdown";
 
@@ -53,10 +54,11 @@ function Table({ block }: { block: Extract<Block, { kind: "table" }> }) {
 const HEADING_SIZE = { 1: "text-2xl", 2: "text-xl", 3: "text-lg" } as const;
 
 /** A lesson's Markdown body as native text, sized for reading on a phone. */
-export function LessonBody({ markdown }: { markdown: string }) {
+export const LessonBody = memo(function LessonBody({ markdown }: { markdown: string }) {
+  const blocks = useMemo(() => parseMarkdown(markdown), [markdown]);
   return (
     <View className="gap-4">
-      {parseMarkdown(markdown).map((block, index) => {
+      {blocks.map((block, index) => {
         const key = `${block.kind}-${index}`;
         if (block.kind === "heading") {
           return (
@@ -93,4 +95,4 @@ export function LessonBody({ markdown }: { markdown: string }) {
       })}
     </View>
   );
-}
+});
