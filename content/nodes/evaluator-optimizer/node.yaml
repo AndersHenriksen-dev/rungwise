@@ -1,0 +1,5 @@
+title: Evaluator and optimizer loops
+area: agent-patterns
+prerequisites: [prompt-chaining]
+sources: [anthropic-building-effective-agents]
+validAsOf: 2026-12-04

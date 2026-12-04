@@ -1,0 +1,5 @@
+title: Prompt chains and gates
+area: agent-patterns
+prerequisites: [structured-output]
+sources: [anthropic-building-effective-agents]
+validAsOf: 2026-12-04

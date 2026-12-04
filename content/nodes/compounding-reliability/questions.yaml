@@ -1,0 +1,223 @@
+# remember
+- id: product-rule
+  depth: remember
+  format: multipleChoice
+  prompt: A run needs n independent steps to all succeed, each with probability p. What is the run's success probability?
+  options:
+    - { text: "pⁿ", correct: true }
+    - { text: "n × p", correct: false }
+    - { text: "1 − (1 − p)ⁿ", correct: false }
+    - { text: "p ÷ n", correct: false }
+  explanation: All steps must succeed, so the probabilities multiply. 1 − (1 − p)ⁿ is "at least one succeeds".
+
+- id: run-success
+  depth: remember
+  format: numeric
+  params:
+    p: { values: [0.9, 0.95, 0.98, 0.99, 0.995] }
+    n: { min: 5, max: 60, step: 5 }
+  derived:
+    s: p ** n * 100
+  prompt: "Each of {n} independent steps succeeds with probability {p}. What percent of runs succeed? Give one decimal."
+  answer: { expression: s, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "{p}^{n} = {s:d1}%."
+
+- id: approx
+  depth: remember
+  format: multipleChoice
+  prompt: For p close to 1, which approximation of pⁿ shows what drives run success?
+  options:
+    - { text: "e^(−n(1 − p)): the expected number of failures per run", correct: true }
+    - { text: "1 − n p", correct: false }
+    - { text: "p ÷ n", correct: false }
+    - { text: "n(1 − p)", correct: false }
+  explanation: At one expected failure per run, about 37% of runs succeed, whatever the mix of n and p.
+
+- id: silent
+  depth: remember
+  format: multipleChoice
+  prompt: Which kind of error compounds at the full rate of the product rule, even in an agent that can recover?
+  options:
+    - { text: "A silent error, such as a plausible wrong number, that nothing notices", correct: true }
+    - { text: "A tool call that returns an error message", correct: false }
+    - { text: "A failing test the agent can read", correct: false }
+    - { text: "A schema validation failure", correct: false }
+  explanation: Recovery needs feedback the agent can see. Silent errors get none.
+
+# understand
+- id: halve-steps
+  depth: understand
+  format: multipleChoice
+  prompt: A 20-step workflow at 95% per step succeeds 35.8% of the time. Which change helps more?
+  options:
+    - { text: "Cutting it to 10 steps at the same 95%", correct: true }
+    - { text: "Raising each step from 95% to 96%", correct: false }
+    - { text: "Both help exactly the same", correct: false }
+    - { text: "Neither changes run success", correct: false }
+  explanation: 0.95¹⁰ = 59.9%, against 0.96²⁰ = 44.2%. Fewer steps usually beat small per-step gains.
+
+- id: correlation
+  depth: understand
+  format: scenario
+  prompt: "Steps are measured at 90% each, so 5 steps predict 59% run success. Measured end to end it is 70%, and the failed runs are badly wrong. What explains both?"
+  options:
+    - { text: "The errors are correlated", correct: true }
+    - { text: "The step measurements are wrong", correct: false }
+    - { text: "The product rule only applies above 10 steps", correct: false }
+  reasons:
+    - { text: "An early misreading makes later steps fail in the same runs, so failures cluster", correct: true }
+    - { text: "Correlated errors cancel each other out", correct: false }
+    - { text: "Independent errors always produce worse failures", correct: false }
+  explanation: Clustering leaves more runs fully right and makes the failures worse. Measure end to end, not just per step.
+
+- id: check-effect
+  depth: understand
+  format: multipleChoice
+  prompt: How does a check with retry after a step change the product rule?
+  options:
+    - { text: "It turns many of the step's errors into retries, raising its effective success rate", correct: true }
+    - { text: "It adds a step, so run success falls", correct: false }
+    - { text: "It makes errors independent", correct: false }
+    - { text: "It has no effect unless it catches every error", correct: false }
+  explanation: The step now fails only if it errs and is missed, or is caught and fails again.
+
+- id: wrong-estimate
+  depth: understand
+  format: spotTheError
+  prompt: A reliability estimate for a 10-step pipeline. Which line is wrong?
+  lines:
+    - "Each step is right about 97% of the time on our evals."
+    - "The steps are mostly independent."
+    - "So a run is right about 97% of the time."
+    - "We will confirm with an end-to-end eval."
+  errorLine: 2
+  explanation: "0.97¹⁰ = 73.7%, not 97%. Step accuracy is not run accuracy."
+
+# apply
+- id: needed-p
+  depth: apply
+  format: numeric
+  params:
+    t: { values: [0.8, 0.9, 0.95, 0.99] }
+    n: { min: 5, max: 50, step: 5 }
+  derived:
+    p: t ** (1 / n) * 100
+  prompt: "A run of {n} independent steps must succeed {t:pct} of the time. What success rate does each step need, in percent? Give two decimals."
+  answer: { expression: p, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: "p = {t}^(1/{n}) = {p:d2}%."
+
+- id: eff-step
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [0.85, 0.9, 0.95] }
+    c: { values: [0.5, 0.7, 0.8, 0.9] }
+  derived:
+    f: (1 - p) * ((1 - c) + c * (1 - p))
+    pe: (1 - f) * 100
+  prompt: "A step succeeds with probability {p}. A check catches {c:pct} of its errors, and a caught step is retried once at the same rate. What is the step's effective success rate, in percent? Give two decimals."
+  answer: { expression: pe, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: "Failure: (1 − {p}) × ((1 − {c}) + {c} × (1 − {p})) = {f:d4}. Success: {pe:d2}%."
+
+- id: run-with-checks
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [0.9, 0.95] }
+    c: { values: [0.7, 0.8, 0.9] }
+    n: { min: 10, max: 30, step: 5 }
+  derived:
+    pe: 1 - (1 - p) * ((1 - c) + c * (1 - p))
+    before: p ** n * 100
+    after: pe ** n * 100
+  prompt: "{n} steps each succeed with probability {p}. A check after every step catches {c:pct} of errors and retries once. What percent of runs now succeed? Give one decimal."
+  answer: { expression: after, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "Effective step rate {pe:d4}; {pe:d4}^{n} = {after:d1}%, against {before:d1}% without checks."
+
+- id: expected-failures
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [0.98, 0.99, 0.995] }
+    n: { min: 20, max: 200, step: 20 }
+  derived:
+    f: n * (1 - p)
+    approx: exp(-f) * 100
+  prompt: "A run has {n} steps, each succeeding with probability {p}. Using the approximation e^(−expected failures), estimate run success in percent. Give one decimal."
+  answer: { expression: approx, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "Expected failures: {n} × (1 − {p}) = {f:d2}. e^(−{f:d2}) = {approx:d1}%."
+
+# analyse
+- id: where-to-check
+  depth: analyse
+  format: scenario
+  prompt: "A pipeline has two error-prone steps. Step A fails 8% of the time with a clear tool error the agent can read. Step B fails 5% of the time by producing a plausible wrong figure. One check is affordable. Where does it go?"
+  options:
+    - { text: "After step B", correct: true }
+    - { text: "After step A", correct: false }
+    - { text: "At the end of the run", correct: false }
+  reasons:
+    - { text: "A's errors are already loud and recoverable; B's are silent and compound at full rate", correct: true }
+    - { text: "Higher error rates always deserve the check", correct: false }
+    - { text: "End checks catch everything", correct: false }
+  explanation: Spend checks where errors are silent. A visible error already gives the agent its own retry.
+
+- id: design-vs-prompt
+  depth: analyse
+  format: spotTheError
+  prompt: "A plan to lift a 30-step agent from 40% to 90% run success. Which line is the weak part?"
+  lines:
+    - "Current per-step success is about 97%."
+    - "90% over 30 steps needs 99.65% per step."
+    - "We will get there by improving the prompts."
+    - "We will also move the four formatting steps into code."
+  errorLine: 2
+  explanation: Going from 3% to 0.35% failure per step is a 9-fold cut; prompt tweaks rarely do that. Shortening the path and adding checks are the levers.
+
+- id: correlated-worst
+  depth: analyse
+  format: multipleChoice
+  prompt: Why can an average run success rate above pⁿ still hide a reliability problem?
+  options:
+    - { text: "Correlated errors cluster in some runs, which then fail badly, while the average looks fine", correct: true }
+    - { text: "Averages are always below pⁿ", correct: false }
+    - { text: "pⁿ ignores the cost of tokens", correct: false }
+    - { text: "Averages hide nothing when errors are silent", correct: false }
+  explanation: Look at the distribution of failures, not just the mean. One category of input may fail every time.
+
+# evaluate
+- id: agent-or-not
+  depth: evaluate
+  format: scenario
+  prompt: "A task needs about 40 model steps. Measured per-step success is 98%, errors are mostly silent, and the business needs 95% run success. What do you recommend?"
+  options:
+    - { text: "Redesign: fewer model steps, code where possible, and checks on silent steps, then re-measure", correct: true }
+    - { text: "Ship the agent and monitor it", correct: false }
+    - { text: "Use a larger model and keep the design", correct: false }
+  reasons:
+    - { text: "0.98⁴⁰ is about 45%, and silent errors get no recovery, so the gap is too large for tuning", correct: true }
+    - { text: "Agents always recover from errors", correct: false }
+    - { text: "Larger models remove compounding", correct: false }
+  explanation: The arithmetic says the design is the problem. Change the shape before the prompts.
+
+- id: claim-check
+  depth: evaluate
+  format: multipleChoice
+  prompt: "A vendor shows each of its agent's 12 tools succeeding 99% of the time and claims \"99% reliable\". How do you judge the claim?"
+  options:
+    - { text: "Misleading: a run using all 12 succeeds about 88.6% of the time if errors are independent and fatal, and only an end-to-end eval settles it", correct: true }
+    - { text: "Fair: the weakest tool sets the reliability", correct: false }
+    - { text: "Fair: tool success is run success", correct: false }
+    - { text: "Too pessimistic: errors cancel out", correct: false }
+  explanation: 0.99¹² = 88.6%. Ask for the end-to-end success rate on tasks like yours.
+
+- id: priority
+  depth: evaluate
+  format: multipleChoice
+  prompt: A long workflow is unreliable. Which fix usually does the most?
+  options:
+    - { text: "Remove model steps or move them into code", correct: true }
+    - { text: "Tune each step's prompt", correct: false }
+    - { text: "Raise the temperature for more varied attempts", correct: false }
+    - { text: "Add a final summary step", correct: false }
+  explanation: Fewer steps change the exponent in pⁿ; prompt tuning moves p a little. Adding steps makes it worse.

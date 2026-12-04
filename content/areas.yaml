@@ -44,3 +44,8 @@
     - tool-calling
     - structured-output
     - prompt-caching
+    - prompt-chaining
+    - routing
+    - parallelisation
+    - evaluator-optimizer
+    - compounding-reliability
