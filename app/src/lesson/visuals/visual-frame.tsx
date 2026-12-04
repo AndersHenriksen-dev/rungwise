@@ -1,4 +1,4 @@
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { type GestureResponderEvent, Text, useColorScheme, View } from "react-native";
 import { type ColorName, color } from "@/theme/theme";
 import { useScrollLock } from "./scroll-lock";
@@ -84,10 +84,15 @@ export function Slider({
   // The thumb's centre travels THUMB / 2 in from each end, so the finger and the thumb stay together.
   const fromPage = (pageX: number) =>
     clamp(min + ((pageX - trackLeft.current - THUMB / 2) / Math.max(1, width - THUMB)) * (max - min));
-  const grant = (event: GestureResponderEvent) => {
+  // A slider that unmounts mid-drag gets no release, so it hands scrolling back here.
+  useEffect(() => () => lockScroll(false), [lockScroll]);
+  // Returning true blocks the native responder: on Android that stops the ScrollView from claiming the touch natively
+  // before the scroll lock below reaches it.
+  const grant = (event: GestureResponderEvent): boolean => {
     lockScroll(true);
     trackLeft.current = event.nativeEvent.pageX - event.nativeEvent.locationX;
     onChange(fromPage(event.nativeEvent.pageX));
+    return true;
   };
   const fraction = (value - min) / (max - min);
   return (

@@ -32,6 +32,20 @@ describe("LessonVisual", () => {
     expect(lock).toHaveBeenLastCalledWith(false);
   });
 
+  it("hands scrolling back when the slider goes away mid-drag", async () => {
+    const lock = jest.fn();
+    const { unmount } = await render(
+      <ScrollLockContext.Provider value={lock}>
+        <LessonVisual source={"type: lossRecovery\nloss: 0.3\ninteractive: true"} />
+      </ScrollLockContext.Provider>,
+    );
+    await fireEvent(screen.getByRole("adjustable", { name: "Loss" }), "responderGrant", {
+      nativeEvent: { pageX: 100, locationX: 50 },
+    });
+    await unmount();
+    expect(lock).toHaveBeenLastCalledWith(false);
+  });
+
   it("states the compound and simple totals for growth", async () => {
     await render(<LessonVisual source={"type: growth\nprincipal: 10000\nrate: 0.05\nyears: 30"} />);
     expect(screen.getByText(/43,219 kr compound, 25,000 kr simple/)).toBeOnTheScreen();
