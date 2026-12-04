@@ -1,11 +1,15 @@
 /**
  * A deliberately small Markdown reader for lesson bodies: headings, paragraphs, bullet and numbered lists with one
- * line per item, pipe tables, ```visual blocks, and **bold** and *italic* inside them. That is all `docs/content-format.md` lets a
- * lesson use, so a full Markdown library would be weight for nothing. Anything else is shown as plain text.
+ * line per item, pipe tables, ```visual blocks, display math as a paragraph that is only `$$...$$`, and **bold**,
+ * *italic* and `$...$` inline math inside them. That is all `docs/content-format.md` lets a lesson use, so a full
+ * Markdown library would be weight for nothing. Anything else is shown as plain text.
  */
 
 /** A run of text with its emphasis. */
-export type Inline = { readonly text: string; readonly bold: boolean; readonly italic: boolean };
+/** A run of text with its emphasis, or a TeX formula inside the line. */
+export type Inline =
+  | { readonly text: string; readonly bold: boolean; readonly italic: boolean }
+  | { readonly math: string };
 
 export type Align = "left" | "right" | "center";
 
@@ -15,6 +19,7 @@ export type Block =
   | { readonly kind: "list"; readonly ordered: boolean; readonly items: readonly (readonly Inline[])[] }
   /** The YAML inside a ```visual fence, read by `parseVisual` when it is drawn. */
   | { readonly kind: "visual"; readonly source: string }
+  | { readonly kind: "math"; readonly tex: string }
   | {
       readonly kind: "table";
       readonly align: readonly Align[];
@@ -25,8 +30,26 @@ export type Block =
 /** `**bold**` or `*italic*`. An italic run may not start or end with a space, so `2 * 3 * 4` stays text. */
 const EMPHASIS = /\*\*(.+?)\*\*|\*(?!\s)([^*]+?)(?<!\s)\*/g;
 
-/** Splits text into plain, bold and italic runs. An unpaired marker stays as text. */
+/** `$...$` on one line. A `\\$` is a literal dollar sign, not a delimiter. */
+const INLINE_MATH = /(?<!\\)\$([^$]+?)(?<!\\)\$/g;
+const DISPLAY_MATH = /^\$\$(.+)\$\$$/;
+
+const unescapeDollars = (text: string) => text.replaceAll("\\$", "$");
+
+/** Splits text into inline math, then plain, bold and italic runs. An unpaired marker stays as text. */
 export function parseInline(text: string): Inline[] {
+  const runs: Inline[] = [];
+  let last = 0;
+  for (const match of text.matchAll(INLINE_MATH)) {
+    if (match.index > last) runs.push(...parseEmphasis(unescapeDollars(text.slice(last, match.index))));
+    runs.push({ math: (match[1] ?? "").trim() });
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) runs.push(...parseEmphasis(unescapeDollars(text.slice(last))));
+  return runs;
+}
+
+function parseEmphasis(text: string): Inline[] {
   const runs: Inline[] = [];
   let last = 0;
   for (const match of text.matchAll(EMPHASIS)) {
@@ -118,8 +141,12 @@ export function parseMarkdown(markdown: string): Block[] {
     const heading = HEADING.exec(line);
     const bullet = BULLET.exec(line);
     const numbered = NUMBERED.exec(line);
+    const display = DISPLAY_MATH.exec(line);
     if (line === "") {
       flush();
+    } else if (display) {
+      flush();
+      blocks.push({ kind: "math", tex: (display[1] ?? "").trim() });
     } else if (TABLE_ROW.test(line)) {
       if (table.length === 0) flush();
       table.push(line);

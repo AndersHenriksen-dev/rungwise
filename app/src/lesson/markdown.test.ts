@@ -12,6 +12,18 @@ describe("parseInline", () => {
     ]);
   });
 
+  it("reads $...$ as inline math, and \\$ as a dollar sign", () => {
+    expect(parseInline("a factor of $(1 + r)^n$ costs \\$5")).toEqual([
+      plain("a factor of "),
+      { math: "(1 + r)^n" },
+      plain(" costs $5"),
+    ]);
+  });
+
+  it("does not read emphasis inside math", () => {
+    expect(parseInline("$a * b * c$")).toEqual([{ math: "a * b * c" }]);
+  });
+
   it("keeps unpaired and spaced markers as text", () => {
     expect(parseInline("5 ** 2")).toEqual([plain("5 ** 2")]);
     expect(parseInline("2 * 3 * 4")).toEqual([plain("2 * 3 * 4")]);
@@ -50,6 +62,15 @@ describe("parseMarkdown", () => {
     expect(blocks.map((block) => block.kind)).toEqual(["heading", "paragraph", "list", "list", "table", "paragraph"]);
     expect(blocks[1]).toEqual({ kind: "paragraph", content: [plain("Line one line two")] });
     expect(blocks[3]).toMatchObject({ kind: "list", ordered: true });
+  });
+
+  it("reads a $$...$$ paragraph as display math", () => {
+    expect(parseMarkdown("Before\n\n$$FV = P(1 + r)^n$$\n\nAfter").map((block) => block.kind)).toEqual([
+      "paragraph",
+      "math",
+      "paragraph",
+    ]);
+    expect(parseMarkdown("$$ x^2 $$")).toEqual([{ kind: "math", tex: "x^2" }]);
   });
 
   it("does not read an italic word at the start of a line as a bullet", () => {

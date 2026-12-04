@@ -1,21 +1,32 @@
 import { memo, useMemo } from "react";
 import { ScrollView, Text, View } from "react-native";
+import { DisplayFormula, InlineFormula } from "./formula";
 import { type Align, type Block, type Inline, parseMarkdown } from "./markdown";
 import { LessonVisual } from "./visuals/lesson-visual";
 
-function runClass(run: Inline): string | undefined {
+type TextRun = Exclude<Inline, { math: string }>;
+
+function runClass(run: TextRun): string | undefined {
   const classes = [run.bold ? "font-bold" : "", run.italic ? "italic" : ""].filter(Boolean);
   return classes.length > 0 ? classes.join(" ") : undefined;
 }
 
-function Runs({ content }: { content: readonly Inline[] }) {
-  return content.map((run, index) => (
-    // biome-ignore lint/suspicious/noArrayIndexKey: runs have no id and never reorder, so the index is stable
-    <Text key={index} className={runClass(run)}>
-      {run.text}
-    </Text>
-  ));
+function Runs({ content, fontSize }: { content: readonly Inline[]; fontSize?: number }) {
+  return content.map((run, index) =>
+    "math" in run ? (
+      // biome-ignore lint/suspicious/noArrayIndexKey: runs have no id and never reorder, so the index is stable
+      <InlineFormula key={index} tex={run.math} fontSize={fontSize} />
+    ) : (
+      // biome-ignore lint/suspicious/noArrayIndexKey: runs have no id and never reorder, so the index is stable
+      <Text key={index} className={runClass(run)}>
+        {run.text}
+      </Text>
+    ),
+  );
 }
+
+/** Table cells are 16 px (`text-base`). */
+const TABLE_FONT_SIZE = 16;
 
 /** A table column is at least this wide, so a wide table scrolls sideways instead of squeezing its numbers. */
 const MIN_COLUMN_WIDTH = 80;
@@ -30,7 +41,7 @@ function Table({ block }: { block: Extract<Block, { kind: "table" }> }) {
         className={`flex-1 px-2 py-2 text-base text-ink ${ALIGN_CLASS[block.align[index] ?? "left"]} ${header ? "font-bold" : ""}`}
         style={{ fontVariant: ["tabular-nums"] }}
       >
-        <Runs content={cell} />
+        <Runs content={cell} fontSize={TABLE_FONT_SIZE} />
       </Text>
     ));
   return (
@@ -82,6 +93,7 @@ export const LessonBody = memo(function LessonBody({ markdown }: { markdown: str
         if (block.kind === "table") return <Table key={key} block={block} />;
         // Keyed by its source too, so a slider starts over when the lesson changes under the same screen.
         if (block.kind === "visual") return <LessonVisual key={`${key}-${block.source}`} source={block.source} />;
+        if (block.kind === "math") return <DisplayFormula key={key} tex={block.tex} />;
         return (
           <View key={key} className="gap-2">
             {block.items.map((item, itemIndex) => (
