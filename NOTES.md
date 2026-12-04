@@ -78,6 +78,17 @@ One line each: what I chose, and the reason. Include the options I chose against
 - `generate.mjs` inlines `$ref`s before calling `json-schema-to-zod`, which otherwise turns every ref into `z.any()`.
 - Pydantic models are generated with `datamodel-code-generator` into `src/app/lib/schema/`, so the factory and the app
   read one JSON Schema. Array string items carry no `minLength`, because the generator would wrap each in a class.
+- The maths foundation has 5 nodes: percentages, exponents and roots, geometric series, logarithms, and average returns.
+  The last one (arithmetic versus geometric mean, volatility drag) is there because the ladder's simulation node needs
+  it; the rest of basic statistics and calculus waits for an area that needs them.
+- Maths lessons cite OpenStax books (CC BY 4.0), which allow reuse with attribution. The lessons are written fresh, not
+  copied.
+- The content checker counts lesson words on the Markdown source and allows 1,100, so tables and headings do not push
+  a 1,000-word lesson over.
+- Lessons use only the Markdown the app's lesson reader shows (headings to ###, paragraphs, one-line lists, bold,
+  italic, pipe tables), and the checker rejects anything else, so a lesson cannot reach the phone half rendered.
+- Every template was also rendered by the engine's TypeScript evaluator (200 draws each) before the first content PR,
+  so the Python checker and the app agree on the grammar.
 - The web deploy job exists but is off until the repository variable `EXPO_WEB_DEPLOY` is `true` and the `EXPO_TOKEN`
   secret is set.
 - The app look is mockup option A, "Ladder" (warm paper ground, the path as literal rungs, one dark Next rung card),

@@ -1,0 +1,13 @@
+# Every source cited by a lesson or question. accessedOn is the day the cited part was last read and checked.
+- id: openstax-algebra-trigonometry-2e
+  title: Algebra and Trigonometry 2e
+  publisher: OpenStax, Rice University
+  url: https://openstax.org/books/algebra-and-trigonometry-2e/pages/index
+  licence: CC BY 4.0
+  accessedOn: 2026-12-04
+- id: openstax-principles-of-finance
+  title: Principles of Finance
+  publisher: OpenStax, Rice University
+  url: https://openstax.org/books/principles-finance/pages/13-1-measures-of-center
+  licence: CC BY 4.0
+  accessedOn: 2026-12-04

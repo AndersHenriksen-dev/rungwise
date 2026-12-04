@@ -1,0 +1,18 @@
+"""Tests for the pack builder: the repo's content becomes a pack the shared schema accepts."""
+
+from __future__ import annotations
+
+from app.lib.content.load import load_content
+from app.lib.content.pack import build_pack
+from app.lib.schema.content_pack_schema import ContentPack
+from app.lib.shared.settings import REPO_ROOT
+
+
+def test_the_maths_pack_round_trips_through_the_schema() -> None:
+    content = load_content(REPO_ROOT / "content")
+    pack = build_pack(content, "maths-foundation", 1)
+    reparsed = ContentPack.model_validate_json(pack.model_dump_json(by_alias=True, exclude_none=True))
+    assert reparsed.route == [node.id for node in reparsed.nodes]
+    assert len(reparsed.questions) == 18 * len(reparsed.nodes)
+    assert {edge.from_ for edge in reparsed.edges} <= set(reparsed.route)
+    assert {source.id for source in reparsed.sources} == {s for lesson in reparsed.lessons for s in lesson.sources}

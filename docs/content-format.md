@@ -30,6 +30,31 @@ A pack holds the nodes on its area's route. Edges come from `prerequisites`. A l
 question's id in `questions.yaml` is a short slug (`fv-lump-sum`); in the pack it becomes `<node-id>/<slug>` and gets
 its `nodeId`.
 
+## Lessons
+
+A lesson is plain Markdown in the small subset the app's lesson reader understands:
+
+- headings `##` and `###` (no `#`: the lesson screen shows the node's title above the body);
+- paragraphs, which may wrap across lines;
+- `-` and `1.` lists, one line per item, never nested;
+- `**bold**` and `*italic*`;
+- pipe tables with a header row and a `|---|` separator row;
+- math in TeX: `$...$` inside a line, and `$$...$$` as a paragraph of its own for a displayed formula.
+
+Nothing else: no links, images, code, block quotes or indented lines.
+
+Math follows the markup agreed with the app's renderer (MathJax to SVG, on the device):
+
+- `$...$` never spans lines and never nests; a literal dollar sign is `\$`.
+- `$$...$$` is the whole paragraph, on one line. Use `\begin{aligned}...\end{aligned}` inside it for working over
+  several steps.
+- Only the TeX commands listed under `tex_commands` in `src/app/config/content/check.yaml`, with `\text{...}` for
+  words such as `\text{kr}`.
+- Formulas and worked arithmetic go in math; amounts in prose stay prose (10,000 kr).
+
+Questions stay in plain text with Unicode (`(1 + r)ⁿ`, `÷`), because TeX braces would clash with their `{name}`
+placeholders.
+
 ## Questions
 
 Every question has `id`, `depth` (`remember`, `understand`, `apply`, `analyse`, `evaluate`), `format`, `prompt` and
@@ -97,12 +122,12 @@ instead of compound interest, the nominal instead of the real rate, end-of-perio
 
 ## What the checker enforces
 
-`uv run python -m app.lib.content.check` (added with the first content) reads `content/`, parses every file through the generated Pydantic models,
+`uv run content-check` reads `content/`, parses every file through the generated Pydantic models,
 and fails on:
 
 - a broken reference: an unknown prerequisite, area, route entry or source;
 - a cycle in the graph, more than 3 prerequisites, or a node on no route;
-- a lesson over the word limit;
+- a lesson over the word limit, or using Markdown outside the subset above;
 - question counts per depth level that differ from the spec (4, 4, 4, 3, 3);
 - a choice list without exactly one correct entry, or an `errorLine` outside `lines`;
 - a template that fails on any of a few hundred draws: an unknown name, an unknown placeholder or format, a division by

@@ -1,0 +1,10 @@
+# Each area is a route through the shared graph, in the order the path shows it.
+# A route must list every prerequisite of a node before the node itself.
+- id: maths-foundation
+  title: Maths foundation
+  route:
+    - percentages-and-growth-factors
+    - exponents-and-roots
+    - geometric-series
+    - logarithms
+    - average-returns

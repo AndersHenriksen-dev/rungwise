@@ -1,0 +1,104 @@
+"""Read `content/` into typed objects, so every check and the pack builder work on parsed data only.
+
+The layout is described in docs/content-format.md. Questions and lessons are parsed into the models generated from
+the JSON Schema, after the loader adds what the folder already says (the node id), so the files do not repeat it.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+from typing import Annotated
+
+import yaml
+from pydantic import Field, TypeAdapter
+
+from app.lib.schema.lesson_schema import Lesson
+from app.lib.schema.question_schema import (
+    MultipleChoiceQuestion,
+    NumericQuestion,
+    OrderingQuestion,
+    ScenarioQuestion,
+    SpotTheErrorQuestion,
+)
+from app.lib.schema.source_schema import Source
+from app.lib.shared.settings import Strict
+
+Question = Annotated[
+    MultipleChoiceQuestion | NumericQuestion | OrderingQuestion | SpotTheErrorQuestion | ScenarioQuestion,
+    Field(discriminator="format"),
+]
+
+
+class NodeFile(Strict):
+    """`node.yaml`: what the folder name and the lesson file do not already say about a node."""
+
+    title: str
+    area: str
+    prerequisites: list[str] = Field(default_factory=list)
+    sources: list[str]
+    validAsOf: date
+
+
+class AreaFile(Strict):
+    """One entry of `areas.yaml`: an area and its route through the graph, in path order."""
+
+    id: str
+    title: str
+    route: list[str]
+
+
+@dataclass(frozen=True, slots=True)
+class Node:
+    """A node with its lesson and questions, as read from its folder."""
+
+    id: str
+    meta: NodeFile
+    lesson: Lesson
+    questions: list[Question]
+
+
+@dataclass(frozen=True, slots=True)
+class Content:
+    """Everything in `content/`."""
+
+    areas: list[AreaFile]
+    sources: list[Source]
+    nodes: list[Node]
+
+
+def _read_yaml(path: Path) -> object:
+    with path.open(encoding="utf-8") as file:
+        return yaml.safe_load(file)
+
+
+def _read_node(folder: Path) -> Node:
+    node_id = folder.name
+    meta = TypeAdapter(NodeFile).validate_python(_read_yaml(folder / "node.yaml"))
+    lesson = Lesson(
+        id=node_id,
+        nodeId=node_id,
+        title=meta.title,
+        body=(folder / "lesson.md").read_text(encoding="utf-8"),
+        sources=meta.sources,
+        validAsOf=meta.validAsOf,
+    )
+    raw_questions = TypeAdapter(list[dict[str, object]]).validate_python(_read_yaml(folder / "questions.yaml"))
+    questions = [
+        TypeAdapter(Question).validate_python({**raw, "id": f"{node_id}/{raw.get('id')}", "nodeId": node_id})
+        for raw in raw_questions
+    ]
+    return Node(id=node_id, meta=meta, lesson=lesson, questions=questions)
+
+
+def load_content(root: Path) -> Content:
+    """Read and parse every file under `root`.
+
+    Raises:
+        pydantic.ValidationError: When a file does not match its shape, naming the field.
+    """
+    areas = TypeAdapter(list[AreaFile]).validate_python(_read_yaml(root / "areas.yaml"))
+    sources = TypeAdapter(list[Source]).validate_python(_read_yaml(root / "sources.yaml"))
+    folders = sorted(path for path in (root / "nodes").iterdir() if path.is_dir())
+    return Content(areas=areas, sources=sources, nodes=[_read_node(folder) for folder in folders])
