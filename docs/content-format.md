@@ -38,10 +38,22 @@ A lesson is plain Markdown in the small subset the app's lesson reader understan
 - paragraphs, which may wrap across lines;
 - `-` and `1.` lists, one line per item, never nested;
 - `**bold**` and `*italic*`;
-- pipe tables with a header row and a `|---|` separator row.
+- pipe tables with a header row and a `|---|` separator row;
+- math in TeX: `$...$` inside a line, and `$$...$$` as a paragraph of its own for a displayed formula.
 
-Nothing else: no links, images, code, block quotes or indented lines. Formulas are written in plain text with Unicode
-(`(1 + r)ⁿ`, `÷`, `√`), and bold marks the one formula a section is about.
+Nothing else: no links, images, code, block quotes or indented lines.
+
+Math follows the markup agreed with the app's renderer (MathJax to SVG, on the device):
+
+- `$...$` never spans lines and never nests; a literal dollar sign is `\$`.
+- `$$...$$` is the whole paragraph, on one line. Use `\begin{aligned}...\end{aligned}` inside it for working over
+  several steps.
+- Only the TeX commands listed under `tex_commands` in `src/app/config/content/check.yaml`, with `\text{...}` for
+  words such as `\text{kr}`.
+- Formulas and worked arithmetic go in math; amounts in prose stay prose (10,000 kr).
+
+Questions stay in plain text with Unicode (`(1 + r)ⁿ`, `÷`), because TeX braces would clash with their `{name}`
+placeholders.
 
 ## Questions
 

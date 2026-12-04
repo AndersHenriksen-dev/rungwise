@@ -11,7 +11,9 @@ from app.lib.content.check import (
     check_content,
     check_freshness,
     check_graph,
+    check_lesson,
     check_lesson_markdown,
+    check_lesson_math,
     check_question_counts,
     check_references,
     check_structure,
@@ -70,6 +72,29 @@ class TestFreshnessAndCounts:
     def test_flags_wrong_counts_per_depth(self) -> None:
         problems = check_question_counts(node("a", [], [question(format="ordering", steps=["1", "2", "3"])]))
         assert "nodes/a/questions.yaml: 1 apply questions, expected 4" in problems
+
+
+class TestLessonMath:
+    def lesson(self, body: str) -> Node:
+        lesson = node("a", [])
+        lesson.lesson.body = body
+        return lesson
+
+    def test_accepts_inline_and_display_math(self) -> None:
+        body = "Growth is $(1 + r)^n$, about \\$5.\n\n$$FV = PV \\times (1 + r)^{n} \\text{ kr}$$\n\nMore."
+        assert check_lesson_math(self.lesson(body)) == []
+        assert check_lesson(self.lesson(body)) == []
+
+    def test_flags_display_math_inside_a_paragraph(self) -> None:
+        problems = check_lesson_math(self.lesson("Text\n$$x = 1$$"))
+        assert problems == ["nodes/a/lesson.md:2: $$ math that is not a paragraph of its own"]
+
+    def test_flags_an_unpaired_dollar_and_an_unknown_command(self) -> None:
+        problems = check_lesson_math(self.lesson("Costs $5.\n\n$\\binom{n}{k}$"))
+        assert problems == [
+            "nodes/a/lesson.md:1: an unpaired $ (math cannot span lines; write \\$ for a dollar sign)",
+            "nodes/a/lesson.md:3: \\binom, a TeX command the app does not render",
+        ]
 
 
 class TestLessonMarkdown:

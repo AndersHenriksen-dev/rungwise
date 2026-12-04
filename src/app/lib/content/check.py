@@ -36,6 +36,7 @@ class CheckConfig(Strict):
     template_draws: int
     seed: int
     max_age_days: int
+    tex_commands: list[str]
 
 
 CONFIG = config_for(__name__, CheckConfig)
@@ -119,9 +120,9 @@ def check_lesson(node: Node) -> list[str]:
     problems = []
     if words > CONFIG.max_lesson_words:
         problems.append(f"nodes/{node.id}/lesson.md: {words} words, at most {CONFIG.max_lesson_words}")
-    if PLACEHOLDER.search(node.lesson.body):
+    if PLACEHOLDER.search(MATH.sub("", node.lesson.body)):
         problems.append(f"nodes/{node.id}/lesson.md: lessons are static text, so no {{placeholders}}")
-    return problems + check_lesson_markdown(node)
+    return problems + check_lesson_markdown(node) + check_lesson_math(node)
 
 
 # Markdown the app's lesson reader does not handle, with what to call it in the problem line.
@@ -142,6 +143,34 @@ def check_lesson_markdown(node: Node) -> list[str]:
         for number, line in enumerate(node.lesson.body.splitlines(), start=1)
         for pattern, name in UNSUPPORTED_MARKDOWN.items()
         if pattern.search(line)
+    ]
+
+
+# Math in a lesson: $$...$$ as a whole paragraph, or $...$ inside a line. An escaped \$ is a literal dollar sign.
+ESCAPED_DOLLAR = re.compile(r"\\\$")
+MATH = re.compile(r"\$\$[^$]+\$\$|\$[^$]+\$")
+DISPLAY_LINE = re.compile(r"^\$\$[^$]+\$\$$")
+TEX_COMMAND = re.compile(r"\\([A-Za-z]+)")
+
+
+def _math_problems(line: str, alone: bool) -> list[str]:
+    text = ESCAPED_DOLLAR.sub("", line)
+    if "$$" in text and not (DISPLAY_LINE.match(text.strip()) and alone):
+        return ["$$ math that is not a paragraph of its own"]
+    if text.count("$") % 2:
+        return ["an unpaired $ (math cannot span lines; write \\$ for a dollar sign)"]
+    commands = {name for math in MATH.findall(text) for name in TEX_COMMAND.findall(math)}
+    return [f"\\{name}, a TeX command the app does not render" for name in sorted(commands - set(CONFIG.tex_commands))]
+
+
+def check_lesson_math(node: Node) -> list[str]:
+    """Lesson math uses the delimiters and TeX commands listed in docs/content-format.md."""
+    lines = node.lesson.body.splitlines()
+    padded = ["", *lines, ""]
+    return [
+        f"nodes/{node.id}/lesson.md:{number}: {problem}"
+        for number, line in enumerate(lines, start=1)
+        for problem in _math_problems(line, alone=padded[number - 1].strip() == "" and padded[number + 1].strip() == "")
     ]
 
 

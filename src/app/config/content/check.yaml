@@ -14,3 +14,7 @@ template_draws: 300
 seed: 20261204
 # A source or a node's validAsOf older than this fails the check, so Danish rules get rechecked every year.
 max_age_days: 365
+# TeX commands a lesson's $...$ math may use: the ones the app's renderer is set up for (agreed with the app).
+tex_commands: [frac, times, div, cdot, left, right, sqrt, sum, prod, ln, log, exp, text, approx, le, ge, neq, Delta, ldots,
+  cdots, begin, end, quad, mathrm, overline, infty, lim, to, pm, min, max, lfloor, rfloor, alpha, beta, gamma, delta,
+  mu, pi, rho, sigma, tau, theta, lambda, epsilon]

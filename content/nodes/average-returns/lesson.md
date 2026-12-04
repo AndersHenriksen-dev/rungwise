@@ -8,20 +8,20 @@ Take five yearly returns: +10%, −5%, +20%, −15%, +8%.
 
 The **arithmetic mean** adds them and divides by the count:
 
-A = (0.10 − 0.05 + 0.20 − 0.15 + 0.08) ÷ 5 = 3.60%.
+$$A = \frac{0.10 - 0.05 + 0.20 - 0.15 + 0.08}{5} = 3.60\%$$
 
 The **geometric mean** asks which steady return, repeated every year, would give the same end result. The total
 growth factor is
 
-1.10 × 0.95 × 1.20 × 0.85 × 1.08 = 1.1512,
+$$1.10 \times 0.95 \times 1.20 \times 0.85 \times 1.08 = 1.1512$$
 
 so 100,000 kr became 115,117 kr. The steady yearly factor is the fifth root of that total:
 
-G = 1.1512^(1/5) − 1 = 2.86%.
+$$G = 1.1512^{1/5} - 1 = 2.86\%$$
 
-In general, for n returns r₁ … rₙ,
+In general, for $n$ returns $r_1, \ldots, r_n$,
 
-A = (r₁ + … + rₙ) ÷ n, and G = ((1 + r₁) × … × (1 + rₙ))^(1/n) − 1.
+$$A = \frac{r_1 + \cdots + r_n}{n}, \quad G = \left((1 + r_1) \times \cdots \times (1 + r_n)\right)^{1/n} - 1$$
 
 The geometric mean is the *compound annual growth rate*: invest at 2.86% for five years and you also end at 115,117
 kr. Investing at the arithmetic 3.60% would give 119,344 kr, money nobody actually had.
@@ -29,8 +29,8 @@ kr. Investing at the arithmetic 3.60% would give 119,344 kr, money nobody actual
 ## Why G is never above A
 
 The two are equal only when every return is the same. Otherwise G is smaller, and the cleanest way to see why is the
-extreme case: +50% then −50%. The arithmetic mean is 0%. The factors are 1.5 × 0.5 = 0.75, so you lost a quarter, and
-the geometric mean is √0.75 − 1 = −13.4% a year.
+extreme case: +50% then −50%. The arithmetic mean is 0%. The factors are $1.5 \times 0.5 = 0.75$, so you lost a quarter, and
+the geometric mean is $\sqrt{0.75} - 1 = -13.4\%$ a year.
 
 The loss comes from the asymmetry you met in the first lesson: the fall acts on the larger base the rise created.
 Swings in either direction always cost something, which is a special case of a general result (the inequality of
@@ -40,20 +40,20 @@ arithmetic and geometric means) that holds for any set of positive numbers.
 
 How much lower is G? For returns that are not too large, a good approximation is
 
-**G ≈ A − σ² ÷ 2,**
+$$G \approx A - \frac{\sigma^2}{2}$$
 
-where σ is the standard deviation of the returns: the square root of the average squared distance from A. For the
-five returns above, σ = 12.2%, so σ² ÷ 2 = 0.0075 and
+where $\sigma$ is the standard deviation of the returns: the square root of the average squared distance from $A$. For the
+five returns above, $\sigma = 12.2\%$, so $\sigma^2 \div 2 = 0.0075$ and
 
-G ≈ 3.60% − 0.75% = 2.85%,
+$$G \approx 3.60\% - 0.75\% = 2.85\%$$
 
-close to the exact 2.86%. The term σ² ÷ 2 is called *volatility drag*. It explains two things that surprise people:
+close to the exact 2.86%. The term $\sigma^2 \div 2$ is called *volatility drag*. It explains two things that surprise people:
 
 - Two funds with the same arithmetic average do not end with the same money. The steadier one ends ahead.
-- Drag grows with the *square* of volatility. Doubling σ from 15% to 30% raises the drag from about 1.1 to 4.5 percentage points a year.
+- Drag grows with the *square* of volatility. Doubling $\sigma$ from 15% to 30% raises the drag from about 1.1 to 4.5 percentage points a year.
 
-The approximation comes from the logarithm: ln(1 + r) ≈ r − r² ÷ 2 for small r, and G is built from the average of
-ln(1 + rᵢ). For large swings, such as ±50%, use the exact formula.
+The approximation comes from the logarithm: $\ln(1 + r) \approx r - r^2 \div 2$ for small $r$, and $G$ is built from the average of
+$\ln(1 + r_i)$. For large swings, such as ±50%, use the exact formula.
 
 ## Which average to use
 
@@ -67,6 +67,6 @@ outcomes matters, not just one number.
 ## Summary
 
 - Arithmetic mean A: add the returns and divide. Geometric mean G: multiply the factors, take the n-th root, subtract 1.
-- G reproduces the real end balance; A does not. G ≤ A, with equality only for constant returns.
-- G ≈ A − σ² ÷ 2: volatility drag grows with the square of the swings.
+- $G$ reproduces the real end balance; $A$ does not. $G \le A$, with equality only for constant returns.
+- $G \approx A - \sigma^2 \div 2$: volatility drag grows with the square of the swings.
 - Report and plan with G; use A only for a single period ahead.
