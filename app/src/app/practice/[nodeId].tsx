@@ -4,6 +4,7 @@ import { Text } from "react-native";
 import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
 import { SessionSummary } from "@/components/session-summary";
+import { pathHref } from "@/path/next-item";
 import { QuestionSession, type SessionResult } from "@/questions/question-session";
 import { useAnswerRecorder, useLesson, usePracticeQuestions } from "@/screen-data/hooks";
 
@@ -11,7 +12,9 @@ const PRACTICE = { kind: "practice" } as const;
 
 export default function PracticeScreen() {
   const router = useRouter();
-  const nodeId = routeParam(useLocalSearchParams().nodeId) ?? "";
+  const params = useLocalSearchParams();
+  const nodeId = routeParam(params.nodeId) ?? "";
+  const areaId = routeParam(params.area);
   const lesson = useLesson(nodeId);
   const questions = usePracticeQuestions(nodeId);
   const record = useAnswerRecorder(PRACTICE);
@@ -40,7 +43,7 @@ export default function PracticeScreen() {
           message="Missed questions come back in your reviews."
           correct={result.correct}
           total={result.total}
-          onDone={() => router.dismissTo("/")}
+          onDone={() => router.dismissTo(pathHref(areaId))}
         />
       )}
     </Screen>

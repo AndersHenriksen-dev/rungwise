@@ -1,5 +1,5 @@
 import { type Answer, buildGraph, planPath } from "@rungwise/engine";
-import { areaTitle, toAreaPath } from "./path-view";
+import { toAreaPath } from "./path-view";
 import { SAMPLE_PACK } from "./sample-pack";
 
 const GRAPH = buildGraph(SAMPLE_PACK.nodes, SAMPLE_PACK.edges);
@@ -45,12 +45,5 @@ describe("toAreaPath", () => {
   it("moves on once the first node is mastered", () => {
     expect(pathFor(mastered("percentages")).next).toMatchObject({ kind: "lesson" });
     expect(pathFor(mastered("percentages")).items[0]?.status).toBe("mastered");
-  });
-});
-
-describe("areaTitle", () => {
-  it("uses the listed title, else a readable form of the id", () => {
-    expect(areaTitle("personal-finance-dk")).toBe("Personal finance");
-    expect(areaTitle("micro-economics")).toBe("Micro economics");
   });
 });

@@ -5,6 +5,7 @@ import { Text } from "react-native";
 import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
 import { SessionSummary } from "@/components/session-summary";
+import { pathHref } from "@/path/next-item";
 import { QuestionSession, type SessionResult } from "@/questions/question-session";
 import { useAnswerRecorder, useAreaPath, useCheckpointQuestions, useFrozen } from "@/screen-data/hooks";
 
@@ -17,8 +18,10 @@ function passMark(total: number): number {
 
 export default function CheckpointScreen() {
   const router = useRouter();
-  const id = routeParam(useLocalSearchParams().id) ?? "";
-  const next = useAreaPath()?.next;
+  const params = useLocalSearchParams();
+  const id = routeParam(params.id) ?? "";
+  const areaId = routeParam(params.area);
+  const next = useAreaPath(areaId ?? "")?.next;
   // Hold the first node list, so a recorded answer replanning the path does not swap the questions mid-run.
   const nodeIds = useFrozen(next?.kind === "checkpoint" && next.id === id ? next.questionNodeIds : NO_NODES);
   const questions = useCheckpointQuestions(nodeIds);
@@ -54,7 +57,7 @@ export default function CheckpointScreen() {
           }
           correct={result.correct}
           total={result.total}
-          onDone={() => router.dismissTo("/")}
+          onDone={() => router.dismissTo(pathHref(areaId))}
         />
       )}
     </Screen>

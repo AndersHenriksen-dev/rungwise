@@ -1,9 +1,18 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import PathScreen from "@/app/index";
+import PathScreen from "@/app/area/[areaId]";
 import { DISCLAIMER } from "@/components/disclaimer";
 
 const mockPush = jest.fn();
-jest.mock("expo-router", () => ({ useRouter: () => ({ push: mockPush }) }));
+jest.mock("expo-router", () => ({
+  useRouter: () => ({
+    push: mockPush,
+    dismissTo: jest.fn(),
+    back: jest.fn(),
+    canGoBack: () => true,
+    replace: jest.fn(),
+  }),
+  useLocalSearchParams: () => ({ areaId: "sample-maths" }),
+}));
 jest.mock("@/data", () => jest.requireActual("@/screen-data/data-mock").dataMock);
 
 describe("PathScreen", () => {
@@ -19,7 +28,7 @@ describe("PathScreen", () => {
   it("opens the next lesson from the Climb button", async () => {
     await render(<PathScreen />);
     await fireEvent.press(screen.getByRole("button", { name: "Start Percentages" }));
-    expect(mockPush).toHaveBeenCalledWith("/lesson/percentages");
+    expect(mockPush).toHaveBeenCalledWith("/lesson/percentages?area=sample-maths");
   });
 
   it("does not open a locked rung", async () => {

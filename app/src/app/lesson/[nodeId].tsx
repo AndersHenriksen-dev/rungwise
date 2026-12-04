@@ -41,7 +41,9 @@ const LessonContent = memo(function LessonContent({ lesson }: { lesson: Lesson }
 
 export default function LessonScreen() {
   const router = useRouter();
-  const nodeId = routeParam(useLocalSearchParams().nodeId) ?? "";
+  const params = useLocalSearchParams();
+  const nodeId = routeParam(params.nodeId) ?? "";
+  const areaId = routeParam(params.area);
   const [read, setRead] = useState(0);
   const lesson = useLesson(nodeId);
   const onScroll = useCallback(
@@ -74,7 +76,12 @@ export default function LessonScreen() {
           >
             <LessonContent lesson={lesson} />
           </ScrollView>
-          <Button label="Start questions" onPress={() => router.replace(`/practice/${nodeId}`)} />
+          <Button
+            label="Start questions"
+            onPress={() =>
+              router.replace(areaId === undefined ? `/practice/${nodeId}` : `/practice/${nodeId}?area=${areaId}`)
+            }
+          />
         </>
       )}
     </Screen>
