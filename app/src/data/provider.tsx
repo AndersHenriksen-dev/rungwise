@@ -6,6 +6,7 @@ import migrations from "../../drizzle/migrations";
 import { insertEvents, listAnswers } from "./answers";
 import { type ExpoAppDatabase, openAppDatabase } from "./client";
 import { isDemoMode, supabaseSettings } from "./config";
+import { supabaseContentSource } from "./content-remote";
 import { type ContentSource, updateContent } from "./content-update";
 import { buildDemoAnswers } from "./demo";
 import { questions } from "./schema";
@@ -19,6 +20,8 @@ export type DataContextValue = {
   readonly demo: boolean;
   readonly supabase: SupabaseClient | undefined;
   readonly sync: SyncScheduler | undefined;
+  /** Supabase Storage when Supabase is configured; used when `DataProvider` is given no content source. */
+  readonly defaultContentSource: ContentSource | undefined;
 };
 
 const DataContext = createContext<DataContextValue | undefined>(undefined);
@@ -66,14 +69,15 @@ function createContextValue(db: ExpoAppDatabase): DataContextValue {
   const sync = supabase
     ? createSyncScheduler(db, supabaseRemote(supabase), (error) => console.warn("Sync failed", error))
     : undefined;
-  return { db, demo, supabase, sync };
+  const defaultContentSource = settings ? supabaseContentSource(settings) : undefined;
+  return { db, demo, supabase, sync, defaultContentSource };
 }
 
 type ProviderProps = { readonly children: ReactNode; readonly contentSource?: ContentSource };
 
 function MigratedProvider({ value, children, contentSource }: ProviderProps & { readonly value: DataContextValue }) {
   const { success, error } = useMigrations(value.db, migrations);
-  useStartup(value, success, contentSource);
+  useStartup(value, success, contentSource ?? value.defaultContentSource);
   if (error) return <Text accessibilityRole="alert">Could not open the local database: {error.message}</Text>;
   if (!success) return null;
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
@@ -83,7 +87,8 @@ function MigratedProvider({ value, children, contentSource }: ProviderProps & { 
  * Open the database, apply migrations, then start the background work: content updates, demo seeding on the web, and
  * sync when Supabase is configured and I am signed in. Children render only once the database is ready.
  *
- * @param contentSource Where content packs come from; without one the installed content is used as it is.
+ * @param contentSource Where content packs come from. Without one, the app reads Supabase Storage when Supabase is
+ *   configured, and otherwise uses the installed content as it is (the web demo passes a bundled pack).
  */
 export function DataProvider({ children, contentSource }: ProviderProps) {
   const [value, setValue] = useState<DataContextValue>();
