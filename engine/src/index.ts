@@ -20,3 +20,14 @@ export {
   nextDepthToPractise,
   nodeMastery,
 } from "./mastery";
+export {
+  dueNodes,
+  gradeSitting,
+  isDue,
+  memoryByNode,
+  type NodeMemory,
+  nodeMemory,
+  REVIEW_SITTING_MINUTES,
+  retrievability,
+  TARGET_RETENTION,
+} from "./scheduling";
