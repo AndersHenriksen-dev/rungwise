@@ -1,12 +1,12 @@
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { Screen } from "@/components/screen";
 import { useStats } from "@/screen-data/hooks";
 import type { DepthLevel, QuestionFormat } from "@/screen-data/types";
 import { BarRow } from "@/stats/bar-row";
 import { Sparkline } from "@/stats/sparkline";
-import { color } from "@/theme/theme";
+import { useColor } from "@/theme/theme";
 
 const DEPTHS: readonly { key: DepthLevel; label: string }[] = [
   { key: "remember", label: "Remember" },
@@ -42,7 +42,7 @@ const percentOrNone = (share: number | null) => (share === null ? "None" : perce
 
 export default function StatsScreen() {
   const router = useRouter();
-  const scheme = useColorScheme() === "dark" ? "dark" : "light";
+  const ink = useColor("ink");
   const stats = useStats();
 
   const maxMastered = Math.max(1, ...Object.values(stats.masteredByDepth));
@@ -80,7 +80,7 @@ export default function StatsScreen() {
             </View>
             <Sparkline
               values={stats.rankTrend}
-              color={color(scheme, "ink")}
+              color={ink}
               label={`Rank over the last ${stats.rankTrend.length} days`}
             />
           </View>

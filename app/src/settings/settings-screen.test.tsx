@@ -20,6 +20,18 @@ describe("Settings", () => {
     );
     await fireEvent(screen.getByLabelText("Unlock all lessons"), "valueChange", true);
     expect(seen).toBe(true);
-    expect(JSON.parse(globalThis.localStorage?.getItem("rungwise.settings") ?? "{}")).toEqual({ unlockAll: true });
+    expect(JSON.parse(globalThis.localStorage?.getItem("rungwise.settings") ?? "{}")).toMatchObject({
+      unlockAll: true,
+    });
+  });
+
+  it("saves the dark scheme and a primary hue", async () => {
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByRole("radio", { name: "Dark" }));
+    await fireEvent.press(screen.getByRole("radio", { name: "Hue 222 degrees" }));
+    expect(JSON.parse(globalThis.localStorage?.getItem("rungwise.settings") ?? "{}")).toMatchObject({
+      scheme: "dark",
+      hue: 222,
+    });
   });
 });
