@@ -163,6 +163,10 @@ One line each: what I chose, and the reason. Include the options I chose against
   once even when two of its areas share it.
 - Screens below a path carry the area in the URL (`?area=`), so a finished sitting or checkpoint returns to its own
   path.
+- Settings live in one JSON value in localStorage, parsed with Zod when read. "Unlock all lessons" only changes how
+  the path shows locked lessons (as open); the engine still plans the next step and counts mastery as usual, so
+  turning it off puts the path back exactly as it was. Checkpoints stay gated, since a checkpoint needs the engine
+  to pick its questions.
 
 ## Data I do not trust
 

@@ -34,6 +34,13 @@ describe("toAreaPath", () => {
     expect(compound?.status).toBe("locked");
   });
 
+  it("opens locked lessons, but not checkpoints, when every lesson is unlocked", () => {
+    const path = toAreaPath(planPath(GRAPH, SAMPLE_PACK.area, [], NOW), SAMPLE_PACK.area, TITLES, true);
+    expect(path.items.find((item) => item.id === "compound-interest")?.status).toBe("open");
+    expect(path.items.some((item) => item.kind === "lesson" && item.status === "locked")).toBe(false);
+    expect(path.next).toMatchObject({ kind: "lesson", id: "percentages" });
+  });
+
   it("names checkpoints and keeps them apart from the node that shares their id", () => {
     const path = pathFor([]);
     const checkpoints = path.items.filter((item) => item.kind === "checkpoint");
