@@ -54,6 +54,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["app/src/global.css"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noUnknownAtRules": "off"
+          }
+        }
+      }
     }
   ]
 }

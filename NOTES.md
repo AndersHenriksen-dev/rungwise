@@ -47,6 +47,22 @@ One line each: what I chose, and the reason. Include the options I chose against
 - The streak walks back day by day in my time zone; a freeze is only spent when a counting day lies behind the gap.
 - The web deploy job exists but is off until the repository variable `EXPO_WEB_DEPLOY` is `true` and the `EXPO_TOKEN`
   secret is set.
+- The app look is mockup option A, "Ladder" (warm paper ground, the path as literal rungs, one dark Next rung card),
+  picked over a dark trail and a light card list. The mockup is in `docs/design/`.
+- NativeWind 4.2.7 with Tailwind 3, not NativeWind 5: 5 is a release candidate and its docs say it is not for
+  production. All colours, radii and type sizes come from `app/src/theme/tokens.json`.
+- Answer colour tokens are `correct` and `incorrect`, not `right` and `wrong`: a token called `right` makes Tailwind's
+  `text-right` also set the colour.
+- Screens read through a small `LearningRepository` interface in `app/src/screen-data/`, served by sample data for
+  now. Questions there are "presented" questions (template drawn, text rendered, options shuffled), so screens never
+  see placeholders. Wiring them to the SQLite hooks and the engine's template evaluator is the next PR.
+- Ordering is tap-to-place, not drag-and-drop: dragging is unreliable with one thumb on a moving train.
+- A scenario question is right only when both the winner and the reason are right.
+- Lesson Markdown is read by a 60-line parser (headings, paragraphs, lists, bold), not a library: that is all the
+  content format allows.
+- The stats screen draws bars as Views and the rank trend with `react-native-svg`. d3 waits until a chart needs axes.
+- The checkpoint pass mark (8 of 10) sits in `app/src/questions/checkpoint.ts` until the engine's checkpoint module
+  lands, then moves there.
 
 ## Data I do not trust
 
