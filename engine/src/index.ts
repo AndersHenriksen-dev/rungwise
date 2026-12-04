@@ -1,5 +1,14 @@
 export { type Answer, type AnswerContext, DEPTH_LEVELS, groupByNode } from "./answer";
 export {
+  CHECKPOINT_PASS_MARK,
+  CHECKPOINT_QUESTIONS,
+  type Checkpoint,
+  checkpointQuestionNodes,
+  isCheckpointPassed,
+  MAX_SECTION_SIZE,
+  placeCheckpoints,
+} from "./checkpoints";
+export {
   areaPath,
   buildGraph,
   type ConceptGraph,
@@ -21,6 +30,18 @@ export {
   nodeMastery,
 } from "./mastery";
 export {
+  type LearnerState,
+  learnerState,
+  type NextStep,
+  type PathItem,
+  type PathPlan,
+  planPath,
+  prerequisitesMet,
+  UNLOCK_DEPTH,
+} from "./path";
+export { rankScore } from "./rank";
+export { type Detour, detourFor, RECOVERY_CORRECT, REPEATED_FAILURES, weakestPrerequisite } from "./routing";
+export {
   dueNodes,
   gradeSitting,
   isDue,
@@ -31,3 +52,4 @@ export {
   retrievability,
   TARGET_RETENTION,
 } from "./scheduling";
+export { currentStreak, FREEZES_PER_MONTH, localDate, REVIEWS_PER_DAY, type Streak } from "./streak";
