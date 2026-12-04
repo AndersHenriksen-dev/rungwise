@@ -1,0 +1,248 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AndersHenriksen-dev/rungwise/schema/visual.schema.json",
+  "title": "Visual",
+  "description": "A picture inside a lesson, written as a fenced ```visual block of YAML in the lesson's Markdown. It draws the lesson's worked example; a few types can show sliders when `interactive` is true.",
+  "anyOf": [
+    {
+      "title": "LossRecoveryVisual",
+      "description": "A loss as a share of the start, and the larger gain it takes to get back.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "lossRecovery"
+        },
+        "caption": {
+          "$ref": "#/$defs/caption"
+        },
+        "loss": {
+          "description": "The loss as a fraction of the start, for example 0.3 for 30%.",
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 0.8
+        },
+        "start": {
+          "description": "The amount before the loss, in kroner, so the picture follows the lesson's worked example. Without it the start is 100.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "interactive": {
+          "$ref": "#/$defs/interactive"
+        }
+      },
+      "required": ["type", "loss"],
+      "additionalProperties": false
+    },
+    {
+      "title": "GrowthVisual",
+      "description": "Compound growth against simple growth of the same amount, with interest on interest shaded between them.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "growth"
+        },
+        "caption": {
+          "$ref": "#/$defs/caption"
+        },
+        "principal": {
+          "$ref": "#/$defs/amount"
+        },
+        "rate": {
+          "$ref": "#/$defs/rate"
+        },
+        "years": {
+          "description": "Years shown.",
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 40
+        },
+        "interactive": {
+          "$ref": "#/$defs/interactive"
+        }
+      },
+      "required": ["type", "principal", "rate", "years"],
+      "additionalProperties": false
+    },
+    {
+      "title": "DiscountVisual",
+      "description": "An amount received in the future, stepped back to today one year at a time.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "discount"
+        },
+        "caption": {
+          "$ref": "#/$defs/caption"
+        },
+        "amount": {
+          "$ref": "#/$defs/amount"
+        },
+        "rate": {
+          "$ref": "#/$defs/rate"
+        },
+        "years": {
+          "description": "Years until the amount is received.",
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 12
+        },
+        "interactive": {
+          "$ref": "#/$defs/interactive"
+        }
+      },
+      "required": ["type", "amount", "rate", "years"],
+      "additionalProperties": false
+    },
+    {
+      "title": "BarsVisual",
+      "description": "The numbers of a worked example as labelled bars, such as a balance year by year or two fees side by side.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "bars"
+        },
+        "caption": {
+          "$ref": "#/$defs/caption"
+        },
+        "format": {
+          "description": "How the values are written, as in question placeholders. Defaults to none.",
+          "enum": ["kr", "int", "pct", "pct1"]
+        },
+        "bars": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bar"
+          },
+          "minItems": 2,
+          "maxItems": 12
+        }
+      },
+      "required": ["type", "bars"],
+      "additionalProperties": false
+    },
+    {
+      "title": "FlowVisual",
+      "description": "Boxes joined by arrows, laid out automatically. An edge may point back to an earlier box, which draws a loop.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "flow"
+        },
+        "caption": {
+          "$ref": "#/$defs/caption"
+        },
+        "direction": {
+          "description": "Which way the flow reads. Defaults to right.",
+          "enum": ["right", "down"]
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/flowNode"
+          },
+          "minItems": 2,
+          "maxItems": 10
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/flowEdge"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        }
+      },
+      "required": ["type", "nodes", "edges"],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "caption": {
+      "description": "A short line shown under the picture.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140
+    },
+    "amount": {
+      "description": "An amount in kroner.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "rate": {
+      "description": "A yearly rate as a fraction, for example 0.05 for 5%. With sliders on, the slider moves in whole percent from 1% to 12%.",
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 0.12
+    },
+    "flowNode": {
+      "title": "FlowNode",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Unique within the diagram; edges refer to it.",
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "label": {
+          "description": "The text in the box. About 14 characters fit on a phone.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "kind": {
+          "description": "What the box stands for, which sets its colour and shape.",
+          "enum": ["llm", "tool", "gate", "human", "data", "end"]
+        }
+      },
+      "required": ["id", "label", "kind"],
+      "additionalProperties": false
+    },
+    "flowEdge": {
+      "title": "FlowEdge",
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "description": "A short word on the arrow, such as pass or revise.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        }
+      },
+      "required": ["from", "to"],
+      "additionalProperties": false
+    },
+    "interactive": {
+      "description": "Show sliders so the reader can change the numbers. Off by default: use it only where moving a number teaches something a still picture cannot.",
+      "type": "boolean"
+    },
+    "bar": {
+      "title": "Bar",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "highlight": {
+          "description": "Draw this bar in the accent colour, for the number the example is about.",
+          "type": "boolean"
+        }
+      },
+      "required": ["label", "value"],
+      "additionalProperties": false
+    }
+  }
+}
