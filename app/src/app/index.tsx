@@ -43,15 +43,25 @@ export default function TopicScreen() {
     <Screen>
       <View className="flex-row items-center justify-between gap-2">
         <TopicBadge topicId={topic.id} title={topic.title} onPress={() => setDrawerOpen(true)} />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Stats: ${stats.streakDays} day streak, rank ${stats.rank}`}
-          onPress={() => router.push("/stats")}
-          className="min-h-12 flex-row items-center gap-2"
-        >
-          <Pill label={`${stats.streakDays} day streak`} />
-          <Pill label={`Rank ${stats.rank}`} />
-        </Pressable>
+        <View className="flex-row items-center gap-1">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Stats: ${stats.streakDays} day streak, rank ${stats.rank}`}
+            onPress={() => router.push("/stats")}
+            className="min-h-12 flex-row items-center gap-2"
+          >
+            <Pill label={`${stats.streakDays} day streak`} />
+            <Pill label={`Rank ${stats.rank}`} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Settings"
+            onPress={() => router.push("/settings")}
+            className="min-h-12 min-w-12 items-center justify-center"
+          >
+            <Text className="text-2xl text-muted">⚙</Text>
+          </Pressable>
+        </View>
       </View>
       {topic.available ? (
         <View className="mt-4 flex-row items-center gap-3">

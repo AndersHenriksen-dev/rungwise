@@ -20,6 +20,7 @@ import {
   useRecordAnswer,
   useSources,
 } from "@/data";
+import { usePreferences } from "@/settings/preferences";
 import { parseLesson, parseSources, toLessonView } from "./lesson-view";
 import { toAreaPath } from "./path-view";
 import { presentQuestion } from "./present";
@@ -55,10 +56,11 @@ export function useAreaPath(areaId: string): AreaPath | undefined {
   const areas = useAreas();
   const answers = useEngineAnswers();
   const { graph, titles } = useGraph();
+  const { unlockAll } = usePreferences();
   const installed = areas.some((row) => row.area === areaId);
   return useMemo(
-    () => (installed ? toAreaPath(planPath(graph, areaId, answers, new Date()), areaId, titles) : undefined),
-    [installed, areaId, graph, answers, titles],
+    () => (installed ? toAreaPath(planPath(graph, areaId, answers, new Date()), areaId, titles, unlockAll) : undefined),
+    [installed, areaId, graph, answers, titles, unlockAll],
   );
 }
 

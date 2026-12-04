@@ -4,7 +4,6 @@ import TopicScreen from "@/app/index";
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock("@/data", () => jest.requireActual("@/screen-data/data-mock").dataMock);
-jest.mock("expo-sqlite/localStorage/install", () => ({}));
 
 beforeEach(() => {
   mockPush.mockClear();

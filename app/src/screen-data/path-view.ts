@@ -30,8 +30,14 @@ function nextStep(plan: PathPlan, titleOf: (nodeId: string) => string, checkpoin
  * step; this only adds titles and marks the rung the big button points at.
  *
  * @param titles Node id to title, from the installed content.
+ * @param unlockAll Show locked lessons as open, for the "Unlock all lessons" setting. Checkpoints keep their status.
  */
-export function toAreaPath(plan: PathPlan, areaId: string, titles: ReadonlyMap<string, string>): AreaPath {
+export function toAreaPath(
+  plan: PathPlan,
+  areaId: string,
+  titles: ReadonlyMap<string, string>,
+  unlockAll = false,
+): AreaPath {
   const titleOf = (nodeId: string) => titles.get(nodeId) ?? nodeId;
   const checkpoints = checkpointTitles(plan);
   const next = nextStep(plan, titleOf, checkpoints);
@@ -52,7 +58,7 @@ export function toAreaPath(plan: PathPlan, areaId: string, titles: ReadonlyMap<s
         due: false,
       };
     }
-    const status = item.nodeId === nextNodeId ? "next" : item.status;
+    const status = item.nodeId === nextNodeId ? "next" : unlockAll && item.status === "locked" ? "open" : item.status;
     return {
       id: item.nodeId,
       kind: "lesson",
