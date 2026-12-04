@@ -7,7 +7,7 @@ import { ProgressBar } from "@/components/progress-bar";
 import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
 import { LessonBody } from "@/lesson/lesson-body";
-import { useRepositoryValue } from "@/screen-data/repository-context";
+import { useLesson } from "@/screen-data/hooks";
 
 /** How far through the lesson the reader has scrolled, 0 to 1. A lesson that fits on one screen counts as read. */
 function readShare({ contentOffset, contentSize, layoutMeasurement }: NativeScrollEvent): number {
@@ -19,7 +19,7 @@ export default function LessonScreen() {
   const router = useRouter();
   const nodeId = routeParam(useLocalSearchParams().nodeId) ?? "";
   const [read, setRead] = useState(0);
-  const lesson = useRepositoryValue((repository) => repository.getLesson(nodeId), `lesson:${nodeId}`);
+  const lesson = useLesson(nodeId);
 
   return (
     <Screen>

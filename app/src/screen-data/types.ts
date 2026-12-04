@@ -7,23 +7,41 @@
 /** Bloom depth levels, lowest first (SPEC section 2). */
 export type DepthLevel = "remember" | "understand" | "apply" | "analyse" | "evaluate";
 
-/** Where a node stands for me on the path. */
-export type NodeStatus = "mastered" | "due" | "next" | "locked";
+/** Where a rung stands for me: done, the one the engine picks next, open to practise, or locked. */
+export type RungStatus = "mastered" | "next" | "open" | "locked";
 
 /** One rung on the path: a lesson node or a checkpoint. */
 export type PathItem = {
+  /** The node id, or the checkpoint id for a checkpoint. */
   readonly id: string;
   readonly kind: "lesson" | "checkpoint";
   readonly title: string;
-  readonly status: NodeStatus;
-  readonly minutes: number;
+  readonly status: RungStatus;
+  /** Highest mastered depth level, 0 to 5. Always 0 for a checkpoint. */
+  readonly level: number;
+  /** Due for a spaced review today. */
+  readonly due: boolean;
 };
+
+/** What the big button offers. A detour sends me back to a weak prerequisite after repeated failure. */
+export type NextStep =
+  | { readonly kind: "lesson" | "detour"; readonly id: string; readonly title: string; readonly depth: DepthLevel }
+  | {
+      readonly kind: "checkpoint";
+      readonly id: string;
+      readonly title: string;
+      /** The 10 nodes the checkpoint draws one question each from, picked by the engine. */
+      readonly questionNodeIds: readonly string[];
+    }
+  | { readonly kind: "complete" };
 
 /** The path for one area, in climbing order (first item is the bottom rung). */
 export type AreaPath = {
   readonly areaId: string;
   readonly areaTitle: string;
   readonly items: readonly PathItem[];
+  readonly next: NextStep;
+  readonly reviewsDue: number;
 };
 
 /** A lesson, read in 5 to 7 minutes. */
@@ -114,7 +132,7 @@ export type Stats = {
   readonly rankTrend: readonly number[];
   readonly masteredByDepth: Readonly<Record<DepthLevel, number>>;
   readonly retentionNext7Days: readonly number[];
-  readonly accuracyByFormat: Readonly<Record<QuestionFormat, number>>;
+  /** Share right per format, or null for a format I have not answered yet. */
+  readonly accuracyByFormat: Readonly<Record<QuestionFormat, number | null>>;
   readonly weakestPrerequisites: readonly { readonly title: string; readonly failures: number }[];
-  readonly reviewsDue: number;
 };

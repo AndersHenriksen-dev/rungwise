@@ -1,25 +1,32 @@
 import { Pressable, Text, View } from "react-native";
-import type { NodeStatus, PathItem } from "@/screen-data/types";
+import { canOpen } from "@/path/next-item";
+import type { PathItem, RungStatus } from "@/screen-data/types";
 
-const CONTAINER: Record<NodeStatus, string> = {
+const CONTAINER: Record<RungStatus, string> = {
   mastered: "border border-line bg-surface",
-  due: "border border-line bg-surface",
+  open: "border border-line bg-surface",
   next: "border-2 border-ink bg-accent",
   locked: "border border-dashed border-line",
 };
 
-const TAG: Record<NodeStatus, string> = { mastered: "Mastered", due: "Review", next: "Now", locked: "" };
+const TAG: Record<RungStatus, string> = { mastered: "Mastered", open: "Open", next: "Now", locked: "" };
 
-/** One rung of the ladder. Locked rungs are visible but cannot be opened. */
+function tagFor(item: PathItem): string {
+  if (item.kind === "checkpoint" && item.status === "mastered") return "Passed";
+  if (item.due && item.status !== "next") return "Review";
+  return TAG[item.status];
+}
+
+/** One rung of the ladder. Locked rungs, and checkpoints that are not next, are visible but cannot be opened. */
 export function Rung({ item, number, onPress }: { item: PathItem; number: number; onPress: () => void }) {
   const locked = item.status === "locked";
-  const tag = item.kind === "checkpoint" && item.status === "mastered" ? "Passed" : TAG[item.status];
+  const tag = tagFor(item);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${item.title}${tag === "" ? ", locked" : `, ${tag}`}`}
-      accessibilityState={{ disabled: locked }}
-      disabled={locked}
+      accessibilityState={{ disabled: !canOpen(item) }}
+      disabled={!canOpen(item)}
       onPress={onPress}
       className={`mx-[30px] min-h-[52px] flex-row items-center gap-3 rounded-md px-3.5 ${CONTAINER[item.status]}`}
     >

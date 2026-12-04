@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, Text, useColorScheme, View } from "react-native";
 import { Screen } from "@/components/screen";
-import { useRepositoryValue } from "@/screen-data/repository-context";
+import { useStats } from "@/screen-data/hooks";
 import type { DepthLevel, QuestionFormat } from "@/screen-data/types";
 import { BarRow } from "@/stats/bar-row";
 import { Sparkline } from "@/stats/sparkline";
@@ -38,12 +38,12 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
+const percentOrNone = (share: number | null) => (share === null ? "None" : percent(share));
 
 export default function StatsScreen() {
   const router = useRouter();
   const scheme = useColorScheme() === "dark" ? "dark" : "light";
-  const stats = useRepositoryValue((repository) => repository.getStats(), "stats");
-  if (stats === undefined) return <Screen>{null}</Screen>;
+  const stats = useStats();
 
   const maxMastered = Math.max(1, ...Object.values(stats.masteredByDepth));
   const rankChange = (stats.rankTrend.at(-1) ?? stats.rank) - (stats.rankTrend[0] ?? stats.rank);
@@ -110,12 +110,15 @@ export default function StatsScreen() {
             <BarRow
               key={key}
               label={label}
-              share={stats.accuracyByFormat[key]}
-              value={percent(stats.accuracyByFormat[key])}
+              share={stats.accuracyByFormat[key] ?? 0}
+              value={percentOrNone(stats.accuracyByFormat[key])}
             />
           ))}
         </Section>
         <Section title="Weakest prerequisites">
+          {stats.weakestPrerequisites.length === 0 ? (
+            <Text className="text-sm text-muted">Nothing is holding you back yet.</Text>
+          ) : null}
           {stats.weakestPrerequisites.map((node) => (
             <View key={node.title} className="flex-row justify-between">
               <Text className="text-base text-ink">{node.title}</Text>
