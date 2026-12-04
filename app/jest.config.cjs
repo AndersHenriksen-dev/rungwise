@@ -2,6 +2,8 @@
 module.exports = {
   preset: "jest-expo",
   roots: ["<rootDir>/src"],
+  // A file's first render also loads React Native and NativeWind, which can take over 5 s on a cold CI runner.
+  testTimeout: 15000,
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1",
   },

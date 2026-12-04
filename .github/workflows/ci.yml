@@ -100,8 +100,10 @@ jobs:
             pnpm --filter "...[$BASE]" --filter "!rungwise" typecheck
             pnpm --filter "...[$BASE]" --filter "!rungwise" test
           else
-            pnpm -r typecheck
-            pnpm -r test
+            # The root scripts are `pnpm -r ...`; calling `pnpm -r` here would also run the root's own script and
+            # test every package twice at once.
+            pnpm typecheck
+            pnpm test
           fi
 
   schema:
