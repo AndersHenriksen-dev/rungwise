@@ -5,7 +5,7 @@ export const answerEventSchema = z
   .object({
     id: z
       .string()
-      .regex(new RegExp("^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"))
+      .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
       .describe(
         "UUIDv7 made on the device, so ids sort by creation time and a resend is recognised as the same event.",
       ),

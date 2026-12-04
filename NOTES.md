@@ -16,6 +16,12 @@ usable offline on the commute. The full definition of done is in [docs/spec.md](
 
 One line each: what I am taking to be true, and why nothing in the input settles it.
 
+- "Repeated failure" is 3 wrong answers in a row as a node's latest answers; the detour ends after 3 correct answers at
+  the prerequisite. The spec gives no number.
+- "Mastered at apply" means the apply level itself is mastered (3 of the last 4 apply answers correct), not any level
+  at or above it.
+- A checkpoint opens when every node in its section is mastered at apply, and its 10 questions draw on every node up
+  to it.
 - One person uses the backend, so two devices pushing at the same moment is rare; the 50-row pull overlap covers the
   one race that remains (a sequence number handed out before its transaction commits).
 - Content ids (node, lesson, question) are stable across pack versions. Answers refer to them by id, and a pack import
@@ -34,6 +40,15 @@ One line each: what I chose, and the reason. Include the options I chose against
 - The Python package stays `src/app/` until the factory starts in milestone 2, then becomes `src/factory/`.
 - Claude Code hooks are Python run with `uv run --no-project`, like the template's, so one hook language serves both
   sides and runs the same on Windows.
+- FSRS memory is one card per node, not per question or depth level: the rank and the review queue are per node, and
+  18 cards per node would make reviews 18 times as frequent.
+- Answers on one node less than 30 minutes apart are one FSRS review, graded Good (all correct), Hard (half or more)
+  or Again. Easy is never given, because the app does not ask for a self-rating.
+- FSRS-7 through `defineScheduler`, not `DefaultScheduler()`: the latter is async, and the engine is pure and sync.
+- Checkpoints cut the path into ceil(n / 6) sections as evenly as possible: 25 nodes give 5 sections of 5. A
+  checkpoint's id is the id of its section's last node, so it survives content edits elsewhere.
+- An area's path includes the maths foundation nodes it depends on, so one path covers milestone 1.
+- The streak walks back day by day in my time zone; a freeze is only spent when a counting day lies behind the gap.
 - Drizzle ORM 0.45 and drizzle-kit 0.31, the current stable releases, not the 1.0 release candidates the Drizzle docs
   now point at: a data layer should not sit on a release candidate.
 - Data functions take `AppDatabase`, the sync Drizzle type both expo-sqlite and better-sqlite3 produce, so the tests

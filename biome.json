@@ -63,12 +63,6 @@
           }
         }
       }
-    },
-    {
-      "includes": ["schema/src/generated/**"],
-      "linter": {
-        "enabled": false
-      }
     }
   ]
 }
