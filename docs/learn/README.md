@@ -15,3 +15,6 @@ A page is written in the same pull request that introduces the tool, and updated
 | [zod-and-json-schema.md](zod-and-json-schema.md) | Zod and JSON Schema code generation |
 | [expo-router.md](expo-router.md) | Expo Router |
 | [claude-code-hooks.md](claude-code-hooks.md) | Claude Code hooks |
+| [drizzle-expo-sqlite.md](drizzle-expo-sqlite.md) | Drizzle with expo-sqlite |
+| [offline-sync.md](offline-sync.md) | The offline-first event log and sync |
+| [supabase.md](supabase.md) | Supabase |
