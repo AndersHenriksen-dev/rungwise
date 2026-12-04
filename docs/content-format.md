@@ -30,6 +30,19 @@ A pack holds the nodes on its area's route. Edges come from `prerequisites`. A l
 question's id in `questions.yaml` is a short slug (`fv-lump-sum`); in the pack it becomes `<node-id>/<slug>` and gets
 its `nodeId`.
 
+## Lessons
+
+A lesson is plain Markdown in the small subset the app's lesson reader understands:
+
+- headings `#` to `###`;
+- paragraphs, which may wrap across lines;
+- `-` and `1.` lists, one line per item, never nested;
+- `**bold**` and `*italic*`;
+- pipe tables with a header row and a `|---|` separator row.
+
+Nothing else: no links, images, code, block quotes or indented lines. Formulas are written in plain text with Unicode
+(`(1 + r)ⁿ`, `÷`, `√`), and bold marks the one formula a section is about.
+
 ## Questions
 
 Every question has `id`, `depth` (`remember`, `understand`, `apply`, `analyse`, `evaluate`), `format`, `prompt` and
@@ -102,7 +115,7 @@ and fails on:
 
 - a broken reference: an unknown prerequisite, area, route entry or source;
 - a cycle in the graph, more than 3 prerequisites, or a node on no route;
-- a lesson over the word limit;
+- a lesson over the word limit, or using Markdown outside the subset above;
 - question counts per depth level that differ from the spec (4, 4, 4, 3, 3);
 - a choice list without exactly one correct entry, or an `errorLine` outside `lines`;
 - a template that fails on any of a few hundred draws: an unknown name, an unknown placeholder or format, a division by

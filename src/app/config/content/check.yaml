@@ -1,0 +1,16 @@
+# Rules for content/, from docs/spec.md section 2 unless noted.
+content_dir: content
+# "A lesson is up to about 1,000 words." Counted on the Markdown source, so a little slack for headings and tables.
+max_lesson_words: 1100
+max_prerequisites: 3
+questions_per_depth:
+  remember: 4
+  understand: 4
+  apply: 4
+  analyse: 3
+  evaluate: 3
+# Draws per template. Enough to hit the corners of a few parameters; the whole check stays under a few seconds.
+template_draws: 300
+seed: 20261204
+# A source or a node's validAsOf older than this fails the check, so Danish rules get rechecked every year.
+max_age_days: 365
