@@ -1,0 +1,223 @@
+# remember
+- id: list-name
+  depth: remember
+  format: multipleChoice
+  prompt: What is the list that investors call positivlisten?
+  options:
+    - { text: "Skattestyrelsen's list of share-based investment companies (ABIS)", correct: true }
+    - { text: "A list of funds recommended by Finanstilsynet", correct: false }
+    - { text: "A list of shares allowed in pension accounts", correct: false }
+    - { text: "The stock exchange's list of Danish companies", correct: false }
+  explanation: The list says which investment companies count as share-based for tax. It is no recommendation.
+
+- id: share-condition
+  depth: remember
+  format: multipleChoice
+  prompt: What share of its assets must an investment company hold in shares, on average over the year, to qualify as ABIS?
+  options:
+    - { text: "At least 50%", correct: true }
+    - { text: "At least 85%", correct: false }
+    - { text: "100%", correct: false }
+    - { text: "At least 25%", correct: false }
+  explanation: skat.dk sets the condition at 50% or more of the asset base in shares covered by the share gains act, with the rest only in securities.
+
+- id: notify-deadline
+  depth: remember
+  format: multipleChoice
+  prompt: By when must an existing investment company notify Skatteforvaltningen to have ABIS status for next year?
+  options:
+    - { text: "1 November of the year before", correct: true }
+    - { text: "1 July of the same year", correct: false }
+    - { text: "31 December of the same year", correct: false }
+    - { text: "The investor applies when filing the tax return", correct: false }
+  explanation: Status needs notice by 1 November the year before. 1 July is the yearly deadline for reporting assets.
+
+- id: off-list-tax
+  depth: remember
+  format: multipleChoice
+  prompt: How is an accumulating investment company that is not on the ABIS list taxed for a Danish individual?
+  options:
+    - { text: "Lager, as kapitalindkomst", correct: true }
+    - { text: "Lager, as aktieindkomst", correct: false }
+    - { text: "Realisation, as aktieindkomst", correct: false }
+    - { text: "It is tax-free", correct: false }
+  explanation: All investment companies are taxed under lager. The list only decides the income type.
+
+# understand
+- id: per-year
+  depth: understand
+  format: scenario
+  prompt: "You bought an ETF in 2023 when it was on the ABIS list. In 2026 it is not on the list. How is the 2026 gain taxed?"
+  options:
+    - { text: "As kapitalindkomst", correct: true }
+    - { text: "As aktieindkomst", correct: false }
+    - { text: "Not at all", correct: false }
+  reasons:
+    - { text: "Status is set per year, so the list for the year you hold the fund counts, not the year you bought it", correct: true }
+    - { text: "Status is fixed at purchase", correct: false }
+    - { text: "Funds that leave the list become tax-free", correct: false }
+  explanation: Check the list every year for each fund you hold.
+
+- id: who-applies
+  depth: understand
+  format: multipleChoice
+  prompt: An investor wants their ETF treated as share-based. What can they do?
+  options:
+    - { text: "Nothing directly; the fund must notify Skatteforvaltningen, so the investor can only choose a listed fund", correct: true }
+    - { text: "Apply to Skattestyrelsen with proof that the fund holds shares", correct: false }
+    - { text: "Tick a box on the tax return", correct: false }
+    - { text: "Ask the broker to register it", correct: false }
+  explanation: Status depends on the fund's notice and asset reports. The investor's choice is which fund to buy.
+
+- id: same-fund-two-taxes
+  depth: understand
+  format: spotTheError
+  prompt: Which line of this reasoning is wrong?
+  lines:
+    - "My ETF tracks a global share index, so it is clearly a share fund."
+    - "Therefore its gains are aktieindkomst whatever any list says."
+    - "It is accumulating and foreign, so it is taxed under lager."
+    - "I pay tax on each year's change in value."
+  errorLine: 1
+  explanation: For tax, only the ABIS list decides. A share index fund off the list is taxed as kapitalindkomst.
+
+- id: account-link
+  depth: understand
+  format: multipleChoice
+  prompt: Which of these can be held in an aktiesparekonto?
+  options:
+    - { text: "An ABIS that meets the listing and transferability conditions", correct: true }
+    - { text: "A foreign ETF that is not on the ABIS list", correct: false }
+    - { text: "A bond fund", correct: false }
+    - { text: "Cryptocurrency", correct: false }
+  explanation: The account takes listed shares, minimum-taxed funds with at least 50% shares, and since 2020 qualifying ABIS.
+
+# apply
+- id: rate-gap-value
+  depth: apply
+  format: numeric
+  params:
+    s: { values: [100000, 200000, 300000, 500000] }
+    r: { values: [0.06, 0.07, 0.08] }
+    k: { values: [0.33, 0.37, 0.42] }
+    n: { values: [10, 20, 30] }
+  derived:
+    a: s * (1 + r * 0.73) ** n
+    c: s * (1 + r * (1 - k)) ** n
+    gap: s * (1 + r * 0.73) ** n - s * (1 + r * (1 - k)) ** n
+  prompt: "An ETF grows {r:pct} a year for {n} years on {s:kr}, taxed under lager. How much more is left if gains are aktieindkomst at a flat 27% rather than kapitalindkomst at an assumed {k:pct}? Answer in kroner."
+  answer: { expression: gap, unit: kr, tolerance: { relative: 0.003 } }
+  explanation: "At 27%: {s:int} × (1 + {r:d2} × 0.73)^{n} = {a:kr}. At {k:pct}: {s:int} × (1 + {r:d2} × (1 − {k:d2}))^{n} = {c:kr}. Gap: {gap:kr}."
+
+- id: net-growth
+  depth: apply
+  format: numeric
+  params:
+    r: { values: [0.05, 0.06, 0.07, 0.08, 0.09] }
+    k: { values: [0.27, 0.33, 0.37, 0.42] }
+  derived:
+    g: r * (1 - k) * 100
+  prompt: Under lager with a flat tax of {k:pct}, what yearly growth rate after tax does a {r:pct} return give? Give the percent with two decimals.
+  answer: { expression: g, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: "The tax takes {k:pct} of each year's return: {r:d2} × (1 − {k:d2}) = {g:d2}%."
+
+- id: lager-year-capital
+  depth: apply
+  format: numeric
+  params:
+    v0: { min: 100000, max: 500000, step: 25000 }
+    g: { values: [0.05, 0.08, 0.12] }
+    k: { values: [0.37] }
+  derived:
+    gain: v0 * g
+    tax: v0 * g * k
+  prompt: "An ETF off the ABIS list is worth {v0:kr} on 1 January and grows {g:pct} by 31 December, with no trades. At an assumed kapitalindkomst rate of {k:pct}, what is the year's tax? Answer in kroner."
+  answer: { expression: tax, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "The change in value is {gain:kr}. Taxed at {k:pct}: {tax:kr}. No sale is needed for this to be due."
+
+- id: check-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order to check how a foreign ETF will be taxed.
+  steps:
+    - Find the exact ISIN of the share class you would buy
+    - Look it up on the current year's ABIS list on skat.dk
+    - Classify the gain as aktieindkomst if listed, or kapitalindkomst if not, both under lager
+    - Repeat the check every year you hold it
+  explanation: The ISIN pins down the share class. The list is per year, so the last step never ends.
+
+# analyse
+- id: time-effect
+  depth: analyse
+  format: numeric
+  params:
+    r: { values: [0.06, 0.07, 0.08] }
+    k: { values: [0.37, 0.42] }
+    n: { values: [10, 20, 30, 40] }
+  derived:
+    ratio: ((1 + r * 0.73) / (1 + r * (1 - k))) ** n * 100 - 100
+  prompt: "Under lager at {r:pct} a year, by how many percent does the end value as aktieindkomst (flat 27%) exceed the end value as kapitalindkomst (assumed {k:pct}) after {n} years? Give one decimal."
+  answer: { expression: ratio, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "The ratio of growth factors is ((1 + {r:d2} × 0.73) ÷ (1 + {r:d2} × (1 − {k:d2})))^{n}, so aktieindkomst ends {ratio:d1}% higher. The gap compounds with time."
+
+- id: two-etfs
+  depth: analyse
+  format: scenario
+  prompt: "Two ETFs track the same global index. A has yearly costs of 0.20% and is on the ABIS list. B costs 0.07% and is not on the list. For a long-term Danish investor with a positive kapitalindkomst rate above 27%, which is likely better?"
+  options:
+    - { text: "A", correct: true }
+    - { text: "B", correct: false }
+    - { text: "Identical", correct: false }
+  reasons:
+    - { text: "The tax gap on a 6 to 8% return is worth far more each year than the 0.13 percentage point cost gap", correct: true }
+    - { text: "Lower costs always win", correct: false }
+    - { text: "Listed funds have higher returns", correct: false }
+  explanation: "At 7%, a 10 point tax gap is 0.7 percentage points of return a year, five times the cost difference."
+
+- id: family-vs-class
+  depth: analyse
+  format: spotTheError
+  prompt: Which line of this check is wrong?
+  lines:
+    - "I want the accumulating class of a global index ETF."
+    - "The fund family's name appears on this year's ABIS list."
+    - "So the class I buy is surely listed, and I need not look further."
+    - "I will check the list again next year."
+  errorLine: 2
+  explanation: A fund family can have several share classes. Look up the exact class by its ISIN.
+
+# evaluate
+- id: judge-broker-label
+  depth: evaluate
+  format: multipleChoice
+  prompt: A foreign broker's app labels an ETF "equity fund". A Danish investor treats it as aktieindkomst. How do you judge that?
+  options:
+    - { text: "Unsafe: only the ABIS list decides the Danish income type, so the investor should check the ISIN there", correct: true }
+    - { text: "Correct: an equity label means aktieindkomst", correct: false }
+    - { text: "Correct, if more than half the holdings are shares", correct: false }
+    - { text: "Irrelevant: ETFs are tax-free in Denmark", correct: false }
+  explanation: Holding shares is necessary but not enough; the fund must have notified and be listed for the year.
+
+- id: judge-drop-off
+  depth: evaluate
+  format: scenario
+  prompt: "An ETF you hold drops off the ABIS list next year. A listed ETF tracks the same index at similar cost. What is the sounder move?"
+  options:
+    - { text: "Consider switching to the listed fund", correct: true }
+    - { text: "Keep it, since switching is never worth it", correct: false }
+  reasons:
+    - { text: "Under lager the gains are taxed yearly anyway, so switching triggers little extra tax, and the listed fund keeps aktieindkomst treatment", correct: true }
+    - { text: "Funds off the list are tax-free", correct: false }
+    - { text: "Switching restarts the 50% condition for you personally", correct: false }
+  explanation: With lager, there is little deferred gain to realise on a switch, so the usual reason to stay put is weak.
+
+- id: judge-assumed-rate
+  depth: evaluate
+  format: multipleChoice
+  prompt: A blog says "an ETF off the list costs you exactly 10 percentage points more tax". What is the weakness?
+  options:
+    - { text: "The kapitalindkomst rate depends on each person's income and deductions, so the gap varies from person to person", correct: true }
+    - { text: "Off-list ETFs are taxed less", correct: false }
+    - { text: "The gap is always exactly 15 points", correct: false }
+    - { text: "None; the gap is fixed in law", correct: false }
+  explanation: Aktieindkomst has its own fixed rates, while kapitalindkomst is taxed together with your other income. Work out your own rate before comparing.
