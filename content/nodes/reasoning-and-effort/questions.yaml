@@ -1,0 +1,224 @@
+# remember
+- id: thinking-billed-as
+  depth: remember
+  format: multipleChoice
+  prompt: How are a Claude model's thinking tokens billed (as of 2026-12-04)?
+  options:
+    - { text: "As output tokens, at the full length generated", correct: true }
+    - { text: "As input tokens, since the model reads them back", correct: false }
+    - { text: "As output tokens, but only the summary you receive", correct: false }
+    - { text: "Not at all when the thinking display is omitted", correct: false }
+  explanation: The bill counts the full thinking. Omitting or summarising it changes what you see, not what you pay.
+
+- id: effort-defaults
+  depth: remember
+  format: multipleChoice
+  prompt: A request omits the effort parameter. On which pair of models does it run at medium rather than high?
+  options:
+    - { text: "Claude Opus 5.5 and Claude Haiku 5.5", correct: true }
+    - { text: "Claude Sonnet 5.5 and Claude Haiku 5.5", correct: false }
+    - { text: "Claude Opus 5 and Claude Sonnet 5", correct: false }
+    - { text: "Every model; medium is the universal default", correct: false }
+  explanation: High is the default on most models; Opus 5.5 and Haiku 5.5 default to medium.
+
+- id: budget-rejected
+  depth: remember
+  format: multipleChoice
+  prompt: What happens if you send a fixed thinking budget in tokens to a Claude 5 family model?
+  options:
+    - { text: "The request is rejected with a 400 error; thinking there is adaptive and steered by effort", correct: true }
+    - { text: "The budget is used as a hard cap on thinking", correct: false }
+    - { text: "The budget is silently ignored", correct: false }
+    - { text: "The budget is converted to the nearest effort level", correct: false }
+  explanation: The Claude 5 family accepts adaptive thinking only. Effort is the steering lever.
+
+- id: levels-order
+  depth: remember
+  format: ordering
+  prompt: Put the effort levels in order from least to most thinking.
+  steps:
+    - low
+    - medium
+    - high
+    - xhigh
+    - max
+  explanation: Not every model supports xhigh, and max has no constraint on thinking length.
+
+# understand
+- id: seen-vs-billed
+  depth: understand
+  format: numeric
+  params:
+    vis: { min: 500, max: 3000, step: 100 }
+    th: { min: 4000, max: 30000, step: 1000 }
+    pout: { values: [10, 20] }
+  derived:
+    c: (vis + th) * pout / 1000000
+  prompt: "A response shows {vis:int} answer tokens. Usage reports {th:int} thinking tokens, and the thinking display is omitted. Output costs {pout} USD per MTok. What is the output cost, in USD? Give four decimals."
+  answer: { expression: c, unit: USD, tolerance: { absolute: 0.00006 } }
+  explanation: Billed output is answer plus full thinking, ({vis:int} + {th:int}) × {pout} ÷ 10⁶ = {c:d4} USD.
+
+- id: prompt-steering
+  depth: understand
+  format: scenario
+  prompt: "Thinking on a Sonnet 5.5 classifier costs too much. Option A adds \"Answer immediately without deliberating\" to the system prompt. Option B lowers effort to low. Which is the reliable fix, and why?"
+  options:
+    - { text: "Option B", correct: true }
+    - { text: "Option A", correct: false }
+    - { text: "Neither; only a smaller model helps", correct: false }
+  reasons:
+    - { text: "The docs report that prompting Sonnet 5.5 to think less does not reliably reduce its thinking", correct: true }
+    - { text: "System prompts are ignored when thinking is on", correct: false }
+    - { text: "Low effort turns thinking off completely on every request", correct: false }
+  explanation: Effort is the primary lever; even at low effort the model still thinks when a problem is hard enough.
+
+- id: effort-scope
+  depth: understand
+  format: multipleChoice
+  prompt: Besides thinking, what does lowering effort change?
+  options:
+    - { text: "Every output token: answers and tool calls get terser, and fewer tool calls are made", correct: true }
+    - { text: "Nothing; effort only scales thinking", correct: false }
+    - { text: "The size of the context window", correct: false }
+    - { text: "The price per output token", correct: false }
+  explanation: Effort applies to all output, with or without thinking, so a low-effort agent also calls tools more sparingly.
+
+- id: cut-off
+  depth: understand
+  format: spotTheError
+  prompt: Notes on configuring an agent at xhigh effort. Which line is wrong?
+  lines:
+    - "Thinking counts toward max_tokens together with the answer."
+    - "At xhigh, the model may think at length before answering."
+    - "So we keep max_tokens low at 2,000, which caps the cost of thinking safely."
+    - "We read the thinking share from the usage field to monitor spend."
+  errorLine: 2
+  explanation: A low max_tokens does not cap thinking safely; it cuts the response off, often before any answer, and the tokens already generated are still billed.
+
+# apply
+- id: daily-thinking-cost
+  depth: apply
+  format: numeric
+  params:
+    calls: { min: 5000, max: 100000, step: 5000 }
+    th: { min: 2000, max: 20000, step: 1000 }
+    pout: { values: [10, 20] }
+  derived:
+    c: calls * th * pout / 1000000
+  prompt: "An endpoint takes {calls:int} calls a day, each with about {th:int} thinking tokens. Output costs {pout} USD per MTok. What does the thinking alone cost per day, in USD?"
+  answer: { expression: c, unit: USD, tolerance: { relative: 0.001 } }
+  explanation: "{calls:int} × {th:int} × {pout} ÷ 10⁶ = {c:int} USD a day."
+
+- id: thinking-share
+  depth: apply
+  format: numeric
+  params:
+    out: { min: 5000, max: 40000, step: 1000 }
+    frac: { values: [0.6, 0.7, 0.8, 0.9] }
+  derived:
+    th: round(out * frac, 0)
+    vis: out - th
+    ratio: th / vis
+  prompt: "Usage shows {out:int} output tokens, of which {th:int} are thinking. How many thinking tokens were spent per visible answer token? Give two decimals."
+  answer: { expression: ratio, unit: "×", tolerance: { absolute: 0.006 } }
+  explanation: "Visible = {out:int} − {th:int} = {vis:int}. {th:int} ÷ {vis:int} = {ratio:d2}."
+
+- id: pick-level
+  depth: apply
+  format: multipleChoice
+  prompt: A subagent's only job is to pull invoice numbers and dates out of short emails and return them. Which effort level is the sensible start?
+  options:
+    - { text: "low", correct: true }
+    - { text: "high, the default on most models", correct: false }
+    - { text: "xhigh", correct: false }
+    - { text: "max", correct: false }
+  explanation: The docs suggest low for simple, speed-sensitive work such as subagents. Confirm with an eval, then stop there.
+
+- id: loop-order
+  depth: apply
+  format: ordering
+  prompt: Put one tool-use cycle with thinking in order.
+  steps:
+    - New user input arrives
+    - The model thinks and returns a tool call
+    - Your code runs the tool
+    - You send the tool result with the unmodified thinking block
+    - The model answers, often without thinking again
+  explanation: Most reasoning comes right after new user input. The thinking block must go back unmodified, because the API checks its signature.
+
+# analyse
+- id: mid-conversation-switch
+  depth: analyse
+  format: spotTheError
+  prompt: An agent raises effort from medium to high only on turns that include the word "complex". Which line explains why its cost went up, not down?
+  lines:
+    - "Most turns run at medium, so thinking per turn fell."
+    - "The effort value is rendered into the prompt."
+    - "Changing it between requests is free, because the history is identical."
+    - "Turns after a switch read the history at the full input price."
+  errorLine: 2
+  explanation: Changing effort mid-conversation can invalidate the prompt cache, so the next request pays full price for the whole history. Keep effort fixed, or use per-message effort.
+
+- id: carry-over
+  depth: analyse
+  format: multipleChoice
+  prompt: A team moves an agent from Sonnet 5 to Sonnet 5.5 and keeps effort at medium because "it worked before". What is the main risk?
+  options:
+    - { text: "Levels are calibrated per model, so medium may buy a different amount of thinking and quality", correct: true }
+    - { text: "Sonnet 5.5 rejects medium effort", correct: false }
+    - { text: "None; effort levels are defined in tokens and identical across models", correct: false }
+    - { text: "Medium turns off tool use on Sonnet 5.5", correct: false }
+  explanation: The docs recommend a fresh effort sweep on your own evals for each new model.
+
+- id: thinking-ratio-cost
+  depth: analyse
+  format: numeric
+  params:
+    vis: { values: [800, 1000, 1500] }
+    hi: { values: [12000, 16000, 20000] }
+    lo: { values: [1000, 2000, 3000] }
+  derived:
+    ratio: (vis + hi) / (vis + lo)
+  prompt: "On the same task, high effort averages {hi:int} thinking tokens and low effort {lo:int}, with about {vis:int} answer tokens either way. How many times the output cost of low is high? Give two decimals."
+  answer: { expression: ratio, unit: "×", tolerance: { absolute: 0.006 } }
+  explanation: "({vis:int} + {hi:int}) ÷ ({vis:int} + {lo:int}) = {ratio:d2}. Price per token is the same, so the ratio is all thinking."
+
+# evaluate
+- id: effort-vs-check
+  depth: evaluate
+  format: scenario
+  prompt: "Extraction at high effort is right 97% of the time at 0.012 USD a call. At low effort it is right 90% at 0.003 USD, and a cheap validator catches every wrong answer for a retry at high effort. Which setup is better per item?"
+  options:
+    - { text: "Low effort with the validator and a high-effort retry", correct: true }
+    - { text: "High effort on every call", correct: false }
+    - { text: "Low effort with no validator", correct: false }
+  reasons:
+    - { text: "0.003 + 0.10 × 0.012 = 0.0042 USD per item, and every error is caught", correct: true }
+    - { text: "High effort is always more accurate, so it is always worth it", correct: false }
+    - { text: "Low effort is cheapest, and 90% is good enough", correct: false }
+  explanation: When errors are detectable, a cheap first pass plus a targeted retry beats paying for maximum effort on every call. Validator cost is ignored here.
+
+- id: sweep-evidence
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which evidence best justifies running a production agent at xhigh instead of high?
+  options:
+    - { text: "An effort sweep on your own task evals where xhigh scores clearly higher, priced against its extra cost", correct: true }
+    - { text: "The docs list xhigh as more capable than high", correct: false }
+    - { text: "A few hand-picked hard prompts look better at xhigh", correct: false }
+    - { text: "Users prefer slower answers because they seem more thoughtful", correct: false }
+  explanation: The docs note gains above high are uneven and task-dependent. Only a measured gain on your own evals, set against the cost, justifies it.
+
+- id: hide-thinking
+  depth: evaluate
+  format: scenario
+  prompt: "Finance asks you to cut the bill by hiding the thinking text from responses. Is that a cost fix?"
+  options:
+    - { text: "No: lower effort or route easy requests to a smaller model instead", correct: true }
+    - { text: "Yes: hidden thinking is not billed", correct: false }
+    - { text: "Yes, but only on Opus models", correct: false }
+  reasons:
+    - { text: "Display only changes what you see; billing counts the full thinking generated", correct: true }
+    - { text: "Hidden thinking is billed as input instead of output", correct: false }
+    - { text: "Hiding thinking disables it", correct: false }
+  explanation: Omitting the display reduces latency to the answer, not cost.

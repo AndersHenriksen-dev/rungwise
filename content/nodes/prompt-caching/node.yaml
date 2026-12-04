@@ -1,0 +1,5 @@
+title: "Prompt caching: prefix order and cache economics"
+area: agent-patterns
+prerequisites: [tokens-and-cost-model]
+sources: [anthropic-prompt-caching, anthropic-pricing]
+validAsOf: 2026-12-04

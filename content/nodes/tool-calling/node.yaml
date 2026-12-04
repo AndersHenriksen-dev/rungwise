@@ -1,0 +1,5 @@
+title: "Tool calling: the request and result contract"
+area: agent-patterns
+prerequisites: [tokens-and-cost-model]
+sources: [anthropic-tool-use, anthropic-define-tools, anthropic-handle-tool-calls, anthropic-parallel-tool-use]
+validAsOf: 2026-12-04

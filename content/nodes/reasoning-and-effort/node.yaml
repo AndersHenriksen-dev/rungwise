@@ -1,0 +1,5 @@
+title: Reasoning models and thinking effort
+area: agent-patterns
+prerequisites: [tokens-and-cost-model]
+sources: [anthropic-thinking, anthropic-thinking-steering, anthropic-effort, anthropic-pricing]
+validAsOf: 2026-12-04
