@@ -1,0 +1,209 @@
+# remember
+- id: log-period
+  depth: remember
+  format: multipleChoice
+  prompt: For at least how long must a deployer keep the automatically generated logs of a high-risk system under its control, unless other law says otherwise?
+  options:
+    - { text: "Six months", correct: true }
+    - { text: "One month", correct: false }
+    - { text: "Ten years", correct: false }
+    - { text: "Two years", correct: false }
+  explanation: Article 26(6). Financial institutions keep them as part of their financial services documentation.
+
+- id: fria-who
+  depth: remember
+  format: multipleChoice
+  prompt: Which private-sector deployers must run a fundamental rights impact assessment under Article 27?
+  options:
+    - { text: "Those providing public services, and deployers of credit scoring and life and health insurance pricing systems", correct: true }
+    - { text: "Every deployer of any AI system", correct: false }
+    - { text: "Only providers of high-risk systems", correct: false }
+    - { text: "Only companies with over 250 employees", correct: false }
+  explanation: Annex III points 5(b) and 5(c) bring banks and insurers in.
+
+- id: inform-people
+  depth: remember
+  format: multipleChoice
+  prompt: What must a deployer tell people subject to decisions made or assisted by an Annex III high-risk system?
+  options:
+    - { text: "That they are subject to the use of the high-risk AI system", correct: true }
+    - { text: "The system's source code", correct: false }
+    - { text: "The provider's turnover", correct: false }
+    - { text: "Nothing; only regulators are informed", correct: false }
+  explanation: Article 26(11). GDPR and the AI Act's right to explanation add more.
+
+- id: fria-notify
+  depth: remember
+  format: multipleChoice
+  prompt: After completing a fundamental rights impact assessment, what must the deployer do with the results?
+  options:
+    - { text: "Notify the market surveillance authority, using the AI Office template", correct: true }
+    - { text: "Publish them on its website", correct: false }
+    - { text: "Send them to every affected person", correct: false }
+    - { text: "Keep them private with no notification", correct: false }
+  explanation: Article 27(3), with the template from Article 27(5).
+
+# understand
+- id: fin-deemed
+  depth: understand
+  format: multipleChoice
+  prompt: What does it mean that a financial institution's monitoring duty is deemed fulfilled through financial services governance rules?
+  options:
+    - { text: "Monitoring done under those rules counts, but it must actually happen", correct: true }
+    - { text: "Financial institutions need not monitor AI at all", correct: false }
+    - { text: "The provider monitors on the bank's behalf", correct: false }
+    - { text: "The central bank monitors the systems", correct: false }
+  explanation: It is recognition of existing governance, not an exemption.
+
+- id: fria-vs-dpia
+  depth: understand
+  format: multipleChoice
+  prompt: How does a fundamental rights impact assessment relate to a GDPR data protection impact assessment?
+  options:
+    - { text: "Where the DPIA already covers some obligations, the FRIA complements it", correct: true }
+    - { text: "The FRIA replaces the DPIA", correct: false }
+    - { text: "They cannot cover the same system", correct: false }
+    - { text: "The DPIA replaces the FRIA", correct: false }
+  explanation: Article 27(4). Run them together and avoid duplicate work.
+
+- id: rubber-stamp
+  depth: understand
+  format: multipleChoice
+  prompt: Why is an override rate near zero a warning sign for human oversight?
+  options:
+    - { text: "It can mean reviewers defer to the model without real scrutiny, which is automation bias", correct: true }
+    - { text: "It proves the model is perfect", correct: false }
+    - { text: "Overrides are prohibited", correct: false }
+    - { text: "It means logs are missing", correct: false }
+  explanation: Oversight needs time, information and authority to be real.
+
+- id: risk-stop
+  depth: understand
+  format: multipleChoice
+  prompt: A deployer believes its high-risk system may present a risk to people's rights. What must it do?
+  options:
+    - { text: "Inform the provider and the market surveillance authority without undue delay and suspend use", correct: true }
+    - { text: "Keep using it and wait for the provider's fix", correct: false }
+    - { text: "Delete the logs", correct: false }
+    - { text: "Inform only its own board", correct: false }
+  explanation: Article 26(5).
+
+# apply
+- id: fria-steps
+  depth: apply
+  format: ordering
+  prompt: Order the work for a bank's fundamental rights impact assessment of a vendor credit model.
+  steps:
+    - Describe how the bank's lending process will use the model, how often and for how long
+    - Identify the groups of applicants likely to be affected and their risks of harm
+    - Describe human oversight and what happens when risks materialise
+    - Notify the market surveillance authority of the results
+  explanation: The content follows Article 27(1) points a to f; notification comes last.
+
+- id: hiring-workers
+  depth: apply
+  format: scenario
+  prompt: "A bank will deploy a high-risk tool that monitors staff performance. What must happen before use?"
+  options:
+    - { text: "Inform workers' representatives and affected workers", correct: true }
+    - { text: "Get each worker's written consent", correct: false }
+    - { text: "Nothing; internal tools are exempt", correct: false }
+  reasons:
+    - { text: "Article 26(7) requires employers to inform them before putting the system into use", correct: true }
+    - { text: "Monitoring tools are prohibited", correct: false }
+    - { text: "Only the provider has duties", correct: false }
+  explanation: National labour law may add consultation duties on top.
+
+- id: oversight-setup
+  depth: apply
+  format: multipleChoice
+  prompt: Which setup best meets the deployer's oversight duty for a credit model?
+  options:
+    - { text: "Trained officers with the score's drivers, a manageable queue, authority to override and a tracked override rate", correct: true }
+    - { text: "One officer approving all decisions in bulk at day end", correct: false }
+    - { text: "No human review, but a quarterly report", correct: false }
+    - { text: "A rule that officers may override only with director approval", correct: false }
+  explanation: Competence, training, authority and support are all in Article 26(2).
+
+- id: rejection-letter
+  depth: apply
+  format: multipleChoice
+  prompt: A bank uses a high-risk credit model in its loan decisions. Which change to its rejection letters is required?
+  options:
+    - { text: "State that a high-risk AI system was used in the decision", correct: true }
+    - { text: "Attach the model's technical file", correct: false }
+    - { text: "Remove any reasons for rejection", correct: false }
+    - { text: "None", correct: false }
+  explanation: Article 26(11), with GDPR and the right to explanation shaping the rest.
+
+# analyse
+- id: deploy-gap
+  depth: analyse
+  format: spotTheError
+  prompt: A bank's deployment plan for a vendor life insurance pricing model. Which line is a gap?
+  lines:
+    - "Underwriters are trained on the model's limits and can override it."
+    - "Logs are kept for 12 months in the policy administration system."
+    - "No fundamental rights impact assessment, since the vendor did one."
+    - "Customers are told an AI system is used in pricing."
+  errorLine: 2
+  explanation: The deployer must assess its own use; it may reuse the provider's information, not skip its own assessment.
+
+- id: input-data
+  depth: analyse
+  format: multipleChoice
+  prompt: A bank feeds a vendor credit model with applicant data from a new market where its data sources cover only urban customers. Which deployer duty is at risk?
+  options:
+    - { text: "Ensuring input data under its control are relevant and sufficiently representative", correct: true }
+    - { text: "Keeping logs for six months", correct: false }
+    - { text: "Informing workers' representatives", correct: false }
+    - { text: "Registering in the EU database", correct: false }
+  explanation: Article 26(4) puts input data quality on the deployer where it controls the data.
+
+- id: overrides
+  depth: analyse
+  format: multipleChoice
+  prompt: Reviewers override a credit model in 0.1% of 90,000 cases, spending 40 seconds each. What does this suggest?
+  options:
+    - { text: "Oversight may not be meaningful; check reviewer time, information and incentives", correct: true }
+    - { text: "The model needs no oversight", correct: false }
+    - { text: "Reviewers are overriding too often", correct: false }
+    - { text: "Logs are being lost", correct: false }
+  explanation: Very low override rates with little time per case point to automation bias.
+
+# evaluate
+- id: vendor-fria
+  depth: evaluate
+  format: multipleChoice
+  prompt: A vendor offers a ready-made fundamental rights impact assessment for its credit model. How should the bank use it?
+  options:
+    - { text: "As input; the bank's assessment must cover its own process, customers and oversight", correct: true }
+    - { text: "As its own assessment, unchanged", correct: false }
+    - { text: "Ignore it", correct: false }
+    - { text: "Send it to customers instead of informing them", correct: false }
+  explanation: Article 27 allows relying on earlier assessments for similar cases, but the use is the deployer's.
+
+- id: run-together
+  depth: evaluate
+  format: multipleChoice
+  prompt: A bank must do a GDPR impact assessment and a fundamental rights impact assessment for one credit model. Which plan is best?
+  options:
+    - { text: "One combined assessment, covering both sets of points, with the FRIA notified to the authority", correct: true }
+    - { text: "Two separate teams working independently", correct: false }
+    - { text: "Only the GDPR assessment", correct: false }
+    - { text: "Only the fundamental rights assessment", correct: false }
+  explanation: The Act makes the FRIA complementary to the DPIA; one process avoids gaps and duplication.
+
+- id: deployer-or-provider
+  depth: evaluate
+  format: scenario
+  prompt: "A bank deploys a vendor's credit model and wants to tune its thresholds per region, within the vendor's documented settings. Does it stay a deployer?"
+  options:
+    - { text: "Yes", correct: true }
+    - { text: "No; any change makes it a provider", correct: false }
+    - { text: "Only if it informs customers", correct: false }
+  reasons:
+    - { text: "Using documented settings is use according to the instructions, not a substantial modification", correct: true }
+    - { text: "Deployers may never configure systems", correct: false }
+    - { text: "Regional use is always a new purpose", correct: false }
+  explanation: Retraining or changing purpose beyond the instructions is what moves the provider role.

@@ -1,0 +1,203 @@
+# remember
+- id: in-force
+  depth: remember
+  format: multipleChoice
+  prompt: When did the AI Act enter into force?
+  options:
+    - { text: "1 August 2024", correct: true }
+    - { text: "2 February 2025", correct: false }
+    - { text: "2 August 2026", correct: false }
+    - { text: "24 July 2026", correct: false }
+  explanation: Entry into force started the clock; the duties apply in phases from 2025.
+
+- id: prohibitions-date
+  depth: remember
+  format: multipleChoice
+  prompt: Since when have the original AI Act prohibitions and the AI literacy duty applied?
+  options:
+    - { text: "2 February 2025", correct: true }
+    - { text: "1 August 2024", correct: false }
+    - { text: "2 August 2025", correct: false }
+    - { text: "2 August 2026", correct: false }
+  explanation: Chapters I and II applied first.
+
+- id: annex-iii-date
+  depth: remember
+  format: multipleChoice
+  prompt: After the Omnibus, from when do the high-risk rules apply to Annex III systems such as credit scoring?
+  options:
+    - { text: "2 December 2027", correct: true }
+    - { text: "2 August 2026", correct: false }
+    - { text: "2 August 2027", correct: false }
+    - { text: "2 August 2028", correct: false }
+  explanation: 2 August 2026 was the pre-Omnibus date; 2 August 2028 is for Annex I.
+
+- id: new-bans
+  depth: remember
+  format: multipleChoice
+  prompt: What did the Omnibus add with effect from 2 December 2026?
+  options:
+    - { text: "Prohibitions on generating non-consensual intimate depictions and child sexual abuse material", correct: true }
+    - { text: "The AI literacy duty", correct: false }
+    - { text: "The high-risk rules for credit scoring", correct: false }
+    - { text: "Fines for general-purpose model providers", correct: false }
+  explanation: The same date is the marking deadline for generative systems placed before 2 August 2026.
+
+# understand
+- id: why-delay
+  depth: understand
+  format: multipleChoice
+  prompt: Why does it matter to check whether an AI Act source is dated after 24 July 2026?
+  options:
+    - { text: "Earlier sources show the pre-Omnibus high-risk dates", correct: true }
+    - { text: "Earlier sources describe a different law", correct: false }
+    - { text: "The prohibitions were removed on that date", correct: false }
+    - { text: "Sources before that date are not allowed to be cited", correct: false }
+  explanation: Many decks still show 2 August 2026 for Annex III high-risk rules.
+
+- id: today
+  depth: understand
+  format: multipleChoice
+  prompt: On 5 December 2026, which of these does NOT yet bind a bank building a credit scoring tool?
+  options:
+    - { text: "The high-risk provider duties", correct: true }
+    - { text: "The prohibitions", correct: false }
+    - { text: "The AI literacy duty", correct: false }
+    - { text: "Transparency duties for its customer chatbot", correct: false }
+  explanation: Annex III high-risk rules start on 2 December 2027.
+
+- id: legacy
+  depth: understand
+  format: multipleChoice
+  prompt: A high-risk system was placed on the market before its high-risk date. When do the high-risk rules reach it?
+  options:
+    - { text: "Once it undergoes significant changes in its design, or by 2 August 2030 if intended for public authorities", correct: true }
+    - { text: "Never", correct: false }
+    - { text: "Immediately on the high-risk date", correct: false }
+    - { text: "After 10 years", correct: false }
+  explanation: Article 111(2) gives legacy systems a pass until they are significantly redesigned.
+
+- id: gpai-legacy
+  depth: understand
+  format: multipleChoice
+  prompt: A general-purpose model was placed on the market in March 2025. By when must its provider comply with the model duties?
+  options:
+    - { text: "2 August 2027", correct: true }
+    - { text: "2 August 2025", correct: false }
+    - { text: "2 December 2027", correct: false }
+    - { text: "It never has to", correct: false }
+  explanation: Models placed before 2 August 2025 get until 2 August 2027.
+
+# apply
+- id: delay-months
+  depth: apply
+  format: numeric
+  prompt: "By how many months did the Omnibus postpone the start of the Annex III high-risk rules?"
+  answer: { expression: "16", unit: months, tolerance: { absolute: 0.1 } }
+  explanation: From 2 August 2026 to 2 December 2027 is 16 months.
+
+- id: marking-deadline
+  depth: apply
+  format: multipleChoice
+  prompt: A company has sold an image generator in the EU since 2025 without machine-readable marking. By when must its outputs be marked?
+  options:
+    - { text: "2 December 2026", correct: true }
+    - { text: "2 August 2026", correct: false }
+    - { text: "2 December 2027", correct: false }
+    - { text: "Never; legacy systems are exempt", correct: false }
+  explanation: Article 111 gives generative systems placed before 2 August 2026 until 2 December 2026.
+
+- id: plan-order
+  depth: apply
+  format: ordering
+  prompt: Order these duties by when they first applied or apply.
+  steps:
+    - Prohibitions and AI literacy
+    - Duties for new general-purpose models
+    - Transparency duties for chatbots and deepfakes
+    - High-risk rules for credit scoring
+    - High-risk rules for safety components of regulated products
+  explanation: February 2025, August 2025, August 2026, December 2027, August 2028.
+
+- id: chatbot-now
+  depth: apply
+  format: multipleChoice
+  prompt: A Danish bank launches a customer chatbot in January 2027. Which AI Act duty applies to it from launch?
+  options:
+    - { text: "Telling customers they are interacting with an AI system, unless that is obvious", correct: true }
+    - { text: "Conformity assessment", correct: false }
+    - { text: "None until December 2027", correct: false }
+    - { text: "Registration in the EU database", correct: false }
+  explanation: Article 50 transparency applies since 2 August 2026; the chatbot is not high-risk.
+
+# analyse
+- id: deck-error
+  depth: analyse
+  format: spotTheError
+  prompt: A compliance slide shown in November 2026. Which line is out of date?
+  lines:
+    - "Prohibitions apply since 2 February 2025."
+    - "General-purpose model duties apply since 2 August 2025."
+    - "Credit scoring high-risk rules apply from 2 August 2026."
+    - "Annex I product rules apply from 2 August 2028."
+  errorLine: 2
+  explanation: The Omnibus moved Annex III high-risk rules to 2 December 2027.
+
+- id: rush-launch
+  depth: analyse
+  format: multipleChoice
+  prompt: A team plans to launch its credit model in November 2027 so the legacy rule keeps it outside the high-risk regime. What is the main weakness?
+  options:
+    - { text: "Credit models are redesigned often, and each significant change brings the system into scope", correct: true }
+    - { text: "The legacy rule does not exist", correct: false }
+    - { text: "Launching early is prohibited", correct: false }
+    - { text: "Legacy systems pay double fines", correct: false }
+  explanation: The pass lasts only until the next significant design change, and invites supervisory questions.
+
+- id: which-date
+  depth: analyse
+  format: multipleChoice
+  prompt: A vendor says the AI Act "applies from August 2026". Why is that claim incomplete?
+  options:
+    - { text: "Some parts applied earlier and the high-risk rules apply later", correct: true }
+    - { text: "The Act never applies to vendors", correct: false }
+    - { text: "The Act applied in full from 2024", correct: false }
+    - { text: "August 2026 was cancelled by the Omnibus", correct: false }
+  explanation: 2 August 2026 is the general date, with earlier and later exceptions.
+
+# evaluate
+- id: wait-or-start
+  depth: evaluate
+  format: scenario
+  prompt: "In December 2026, a bank's board asks whether it can pause its AI Act programme for credit scoring until 2027, since the high-risk rules start in December 2027. What do you advise?"
+  options:
+    - { text: "Keep going", correct: true }
+    - { text: "Pause until mid-2027", correct: false }
+    - { text: "Stop the programme for good", correct: false }
+  reasons:
+    - { text: "Risk management, data governance and documentation must exist before the system is placed on the market, which takes most of a year", correct: true }
+    - { text: "The high-risk rules already apply", correct: false }
+    - { text: "The deadline will surely move again", correct: false }
+  explanation: The date is when the system must already comply, not when work starts.
+
+- id: source-quality
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which source is best for confirming an AI Act deadline today?
+  options:
+    - { text: "The consolidated text on EUR-Lex or the Commission's AI Act Service Desk", correct: true }
+    - { text: "A law firm blog from early 2025", correct: false }
+    - { text: "A vendor whitepaper", correct: false }
+    - { text: "The original 2024 Official Journal text", correct: false }
+  explanation: The original text does not include the Omnibus changes.
+
+- id: omnibus-again
+  depth: evaluate
+  format: multipleChoice
+  prompt: Given that the high-risk dates moved once, how should a project plan treat 2 December 2027?
+  options:
+    - { text: "As the binding date in law, while tracking any further amendments", correct: true }
+    - { text: "As soft, since it will move again", correct: false }
+    - { text: "As irrelevant until standards are published", correct: false }
+    - { text: "As already passed", correct: false }
+  explanation: Plan to the law as it stands; a further delay is a bonus, not a plan.
