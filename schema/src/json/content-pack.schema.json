@@ -10,6 +10,15 @@
       "type": "string",
       "minLength": 1
     },
+    "title": {
+      "description": "The area's display name, for example Personal finance (Denmark).",
+      "type": "string",
+      "minLength": 1
+    },
+    "topic": {
+      "description": "The topic the area belongs under in the app: finance or ai.",
+      "enum": ["finance", "ai"]
+    },
     "version": {
       "description": "Pack version; a higher number replaces a lower one.",
       "type": "integer",

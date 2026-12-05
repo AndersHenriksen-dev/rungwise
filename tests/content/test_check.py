@@ -20,6 +20,7 @@ from app.lib.content.check import (
     check_template,
 )
 from app.lib.content.load import AreaFile, Content, Node, NodeFile, Question, load_content
+from app.lib.schema.content_pack_schema import Topic
 from app.lib.schema.lesson_schema import Lesson
 from app.lib.shared.settings import REPO_ROOT
 
@@ -38,7 +39,7 @@ def node(node_id: str, prerequisites: list[str], questions: list[Question] | Non
 
 
 def content(nodes: list[Node], route: list[str]) -> Content:
-    return Content(areas=[AreaFile(id="x", title="X", route=route)], sources=[], nodes=nodes)
+    return Content(areas=[AreaFile(id="x", title="X", topic=Topic.finance, route=route)], sources=[], nodes=nodes)
 
 
 class TestReferencesAndGraph:

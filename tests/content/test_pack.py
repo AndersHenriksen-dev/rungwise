@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from app.lib.content.load import load_content
 from app.lib.content.pack import build_pack
-from app.lib.schema.content_pack_schema import ContentPack
+from app.lib.schema.content_pack_schema import ContentPack, Topic
 from app.lib.shared.settings import REPO_ROOT
 
 
@@ -16,3 +16,8 @@ def test_the_maths_pack_round_trips_through_the_schema() -> None:
     assert len(reparsed.questions) == 18 * len(reparsed.nodes)
     assert {edge.from_ for edge in reparsed.edges} <= set(reparsed.route)
     assert {source.id for source in reparsed.sources} == {s for lesson in reparsed.lessons for s in lesson.sources}
+
+
+def test_a_pack_names_its_area_and_topic() -> None:
+    pack = build_pack(load_content(REPO_ROOT / "content"), "ai-evaluation", 1)
+    assert (pack.title, pack.topic) == ("Evaluating AI systems", Topic.ai)

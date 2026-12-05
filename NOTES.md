@@ -196,6 +196,10 @@ One line each: what I chose, and the reason. Include the options I chose against
 - Re-reading a lesson from a recap opens it in a modal over the run, so the run stays mounted and the question,
   including a chosen answer, is where I left it.
 - The Progress tab is a draft: one row of dots per installed area, filled per mastered lesson.
+- Each area in `content/areas.yaml` names its topic (finance or ai), and its pack carries the topic and title. The app
+  files an installed area the catalogue does not list under that topic, so a new area needs no app change. The
+  catalogue still places the maths foundation under both topics and lists areas that are coming soon. An app older
+  than this change refuses packs with the new fields, so the app update goes out before the packs are republished.
 
 ## Data I do not trust
 
