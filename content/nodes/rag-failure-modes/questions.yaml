@@ -134,7 +134,7 @@
     - Is every claim supported by the retrieved passages?
     - Were the right passages retrieved?
     - Is the right document in the index, current and readable?
-    - Is the document itself correct?
+    - If the right passages were retrieved and the answer is faithful but wrong, are the documents themselves wrong?
   explanation: Generation, retrieval, index, content.
 
 # analyse

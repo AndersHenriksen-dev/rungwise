@@ -38,7 +38,7 @@ The improvement held across every embedding model they tested. They also found t
 
 ## The cost
 
-Generating a context for every chunk means one model call per chunk at indexing time. Each call needs the whole document, which would be expensive, but prompt caching lets the document be loaded once and reused for all its chunks. Anthropic estimated the one-time cost at about USD 1.02 per million document tokens, under their assumptions of 800-token chunks, 8,000-token documents and 100 tokens of context per chunk. The cost recurs only when documents change.
+Generating a context for every chunk means one model call per chunk at indexing time. Each call needs the whole document, which would be expensive, but prompt caching lets the document be loaded once and reused for all its chunks. Anthropic estimated the one-time cost at about USD 1.02 per million document tokens, under their assumptions of 800-token chunks, 8,000-token documents, 50 tokens of instructions and 100 tokens of context per chunk. The cost recurs only when documents change.
 
 ## When to use it
 

@@ -35,7 +35,7 @@
 - id: lc-limit
   depth: remember
   format: multipleChoice
-  prompt: Below roughly what size can knowledge simply go in the prompt?
+  prompt: In Anthropic's 2024 guidance, below roughly what size can knowledge simply go in the prompt?
   options:
     - { text: "About 200,000 tokens", correct: true }
     - { text: "About 200 tokens", correct: false }
@@ -60,7 +60,7 @@
   format: multipleChoice
   prompt: Why does long context not suit documents with per-user access?
   options:
-    - { text: "Everything in one prompt is visible to the model for every user", correct: true }
+    - { text: "One shared cached prompt gives every user the same documents, so per-user filtering is not possible", correct: true }
     - { text: "Long prompts are slow", correct: false }
     - { text: "Long context cannot hold policies", correct: false }
     - { text: "It always leaks", correct: false }
@@ -169,7 +169,7 @@
   options:
     - { text: "It retrieves passages instead of computing over the data; a query on the source data fits", correct: true }
     - { text: "Chunks are too small", correct: false }
-    - { text: "The model cannot add", correct: false }
+    - { text: "The chunks are in the wrong language", correct: false }
     - { text: "Reranking is missing", correct: false }
   explanation: Aggregates over data need queries.
 

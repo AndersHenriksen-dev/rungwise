@@ -105,7 +105,7 @@
   depth: apply
   format: numeric
   params:
-    n: { values: [40, 50, 80] }
+    n: { values: [40, 80, 100] }
     g: { values: [0.1, 0.2, 0.25] }
   derived:
     a: (1 - g) * 100

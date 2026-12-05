@@ -24,7 +24,7 @@
 - id: threshold
   depth: remember
   format: multipleChoice
-  prompt: Below roughly what size does Anthropic suggest a knowledge base can go in the prompt in full?
+  prompt: In its 2024 contextual retrieval post, below roughly what size did Anthropic suggest a knowledge base can go in the prompt in full?
   options:
     - { text: "About 200,000 tokens, roughly 500 pages", correct: true }
     - { text: "About 2,000 tokens", correct: false }

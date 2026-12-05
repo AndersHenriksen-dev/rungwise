@@ -11,7 +11,7 @@ RAG is one way to give a model knowledge it does not have. There are others, and
 
 ## Long context
 
-Anthropic notes that a knowledge base under about 200,000 tokens can be put in the prompt in full, and that prompt caching cuts cost and latency for repeated use. No index, no chunking, no retrieval failures. The limits: size, cost per question on very large prompts, and no per-user filtering within one prompt.
+Anthropic noted in 2024 that a knowledge base under about 200,000 tokens can be put in the prompt in full, and that prompt caching cuts cost and latency for repeated use. No index, no chunking, no retrieval failures. Check the context limits of current models. The limits: size, cost per question on very large prompts, and no per-user filtering within one prompt.
 
 ## Tools for structured data
 

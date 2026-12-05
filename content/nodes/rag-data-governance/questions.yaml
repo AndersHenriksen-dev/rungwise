@@ -104,12 +104,12 @@
 - id: erasure-steps
   depth: apply
   format: ordering
-  prompt: Order the steps when a customer's data must be erased.
+  prompt: Order the steps, as the lesson gives them, when a customer's data must be erased.
   steps:
     - Find the source documents that hold the data
     - Delete or redact them at the source
-    - Remove their chunks and embeddings from the index
-    - Remove or redact matching entries in logs within their retention rules
+    - Remove their chunks and embeddings from the index, and matching log entries
+    - Confirm that searches no longer return the data
   explanation: Source, index, logs.
 
 - id: scope

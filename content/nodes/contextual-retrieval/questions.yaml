@@ -176,7 +176,7 @@
   format: scenario
   prompt: "A policy assistant indexes 400 million tokens of quarterly reports and policies, and many failures involve chunks that lack the company or period. Should you add contextual retrieval?"
   options:
-    - { text: "Yes, test it on the eval set; the one-time cost is about USD 400", correct: true }
+    - { text: "Yes, test it on the eval set; the one-time cost is about USD 410", correct: true }
     - { text: "No, it is too expensive", correct: false }
     - { text: "No, switch to a larger answer model instead", correct: false }
   reasons:

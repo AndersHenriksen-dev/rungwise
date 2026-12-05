@@ -38,7 +38,7 @@ A staff member asks "what is the maximum loan-to-value for a holiday home?". The
 
 ## When you do not need it
 
-RAG adds moving parts: an index, a search step, and new ways to fail. Anthropic notes that if a knowledge base is smaller than about 200,000 tokens, roughly 500 pages, it can simply be put in the prompt in full, and prompt caching makes repeated use of it much faster and cheaper. RAG becomes necessary when the documents are too many to fit, change often, or must be filtered by who is asking.
+RAG adds moving parts: an index, a search step, and new ways to fail. Anthropic noted in 2024 that if a knowledge base is smaller than about 200,000 tokens, roughly 500 pages, it can simply be put in the prompt in full (check the context limits of the models you use today), and prompt caching makes repeated use of it much faster and cheaper. RAG becomes necessary when the documents are too many to fit, change often, or must be filtered by who is asking.
 
 ## Summary
 
@@ -46,4 +46,4 @@ RAG adds moving parts: an index, a search step, and new ways to fail. Anthropic 
 - Lewis et al. (2020) paired a model's parametric memory with a searchable document index.
 - Benefits: update knowledge by changing documents, trace answers to sources, more factual answers.
 - Common uses: policy assistants, grounded customer answers, questions over large document sets.
-- Under about 200,000 tokens of knowledge, putting it all in the prompt with caching may be simpler.
+- Under about 200,000 tokens of knowledge (Anthropic's 2024 guide), putting it all in the prompt with caching may be simpler.
