@@ -84,3 +84,11 @@ def test_a_one_line_list_of_keys_still_yields_the_secret_key() -> None:
 
 def test_a_legacy_service_role_key_is_used_as_it_is() -> None:
     assert publish.secret_key("eyJhbGciOi.payload.sig\n") == "eyJhbGciOi.payload.sig"
+
+
+def test_a_secret_key_goes_on_the_apikey_header_only() -> None:
+    assert publish.auth_headers("sb_secret_x") == {"apikey": "sb_secret_x"}
+
+
+def test_a_legacy_service_role_key_also_goes_on_authorization() -> None:
+    assert publish.auth_headers("eyJ.a.b") == {"Authorization": "Bearer eyJ.a.b", "apikey": "eyJ.a.b"}
