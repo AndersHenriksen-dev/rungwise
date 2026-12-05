@@ -10,7 +10,9 @@
     "export:web": "expo export --platform web",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "build:phone": "eas build --platform android --profile preview",
+    "update:phone": "eas update --channel preview --environment preview"
   },
   "dependencies": {
     "@rungwise/engine": "workspace:*",
@@ -25,6 +27,7 @@
     "expo-router": "~58.0.34",
     "expo-sqlite": "~58.0.18",
     "expo-status-bar": "~58.0.5",
+    "expo-updates": "~58.0.23",
     "mathjax-full": "3.2.2",
     "nativewind": "4.2.7",
     "react": "19.3.0",

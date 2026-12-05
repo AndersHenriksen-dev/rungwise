@@ -177,6 +177,10 @@ One line each: what I chose, and the reason. Include the options I chose against
   hue turns every token's HSV hue by the same amount and keeps its saturation and value, so neutrals stay faintly
   tinted and the accent keeps its strength. Correct and incorrect keep green and red. Text on the accent is dark or
   white, whichever contrasts more. Twelve hue swatches rather than a free picker: one tap, and every choice works.
+- The phone build is an APK from EAS Build, not a local Android Studio build: nothing to install on the laptop, and
+  code changes go over the air, so the free 15 Android builds a month is far more than needed.
+- The runtime version follows the app `version` (`appVersion` policy), not the `fingerprint` policy: one rule I can see
+  (bump `version` for native changes) beats a hash that can differ between my Windows laptop and the build server.
 
 ## Data I do not trust
 
