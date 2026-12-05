@@ -18,15 +18,20 @@ async function fetchText(url: string): Promise<string> {
 }
 
 /**
- * The app's content source: the manifest and packs in Supabase Storage, parsed with the shared Zod schemas and
- * checked against the manifest's SHA-256. The bucket is public, so this needs no sign-in.
+ * Content packs served over HTTP: the manifest at `url` and the packs it lists, parsed with the shared Zod schemas and
+ * checked against the manifest's SHA-256. Pack URLs in the manifest may be relative to it.
  */
-export function supabaseContentSource(settings: SupabaseSettings): ContentSource {
+export function packContentSource(url: string): ContentSource {
   return httpContentSource({
-    manifestUrl: manifestUrl(settings.url),
+    manifestUrl: url,
     fetchText,
     sha256Hex: (text) => digestStringAsync(CryptoDigestAlgorithm.SHA256, text),
     parseManifest: (raw) => manifestSchema.parse(raw).packs,
     parsePack: (raw) => contentPackSchema.parse(raw),
   });
+}
+
+/** The app's content source: the manifest and packs in Supabase Storage. The bucket is public, so this needs no sign-in. */
+export function supabaseContentSource(settings: SupabaseSettings): ContentSource {
+  return packContentSource(manifestUrl(settings.url));
 }

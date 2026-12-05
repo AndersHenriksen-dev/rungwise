@@ -4,13 +4,19 @@ import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { DataProvider, isDemoMode } from "@/data";
-import { SAMPLE_CONTENT_SOURCE } from "@/screen-data/sample-source";
+import { demoContentSource } from "@/screen-data/demo-source";
 import { useTheme } from "@/theme/theme";
+
+// Built once, so a re-render does not restart the content update. `window` is missing on a phone and while the static
+// web pages are rendered at export time.
+const DEMO_CONTENT_SOURCE = isDemoMode()
+  ? demoContentSource(typeof window === "undefined" ? undefined : window.location?.origin)
+  : undefined;
 
 export default function RootLayout() {
   const theme = useTheme();
   return (
-    <DataProvider contentSource={isDemoMode() ? SAMPLE_CONTENT_SOURCE : undefined}>
+    <DataProvider contentSource={DEMO_CONTENT_SOURCE}>
       <SafeAreaProvider>
         <View style={theme.style} className="flex-1 bg-ground">
           <StatusBar style={theme.scheme === "dark" ? "light" : "dark"} />
