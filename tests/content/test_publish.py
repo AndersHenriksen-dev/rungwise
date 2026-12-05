@@ -61,3 +61,26 @@ def test_any_other_manifest_error_stops_the_run(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(urllib.request, "urlopen", _answer(400, '{"error":"Bucket not found"}'))
     with pytest.raises(RuntimeError, match="Bucket not found"):
         publish._fetch_manifest("https://example.supabase.co", "key")
+
+
+def test_a_one_line_key_loses_its_bom_and_crlf() -> None:
+    assert publish.secret_key("﻿sb_secret_abc\r\n") == "sb_secret_abc"
+
+
+def test_the_secret_key_is_picked_from_every_key_the_cli_lists() -> None:
+    raw = '[\n  {"api_key": "sb_publishable_x"},\n  {"api_key": "sb_secret_y-1"}\n]'
+    assert publish.secret_key(raw) == "sb_secret_y-1"
+
+
+def test_several_lines_without_one_secret_key_stop_without_showing_the_value() -> None:
+    with pytest.raises(ValueError, match="holds 0 sb_secret_ keys") as error:
+        publish.secret_key("eyJanon\neyJservice")
+    assert "eyJ" not in str(error.value)
+
+
+def test_a_one_line_list_of_keys_still_yields_the_secret_key() -> None:
+    assert publish.secret_key('[{"api_key":"sb_publishable_x"},{"api_key":"sb_secret_z"}]') == "sb_secret_z"
+
+
+def test_a_legacy_service_role_key_is_used_as_it_is() -> None:
+    assert publish.secret_key("eyJhbGciOi.payload.sig\n") == "eyJhbGciOi.payload.sig"
