@@ -1,5 +1,5 @@
 # Each area is a route through the shared graph, in the order the path shows it, filed under a topic in the app:
-# finance or ai.
+# finance or ai. `sections` (optional) names parts of the route: each starts at a node and runs to the next start.
 # A route must list every prerequisite of a node before the node itself.
 - id: maths-foundation
   title: Maths foundation
@@ -86,6 +86,15 @@
     - dora-ai-vendors
     - dora-resilience-testing
     - ai-compliance-map
+  sections:
+    - title: The EU AI Act
+      start: ai-act-scope-and-roles
+    - title: GDPR for AI
+      start: gdpr-for-ai
+    - title: DORA
+      start: dora-ict-risk
+    - title: Putting it together
+      start: ai-compliance-map
 - id: ai-adoption
   title: Bringing AI into a company
   topic: ai

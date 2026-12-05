@@ -203,6 +203,10 @@ One line each: what I chose, and the reason. Include the options I chose against
 - One passed sitting (3 of 4 right) opens the next rung: a node counts as passed once any depth level is mastered, so
   a node without remember questions is not stuck. I chose this over mastering apply first, which took 3 sittings per
   rung and made finishing a node look like nothing happened. Later sittings deepen a rung, shown as `2/5` on it.
+- An area can name its sections in `areas.yaml` (title and start node); the pack carries them and the path shows each
+  name below the section's first rung. Checkpoints still fall every 5 or 6 rungs, not at section ends.
+- The app hands the engine its nodes in the order of the installed routes, so the path follows the order the content
+  was written in. Before, the nodes came sorted by id, which broke ties alphabetically.
 
 ## Data I do not trust
 

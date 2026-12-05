@@ -13,7 +13,7 @@ from collections.abc import Iterable, Mapping
 from datetime import date, timedelta
 
 from app.lib.content.expressions import ExpressionError, evaluate, names_in, parse
-from app.lib.content.load import Content, Node, Question, load_content
+from app.lib.content.load import AreaFile, Content, Node, Question, load_content
 from app.lib.content.templates import PLACEHOLDER, draw_values, format_value, render_text
 from app.lib.content.visuals import check_visuals, without_visuals
 from app.lib.schema.question_schema import (
@@ -43,6 +43,22 @@ class CheckConfig(Strict):
 CONFIG = config_for(__name__, CheckConfig)
 
 
+def check_sections(area: AreaFile) -> list[str]:
+    """Sections start on the route, in route order, and the first starts at the route's first node."""
+    if not area.sections:
+        return []
+    position = {node_id: index for index, node_id in enumerate(area.route)}
+    starts = [position.get(section.start, -1) for section in area.sections]
+    problems = [
+        f"areas.yaml: {area.id} section {s.title} starts at {s.start}, not on its route"
+        for s, at in zip(area.sections, starts, strict=True)
+        if at < 0
+    ]
+    if not problems and (starts[0] != 0 or starts != sorted(set(starts))):
+        problems.append(f"areas.yaml: {area.id} sections must start at the route's first node, in route order")
+    return problems
+
+
 def check_references(content: Content) -> list[str]:
     """Every id that is pointed at exists: areas, route entries, prerequisites and sources."""
     problems: list[str] = []
@@ -53,6 +69,7 @@ def check_references(content: Content) -> list[str]:
     for area in content.areas:
         problems += [f"areas.yaml: {area.id} routes through unknown node {n}" for n in area.route if n not in node_ids]
         problems += [f"areas.yaml: {area.id} lists {n} twice" for n, c in Counter(area.route).items() if c > 1]
+        problems += check_sections(area)
     for node in content.nodes:
         where = f"nodes/{node.id}"
         if node.meta.area not in area_ids:

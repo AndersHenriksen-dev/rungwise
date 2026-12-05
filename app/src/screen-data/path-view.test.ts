@@ -41,6 +41,18 @@ describe("toAreaPath", () => {
     expect(path.next).toMatchObject({ kind: "lesson", id: "percentages" });
   });
 
+  it("marks the lesson that starts each named section", () => {
+    const sections = [
+      { title: "Basics", startNodeId: "percentages" },
+      { title: "Growth", startNodeId: "compound-interest" },
+    ];
+    const path = toAreaPath(planPath(GRAPH, SAMPLE_PACK.area, [], NOW), SAMPLE_PACK.area, TITLES, false, sections);
+    expect(path.items.filter((item) => item.section).map((item) => [item.id, item.section])).toEqual([
+      ["percentages", "Basics"],
+      ["compound-interest", "Growth"],
+    ]);
+  });
+
   it("names checkpoints and keeps them apart from the node that shares their id", () => {
     const path = pathFor([]);
     const checkpoints = path.items.filter((item) => item.kind === "checkpoint");

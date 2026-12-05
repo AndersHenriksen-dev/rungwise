@@ -42,13 +42,21 @@ class NodeFile(Strict):
     validAsOf: date
 
 
+class SectionFile(Strict):
+    """A named part of an area: it starts at `start` and runs to the next section's start on the route."""
+
+    title: str
+    start: str
+
+
 class AreaFile(Strict):
-    """One entry of `areas.yaml`: an area, the topic the app files it under, and its route in path order."""
+    """One entry of `areas.yaml`: an area, the topic the app files it under, its route and its named sections."""
 
     id: str
     title: str
     topic: Topic
     route: list[str]
+    sections: list[SectionFile] = Field(default_factory=list)
 
 
 @dataclass(frozen=True, slots=True)
