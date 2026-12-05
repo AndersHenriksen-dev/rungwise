@@ -14,6 +14,7 @@ export type PackToImport = {
   readonly route: readonly string[];
   readonly title?: string | undefined;
   readonly topic?: string | undefined;
+  readonly sections?: readonly { readonly title: string; readonly startNodeId: string }[] | undefined;
   readonly nodes: readonly { readonly id: string; readonly title: string; readonly area: string }[];
   readonly edges: readonly { readonly from: string; readonly to: string }[];
   readonly lessons: readonly { readonly id: string; readonly nodeId: string; readonly title: string }[];
@@ -34,6 +35,7 @@ function installedRow(pack: PackToImport) {
     route: [...pack.route],
     title: pack.title ?? null,
     topic: pack.topic ?? null,
+    sections: pack.sections ? [...pack.sections] : null,
   };
 }
 

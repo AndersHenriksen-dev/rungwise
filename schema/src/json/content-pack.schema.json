@@ -19,6 +19,27 @@
       "description": "The topic the area belongs under in the app: finance or ai.",
       "enum": ["finance", "ai"]
     },
+    "sections": {
+      "description": "Named parts of the area, each starting at a node on the route and running to the next section's start, in route order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "The section's name, for example The EU AI Act.",
+            "type": "string",
+            "minLength": 1
+          },
+          "startNodeId": {
+            "description": "The first node of the section on the route.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["title", "startNodeId"],
+        "additionalProperties": false
+      }
+    },
     "version": {
       "description": "Pack version; a higher number replaces a lower one.",
       "type": "integer",

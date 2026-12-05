@@ -21,6 +21,8 @@ export type PathItem = {
   readonly level: number;
   /** Due for a spaced review today. */
   readonly due: boolean;
+  /** The name of the section this rung starts, when the area names its sections. */
+  readonly section?: string;
 };
 
 /** What the big button offers. A detour sends me back to a weak prerequisite after repeated failure. */

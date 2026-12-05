@@ -10,6 +10,7 @@ function pack(version: number, nodeIds: readonly string[]): PackToImport {
     area: "personal-finance-dk",
     title: "Personal finance (Denmark)",
     topic: "finance",
+    sections: [{ title: "Basics", startNodeId: nodeIds[0] ?? "" }],
     version,
     validAsOf: "2026-12-01",
     route: [...nodeIds],
@@ -62,6 +63,7 @@ describe("importPack", () => {
         route: ["percent", "inflation"],
         title: "Personal finance (Denmark)",
         topic: "finance",
+        sections: [{ title: "Basics", startNodeId: "percent" }],
         importedAt: NOW,
       },
     ]);

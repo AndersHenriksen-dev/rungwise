@@ -21,3 +21,11 @@ def test_the_maths_pack_round_trips_through_the_schema() -> None:
 def test_a_pack_names_its_area_and_topic() -> None:
     pack = build_pack(load_content(REPO_ROOT / "content"), "ai-evaluation", 1)
     assert (pack.title, pack.topic) == ("Evaluating AI systems", Topic.ai)
+
+
+def test_a_pack_carries_its_named_sections() -> None:
+    pack = build_pack(load_content(REPO_ROOT / "content"), "ai-regulation", 1)
+    assert [(s.title, s.startNodeId) for s in pack.sections or []][:2] == [
+        ("The EU AI Act", "ai-act-scope-and-roles"),
+        ("GDPR for AI", "gdpr-for-ai"),
+    ]
