@@ -1,0 +1,210 @@
+# remember
+- id: dk-dpa
+  depth: remember
+  format: multipleChoice
+  prompt: Which Danish authority supervises the GDPR?
+  options:
+    - { text: "Datatilsynet", correct: true }
+    - { text: "Finanstilsynet", correct: false }
+    - { text: "Skattestyrelsen", correct: false }
+    - { text: "Nationalbanken", correct: false }
+  explanation: Finanstilsynet is the financial supervisor.
+
+- id: dk-fsa
+  depth: remember
+  format: multipleChoice
+  prompt: Which Danish authority supervises a bank's compliance with DORA?
+  options:
+    - { text: "Finanstilsynet", correct: true }
+    - { text: "Datatilsynet", correct: false }
+    - { text: "Digitaliseringsstyrelsen", correct: false }
+    - { text: "Konkurrence- og Forbrugerstyrelsen", correct: false }
+  explanation: DORA is supervised by the financial supervisor.
+
+- id: dk-msa
+  depth: remember
+  format: multipleChoice
+  prompt: Which authority does the Commission's list of AI Act market surveillance authorities name for Denmark?
+  options:
+    - { text: "Digitaliseringsstyrelsen, the Agency for Digital Government", correct: true }
+    - { text: "Datatilsynet", correct: false }
+    - { text: "The AI Office", correct: false }
+    - { text: "Nationalbanken", correct: false }
+  explanation: For bank AI, Article 74(6) points to the financial supervisor by default, so check the national allocation.
+
+- id: already
+  depth: remember
+  format: multipleChoice
+  prompt: For the bought credit scoring model, which duty already applies on 5 December 2026?
+  options:
+    - { text: "The GDPR DPIA", correct: true }
+    - { text: "The AI Act fundamental rights impact assessment", correct: false }
+    - { text: "AI Act Article 26 deployer duties", correct: false }
+    - { text: "None", correct: false }
+  explanation: The AI Act high-risk duties start on 2 December 2027.
+
+# understand
+- id: today-work
+  depth: understand
+  format: multipleChoice
+  prompt: Why is "the AI Act does not apply to our credit model until 2027" a misleading summary?
+  options:
+    - { text: "Most of the work already applies through the GDPR, DORA and the early AI Act chapters", correct: true }
+    - { text: "The high-risk rules already apply", correct: false }
+    - { text: "The AI Act applies to nothing before 2028", correct: false }
+    - { text: "Credit is not covered by any law", correct: false }
+  explanation: The evidence the later duties need overlaps with today's.
+
+- id: deployer-why
+  depth: understand
+  format: multipleChoice
+  prompt: Why is the bank a deployer, not a provider, of the vendor credit model in this case?
+  options:
+    - { text: "It uses the model within documented settings without retraining, rebranding or changing its purpose", correct: true }
+    - { text: "Banks are always deployers", correct: false }
+    - { text: "The vendor is outside the EU", correct: false }
+    - { text: "Credit models have no providers", correct: false }
+  explanation: Any of those three changes could move the provider role.
+
+- id: chat-provider
+  depth: understand
+  format: multipleChoice
+  prompt: Why is the bank the provider of the chat assistant but the deployer of the scoring model?
+  options:
+    - { text: "It built and put the assistant into service itself, but uses the scoring model as the vendor supplied it", correct: true }
+    - { text: "Chat assistants always belong to banks", correct: false }
+    - { text: "The general-purpose model makes the bank a model provider", correct: false }
+    - { text: "Roles are chosen freely", correct: false }
+  explanation: Roles are per system, not per company.
+
+- id: art22-position
+  depth: understand
+  format: multipleChoice
+  prompt: Why must the bank show its credit officers' review is real?
+  options:
+    - { text: "If it is not, the decision is solely automated and Article 22's ground and safeguards are needed", correct: true }
+    - { text: "Officers must approve every AI Act document", correct: false }
+    - { text: "DORA requires human approval of all decisions", correct: false }
+    - { text: "Reviews are needed for marketing", correct: false }
+  explanation: SCHUFA shows a heavily relied-on score can be the decision.
+
+# apply
+- id: map-order
+  depth: apply
+  format: ordering
+  prompt: Order the steps of building a compliance map for a new AI use case.
+  steps:
+    - Classify the use case under the AI Act, the GDPR and DORA
+    - List the duties and when each binds
+    - Identify which authorities and people can ask
+    - Build one evidence pack that answers them
+    - Set triggers that re-run the map
+  explanation: Classification drives duties; duties drive evidence.
+
+- id: evidence-doc
+  depth: apply
+  format: multipleChoice
+  prompt: Which single document serves both GDPR Article 35 and AI Act Article 27 for this case?
+  options:
+    - { text: "A combined DPIA and fundamental rights impact assessment", correct: true }
+    - { text: "The vendor contract", correct: false }
+    - { text: "The register of information", correct: false }
+    - { text: "The incident runbook", correct: false }
+  explanation: The FRIA complements the DPIA.
+
+- id: trigger
+  depth: apply
+  format: scenario
+  prompt: "Two years later, the bank wants to retrain the vendor model on its own loan book. What should happen to the compliance map?"
+  options:
+    - { text: "Re-run it", correct: true }
+    - { text: "Leave it", correct: false }
+    - { text: "Delete it", correct: false }
+  reasons:
+    - { text: "Retraining may be a substantial modification that makes the bank the provider", correct: true }
+    - { text: "Maps never change", correct: false }
+    - { text: "Retraining removes the AI Act duties", correct: false }
+  explanation: The DPIA and FRIA would also need review.
+
+- id: dora-doc
+  depth: apply
+  format: multipleChoice
+  prompt: Which evidence answers DORA questions for this case?
+  options:
+    - { text: "The critical-function vendor contract, the register entry, test results and the incident runbook", correct: true }
+    - { text: "The chat assistant's disclosure text", correct: false }
+    - { text: "The fundamental rights impact assessment", correct: false }
+    - { text: "AI literacy records", correct: false }
+  explanation: DORA covers ICT risk, third parties, testing and incidents.
+
+# analyse
+- id: map-error
+  depth: analyse
+  format: spotTheError
+  prompt: A draft compliance map for the case. Which line is wrong?
+  lines:
+    - "Scoring model: high-risk, Annex III point 5(b); bank is deployer."
+    - "Chat assistant: transparency duty; bank is provider."
+    - "DPIA: not needed until the AI Act high-risk rules apply in 2027."
+    - "Vendor contract: full critical-function clauses under DORA."
+  errorLine: 2
+  explanation: The GDPR DPIA duty already applies.
+
+- id: thin-review
+  depth: analyse
+  format: multipleChoice
+  prompt: After a cost cut, officers now review 600 scores a day each. Which parts of the map change?
+  options:
+    - { text: "The Article 22 position and the oversight evidence, and the FRIA and DPIA need review", correct: true }
+    - { text: "Nothing", correct: false }
+    - { text: "Only the DORA register", correct: false }
+    - { text: "Only the chat disclosure", correct: false }
+  explanation: Thin review can make decisions solely automated in substance.
+
+- id: authority-confusion
+  depth: analyse
+  format: multipleChoice
+  prompt: A compliance officer plans to send AI Act questions about the credit model to Datatilsynet. What is the problem?
+  options:
+    - { text: "Datatilsynet covers the GDPR; AI Act supervision of the bank's credit AI sits with the market surveillance authority, by default the financial supervisor", correct: true }
+    - { text: "None; Datatilsynet enforces all AI law", correct: false }
+    - { text: "AI Act questions go to the vendor", correct: false }
+    - { text: "The AI Office handles all bank AI", correct: false }
+  explanation: Confirm the national allocation, then route questions accordingly.
+
+# evaluate
+- id: register-design
+  depth: evaluate
+  format: multipleChoice
+  prompt: What should one AI register entry hold to serve all three laws?
+  options:
+    - { text: "Roles and tiers per law, owners, the duty list with dates, links to evidence, and re-run triggers", correct: true }
+    - { text: "Only the vendor name", correct: false }
+    - { text: "Only the AI Act tier", correct: false }
+    - { text: "Only the cost", correct: false }
+  explanation: The register is the index to the evidence pack.
+
+- id: start-now
+  depth: evaluate
+  format: scenario
+  prompt: "A bank's CFO asks whether to fund AI compliance work on this credit model in 2027 or now. What do you recommend?"
+  options:
+    - { text: "Now", correct: true }
+    - { text: "In late 2027", correct: false }
+    - { text: "Only after a fine", correct: false }
+  reasons:
+    - { text: "GDPR and DORA duties already apply, and the AI Act evidence overlaps and takes months to build", correct: true }
+    - { text: "The AI Act already applies in full", correct: false }
+    - { text: "Fines are certain in 2026", correct: false }
+  explanation: The cost of building evidence late is higher than building it once.
+
+- id: one-team
+  depth: evaluate
+  format: multipleChoice
+  prompt: How should a bank organise compliance for AI use cases like this one?
+  options:
+    - { text: "One process per use case that brings privacy, compliance, ICT risk and model risk together", correct: true }
+    - { text: "Separate teams per law with no shared register", correct: false }
+    - { text: "Leave it to the vendor", correct: false }
+    - { text: "Only the legal team", correct: false }
+  explanation: The laws overlap, so the evidence should too.

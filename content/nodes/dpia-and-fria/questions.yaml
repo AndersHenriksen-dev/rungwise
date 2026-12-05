@@ -1,0 +1,207 @@
+# remember
+- id: dpia-trigger
+  depth: remember
+  format: multipleChoice
+  prompt: Which GDPR Article 35(3) case makes a DPIA mandatory for most AI credit decisioning?
+  options:
+    - { text: "Systematic and extensive evaluation of personal aspects by automated processing, with significant effects", correct: true }
+    - { text: "Any use of cloud computing", correct: false }
+    - { text: "Processing more than 1,000 records", correct: false }
+    - { text: "Any use of a general-purpose model", correct: false }
+  explanation: The other two cases are large-scale special category data and public monitoring.
+
+- id: dpia-content
+  depth: remember
+  format: multipleChoice
+  prompt: Which is a required element of a DPIA under Article 35(7)?
+  options:
+    - { text: "An assessment of necessity and proportionality", correct: true }
+    - { text: "The model's source code", correct: false }
+    - { text: "A conformity certificate", correct: false }
+    - { text: "Customer consent forms", correct: false }
+  explanation: Description, necessity and proportionality, risks, and measures.
+
+- id: consult-time
+  depth: remember
+  format: multipleChoice
+  prompt: Under Article 36, how long does the data protection authority have to give written advice on a prior consultation?
+  options:
+    - { text: "Eight weeks, extendable by six weeks for complex processing", correct: true }
+    - { text: "72 hours", correct: false }
+    - { text: "30 days, with no extension", correct: false }
+    - { text: "One year", correct: false }
+  explanation: Plan for up to 14 weeks.
+
+- id: dpia-fine
+  depth: remember
+  format: multipleChoice
+  prompt: What is the fine cap for failing to carry out a required DPIA?
+  options:
+    - { text: "EUR 10 million or 2% of worldwide turnover, whichever is higher", correct: true }
+    - { text: "EUR 20 million or 4%, whichever is higher", correct: false }
+    - { text: "EUR 35 million or 7%, whichever is higher", correct: false }
+    - { text: "No fine applies", correct: false }
+  explanation: DPIA duties sit in the GDPR's lower tier.
+
+# understand
+- id: wider-lens
+  depth: understand
+  format: multipleChoice
+  prompt: How does the FRIA's lens differ from the DPIA's?
+  options:
+    - { text: "It covers all fundamental rights, such as non-discrimination and access to services, not only data protection", correct: true }
+    - { text: "It only covers data security", correct: false }
+    - { text: "It is narrower, covering only privacy", correct: false }
+    - { text: "It only covers the provider's risks", correct: false }
+  explanation: The DPIA probes necessity and lawful basis more deeply.
+
+- id: one-process
+  depth: understand
+  format: multipleChoice
+  prompt: Why run the DPIA and FRIA as one process?
+  options:
+    - { text: "The analysis overlaps heavily, and two separate documents tend to disagree", correct: true }
+    - { text: "The law requires a single document", correct: false }
+    - { text: "Only one authority reviews both", correct: false }
+    - { text: "The FRIA replaces the DPIA", correct: false }
+  explanation: Shared analysis, two outputs.
+
+- id: residual
+  depth: understand
+  format: multipleChoice
+  prompt: When must a controller consult the data protection authority before processing?
+  options:
+    - { text: "When the DPIA shows a high risk that the controller cannot mitigate", correct: true }
+    - { text: "Before every AI project", correct: false }
+    - { text: "Only for public bodies", correct: false }
+    - { text: "Never; consultation is optional", correct: false }
+  explanation: Article 36 prior consultation.
+
+- id: living
+  depth: understand
+  format: multipleChoice
+  prompt: Why should the impact assessments be tied to the model change process?
+  options:
+    - { text: "Both must be reviewed or updated when the risk or the elements of the use change", correct: true }
+    - { text: "To speed up retraining", correct: false }
+    - { text: "Because assessments expire after one year", correct: false }
+    - { text: "So validation reports can be skipped", correct: false }
+  explanation: A retrain that shifts outcomes can change both.
+
+# apply
+- id: steps
+  depth: apply
+  format: ordering
+  prompt: Order the steps of a combined DPIA and FRIA for a credit model.
+  steps:
+    - Describe the use, the model's role, inputs and frequency
+    - Identify the people and groups affected
+    - Assess data protection and wider rights risks
+    - Decide measures and reassess residual risk
+    - File the DPIA and notify the FRIA results to the authority
+  explanation: Description, people, risks, measures, outputs.
+
+- id: plan-weeks
+  depth: apply
+  format: numeric
+  params:
+    build: { min: 8, max: 20, step: 2 }
+  derived:
+    total: build + 14
+  prompt: "A DPIA shows high residual risk at the end of a {build}-week build, so the bank must consult the authority, which uses its full extension. In the worst case, how many weeks after the build started can processing begin?"
+  answer: { expression: total, unit: weeks, tolerance: { absolute: 0.1 } }
+  explanation: "{build} weeks plus 8 and 6 weeks of consultation: {total:int} weeks."
+
+- id: who-group
+  depth: apply
+  format: multipleChoice
+  prompt: Which affected group is most important to name in a credit model's FRIA?
+  options:
+    - { text: "Applicants with thin credit files, such as young people and recent immigrants", correct: true }
+    - { text: "The bank's shareholders", correct: false }
+    - { text: "The model vendor's staff", correct: false }
+    - { text: "Existing customers with no new applications", correct: false }
+  explanation: The FRIA asks for groups likely to be affected and their specific risks.
+
+- id: measures
+  depth: apply
+  format: multipleChoice
+  prompt: The assessment finds approval rates for self-employed applicants are much lower. Which measure fits best?
+  options:
+    - { text: "Investigate the drivers, adjust the model or process, and monitor outcomes by group with a complaint route", correct: true }
+    - { text: "Remove self-employment from the application form", correct: false }
+    - { text: "Note it and proceed", correct: false }
+    - { text: "Stop lending to self-employed applicants", correct: false }
+  explanation: Measures must address the risk, and monitoring shows whether they worked.
+
+# analyse
+- id: gap
+  depth: analyse
+  format: spotTheError
+  prompt: A bank's assessment plan for a new life insurance pricing model. Which line is a gap?
+  lines:
+    - "A DPIA will cover health data processing and necessity."
+    - "Pricing outcomes will be monitored by age group and region."
+    - "No FRIA is needed, since a DPIA is being done."
+    - "Material retrains will trigger a review of the assessment."
+  errorLine: 2
+  explanation: The FRIA complements the DPIA; it is not replaced by it.
+
+- id: disagree
+  depth: analyse
+  format: multipleChoice
+  prompt: A bank's DPIA says the model uses 12 inputs; its FRIA, written by another team, says 18. What does this show?
+  options:
+    - { text: "Separate processes drifted; one shared description would have prevented the conflict", correct: true }
+    - { text: "Nothing; the documents need not agree", correct: false }
+    - { text: "The FRIA is always right", correct: false }
+    - { text: "The model is prohibited", correct: false }
+  explanation: Regulators will notice inconsistent descriptions of the same system.
+
+- id: late
+  depth: analyse
+  format: multipleChoice
+  prompt: A project plan schedules the DPIA in the week before launch. What is the main risk?
+  options:
+    - { text: "A high residual risk would force a prior consultation of up to 14 weeks, delaying launch", correct: true }
+    - { text: "DPIAs cannot be done in one week", correct: false }
+    - { text: "The DPIA must be done after launch", correct: false }
+    - { text: "None", correct: false }
+  explanation: Start the assessment early, when design changes are still cheap.
+
+# evaluate
+- id: owner
+  depth: evaluate
+  format: multipleChoice
+  prompt: Who should own the combined assessment for a credit model in a bank?
+  options:
+    - { text: "The business owner of the lending process, with privacy, compliance and model risk contributing", correct: true }
+    - { text: "The model vendor", correct: false }
+    - { text: "The IT security team alone", correct: false }
+    - { text: "The data protection officer alone", correct: false }
+  explanation: The DPO advises on the DPIA; the controller's business owner is accountable for the use.
+
+- id: template
+  depth: evaluate
+  format: scenario
+  prompt: "A team proposes reusing last year's DPIA for a retrained credit model with two new data sources. Is that enough?"
+  options:
+    - { text: "No", correct: true }
+    - { text: "Yes", correct: false }
+    - { text: "Yes, if the vendor approves", correct: false }
+  reasons:
+    - { text: "New data sources change the processing and risks, so both assessments need review", correct: true }
+    - { text: "DPIAs are valid for five years", correct: false }
+    - { text: "Retrained models are exempt", correct: false }
+  explanation: Reuse the structure, update the content.
+
+- id: worth-it
+  depth: evaluate
+  format: multipleChoice
+  prompt: A manager sees the assessments as paperwork. What is the strongest case for doing them well?
+  options:
+    - { text: "They find design problems, such as unfair outcomes or excess data, while changes are still cheap", correct: true }
+    - { text: "They guarantee no fines", correct: false }
+    - { text: "They replace model validation", correct: false }
+    - { text: "They are only needed for audits", correct: false }
+  explanation: Their value is in the decisions they change.
