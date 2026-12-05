@@ -117,9 +117,9 @@
   derived:
     e: (1 - (1 - q) ** k) / q
     c: n * e * (g + j)
-  prompt: "A loop's draft costs {g} USD and each evaluation {j} USD. Drafts pass with probability {q}, at most {k} rounds. What do {n:int} tasks cost, in USD? Do not round the expected rounds."
+  prompt: "A loop's draft costs {g} USD and each evaluation {j:d3} USD. Drafts pass with probability {q}, at most {k} rounds. What do {n:int} tasks cost, in USD? Do not round the expected rounds."
   answer: { expression: c, unit: USD, tolerance: { relative: 0.002 } }
-  explanation: "Expected rounds: (1 − (1 − {q})^{k}) ÷ {q} = {e:d2}. Cost: {n:int} × {e:d2} × ({g} + {j}) = {c:d2} USD."
+  explanation: "Expected rounds: (1 − (1 − {q})^{k}) ÷ {q} = {e:d2}. Cost: {n:int} × {e:d2} × ({g} + {j:d3}) = {c:d2} USD."
 
 - id: rounds-needed
   depth: apply

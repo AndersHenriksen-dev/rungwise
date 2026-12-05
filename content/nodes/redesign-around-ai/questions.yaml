@@ -98,7 +98,7 @@
     s: { values: [0.5, 0.6] }
   derived:
     b: w * (1 - s) + q
-  prompt: "A case takes {w} days of work steps and {q} days of waiting. A bolt-on speeds the work steps by {s:pct} but leaves the waiting. How many days does the case now take? Give one decimal."
+  prompt: "A case takes {w} days of work steps and {q} days of waiting. A bolt-on cuts the time of the work steps by {s:pct} but leaves the waiting. How many days does the case now take? Give one decimal."
   answer: { expression: b, unit: days, tolerance: { absolute: 0.06 } }
   explanation: "{w} × (1 − {s}) + {q} = {b:d1} days. The waits dominate."
 
@@ -112,7 +112,7 @@
     r: { values: [0.7, 0.8] }
   derived:
     d: w * (1 - s) + q * (1 - r)
-  prompt: "Same case: {w} days of work, {q} days of waiting. A redesign speeds work by {s:pct} and removes {r:pct} of the waiting by cutting handoffs. How many days now? Give one decimal."
+  prompt: "Same case: {w} days of work, {q} days of waiting. A redesign cuts work time by {s:pct} and removes {r:pct} of the waiting by cutting handoffs. How many days now? Give one decimal."
   answer: { expression: d, unit: days, tolerance: { absolute: 0.06 } }
   explanation: "{w} × (1 − {s}) + {q} × (1 − {r}) = {d:d1} days."
 

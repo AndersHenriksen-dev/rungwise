@@ -95,12 +95,12 @@
   params:
     n: { values: [1000000, 5000000] }
     m: { values: [0.003, 0.005, 0.01] }
-    c: { values: [0.00001, 0.0001] }
+    c: { values: [0.0001, 0.0005] }
   derived:
     d: n * (m - c)
-  prompt: "A fraud check runs {n:int} times a year. A language model costs EUR {m} per check; a classic model costs EUR {c}. How much more does the language model cost per year, in EUR?"
+  prompt: "A fraud check runs {n:int} times a year. A language model costs EUR {m:d3} per check; a classic model costs EUR {c:d4}. How much more does the language model cost per year, in EUR?"
   answer: { expression: d, unit: EUR, tolerance: { relative: 0.001 } }
-  explanation: "{n:int} × ({m} − {c}) = EUR {d:int}."
+  explanation: "{n:int} × ({m:d3} − {c:d4}) = EUR {d:int}."
 
 - id: pick-churn
   depth: apply

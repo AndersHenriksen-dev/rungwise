@@ -112,7 +112,7 @@
     m: { values: [30, 40] }
   derived:
     h: n * r * m / 60
-  prompt: "{n:int} applications a month; {r:pct} go to underwriters, who spend {m} minutes on each. How many underwriter hours a month?"
+  prompt: "{n:int} applications a month; {r:pct} go to underwriters, who spend {m} minutes on each. How many underwriter hours a month? Round to whole hours."
   answer: { expression: h, unit: hours, tolerance: { absolute: 0.6 } }
   explanation: "{n:int} × {r} × {m} ÷ 60 = {h:int} hours."
 

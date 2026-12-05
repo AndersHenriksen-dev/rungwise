@@ -49,7 +49,7 @@ edges:
 
 ## Regulation and model risk
 
-Models used for credit and capital are closely supervised. The European Banking Authority published a follow-up report in August 2023 on machine learning in internal ratings-based (IRB) models, the models banks use to calculate capital for credit risk. It repeated its recommendations for a prudent use of machine learning in that framework, and asked for clarity on how the GDPR and the AI Act interact with it. Under the AI Act, systems that assess the creditworthiness of natural persons or set their credit score are high-risk, whatever the technique. A language model in that role carries the same duties as a classic one, and is usually harder to validate.
+Models used for credit and capital are closely supervised. The European Banking Authority published a follow-up report in August 2023 on machine learning in internal ratings-based (IRB) models, the models banks use to calculate capital for credit risk. It repeated its recommendations for a prudent use of machine learning in that framework, and discussed how the GDPR and the AI Act interact with it. Under the AI Act, systems that assess the creditworthiness of natural persons or set their credit score are high-risk, whatever the technique. A language model in that role carries the same duties as a classic one, and is usually harder to validate.
 
 ## Summary
 

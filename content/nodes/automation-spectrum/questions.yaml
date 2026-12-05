@@ -130,9 +130,9 @@
     l: { values: [0.002, 0.005, 0.01] }
   derived:
     c: n * l
-  prompt: "A check could be a rule costing almost nothing per case, or a language model call at EUR {l} per case. At {n:int} cases a year, what does the model add in EUR?"
+  prompt: "A check could be a rule costing almost nothing per case, or a language model call at EUR {l:d3} per case. At {n:int} cases a year, what does the model add in EUR?"
   answer: { expression: c, unit: EUR, tolerance: { relative: 0.001 } }
-  explanation: "{n:int} × {l} = EUR {c:int}, before the cost of its errors."
+  explanation: "{n:int} × {l:d3} = EUR {c:int}, before the cost of its errors."
 
 # analyse
 - id: proposal-error

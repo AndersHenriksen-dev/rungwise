@@ -165,6 +165,24 @@ class TestQuestions:
         )
         assert check_template(q, random.Random(0)) != []
 
+    def test_finds_a_bare_placeholder_that_hides_decimals(self) -> None:
+        q = question(
+            format="numeric",
+            prompt="A call costs {r} USD.",
+            params={"r": {"values": [0.004]}},
+            answer={"expression": "r", "tolerance": {"absolute": 0.001}},
+        )
+        assert check_template(q, random.Random(0)) == ["a/q: {r} shows 0 for 0.004; give it a format such as d3"]
+
+    def test_accepts_a_formatted_placeholder_with_many_decimals(self) -> None:
+        q = question(
+            format="numeric",
+            prompt="A call costs {r:d3} USD.",
+            params={"r": {"values": [0.004]}},
+            answer={"expression": "r", "tolerance": {"absolute": 0.001}},
+        )
+        assert check_template(q, random.Random(0)) == []
+
     def test_finds_a_derived_value_read_before_it_is_defined(self) -> None:
         q = question(format="ordering", steps=["1", "2", "3"], params={"a": {"values": [1]}}, derived={"b": "c + a"})
         assert check_template(q, random.Random(0)) == ["a/q: derived b reads c before it is defined"]

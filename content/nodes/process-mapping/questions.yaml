@@ -131,8 +131,8 @@
   prompt: Order the steps for mapping a process.
   steps:
     - Read the written procedure as a starting point
-    - Follow real cases with the people who do the work
-    - Record work, waits and rework for each step
+    - Walk real cases start to end with the people who do the work
+    - Record work, waits and rework for each step from those cases
     - Summarise volumes, times and rates as a baseline
   explanation: From paper, to reality, to numbers.
 

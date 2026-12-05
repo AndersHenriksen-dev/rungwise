@@ -204,7 +204,7 @@
 - id: priority
   depth: evaluate
   format: multipleChoice
-  prompt: A pipeline has budget for one improvement. Stage evals show extraction at 97%, validation catching 50% of errors, and decision rules at 99.9%. Where should the budget go?
+  prompt: A pipeline has budget for one improvement. Stage evals show extraction at 97%, validation catching 50% of errors, and decision rules at 99.9%. Which stage lets the most wrong cases through unchecked, and so should get the budget?
   options:
     - { text: "Validation, which lets half of extraction errors through", correct: true }
     - { text: "Decision rules", correct: false }

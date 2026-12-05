@@ -93,7 +93,7 @@
   depth: apply
   format: numeric
   params:
-    r: { values: [50, 120, 200] }
+    r: { values: [40, 120, 200] }
     b: { values: [0.05, 0.1, 0.15] }
     h: { values: [2, 4] }
   derived:

@@ -130,9 +130,9 @@
     runs: { min: 10000, max: 100000, step: 10000 }
   derived:
     total: runs * e * c * cost
-  prompt: "A step costs {cost} USD and is wrong {e:pct} of the time. A gate catches {c:pct} of errors and retries the step once. How much do retries add across {runs:int} runs, in USD? Give two decimals."
+  prompt: "A step costs {cost:d3} USD and is wrong {e:pct} of the time. A gate catches {c:pct} of errors and retries the step once. How much do retries add across {runs:int} runs, in USD? Give two decimals."
   answer: { expression: total, unit: USD, tolerance: { absolute: 0.006 } }
-  explanation: "{runs:int} × {e} × {c} × {cost} = {total:d2} USD."
+  explanation: "{runs:int} × {e} × {c} × {cost:d3} = {total:d2} USD."
 
 - id: build-order
   depth: apply
@@ -183,9 +183,9 @@
     before: n * 3 * big
     after: n * (2 * small + big)
     saved: before - after
-  prompt: "A three-step chain runs every step on a large model at {big} USD per call. Moving the two simple steps to a small model at {small} USD per call keeps quality. How much is saved over {n:int} runs, in USD?"
+  prompt: "A three-step chain runs every step on a large model at {big} USD per call. Moving the two simple steps to a small model at {small:d3} USD per call keeps quality. How much is saved over {n:int} runs, in USD?"
   answer: { expression: saved, unit: USD, tolerance: { relative: 0.001 } }
-  explanation: "Before: {n:int} × 3 × {big} = {before:int} USD. After: {n:int} × (2 × {small} + {big}) = {after:int} USD. Saved: {saved:int} USD."
+  explanation: "Before: {n:int} × 3 × {big} = {before:int} USD. After: {n:int} × (2 × {small:d3} + {big}) = {after:int} USD. Saved: {saved:int} USD."
 
 # evaluate
 - id: one-call-or-chain
