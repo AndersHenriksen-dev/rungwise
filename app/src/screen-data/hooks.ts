@@ -24,6 +24,7 @@ import { usePreferences } from "@/settings/preferences";
 import { parseLesson, parseSources, toLessonView } from "./lesson-view";
 import { toAreaPath } from "./path-view";
 import { presentQuestion } from "./present";
+import { pickRecap, type RecapNode, type RecapScope, recapScopes } from "./recap";
 import { parseQuestions, pickCheckpoint, pickSitting } from "./session-pick";
 import { type StatsAnswer, statsFrom } from "./stats-view";
 import { TEMPLATE_TOOLS } from "./template-tools";
@@ -135,6 +136,39 @@ export function useCheckpointQuestions(questionNodeIds: readonly string[]): read
         presentQuestion(question, TEMPLATE_TOOLS, Math.random),
       ),
     [rows, questionNodeIds],
+  );
+  return useFrozen(drawn);
+}
+
+/** Every installed node by id, with its title and area, to label where a question comes from. */
+export function useNodeIndex(): ReadonlyMap<string, RecapNode> {
+  const nodes = useConceptNodes();
+  return useMemo(
+    () => new Map(nodes.map((node) => [node.id, { id: node.id, title: node.title, area: node.area }])),
+    [nodes],
+  );
+}
+
+/** The recap picker for one topic: the whole topic and each installed area, with the nodes I have studied there. */
+export function useRecapScopes(topic: TopicView | undefined): RecapScope[] {
+  const nodeIndex = useNodeIndex();
+  const log = useAnswerLog();
+  return useMemo(
+    () => (topic === undefined ? [] : recapScopes(topic, [...nodeIndex.values()], log)),
+    [topic, nodeIndex, log],
+  );
+}
+
+/** A recap run over studied nodes, with fresh numbers and options, drawn once and then held. */
+export function useRecapQuestions(nodeIds: readonly string[]): readonly Question[] {
+  const rows = useQuestionsForNodes(nodeIds);
+  const log = useAnswerLog();
+  const drawn = useMemo(
+    () =>
+      pickRecap(parseQuestions(rows.map((row) => row.body)), nodeIds, log, Math.random).map((question) =>
+        presentQuestion(question, TEMPLATE_TOOLS, Math.random),
+      ),
+    [rows, nodeIds, log],
   );
   return useFrozen(drawn);
 }

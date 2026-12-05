@@ -1,45 +1,15 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { memo, useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import { type NativeScrollEvent, Pressable, ScrollView, Text, View } from "react-native";
 import { Button } from "@/components/button";
-import { Disclaimer } from "@/components/disclaimer";
 import { ProgressBar } from "@/components/progress-bar";
 import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
-import { LessonBody } from "@/lesson/lesson-body";
+import { LessonContent } from "@/lesson/lesson-content";
 import { readShare } from "@/lesson/reading";
 import { ScrollLockContext } from "@/lesson/visuals/scroll-lock";
 import { areaParam, areaQuery } from "@/path/next-item";
 import { useLesson } from "@/screen-data/hooks";
-import type { Lesson } from "@/screen-data/types";
-
-/** The lesson text. Memoised, so moving the reading bar never re-renders or re-parses the body while scrolling. */
-const LessonContent = memo(function LessonContent({ lesson }: { lesson: Lesson }) {
-  return (
-    <>
-      <Text accessibilityRole="header" className="text-3xl font-bold text-ink">
-        {lesson.title}
-      </Text>
-      <View className="mt-4">
-        <LessonBody markdown={lesson.body} />
-      </View>
-      {lesson.sources.length === 0 ? null : (
-        <View className="mt-6 gap-1 border-t border-line pt-4">
-          <Text className="text-sm font-semibold text-muted">Sources</Text>
-          {lesson.sources.map((source) => (
-            <Text key={source.url} className="text-sm text-muted">
-              {source.title}, {source.publisher}
-            </Text>
-          ))}
-          {lesson.validAsOf === undefined ? null : (
-            <Text className="text-sm text-muted">Valid as of {lesson.validAsOf}</Text>
-          )}
-        </View>
-      )}
-      <Disclaimer />
-    </>
-  );
-});
 
 export default function LessonScreen() {
   const router = useRouter();
