@@ -94,18 +94,26 @@ def build_manifest(files: list[PackFile], public_base: str) -> Manifest:
     )
 
 
-def _fetch_manifest(public_base: str) -> Manifest:
+def _fetch_manifest(supabase_url: str, key: str) -> Manifest:
+    # The authenticated endpoint, not the public URL: the CDN may serve a public copy up to a minute old, and planning
+    # against it would reuse a version number with new bytes.
+    request = urllib.request.Request(
+        f"{supabase_url}/storage/v1/object/{CONFIG.bucket}/manifest.json",
+        headers={"Authorization": f"Bearer {key}", "apikey": key},
+    )
     try:
-        with urllib.request.urlopen(public_base + "manifest.json", timeout=CONFIG.timeout_seconds) as response:
+        with urllib.request.urlopen(request, timeout=CONFIG.timeout_seconds) as response:
             return Manifest.model_validate_json(response.read())
     except urllib.error.HTTPError as error:
-        # Storage answers 400 with "not_found" for a missing object, so both codes mean nothing is published yet.
-        if error.code in (400, 404):
+        body = error.read().decode("utf-8", errors="replace")
+        # Storage answers a missing object with 404, or with 400 and "not_found" in the body. Any other error must
+        # stop the run, or every area would be planned again at version 1.
+        if error.code == 404 or (error.code == 400 and "not_found" in body):
             return Manifest(packs=[])
-        raise
+        raise RuntimeError(f"reading manifest.json failed: {error.code} {body}") from error
 
 
-def _upload(supabase_url: str, key: str, name: str, text: str) -> None:
+def _upload(supabase_url: str, key: str, name: str, text: str, cache_control: str) -> None:
     request = urllib.request.Request(
         f"{supabase_url}/storage/v1/object/{CONFIG.bucket}/{name}",
         data=text.encode("utf-8"),
@@ -114,12 +122,16 @@ def _upload(supabase_url: str, key: str, name: str, text: str) -> None:
             "Authorization": f"Bearer {key}",
             "apikey": key,
             "Content-Type": "application/json",
-            "Cache-Control": f"max-age={CONFIG.cache_seconds}",
+            "Cache-Control": cache_control,
             "x-upsert": "true",
         },
     )
-    with urllib.request.urlopen(request, timeout=CONFIG.timeout_seconds):
-        pass
+    try:
+        with urllib.request.urlopen(request, timeout=CONFIG.timeout_seconds):
+            pass
+    except urllib.error.HTTPError as error:
+        body = error.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"uploading {name} failed: {error.code} {body}") from error
 
 
 def main() -> int:
@@ -132,14 +144,14 @@ def main() -> int:
         print(f"not publishing: {len(problems)} problems; run uv run content-check")
         return 1
     public_base = f"{supabase_url}/storage/v1/object/public/{CONFIG.bucket}/"
-    files = plan_packs(content, _fetch_manifest(public_base))
+    files = plan_packs(content, _fetch_manifest(supabase_url, key))
     changed = [f for f in files if f.changed]
     for f in changed:
-        _upload(supabase_url, key, f.name, f.text)
+        _upload(supabase_url, key, f.name, f.text, f"max-age={CONFIG.cache_seconds}")
         print(f"uploaded {f.name}")
     if changed:
         manifest = build_manifest(files, public_base).model_dump_json(indent=2) + "\n"
-        _upload(supabase_url, key, "manifest.json", manifest)
+        _upload(supabase_url, key, "manifest.json", manifest, "no-cache")
     print(f"{len(changed)} of {len(files)} packs changed")
     return 0
 

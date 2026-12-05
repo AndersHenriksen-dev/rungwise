@@ -2,6 +2,13 @@
 
 from __future__ import annotations
 
+import io
+import urllib.error
+import urllib.request
+
+import pytest
+
+from app.lib.content import publish
 from app.lib.content.load import Content, load_content
 from app.lib.content.publish import Manifest, ManifestEntry, build_manifest, plan_packs
 from app.lib.shared.settings import REPO_ROOT
@@ -35,3 +42,22 @@ def test_the_manifest_points_at_each_pack_file() -> None:
     files = plan_packs(_content(), Manifest(packs=[]))
     entry = build_manifest(files, BASE).packs[0]
     assert entry == ManifestEntry(area=files[0].area, version=1, url=BASE + files[0].name, sha256=files[0].sha256)
+
+
+def _answer(code: int, body: str) -> object:
+    def urlopen(request: urllib.request.Request, timeout: int) -> None:
+        raise urllib.error.HTTPError(request.full_url, code, "error", {}, io.BytesIO(body.encode()))  # type: ignore[arg-type]
+
+    return urlopen
+
+
+@pytest.mark.parametrize(("code", "body"), [(404, ""), (400, '{"statusCode":"404","error":"not_found"}')])
+def test_a_missing_manifest_means_nothing_is_published(monkeypatch: pytest.MonkeyPatch, code: int, body: str) -> None:
+    monkeypatch.setattr(urllib.request, "urlopen", _answer(code, body))
+    assert publish._fetch_manifest("https://example.supabase.co", "key").packs == []
+
+
+def test_any_other_manifest_error_stops_the_run(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(urllib.request, "urlopen", _answer(400, '{"error":"Bucket not found"}'))
+    with pytest.raises(RuntimeError, match="Bucket not found"):
+        publish._fetch_manifest("https://example.supabase.co", "key")
