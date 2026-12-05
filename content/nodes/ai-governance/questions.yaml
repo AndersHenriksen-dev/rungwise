@@ -1,0 +1,211 @@
+# remember
+- id: register-fields
+  depth: remember
+  format: multipleChoice
+  prompt: Which set of fields belongs in an AI register entry?
+  options:
+    - { text: "Purpose, owners, AI Act role, risk tier, data, vendors and status", correct: true }
+    - { text: "Model name and price only", correct: false }
+    - { text: "The names of every user", correct: false }
+    - { text: "The project's launch party date", correct: false }
+  explanation: The register must answer a supervisor's questions.
+
+- id: vendor-tools
+  depth: remember
+  format: multipleChoice
+  prompt: Do bought vendor tools with AI features belong in the register?
+  options:
+    - { text: "Yes; buying a system does not remove deployer duties", correct: true }
+    - { text: "No; only systems built in-house", correct: false }
+    - { text: "Only if the vendor is outside the EU", correct: false }
+    - { text: "Only if they cost more than EUR 100000", correct: false }
+  explanation: Bought or built, every AI use is listed.
+
+- id: tiers
+  depth: remember
+  format: multipleChoice
+  prompt: Which approval path fits a low-risk use, such as drafting internal text with an approved assistant?
+  options:
+    - { text: "Register it and go, under standing rules", correct: true }
+    - { text: "Full review board", correct: false }
+    - { text: "A DPIA and a FRIA", correct: false }
+    - { text: "It cannot be approved", correct: false }
+  explanation: Most use cases should land in the low tier.
+
+- id: govern-fn
+  depth: remember
+  format: multipleChoice
+  prompt: Under which NIST AI RMF function do policies, inventories and oversight fall?
+  options:
+    - { text: "Govern", correct: true }
+    - { text: "Map", correct: false }
+    - { text: "Measure", correct: false }
+    - { text: "Manage", correct: false }
+  explanation: The framework is voluntary; the AI Act is not.
+
+# understand
+- id: why-register
+  depth: understand
+  format: multipleChoice
+  prompt: Why is the register the base of AI Act compliance?
+  options:
+    - { text: "Without it a company cannot show no use is banned, target literacy or find its high-risk duties", correct: true }
+    - { text: "The register itself is a high-risk system", correct: false }
+    - { text: "It replaces all other duties", correct: false }
+    - { text: "Supervisors only read registers", correct: false }
+  explanation: Duties attach to systems by role and tier, which the register records.
+
+- id: standing
+  depth: understand
+  format: multipleChoice
+  prompt: Why do standing rules matter for governance at scale?
+  options:
+    - { text: "Rules written once replace hundreds of individual approvals for low-risk use", correct: true }
+    - { text: "They remove the need for a register", correct: false }
+    - { text: "They make high-risk systems low-risk", correct: false }
+    - { text: "They are required by Article 5", correct: false }
+  explanation: Review effort goes where risk is.
+
+- id: retrigger
+  depth: understand
+  format: multipleChoice
+  prompt: Why does a change of model, data or purpose trigger a new triage?
+  options:
+    - { text: "It can move the system to another risk tier", correct: true }
+    - { text: "Vendors require it", correct: false }
+    - { text: "Registers expire after each change", correct: false }
+    - { text: "It resets the business case", correct: false }
+  explanation: A new purpose can turn a minimal-risk tool into a high-risk one.
+
+- id: retired
+  depth: understand
+  format: multipleChoice
+  prompt: Why do retired systems stay in the register?
+  options:
+    - { text: "Logs and documentation duties can outlast the system", correct: true }
+    - { text: "Deleting entries is illegal", correct: false }
+    - { text: "They might be restarted", correct: false }
+    - { text: "It makes the register look larger", correct: false }
+  explanation: Record the retirement date with the entry.
+
+# apply
+- id: triage-share
+  depth: apply
+  format: numeric
+  params:
+    n: { min: 60, max: 200, step: 20 }
+    lo: { values: [0.6, 0.7, 0.8] }
+    hi: { values: [0.05, 0.1] }
+  derived:
+    m: n * (1 - lo - hi)
+  prompt: "Last year {n} use cases were triaged. {lo:pct} went to the low tier and {hi:pct} to the full review board. How many went to standard review?"
+  answer: { expression: m, unit: use cases, tolerance: { absolute: 0.6 } }
+  explanation: "{n} × (1 − {lo:pct} − {hi:pct}) = {m:int}."
+
+- id: triage-credit
+  depth: apply
+  format: multipleChoice
+  prompt: A team wants a model to score loan applicants who are private individuals. Which path?
+  options:
+    - { text: "Full review, since credit scoring of natural persons is in Annex III", correct: true }
+    - { text: "Register and go", correct: false }
+    - { text: "Standard review only", correct: false }
+    - { text: "No review, because a vendor supplies the model", correct: false }
+  explanation: High-risk candidates get legal, compliance, risk and the DPO.
+
+- id: triage-chat
+  depth: apply
+  format: multipleChoice
+  prompt: A customer-facing assistant answers questions about opening hours and fees. It makes no decisions about people. Which path fits best?
+  options:
+    - { text: "Standard review covering security, privacy and evaluation", correct: true }
+    - { text: "Register and go", correct: false }
+    - { text: "Full review board with a FRIA", correct: false }
+    - { text: "It is prohibited", correct: false }
+  explanation: Customer-facing raises the tier; no decisions about people keeps it out of the top one.
+
+- id: triage-order
+  depth: apply
+  format: ordering
+  prompt: Order the steps for a new use case.
+  steps:
+    - Enter it in the register as an idea
+    - Answer the triage questions
+    - Follow the review path for its tier
+    - Record the decision and set the next review date
+  explanation: The register comes first, so nothing escapes triage.
+
+# analyse
+- id: policy-error
+  depth: analyse
+  format: spotTheError
+  prompt: An AI governance policy. Which line is the weak point?
+  lines:
+    - "Every AI use, built or bought, is entered in the register."
+    - "Triage questions sort use cases into three review paths."
+    - "Once approved, a system is not reviewed again unless an incident occurs."
+    - "Standing rules cover approved assistants and what data may be pasted in."
+  errorLine: 2
+  explanation: Reviews follow a schedule by tier and re-triage on change.
+
+- id: all-high
+  depth: analyse
+  format: multipleChoice
+  prompt: 80% of use cases land in the full review tier, and the board has a three month backlog. What is the most likely cause?
+  options:
+    - { text: "The triage questions are too broad", correct: true }
+    - { text: "The company only has high-risk ideas", correct: false }
+    - { text: "The board meets too often", correct: false }
+    - { text: "The AI Act requires full review for all AI", correct: false }
+  explanation: Most use cases should land in the low tier.
+
+- id: shadow-ai
+  depth: analyse
+  format: multipleChoice
+  prompt: An audit finds 30 AI tools in use that are not in the register. What does this most likely show?
+  options:
+    - { text: "The approval path is too slow or unclear, so teams go around it", correct: true }
+    - { text: "Staff are malicious", correct: false }
+    - { text: "The tools are not AI", correct: false }
+    - { text: "The register has too many fields", correct: false }
+  explanation: Heavy governance drives use out of sight.
+
+# evaluate
+- id: purpose-change
+  depth: evaluate
+  format: scenario
+  prompt: "A summarisation tool approved for internal reports will now rank job applicants' CVs. What should happen?"
+  options:
+    - { text: "Re-triage it; it likely moves to full review", correct: true }
+    - { text: "Keep the existing approval", correct: false }
+    - { text: "Ban the tool entirely", correct: false }
+  reasons:
+    - { text: "A new purpose can move a system into an Annex III high-risk area such as employment", correct: true }
+    - { text: "Approvals never expire", correct: false }
+    - { text: "Summarisation tools are always prohibited", correct: false }
+  explanation: Re-triage on a change of purpose.
+
+- id: one-committee
+  depth: evaluate
+  format: scenario
+  prompt: "A bank proposes that one committee approves every AI use, including staff drafting emails with an approved assistant. What do you advise?"
+  options:
+    - { text: "Use tiered triage with standing rules for low-risk use", correct: true }
+    - { text: "Accept the single committee", correct: false }
+    - { text: "Drop approvals entirely", correct: false }
+  reasons:
+    - { text: "Matching effort to risk keeps review focused and avoids teams going around it", correct: true }
+    - { text: "Committees are banned by the AI Act", correct: false }
+    - { text: "Low-risk use needs no rules at all", correct: false }
+  explanation: Governance should speed up low-risk work.
+
+- id: best-start
+  depth: evaluate
+  format: multipleChoice
+  prompt: A company starting AI governance has budget for one thing this quarter. Which gives the most?
+  options:
+    - { text: "Build the register of every AI use with owners, role and tier", correct: true }
+    - { text: "Buy a governance platform before knowing what is in use", correct: false }
+    - { text: "Write a long AI ethics statement", correct: false }
+    - { text: "Certify against a standard first", correct: false }
+  explanation: Everything else builds on knowing what exists.
