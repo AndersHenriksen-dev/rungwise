@@ -1,0 +1,5 @@
+title: "Escaping the pilot trap"
+area: ai-adoption
+prerequisites: [pilot-design]
+sources: [nist-ai-rmf, anthropic-building-effective-agents]
+validAsOf: 2026-12-05

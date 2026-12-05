@@ -1,0 +1,211 @@
+# remember
+- id: decisions
+  depth: remember
+  format: multipleChoice
+  prompt: Which four decisions can a review of a production AI system end in?
+  options:
+    - { text: "Scale, keep and tune, fix with a deadline, or stop", correct: true }
+    - { text: "Launch, pilot, demo or pause", correct: false }
+    - { text: "Approve, reject, defer or escalate", correct: false }
+    - { text: "Buy, build, configure or wait", correct: false }
+  explanation: Every review ends with one decision.
+
+- id: strongest
+  depth: remember
+  format: multipleChoice
+  prompt: Which method gives the strongest read of a tool's effect?
+  options:
+    - { text: "A comparison group of teams not yet on the tool, measured over the same weeks", correct: true }
+    - { text: "User estimates of time saved", correct: false }
+    - { text: "The vendor's case studies", correct: false }
+    - { text: "The pilot's results", correct: false }
+  explanation: A staged rollout gives one for free.
+
+- id: manage-fn
+  depth: remember
+  format: multipleChoice
+  prompt: Under which NIST AI RMF function does monitoring and responding to risks in use fall?
+  options:
+    - { text: "Manage", correct: true }
+    - { text: "Govern", correct: false }
+    - { text: "Map", correct: false }
+    - { text: "Measure", correct: false }
+  explanation: A system can save time while degrading outcomes.
+
+- id: stop-when
+  depth: remember
+  format: multipleChoice
+  prompt: When should the stop rule for a system be set?
+  options:
+    - { text: "At launch", correct: true }
+    - { text: "When it starts failing", correct: false }
+    - { text: "After three years", correct: false }
+    - { text: "Never; systems are kept", correct: false }
+  explanation: A rule set in advance is easier to apply.
+
+# understand
+- id: factor-action
+  depth: understand
+  format: multipleChoice
+  prompt: Adoption is on target but capture is near zero. Where should the company act?
+  options:
+    - { text: "A management decision on what the freed time is used for", correct: true }
+    - { text: "More training", correct: false }
+    - { text: "A better model", correct: false }
+    - { text: "A bigger rollout", correct: false }
+  explanation: Each missed factor points to a different fix.
+
+- id: user-est
+  depth: understand
+  format: multipleChoice
+  prompt: Why are user estimates of time saved weak evidence of size?
+  options:
+    - { text: "People often over- or underestimate time saved", correct: true }
+    - { text: "Users are not allowed to answer surveys", correct: false }
+    - { text: "Estimates are always too low", correct: false }
+    - { text: "They cannot show direction", correct: false }
+  explanation: Useful for direction, weak for size.
+
+- id: worse
+  depth: understand
+  format: multipleChoice
+  prompt: Why track error rates and complaints when measuring return?
+  options:
+    - { text: "Return includes what got worse; faster but worse outcomes can be a loss", correct: true }
+    - { text: "Regulators only ask for complaints", correct: false }
+    - { text: "Time saved cannot be measured", correct: false }
+    - { text: "Complaints always fall after launch", correct: false }
+  explanation: Quality sits next to time in every review.
+
+- id: stopping
+  depth: understand
+  format: multipleChoice
+  prompt: Why is stopping a system not a failure?
+  options:
+    - { text: "Keeping a system that costs more than it returns is the real loss; stopping frees people and budget", correct: true }
+    - { text: "Stopped systems can be sold", correct: false }
+    - { text: "Every system should be stopped eventually", correct: false }
+    - { text: "Stopping has no cost", correct: false }
+  explanation: The process works when it stops what does not pay.
+
+# apply
+- id: measured-v
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [40000, 60000, 80000] }
+    s: { values: [0.1, 0.15, 0.2] }
+    a: { values: [0.5, 0.6, 0.7] }
+    c: { values: [0.5, 0.75] }
+    w: { values: [50, 60] }
+  derived:
+    v: n * s * a * c * w
+  prompt: "After launch you measure: {n:int} cases a year, {s} hours net saving per case, adoption {a:pct}, capture {c:pct}, and EUR {w} an hour. What is the measured annual value in EUR?"
+  answer: { expression: v, unit: EUR, tolerance: { relative: 0.01 } }
+  explanation: "{n:int} × {s} × {a} × {c} × {w} = EUR {v:int}."
+
+- id: comparison
+  depth: apply
+  format: numeric
+  params:
+    b: { values: [40, 45, 50] }
+    t: { values: [28, 30, 32] }
+    g: { values: [2, 3, 4] }
+  derived:
+    e: b - t - g
+  prompt: "Handling time on the tool fell from {b} to {t} minutes per case. Over the same weeks, teams not yet on the tool also fell by {g} minutes, from other changes. How many minutes per case is the tool's own effect?"
+  answer: { expression: e, unit: minutes, tolerance: { absolute: 0.1 } }
+  explanation: "({b} − {t}) − {g} = {e:int} minutes. The comparison group removes the shared change."
+
+- id: decide-stop
+  depth: apply
+  format: multipleChoice
+  prompt: A system's measured value is EUR 80000 a year and its run cost is EUR 150000. A fix was tried and missed its deadline. What is the decision?
+  options:
+    - { text: "Stop", correct: true }
+    - { text: "Scale", correct: false }
+    - { text: "Keep and tune", correct: false }
+    - { text: "Fix again with no deadline", correct: false }
+  explanation: Value stays below run cost after a fix.
+
+- id: review-order
+  depth: apply
+  format: ordering
+  prompt: Order the steps of a quarterly review.
+  steps:
+    - Measure each factor, plus quality, incidents and rework, the same way as the baseline
+    - Compare measured value with run cost and the business case
+    - Record one decision with an owner and a date
+  explanation: Measure, compare, then decide.
+
+# analyse
+- id: review-error
+  depth: analyse
+  format: spotTheError
+  prompt: A review report for a production system. Which line is weakest as evidence?
+  lines:
+    - "Handling time fell 9 minutes per case against the comparison regions."
+    - "Weekly active use is 72% of intended users."
+    - "Users estimate they save about two hours a day, so value exceeds the case."
+    - "Complaints and rework are unchanged since launch."
+  errorLine: 2
+  explanation: User estimates are weak for size; the measured time is the evidence.
+
+- id: confound
+  depth: analyse
+  format: multipleChoice
+  prompt: Backlog fell 40% in the quarter after launch, but the team also gained two new hires. What should you conclude?
+  options:
+    - { text: "The fall cannot all be credited to the tool without a comparison or adjustment", correct: true }
+    - { text: "The tool cut the backlog by 40%", correct: false }
+    - { text: "The tool had no effect", correct: false }
+    - { text: "The new hires caused all of it", correct: false }
+  explanation: Other changes happen at the same time.
+
+- id: miss-factor
+  depth: analyse
+  format: multipleChoice
+  prompt: The case predicted EUR 500000. Measured value is EUR 200000. Volume, net saving and capture match the case; adoption is 30% against 75% predicted. What should the fix target?
+  options:
+    - { text: "Adoption, through change work", correct: true }
+    - { text: "The model's accuracy", correct: false }
+    - { text: "Capture", correct: false }
+    - { text: "Nothing; stop it now", correct: false }
+  explanation: The missing factor points to the fix.
+
+# evaluate
+- id: keep-going
+  depth: evaluate
+  format: scenario
+  prompt: "A sponsor wants to keep a system that has missed two fix deadlines, saying it will improve with the next model. What do you advise?"
+  options:
+    - { text: "Stop it as the rule set at launch says, and reassess when a new model is available", correct: true }
+    - { text: "Keep it indefinitely", correct: false }
+    - { text: "Scale it to prove the point", correct: false }
+  reasons:
+    - { text: "A stop rule only works if it is applied; budget and people should move on", correct: true }
+    - { text: "Newer models always fix value problems", correct: false }
+    - { text: "Stopping is a failure", correct: false }
+  explanation: A new model can be tested as a new case later.
+
+- id: plan-rollout
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which rollout plan makes measuring return easiest?
+  options:
+    - { text: "Stage regions over several months, with a baseline measured in each before it starts", correct: true }
+    - { text: "Launch everywhere on one day", correct: false }
+    - { text: "Let teams opt in whenever they like, with no baseline", correct: false }
+    - { text: "Measure only at year end", correct: false }
+  explanation: Staging gives a comparison group, and baselines give the before.
+
+- id: time-vs-quality
+  depth: evaluate
+  format: multipleChoice
+  prompt: A tool cut handling time by 25%, but complaints rose 30% and rework doubled. How should the review read this?
+  options:
+    - { text: "Net return is unclear or negative until quality is fixed; set a fix with a deadline", correct: true }
+    - { text: "A clear success; scale it", correct: false }
+    - { text: "Ignore complaints; time is what matters", correct: false }
+    - { text: "Stop measuring quality", correct: false }
+  explanation: Return includes what got worse.
