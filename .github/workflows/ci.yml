@@ -3,6 +3,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch: # run by hand from the Actions tab, for example to redeploy the web demo
 
 permissions:
   contents: read
@@ -135,12 +136,14 @@ jobs:
     name: Deploy the web demo
     needs: [changes, ts-checks]
     # Switched on by setting the repository variable EXPO_WEB_DEPLOY to true, once the Expo project
-    # and the EXPO_TOKEN secret exist.
+    # and the EXPO_TOKEN secret exist. A run started by hand on main always deploys.
     if: >-
-      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
-      needs.changes.outputs.app == 'true' && vars.EXPO_WEB_DEPLOY == 'true'
+      github.ref == 'refs/heads/main' && vars.EXPO_WEB_DEPLOY == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'push' && needs.changes.outputs.app == 'true'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    concurrency: web-deploy # a manual run and a push must not deploy at the same time
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -153,7 +156,9 @@ jobs:
       - working-directory: app
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: pnpm dlx eas-cli@latest deploy --prod
+        # eas-cli is pinned because it runs with EXPO_TOKEN in its environment; bump it by hand.
+        # --dev-domain only counts on the first deploy, where it names the URL: rungwise.expo.app.
+        run: pnpm dlx eas-cli@28.1.1 deploy --prod --non-interactive --dev-domain rungwise
 
   content-publish:
     name: Publish content packs
