@@ -1,0 +1,5 @@
+title: "Precision, recall and the confusion matrix"
+area: ai-evaluation
+prerequisites: [building-eval-sets]
+sources: [anthropic-agent-evals]
+validAsOf: 2026-12-05

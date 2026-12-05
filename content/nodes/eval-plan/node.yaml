@@ -1,0 +1,5 @@
+title: "An eval plan for a finance use case"
+area: ai-evaluation
+prerequisites: [online-evaluation, human-grading]
+sources: [anthropic-agent-evals, anthropic-eval-statistics, zheng-llm-judge]
+validAsOf: 2026-12-05

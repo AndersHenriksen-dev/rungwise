@@ -1,0 +1,220 @@
+# remember
+- id: precision-def
+  depth: remember
+  format: multipleChoice
+  prompt: What does precision measure?
+  options:
+    - { text: "The share of flags that were right", correct: true }
+    - { text: "The share of true cases that were flagged", correct: false }
+    - { text: "The share of all cases classified correctly", correct: false }
+    - { text: "The speed of the classifier", correct: false }
+  explanation: TP ÷ (TP + FP).
+
+- id: recall-def
+  depth: remember
+  format: multipleChoice
+  prompt: What does recall measure?
+  options:
+    - { text: "The share of true cases that were flagged", correct: true }
+    - { text: "The share of flags that were right", correct: false }
+    - { text: "How often the system is retrained", correct: false }
+    - { text: "The share of negatives correctly cleared", correct: false }
+  explanation: TP ÷ (TP + FN).
+
+- id: fp
+  depth: remember
+  format: multipleChoice
+  prompt: In fraud detection, what is a false positive?
+  options:
+    - { text: "A good transaction flagged as fraud", correct: true }
+    - { text: "A fraud let through", correct: false }
+    - { text: "A fraud correctly flagged", correct: false }
+    - { text: "A good transaction let through", correct: false }
+  explanation: A false alarm.
+
+- id: f1-weight
+  depth: remember
+  format: multipleChoice
+  prompt: What does F1 assume about misses and false alarms?
+  options:
+    - { text: "That they matter equally", correct: true }
+    - { text: "That misses cost ten times more", correct: false }
+    - { text: "That false alarms cost nothing", correct: false }
+    - { text: "Nothing; it uses business costs", correct: false }
+  explanation: Business costs rarely match that assumption.
+
+# understand
+- id: accuracy-trap
+  depth: understand
+  format: multipleChoice
+  prompt: Why is accuracy a poor metric when 0.1% of transactions are fraud?
+  options:
+    - { text: "Flagging nothing scores 99.9%", correct: true }
+    - { text: "Accuracy cannot be computed for fraud", correct: false }
+    - { text: "Accuracy is always below 50%", correct: false }
+    - { text: "Fraud models do not output labels", correct: false }
+  explanation: Rare classes need precision and recall.
+
+- id: tradeoff
+  depth: understand
+  format: multipleChoice
+  prompt: What usually happens to precision when a system flags more cases to raise recall?
+  options:
+    - { text: "It falls, because more false alarms are included", correct: true }
+    - { text: "It rises too", correct: false }
+    - { text: "It does not change", correct: false }
+    - { text: "It becomes undefined", correct: false }
+  explanation: Recall and precision trade against each other.
+
+- id: base-rate
+  depth: understand
+  format: multipleChoice
+  prompt: Why check precision at the real base rate rather than on a balanced test set?
+  options:
+    - { text: "Rare true cases mean many more false alarms than a balanced set shows", correct: true }
+    - { text: "Balanced sets are illegal", correct: false }
+    - { text: "Recall changes with base rate", correct: false }
+    - { text: "Precision does not depend on base rate", correct: false }
+  explanation: Precision depends heavily on how common true cases are.
+
+- id: threshold
+  depth: understand
+  format: multipleChoice
+  prompt: What should decide where a flagging threshold is set?
+  options:
+    - { text: "The cost of a miss against the cost of a false alarm, within risk limits", correct: true }
+    - { text: "Whatever maximises F1", correct: false }
+    - { text: "A default of 0.5", correct: false }
+    - { text: "The vendor's recommendation", correct: false }
+  explanation: Minimise expected cost.
+
+# apply
+- id: calc-precision
+  depth: apply
+  format: numeric
+  params:
+    tp: { values: [80, 90, 120] }
+    fp: { values: [20, 40, 60] }
+  derived:
+    p: tp / (tp + fp) * 100
+  prompt: "A classifier flags {tp} true complaints and {fp} emails that were not complaints. What is its precision in percent? Give one decimal."
+  answer: { expression: p, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "{tp} ÷ ({tp} + {fp}) = {p:d1}%."
+
+- id: calc-recall
+  depth: apply
+  format: numeric
+  params:
+    tp: { values: [80, 90, 120] }
+    fn: { values: [10, 20, 30] }
+  derived:
+    r: tp / (tp + fn) * 100
+  prompt: "Of the true complaints, {tp} were flagged and {fn} were missed. What is recall in percent? Give one decimal."
+  answer: { expression: r, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "{tp} ÷ ({tp} + {fn}) = {r:d1}%."
+
+- id: base-precision
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [100000, 200000] }
+    b: { values: [0.01, 0.02] }
+    r: { values: [0.8, 0.9] }
+    f: { values: [0.02, 0.05] }
+  derived:
+    tp: n * b * r
+    fp: n * (1 - b) * f
+    p: tp / (tp + fp) * 100
+  prompt: "{n:int} transactions, {b:pct} of them fraud. The system catches {r:pct} of fraud and wrongly flags {f:pct} of good transactions. What is its precision in percent? Give one decimal."
+  answer: { expression: p, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "TP = {tp:int}, FP = {fp:int}, precision = {p:d1}%."
+
+- id: cost-threshold
+  depth: apply
+  format: numeric
+  params:
+    m: { values: [1000, 2000, 5000] }
+    c: { values: [10, 20] }
+    fna: { values: [40, 50] }
+    fpa: { values: [800, 1000] }
+    fnb: { values: [20, 25] }
+    fpb: { values: [3000, 4000] }
+  derived:
+    ca: fna * m + fpa * c
+    cb: fnb * m + fpb * c
+    d: ca - cb
+  prompt: "A missed fraud costs EUR {m:int}; a false alarm costs EUR {c} of review. Threshold A gives {fna} misses and {fpa:int} false alarms; threshold B gives {fnb} misses and {fpb:int} false alarms. How much cheaper in EUR is B than A? A negative answer means B is dearer."
+  answer: { expression: d, unit: EUR, tolerance: { absolute: 0.5 } }
+  explanation: "A costs EUR {ca:int}, B costs EUR {cb:int}; the difference is EUR {d:int}."
+
+# analyse
+- id: report-error
+  depth: analyse
+  format: spotTheError
+  prompt: A model report for an AML alert classifier. Which line is misleading?
+  lines:
+    - "Recall on known suspicious cases: 91%."
+    - "Precision measured on a sample at the production base rate: 12%."
+    - "Accuracy of 99.6% shows the system is ready for production."
+    - "Most confusions are between structuring and normal cash deposits."
+  errorLine: 2
+  explanation: With rare positives, accuracy says little.
+
+- id: confusions
+  depth: analyse
+  format: multipleChoice
+  prompt: A triage model confuses 'complaint' with 'fraud report' in 8% of complaints. Why does this matter more than confusing 'complaint' with 'general enquiry'?
+  options:
+    - { text: "The two errors send cases to very different processes with different costs and duties", correct: true }
+    - { text: "It does not; all errors are equal", correct: false }
+    - { text: "Fraud reports are rarer", correct: false }
+    - { text: "General enquiries are never handled", correct: false }
+  explanation: Look at where confusions go, not only how many.
+
+- id: high-recall
+  depth: analyse
+  format: multipleChoice
+  prompt: A vendor shows 99% recall for its fraud model, but says nothing about precision. What should you ask for?
+  options:
+    - { text: "Precision at your base rate, since flagging almost everything also gives high recall", correct: true }
+    - { text: "Nothing; 99% recall is enough", correct: false }
+    - { text: "Accuracy", correct: false }
+    - { text: "The training data size only", correct: false }
+  explanation: Recall alone can be bought with false alarms.
+
+# evaluate
+- id: pick-metric
+  depth: evaluate
+  format: scenario
+  prompt: "Missing a sanctions hit could mean a regulatory breach; a false alarm costs a few minutes of review. Which threshold policy fits?"
+  options:
+    - { text: "Favour high recall and accept more false alarms", correct: true }
+    - { text: "Maximise precision", correct: false }
+    - { text: "Maximise accuracy", correct: false }
+  reasons:
+    - { text: "A miss costs far more than a false alarm, so expected cost favours recall", correct: true }
+    - { text: "False alarms are the costlier error here", correct: false }
+    - { text: "Accuracy is best for rare cases", correct: false }
+  explanation: Costs decide the threshold.
+
+- id: f1-choice
+  depth: evaluate
+  format: multipleChoice
+  prompt: System A has higher F1, system B has lower expected cost at your error costs. Which do you choose?
+  options:
+    - { text: "B, because expected cost reflects your real trade-off", correct: true }
+    - { text: "A, because F1 is the standard", correct: false }
+    - { text: "Neither", correct: false }
+    - { text: "Whichever is newer", correct: false }
+  explanation: F1 treats misses and false alarms as equal.
+
+- id: claim-check
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which evidence best shows a claims triage model is ready?
+  options:
+    - { text: "Per-class precision and recall on a production-like sample, with costed errors", correct: true }
+    - { text: "Overall accuracy on a balanced set", correct: false }
+    - { text: "F1 on the vendor's benchmark", correct: false }
+    - { text: "A demo on five claims", correct: false }
+  explanation: Per class, at the real base rate, with costs.

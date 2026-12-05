@@ -1,0 +1,210 @@
+# remember
+- id: first-rec
+  depth: remember
+  format: multipleChoice
+  prompt: What should be reported with every eval score, according to Anthropic's statistics guidance?
+  options:
+    - { text: "Its standard error", correct: true }
+    - { text: "The model's price", correct: false }
+    - { text: "The best single answer", correct: false }
+    - { text: "The grader's name", correct: false }
+  explanation: A score without error bars cannot separate progress from noise.
+
+- id: z
+  depth: remember
+  format: multipleChoice
+  prompt: How is a 95% confidence interval built from a standard error?
+  options:
+    - { text: "Score plus or minus 1.96 standard errors", correct: true }
+    - { text: "Score plus or minus 1 standard error", correct: false }
+    - { text: "Score times 0.95", correct: false }
+    - { text: "Score plus or minus 5 points", correct: false }
+  explanation: 1.96 standard errors either side.
+
+- id: cluster-size
+  depth: remember
+  format: multipleChoice
+  prompt: How much larger than naive standard errors did Anthropic report clustered errors can be on popular evals?
+  options:
+    - { text: "More than three times", correct: true }
+    - { text: "About 10% larger", correct: false }
+    - { text: "Always the same", correct: false }
+    - { text: "Smaller", correct: false }
+  explanation: Grouped tasks carry less information than their count suggests.
+
+- id: se-formula
+  depth: remember
+  format: multipleChoice
+  prompt: What is the standard error of a pass rate p over n independent tasks?
+  options:
+    - { text: "The square root of p × (1 − p) ÷ n", correct: true }
+    - { text: "p ÷ n", correct: false }
+    - { text: "p × (1 − p)", correct: false }
+    - { text: "1 ÷ n", correct: false }
+  explanation: It shrinks with the square root of n.
+
+# understand
+- id: sqrt-n
+  depth: understand
+  format: multipleChoice
+  prompt: How many times more tasks do you need to halve the error bar?
+  options:
+    - { text: "Four times", correct: true }
+    - { text: "Two times", correct: false }
+    - { text: "Ten times", correct: false }
+    - { text: "Eight times", correct: false }
+  explanation: The error shrinks with the square root of n.
+
+- id: why-cluster
+  depth: understand
+  format: multipleChoice
+  prompt: Why do ten questions about one contract count for less than ten independent tasks?
+  options:
+    - { text: "If the system misreads the contract, it may fail them all together", correct: true }
+    - { text: "Contracts are easier", correct: false }
+    - { text: "Graders skip repeated questions", correct: false }
+    - { text: "They do not; they count fully", correct: false }
+  explanation: The effective sample is closer to the number of contracts.
+
+- id: small-set
+  depth: understand
+  format: multipleChoice
+  prompt: Why is a 20-task set fine for finding failures but not for comparing 85% with 90%?
+  options:
+    - { text: "Its error bars are far wider than 5 points", correct: true }
+    - { text: "20 tasks cannot contain failures", correct: false }
+    - { text: "Small sets are always biased", correct: false }
+    - { text: "Graders cannot score 20 tasks", correct: false }
+  explanation: Use small sets to find problems, larger ones to measure.
+
+- id: segment
+  depth: understand
+  format: multipleChoice
+  prompt: A segment of 15 tasks scores 60%. Why be careful with this number?
+  options:
+    - { text: "Its interval is very wide, roughly 35% to 85%", correct: true }
+    - { text: "60% is always wrong", correct: false }
+    - { text: "Segments cannot be scored", correct: false }
+    - { text: "It is exact", correct: false }
+  explanation: Small segments carry little certainty.
+
+# apply
+- id: calc-se
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [0.7, 0.8, 0.9] }
+    n: { values: [100, 200, 400] }
+  derived:
+    se: sqrt(p * (1 - p) / n) * 100
+  prompt: "A system passes {p:pct} of {n} independent tasks. What is the standard error in percentage points? Give two decimals."
+  answer: { expression: se, unit: points, tolerance: { absolute: 0.006 } }
+  explanation: "Square root of {p} × (1 − {p}) ÷ {n} = {se:d2} points."
+
+- id: calc-ci
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [0.75, 0.85] }
+    n: { values: [100, 300, 500] }
+  derived:
+    h: 1.96 * sqrt(p * (1 - p) / n) * 100
+    lo: p * 100 - h
+  prompt: "A system passes {p:pct} of {n} independent tasks. What is the lower end of the 95% confidence interval in percent? Give one decimal."
+  answer: { expression: lo, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "Half-width 1.96 × SE = {h:d1} points, so the lower end is {lo:d1}%."
+
+- id: tasks-needed
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [50, 100, 200] }
+    f: { values: [2, 3] }
+  derived:
+    m: n * f ** 2
+  prompt: "With {n} independent tasks, the 95% interval has a certain width. How many tasks would make it about 1/{f} as wide?"
+  answer: { expression: m, unit: tasks, tolerance: { absolute: 0.1 } }
+  explanation: "Width scales with 1 over the square root of n, so multiply n by {f} squared: {m:int} tasks."
+
+- id: report
+  depth: apply
+  format: multipleChoice
+  prompt: Which summary line is best?
+  options:
+    - { text: "85% (95% interval 78% to 92%, 100 tasks)", correct: true }
+    - { text: "85%", correct: false }
+    - { text: "Much better than before", correct: false }
+    - { text: "85.00%", correct: false }
+  explanation: Score, interval and sample size.
+
+# analyse
+- id: claim-error
+  depth: analyse
+  format: spotTheError
+  prompt: An eval summary. Which line draws a conclusion the numbers do not support?
+  lines:
+    - "Prompt v1: 84% on 50 tasks."
+    - "Prompt v2: 88% on the same 50 tasks."
+    - "v2 is clearly better and should ship."
+    - "Next: extend the set to 400 tasks."
+  errorLine: 2
+  explanation: With 50 tasks, the interval is about 10 points either side; 4 points is within noise.
+
+- id: grouped
+  depth: analyse
+  format: multipleChoice
+  prompt: An eval has 500 questions drawn from 25 loan files, 20 per file. Which sample size is closest to the effective one?
+  options:
+    - { text: "Closer to 25 than to 500, if errors within a file are strongly related", correct: true }
+    - { text: "500", correct: false }
+    - { text: "10000", correct: false }
+    - { text: "1", correct: false }
+  explanation: Cluster on the loan file.
+
+- id: overlap
+  depth: analyse
+  format: multipleChoice
+  prompt: "Model A: 82% (75% to 89%). Model B: 85% (78% to 92%). What can you conclude from these intervals alone?"
+  options:
+    - { text: "The difference may be noise; a paired comparison on the same tasks is needed", correct: true }
+    - { text: "B is better", correct: false }
+    - { text: "A is better", correct: false }
+    - { text: "Both are perfect", correct: false }
+  explanation: The next lesson covers paired comparison.
+
+# evaluate
+- id: budget
+  depth: evaluate
+  format: scenario
+  prompt: "You need to tell whether a new model moves the pass rate by about 3 points. You have 100 tasks. What do you advise?"
+  options:
+    - { text: "Grow the set substantially before deciding", correct: true }
+    - { text: "Decide on the 100 tasks", correct: false }
+    - { text: "Cut the set to 50 to save time", correct: false }
+  reasons:
+    - { text: "At 100 tasks the error bars are far wider than 3 points", correct: true }
+    - { text: "100 tasks give exact rates", correct: false }
+    - { text: "Smaller sets are more precise", correct: false }
+  explanation: Sample size must match the effect you want to see.
+
+- id: report-style
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which reporting rule most reduces decisions made on noise?
+  options:
+    - { text: "Every score is shown with its interval and task count", correct: true }
+    - { text: "Only show scores above 90%", correct: false }
+    - { text: "Round all scores to the nearest 10", correct: false }
+    - { text: "Show only the best run", correct: false }
+  explanation: Make uncertainty visible.
+
+- id: cluster-choice
+  depth: evaluate
+  format: multipleChoice
+  prompt: An eval uses 40 customer files with 10 tasks each. Which error estimate should you report?
+  options:
+    - { text: "Standard error clustered on the customer file", correct: true }
+    - { text: "The naive error over 400 tasks", correct: false }
+    - { text: "No error estimate", correct: false }
+    - { text: "The error over 10 tasks", correct: false }
+  explanation: Cluster on the unit that was sampled.

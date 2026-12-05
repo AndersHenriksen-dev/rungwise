@@ -1,0 +1,5 @@
+title: "Trials, pass@k and pass^k"
+area: ai-evaluation
+prerequisites: [eval-error-bars]
+sources: [anthropic-agent-evals, anthropic-eval-statistics]
+validAsOf: 2026-12-05

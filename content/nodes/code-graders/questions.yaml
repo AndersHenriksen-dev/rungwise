@@ -1,0 +1,212 @@
+# remember
+- id: strengths
+  depth: remember
+  format: multipleChoice
+  prompt: Which strengths do code graders have?
+  options:
+    - { text: "Fast, cheap, objective and reproducible", correct: true }
+    - { text: "Nuanced and flexible with open-ended text", correct: false }
+    - { text: "Best at judging tone", correct: false }
+    - { text: "They need no testing", correct: false }
+  explanation: Their main weakness is brittleness to valid variations.
+
+- id: weakness
+  depth: remember
+  format: multipleChoice
+  prompt: What is the main weakness of code graders?
+  options:
+    - { text: "They are brittle when a correct answer can be written many ways", correct: true }
+    - { text: "They are expensive", correct: false }
+    - { text: "They give different results each run", correct: false }
+    - { text: "They are slow", correct: false }
+  explanation: Normalising and structured output reduce it.
+
+- id: checkable
+  depth: remember
+  format: multipleChoice
+  prompt: Which of these can a code grader check well?
+  options:
+    - { text: "That an IBAN passes its checksum", correct: true }
+    - { text: "That a summary is faithful to its source", correct: false }
+    - { text: "That a letter's tone is polite", correct: false }
+    - { text: "That an explanation is clear", correct: false }
+  explanation: Rules with a definite answer suit code.
+
+- id: unit-tests
+  depth: remember
+  format: multipleChoice
+  prompt: How is generated code usually graded?
+  options:
+    - { text: "By running unit tests on it", correct: true }
+    - { text: "By counting its lines", correct: false }
+    - { text: "By asking the author", correct: false }
+    - { text: "By its variable names", correct: false }
+  explanation: Passing tests is a clear outcome.
+
+# understand
+- id: normalise
+  depth: understand
+  format: multipleChoice
+  prompt: Why normalise outputs before comparing them?
+  options:
+    - { text: "Many false failures come from formatting, not content", correct: true }
+    - { text: "To make the model's answers shorter", correct: false }
+    - { text: "Normalising improves the model", correct: false }
+    - { text: "Graders cannot read numbers", correct: false }
+  explanation: "1,250.00 and 1250 are the same amount."
+
+- id: structured
+  depth: understand
+  format: multipleChoice
+  prompt: How does asking for structured output help grading?
+  options:
+    - { text: "There is less formatting variation to normalise", correct: true }
+    - { text: "It makes answers correct", correct: false }
+    - { text: "It removes the need for a grader", correct: false }
+    - { text: "It hides errors", correct: false }
+  explanation: Fixed fields with fixed types are easy to check.
+
+- id: partial
+  depth: understand
+  format: multipleChoice
+  prompt: Why score a ten-field extraction per field?
+  options:
+    - { text: "One pass or fail per document hides whether nine fields or none were right", correct: true }
+    - { text: "Per-field scores are always higher", correct: false }
+    - { text: "Documents cannot be graded whole", correct: false }
+    - { text: "It is required for JSON", correct: false }
+  explanation: Report both field-level accuracy and the share fully right.
+
+- id: keywords
+  depth: understand
+  format: multipleChoice
+  prompt: Why is counting keywords a poor grader for summary quality?
+  options:
+    - { text: "Scores move for the wrong reasons, since faithfulness is not about words present", correct: true }
+    - { text: "It is too slow", correct: false }
+    - { text: "Summaries have no keywords", correct: false }
+    - { text: "It is too expensive", correct: false }
+  explanation: Use a model or human grader for judgement.
+
+# apply
+- id: all-fields
+  depth: apply
+  format: numeric
+  params:
+    f: { values: [5, 8, 10] }
+    p: { values: [0.95, 0.97, 0.99] }
+  derived:
+    a: p ** f * 100
+  prompt: "Each of {f} fields is extracted correctly with probability {p}, independently. What share of documents have every field right, in percent? Give one decimal."
+  answer: { expression: a, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "{p} to the power {f} = {a:d1}%. High field accuracy can still leave many documents with an error."
+
+- id: tolerance
+  depth: apply
+  format: multipleChoice
+  prompt: The reference amount is 1250.00 and the system outputs "EUR 1,250". How should a code grader treat it?
+  options:
+    - { text: "Strip the currency and separator, parse to a number and pass within 0.01", correct: true }
+    - { text: "Fail it, since the strings differ", correct: false }
+    - { text: "Send it to a human", correct: false }
+    - { text: "Pass anything containing 1250", correct: false }
+  explanation: Normalise, then compare numbers within a tolerance.
+
+- id: field-acc
+  depth: apply
+  format: numeric
+  params:
+    d: { values: [100, 200, 400] }
+    f: { values: [5, 10] }
+    e: { values: [20, 30, 40] }
+  derived:
+    a: (1 - e / (d * f)) * 100
+  prompt: "A grader checks {f} fields on each of {d} documents and finds {e} field errors in total. What is the field-level accuracy in percent? Give two decimals."
+  answer: { expression: a, unit: "%", tolerance: { absolute: 0.006 } }
+  explanation: "1 − {e} ÷ ({d} × {f}) = {a:d2}%."
+
+- id: pick-grader
+  depth: apply
+  format: scenario
+  prompt: "An assistant classifies incoming emails into 6 fixed categories. How should it be graded?"
+  options:
+    - { text: "Exact match against the expert label, after normalising case", correct: true }
+    - { text: "A model judging how good the label sounds", correct: false }
+    - { text: "A human reading every email", correct: false }
+  reasons:
+    - { text: "A fixed label set has one right answer that code can check cheaply", correct: true }
+    - { text: "Labels need nuanced judgement", correct: false }
+    - { text: "Code cannot compare text", correct: false }
+  explanation: Use code wherever it works.
+
+# analyse
+- id: grader-bug
+  depth: analyse
+  format: spotTheError
+  prompt: A grader for dates. Which line will cause false failures?
+  lines:
+    - "Parse the output into a date, accepting common formats."
+    - "Fail if the output does not parse as a date."
+    - "Compare the output string to the reference string exactly."
+    - "Fail if the date is in the future."
+  errorLine: 2
+  explanation: Compare parsed dates, not raw strings.
+
+- id: low-score
+  depth: analyse
+  format: multipleChoice
+  prompt: A new grader fails 40% of answers, but spot checks show most failed answers are correct. What is wrong?
+  options:
+    - { text: "The grader rejects valid variations; fix the grader", correct: true }
+    - { text: "The system is bad", correct: false }
+    - { text: "The spot checks are wrong", correct: false }
+    - { text: "Nothing; graders are strict", correct: false }
+  explanation: Test graders on hand-graded answers first.
+
+- id: two-numbers
+  depth: analyse
+  format: multipleChoice
+  prompt: Field accuracy is 98%, but only 82% of documents are fully right. What does this tell you?
+  options:
+    - { text: "Errors are spread across documents, so many need a fix even though each field is usually right", correct: true }
+    - { text: "One of the numbers is wrong", correct: false }
+    - { text: "The grader is broken", correct: false }
+    - { text: "Documents have only one field", correct: false }
+  explanation: Both numbers matter and can differ a lot.
+
+# evaluate
+- id: grader-mix
+  depth: evaluate
+  format: scenario
+  prompt: "A loan summary has a structured part (amount, rate, term) and a free-text risk note. How should it be graded?"
+  options:
+    - { text: "Code for the structured fields, a model or person for the risk note", correct: true }
+    - { text: "A model for everything", correct: false }
+    - { text: "Code for everything, counting keywords in the note", correct: false }
+  reasons:
+    - { text: "Use code wherever it works and judgement only where needed", correct: true }
+    - { text: "Models are always better graders", correct: false }
+    - { text: "Keyword counts measure note quality", correct: false }
+  explanation: Mix graders by part.
+
+- id: trust-grader
+  depth: evaluate
+  format: multipleChoice
+  prompt: What is the best step before trusting a new code grader?
+  options:
+    - { text: "Run it on hand-graded answers, including correct answers in unusual formats", correct: true }
+    - { text: "Check that it runs without errors", correct: false }
+    - { text: "Ask the model whether the grader is right", correct: false }
+    - { text: "Nothing; code is objective", correct: false }
+  explanation: Objective is not the same as correct.
+
+- id: outcome-vs-text
+  depth: evaluate
+  format: multipleChoice
+  prompt: An agent updates customer addresses. Which grader is strongest?
+  options:
+    - { text: "Query the database and check the stored address against the reference", correct: true }
+    - { text: "Check that the agent's message says 'updated'", correct: false }
+    - { text: "Count the agent's tool calls", correct: false }
+    - { text: "Ask the agent whether it succeeded", correct: false }
+  explanation: Grade the outcome state.

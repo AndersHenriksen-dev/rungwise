@@ -341,3 +341,21 @@
   url: https://www.anthropic.com/research/estimating-productivity-gains
   licence: No reuse licence stated; facts only, no text copied
   accessedOn: 2026-12-05
+- id: anthropic-agent-evals
+  title: Demystifying evals for AI agents
+  publisher: Anthropic
+  url: https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: anthropic-eval-statistics
+  title: A statistical approach to model evaluations
+  publisher: Anthropic
+  url: https://www.anthropic.com/engineering/statistical-approach-to-model-evals
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: zheng-llm-judge
+  title: "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (Zheng et al., NeurIPS 2023)"
+  publisher: arXiv
+  url: https://arxiv.org/abs/2306.05685
+  licence: arXiv non-exclusive licence; facts only, no text copied
+  accessedOn: 2026-12-05

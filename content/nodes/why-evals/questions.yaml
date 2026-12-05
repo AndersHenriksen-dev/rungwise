@@ -1,0 +1,212 @@
+# remember
+- id: trial
+  depth: remember
+  format: multipleChoice
+  prompt: In eval terms, what is a trial?
+  options:
+    - { text: "One attempt at a task", correct: true }
+    - { text: "The full set of test cases", correct: false }
+    - { text: "The logic that scores an answer", correct: false }
+    - { text: "A pilot with real users", correct: false }
+  explanation: Tasks are often run for several trials because outputs vary.
+
+- id: outcome
+  depth: remember
+  format: multipleChoice
+  prompt: What is the outcome of a trial?
+  options:
+    - { text: "The final state the system left behind, such as whether a booking exists", correct: true }
+    - { text: "What the system said it did", correct: false }
+    - { text: "The grader's comment", correct: false }
+    - { text: "The cost of the run", correct: false }
+  explanation: Check the state, not the claim.
+
+- id: grader
+  depth: remember
+  format: multipleChoice
+  prompt: What does a grader do?
+  options:
+    - { text: "Scores a trial", correct: true }
+    - { text: "Writes new tasks", correct: false }
+    - { text: "Runs the model", correct: false }
+    - { text: "Stores transcripts", correct: false }
+  explanation: A task can have several graders.
+
+- id: regression-rate
+  depth: remember
+  format: multipleChoice
+  prompt: What pass rate should a regression eval sit at?
+  options:
+    - { text: "Close to 100%", correct: true }
+    - { text: "About 50%", correct: false }
+    - { text: "Low, to leave room to improve", correct: false }
+    - { text: "It does not matter", correct: false }
+  explanation: Any drop is a warning that something broke.
+
+# understand
+- id: vibes
+  depth: understand
+  format: multipleChoice
+  prompt: Why can a vibe check not tell whether a prompt change helped?
+  options:
+    - { text: "A few tries cannot separate rates like 80% and 90%, and outputs vary between runs", correct: true }
+    - { text: "Vibe checks are always too strict", correct: false }
+    - { text: "Prompts cannot be compared", correct: false }
+    - { text: "Models ignore prompt changes", correct: false }
+  explanation: Evals report rates over many cases.
+
+- id: capability-low
+  depth: understand
+  format: multipleChoice
+  prompt: Why should a capability eval start with a low pass rate?
+  options:
+    - { text: "It leaves room to improve and shows a signal when you do", correct: true }
+    - { text: "Low scores look more honest", correct: false }
+    - { text: "Regulators require it", correct: false }
+    - { text: "High scores are always wrong", correct: false }
+  explanation: An eval everyone passes gives no signal.
+
+- id: graduate
+  depth: understand
+  format: multipleChoice
+  prompt: Why move tasks from a capability eval into the regression suite once they pass?
+  options:
+    - { text: "To protect the gain from later changes", correct: true }
+    - { text: "To make the capability eval look better", correct: false }
+    - { text: "Because they are no longer needed", correct: false }
+    - { text: "To save grading cost", correct: false }
+  explanation: Regression evals catch breakage of what used to work.
+
+- id: not-unit
+  depth: understand
+  format: multipleChoice
+  prompt: Why do evals report rates instead of a single pass or fail?
+  options:
+    - { text: "The same input can give different outputs, and many answers can be acceptable", correct: true }
+    - { text: "Rates are easier to compute", correct: false }
+    - { text: "Models are always wrong sometimes, so passing is impossible", correct: false }
+    - { text: "Unit tests are banned for AI", correct: false }
+  explanation: Variation needs many cases and sometimes many trials.
+
+# apply
+- id: rate
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [50, 80, 100, 200] }
+    p: { values: [0.7, 0.8, 0.85, 0.9] }
+  derived:
+    k: n * p
+  prompt: "An eval has {n} tasks, one trial each. {k:int} pass. What is the pass rate in percent?"
+  answer: { expression: p * 100, unit: "%", tolerance: { absolute: 0.1 } }
+  explanation: "{k:int} ÷ {n} = {p:pct}."
+
+- id: fixed-score
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [40, 50, 100] }
+    a: { values: [0.5, 0.6] }
+    f: { values: [0.1, 0.2] }
+  derived:
+    b: (a + f) * 100
+  prompt: "A model passes {a:pct} of {n} tasks. Reading transcripts, you find that {f:pct} of the tasks were failed only because the grader was buggy, and fixing it turns them into passes. What is the corrected pass rate in percent?"
+  answer: { expression: b, unit: "%", tolerance: { absolute: 0.1 } }
+  explanation: "{a:pct} + {f:pct} = {b:int}%. The eval was wrong, not the model."
+
+- id: pick-type
+  depth: apply
+  format: multipleChoice
+  prompt: You want to check that a model upgrade did not break cases that worked before. Which eval do you run?
+  options:
+    - { text: "The regression eval", correct: true }
+    - { text: "A new capability eval", correct: false }
+    - { text: "A vibe check with the team", correct: false }
+    - { text: "A public benchmark", correct: false }
+  explanation: Regression evals ask whether the system still does what it used to.
+
+- id: outcome-check
+  depth: apply
+  format: scenario
+  prompt: "An agent says it has filed a payment request. How should the grader decide whether it succeeded?"
+  options:
+    - { text: "Check that the request exists in the payment system with the right details", correct: true }
+    - { text: "Trust the agent's final message", correct: false }
+    - { text: "Count the tool calls", correct: false }
+  reasons:
+    - { text: "The outcome is the state left behind, not the claim", correct: true }
+    - { text: "Agents always report accurately", correct: false }
+    - { text: "More tool calls mean more success", correct: false }
+  explanation: Grade the outcome.
+
+# analyse
+- id: misleading
+  depth: analyse
+  format: spotTheError
+  prompt: An eval report. Which line is the weak point?
+  lines:
+    - "200 tasks drawn from last quarter's real cases."
+    - "Each task run for 3 trials; we report the pass rate."
+    - "We did not read any failed transcripts; the score speaks for itself."
+    - "Capability tasks that pass reliably move to the regression suite."
+  errorLine: 2
+  explanation: Failures may be the eval's fault.
+
+- id: jump
+  depth: analyse
+  format: multipleChoice
+  prompt: A new prompt raises the pass rate from 61% to 88% overnight. Before celebrating, what should you check first?
+  options:
+    - { text: "Transcripts of a sample of trials, to confirm the graders and tasks behaved", correct: true }
+    - { text: "Nothing; the number is clear", correct: false }
+    - { text: "The model's price", correct: false }
+    - { text: "Whether users like the new tone", correct: false }
+  explanation: Big jumps are often grader or task changes.
+
+- id: saturation
+  depth: analyse
+  format: multipleChoice
+  prompt: Every model version you try scores 99% on your capability eval. What does this tell you?
+  options:
+    - { text: "The eval is saturated and no longer shows which version is better", correct: true }
+    - { text: "The system is perfect", correct: false }
+    - { text: "The grader is too strict", correct: false }
+    - { text: "You should stop evaluating", correct: false }
+  explanation: Move the tasks to regression and write harder capability tasks.
+
+# evaluate
+- id: no-evals
+  depth: evaluate
+  format: scenario
+  prompt: "A team ships prompt changes after trying three examples by hand. Complaints rise twice after changes. What do you advise?"
+  options:
+    - { text: "Build a small eval set from real failures and run it before each change", correct: true }
+    - { text: "Try five examples by hand instead of three", correct: false }
+    - { text: "Freeze the prompt forever", correct: false }
+  reasons:
+    - { text: "A fixed set with graders shows whether a change helps before users see it", correct: true }
+    - { text: "More hand checks give statistical confidence", correct: false }
+    - { text: "Prompts never need to change", correct: false }
+  explanation: Evals make changes safe.
+
+- id: best-evidence
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which is the strongest evidence that a new model is better for your use case?
+  options:
+    - { text: "A higher pass rate on your own eval set, with failed transcripts reviewed", correct: true }
+    - { text: "A higher score on a public leaderboard", correct: false }
+    - { text: "The vendor's launch post", correct: false }
+    - { text: "A colleague's impression", correct: false }
+  explanation: Your tasks, your graders, read results.
+
+- id: upgrade
+  depth: evaluate
+  format: multipleChoice
+  prompt: A vendor announces a new model version. What is the best first step?
+  options:
+    - { text: "Run your capability and regression evals on it before switching", correct: true }
+    - { text: "Switch at once, since newer is better", correct: false }
+    - { text: "Never switch", correct: false }
+    - { text: "Wait for users to report problems", correct: false }
+  explanation: Evals make upgrades safe and quick.
