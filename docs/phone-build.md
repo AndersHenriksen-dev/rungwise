@@ -20,7 +20,8 @@ Steps 1 to 4 happen once. Run the commands in a terminal on the laptop, from the
 
 ### 1. Create an Expo account
 
-Sign up at <https://expo.dev/signup>. Pick a username I am happy to see in URLs; it becomes the project owner.
+Sign up at <https://expo.dev/signup>. Pick a username I am happy to see in URLs; it becomes the project owner. Turn
+on two factor authentication in the account settings: whoever controls this account can push code to my phone.
 
 ### 2. Install the EAS command line tool and log in
 
@@ -38,7 +39,8 @@ eas init                  # creates the project on expo.dev, writes owner and ex
 eas update:configure      # writes updates.url into app.json, so the build knows where to look for updates
 ```
 
-Commit the `app.json` change on a branch and merge it (or paste the project ID into the project chat and let Claude add
+`eas update:configure` may also touch `eas.json`; the `preview` profile already has its channel, so keep what is
+there. Commit the `app.json` change on a branch and merge it (or paste the project ID into the project chat and let Claude add
 it). Every later build and update reads the project ID from there.
 
 ### 4. Give the cloud build the Supabase settings
@@ -68,7 +70,9 @@ The first time it asks whether to generate a new Android keystore: answer **yes*
 build must be signed with the same key, or Android refuses to install it over the old one.
 
 The free queue usually takes 10 to 30 minutes. The terminal prints a link to the build page; the laptop can be closed
-once the build has started.
+once the build has started. The build link installs for anyone who has it, so I keep it to myself.
+
+EAS counts the Android `versionCode` up by itself on every build, so each new APK installs over the old one.
 
 ### 6. Install the APK on the Motorola
 
@@ -78,7 +82,8 @@ once the build has started.
    source** for the browser, then go back. (On Motorola the same switch is under Settings, Apps, Special app access,
    Install unknown apps.)
 3. Tap **Install**. If Google Play Protect warns about an unknown app, tap **More details**, then **Install anyway**.
-4. Rungwise is now on the home screen. Turn on flight mode and open it once to check it works offline.
+4. Switch **Allow from this source** off again for the browser.
+5. Rungwise is now on the home screen. Turn on flight mode and open it once to check it works offline.
 
 Expo Go can stay installed; the two do not interfere.
 
