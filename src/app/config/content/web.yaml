@@ -1,0 +1,6 @@
+# Where the web demo's packs are written before `expo export` copies app/public/ into the site. Git-ignored.
+out_dir: app/public/content
+# Where the live demo serves them. The manifest schema takes only https URLs, so packs are listed under this base, and
+# versions continue from the manifest found here, so a browser that installed a pack gets the new one.
+public_base: https://rungwise.expo.app/content/
+timeout_seconds: 30

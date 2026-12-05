@@ -18,6 +18,7 @@ content-check = "app.lib.content.check:main"
 content-pack = "app.lib.content.pack:main"
 content-publish = "app.lib.content.publish:main"
 content-fixtures = "app.lib.content.fixtures:main"
+content-web = "app.lib.content.web:main"
 
 [dependency-groups]
 dev = [
