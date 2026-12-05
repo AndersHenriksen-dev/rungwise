@@ -134,10 +134,14 @@ jobs:
 
   web-deploy:
     name: Deploy the web demo
-    needs: [changes, ts-checks]
+    needs: [changes, checks, ts-checks]
     # Switched on by setting the repository variable EXPO_WEB_DEPLOY to true, once the Expo project
     # and the EXPO_TOKEN secret exist. A run started by hand on main always deploys.
+    # A content-only change skips ts-checks and still needs a deploy, so a skipped check counts as passed.
     if: >-
+      !cancelled() && needs.changes.result == 'success' &&
+      contains(fromJSON('["success", "skipped"]'), needs.checks.result) &&
+      contains(fromJSON('["success", "skipped"]'), needs.ts-checks.result) &&
       github.ref == 'refs/heads/main' && vars.EXPO_WEB_DEPLOY == 'true' &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event_name == 'push' && needs.changes.outputs.app == 'true'))
@@ -152,6 +156,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked
+      # Writes every area's pack into app/public/content/, which the export copies into the site.
+      - run: uv run content-web
       - run: pnpm --filter @rungwise/app export:web
       - working-directory: app
         env:

@@ -158,8 +158,12 @@ One line each: what I chose, and the reason. Include the options I chose against
   lost; a checkpoint takes 2 to 3 minutes, so I accept that over voiding an attempt each time the phone switches app.
 - A checkpoint attempt is always 10 questions: a node with no questions gives its place to another covered node's
   question, since a short attempt could never pass.
-- The web demo installs a bundled 8-node sample pack (`app/src/screen-data/sample-pack.ts`) until the content pipeline
-  publishes real packs, so the demo works with no network or backend.
+- The web demo serves every area's pack as static files next to the app (`uv run content-web` writes them to
+  `app/public/content/` before the export), so it shows the full content with no backend. Versions continue from the
+  live demo's manifest, so a browser replaces a pack only when its content changed. The bundled 8-node sample pack is
+  the fallback when no packs are served, as in a local `expo start`.
+- The first visit to the web demo imports 10 packs (2.8 MB) into SQLite in the browser, which took 16 to 30 seconds in
+  a headless Chromium. Later visits open in under a second.
 - The web build only opens SQLite when the page is cross-origin isolated (`Cross-Origin-Opener-Policy: same-origin`,
   `Cross-Origin-Embedder-Policy: credentialless`). Any static host for the demo must send both headers.
 

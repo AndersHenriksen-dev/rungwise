@@ -35,7 +35,11 @@ export function useDataContext(): DataContextValue {
 
 function seedDemo(db: ExpoAppDatabase): void {
   if (listAnswers(db).length > 0) return;
-  const installed = db.select().from(questions).all();
+  // Only the columns the demo needs: the bodies of every question pass 1 MB, the most a synchronous read returns on web.
+  const installed = db
+    .select({ id: questions.id, nodeId: questions.nodeId, depth: questions.depth, format: questions.format })
+    .from(questions)
+    .all();
   // Marked synced so the push never picks them up, though demo mode has no remote anyway.
   insertEvents(db, buildDemoAnswers(installed, new Date()), "demo");
 }
