@@ -24,7 +24,7 @@
 - id: manage-fn
   depth: remember
   format: multipleChoice
-  prompt: Under which NIST AI RMF function does ongoing monitoring and response fall?
+  prompt: Under which NIST AI RMF function does monitoring and responding to risks in use fall?
   options:
     - { text: "Manage", correct: true }
     - { text: "Govern", correct: false }
@@ -133,11 +133,10 @@
   format: ordering
   prompt: Order the steps of a quarterly review.
   steps:
-    - Measure each factor the same way as the baseline
+    - Measure each factor, plus quality, incidents and rework, the same way as the baseline
     - Compare measured value with run cost and the business case
-    - Check quality, incidents and rework
     - Record one decision with an owner and a date
-  explanation: Measure, compare, check what got worse, decide.
+  explanation: Measure, compare, then decide.
 
 # analyse
 - id: review-error

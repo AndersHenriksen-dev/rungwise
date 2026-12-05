@@ -100,7 +100,7 @@
     m: n * (1 - lo - hi)
   prompt: "Last year {n} use cases were triaged. {lo:pct} went to the low tier and {hi:pct} to the full review board. How many went to standard review?"
   answer: { expression: m, unit: use cases, tolerance: { absolute: 0.6 } }
-  explanation: "{n} × (1 − {lo} − {hi}) = {m:int}."
+  explanation: "{n} × (1 − {lo:pct} − {hi:pct}) = {m:int}."
 
 - id: triage-credit
   depth: apply
@@ -132,7 +132,7 @@
     - Enter it in the register as an idea
     - Answer the triage questions
     - Follow the review path for its tier
-    - Set its next review date by tier
+    - Record the decision and set the next review date
   explanation: The register comes first, so nothing escapes triage.
 
 # analyse

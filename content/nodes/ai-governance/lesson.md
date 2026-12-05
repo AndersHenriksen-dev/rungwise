@@ -30,7 +30,7 @@ edges:
   - { from: tri, to: high, label: high }
 ```
 
-A short set of triage questions sorts each use case. Does it touch personal data? Does it make or shape decisions about people? Is it customer-facing? Could it fall under Annex III of the AI Act, such as credit scoring of natural persons? Does it act on systems without a person approving?
+A short set of triage questions sorts each use case. Does it touch personal data? Does it make or shape decisions about people? Is it customer-facing? Could it fall under Annex III of the AI Act, such as credit scoring of natural persons, other than fraud detection? Does it act on systems without a person approving?
 
 - Low risk, such as drafting internal text with an approved assistant: register it and go, under standing rules.
 - Medium risk, such as a customer-facing assistant: a standard review by the hub covering security, privacy and evaluation.
