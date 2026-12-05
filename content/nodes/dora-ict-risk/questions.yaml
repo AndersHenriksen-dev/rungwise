@@ -1,0 +1,209 @@
+# remember
+- id: dora-date
+  depth: remember
+  format: multipleChoice
+  prompt: Since when has DORA applied?
+  options:
+    - { text: "17 January 2025", correct: true }
+    - { text: "16 January 2023", correct: false }
+    - { text: "2 August 2026", correct: false }
+    - { text: "1 August 2024", correct: false }
+  explanation: It entered into force on 16 January 2023 and applies from 17 January 2025.
+
+- id: board
+  depth: remember
+  format: multipleChoice
+  prompt: Who bears ultimate responsibility for managing ICT risk under DORA?
+  options:
+    - { text: "The management body", correct: true }
+    - { text: "The chief information security officer alone", correct: false }
+    - { text: "The ICT third-party provider", correct: false }
+    - { text: "The national supervisor", correct: false }
+  explanation: The board defines, approves, oversees and is accountable for the framework.
+
+- id: review
+  depth: remember
+  format: multipleChoice
+  prompt: How often must the ICT risk management framework be reviewed at a minimum?
+  options:
+    - { text: "At least once a year, and after major ICT incidents", correct: true }
+    - { text: "Every three years", correct: false }
+    - { text: "Only when the supervisor asks", correct: false }
+    - { text: "Monthly", correct: false }
+  explanation: Proportionality can simplify the framework, not remove reviews.
+
+- id: cif
+  depth: remember
+  format: multipleChoice
+  prompt: What makes a function critical or important under DORA?
+  options:
+    - { text: "Its disruption would materially impair financial performance, service continuity or compliance", correct: true }
+    - { text: "It uses AI", correct: false }
+    - { text: "It costs more than EUR 1 million a year", correct: false }
+    - { text: "It is customer facing", correct: false }
+  explanation: Many DORA duties tighten for ICT supporting such functions.
+
+# understand
+- id: ai-is-ict
+  depth: understand
+  format: multipleChoice
+  prompt: Why does DORA apply to a bank's AI systems even though it is not an AI law?
+  options:
+    - { text: "AI systems are ICT assets and AI vendors are ICT third-party providers", correct: true }
+    - { text: "DORA was amended to cover AI", correct: false }
+    - { text: "The AI Act refers all AI to DORA", correct: false }
+    - { text: "Only AI built in-house is covered", correct: false }
+  explanation: DORA governs how systems are run and bought; the AI Act what they decide.
+
+- id: silent-change
+  depth: understand
+  format: multipleChoice
+  prompt: Why is a vendor's silent update of the model behind an API a DORA concern?
+  options:
+    - { text: "It changes an ICT asset supporting the bank's function without the bank's change management", correct: true }
+    - { text: "Model updates are prohibited", correct: false }
+    - { text: "It must be reported as a major incident", correct: false }
+    - { text: "It voids the contract", correct: false }
+  explanation: Pin versions where possible and test before moving.
+
+- id: silent-fail
+  depth: understand
+  format: multipleChoice
+  prompt: Which detection gap is specific to AI systems compared with classic ICT?
+  options:
+    - { text: "Silent degradation of output quality while the service stays up", correct: true }
+    - { text: "Server outages", correct: false }
+    - { text: "Disk failures", correct: false }
+    - { text: "Expired certificates", correct: false }
+  explanation: Uptime monitors miss a model that answers wrongly.
+
+- id: proportional
+  depth: understand
+  format: multipleChoice
+  prompt: How does DORA treat a small, non-complex financial entity?
+  options:
+    - { text: "It may use a simplified ICT risk management framework", correct: true }
+    - { text: "It is exempt from DORA", correct: false }
+    - { text: "It must meet stricter rules", correct: false }
+    - { text: "It is supervised by the ESAs directly", correct: false }
+  explanation: Proportionality shapes the framework, not whether one exists.
+
+# apply
+- id: inventory
+  depth: apply
+  format: multipleChoice
+  prompt: Which item should a bank add to its ICT asset inventory for a new AI support assistant?
+  options:
+    - { text: "The vendor model endpoint, the prompts, the retrieval index and their owners", correct: true }
+    - { text: "Only the web page that hosts the chat", correct: false }
+    - { text: "Nothing; AI is not ICT", correct: false }
+    - { text: "Only the vendor contract", correct: false }
+  explanation: Dependencies on the model must be mapped to the functions they support.
+
+- id: fallback
+  depth: apply
+  format: scenario
+  prompt: "A bank's fraud screen calls a vendor model on every card payment. What does DORA's continuity duty require?"
+  options:
+    - { text: "A tested fallback, such as rules or a second model, for when the model is unavailable", correct: true }
+    - { text: "Nothing, if the vendor promises 99.9% uptime", correct: false }
+    - { text: "Stopping card payments during outages", correct: false }
+  reasons:
+    - { text: "Payment fraud screening is likely a critical function, so response and recovery plans must cover the model", correct: true }
+    - { text: "Vendor uptime replaces continuity planning", correct: false }
+    - { text: "DORA does not cover payments", correct: false }
+  explanation: The bank, not the vendor, owns its continuity.
+
+- id: change-steps
+  depth: apply
+  format: ordering
+  prompt: Order a bank's change process for moving to a new vendor model version.
+  steps:
+    - Record the change request against the affected ICT asset and function
+    - Test the new version on the bank's evaluation set and security checks
+    - Approve the change and plan rollback
+    - Switch the pinned version and monitor closely
+  explanation: Model versions are changes like any other, with testing, approval and rollback.
+
+- id: agent-access
+  depth: apply
+  format: multipleChoice
+  prompt: An internal agent can call tools that read customer records and send emails. Which DORA control matters most?
+  options:
+    - { text: "Least-privilege access, so the agent reaches only the systems and data its role needs", correct: true }
+    - { text: "A larger model", correct: false }
+    - { text: "Faster email servers", correct: false }
+    - { text: "Disabling logging", correct: false }
+  explanation: Protection and prevention include access control for every ICT asset.
+
+# analyse
+- id: framework-gap
+  depth: analyse
+  format: spotTheError
+  prompt: Notes from a review of a bank's ICT framework for AI. Which line is the biggest gap?
+  lines:
+    - "Model endpoints are in the asset inventory with business owners."
+    - "Outages of the model API trigger the incident process."
+    - "Prompt changes go live directly from the product team without testing or approval."
+    - "The framework was reviewed by the board this year."
+  errorLine: 2
+  explanation: Prompt changes alter system behaviour and need change management.
+
+- id: is-critical
+  depth: analyse
+  format: multipleChoice
+  prompt: Which AI system is most likely to support a critical or important function?
+  options:
+    - { text: "The model that makes consumer credit decisions", correct: true }
+    - { text: "A tool that drafts internal meeting summaries", correct: false }
+    - { text: "A code assistant for developers", correct: false }
+    - { text: "A chatbot on the careers page", correct: false }
+  explanation: Disruption to credit decisions would impair services and performance.
+
+- id: uptime-only
+  depth: analyse
+  format: multipleChoice
+  prompt: A bank's monitoring of its AI assistant tracks only uptime and latency. What is the main weakness?
+  options:
+    - { text: "It cannot detect wrong or degraded answers, which harm customers while the service looks healthy", correct: true }
+    - { text: "It measures too much", correct: false }
+    - { text: "Latency is not ICT risk", correct: false }
+    - { text: "None", correct: false }
+  explanation: Add quality monitors, such as sampled evaluation and complaint signals.
+
+# evaluate
+- id: board-brief
+  depth: evaluate
+  format: multipleChoice
+  prompt: What should a board briefing on AI under DORA focus on?
+  options:
+    - { text: "Which critical functions depend on AI, the vendor concentration, and the fallbacks", correct: true }
+    - { text: "The model architectures used", correct: false }
+    - { text: "The number of prompts written", correct: false }
+    - { text: "AI hype in the market", correct: false }
+  explanation: The board owns ICT risk and needs to understand where AI creates it.
+
+- id: pin-or-not
+  depth: evaluate
+  format: scenario
+  prompt: "A vendor offers either a pinned model version, retired after 12 months, or an alias that always points to the latest model. Which should a bank use for a critical function?"
+  options:
+    - { text: "The pinned version", correct: true }
+    - { text: "The latest alias", correct: false }
+    - { text: "Either; it makes no difference", correct: false }
+  reasons:
+    - { text: "Pinning keeps changes under the bank's change management, with testing before each move", correct: true }
+    - { text: "Newer models are always worse", correct: false }
+    - { text: "Aliases are prohibited by DORA", correct: false }
+  explanation: Plan migrations before the pinned version retires.
+
+- id: one-framework
+  depth: evaluate
+  format: multipleChoice
+  prompt: Should a bank build a separate risk framework for AI systems?
+  options:
+    - { text: "No; extend the existing ICT risk framework with AI-specific questions", correct: true }
+    - { text: "Yes; AI is outside DORA", correct: false }
+    - { text: "Yes, and drop the ICT framework", correct: false }
+    - { text: "No; AI needs no risk management", correct: false }
+  explanation: One framework avoids gaps between AI and the ICT it runs on.

@@ -1,0 +1,209 @@
+# remember
+- id: art22-scope
+  depth: remember
+  format: multipleChoice
+  prompt: Which decisions does GDPR Article 22 restrict?
+  options:
+    - { text: "Decisions based solely on automated processing, including profiling, with legal or similarly significant effects", correct: true }
+    - { text: "Any decision that uses a computer", correct: false }
+    - { text: "Any decision made with AI, even with full human review", correct: false }
+    - { text: "Only decisions by public authorities", correct: false }
+  explanation: All three conditions must hold.
+
+- id: exceptions
+  depth: remember
+  format: multipleChoice
+  prompt: Which is one of the three grounds that allow a solely automated decision with significant effects?
+  options:
+    - { text: "Necessary for entering into or performing a contract with the person", correct: true }
+    - { text: "The controller's legitimate interests", correct: false }
+    - { text: "The decision is accurate in over 95% of cases", correct: false }
+    - { text: "The person did not object within 30 days", correct: false }
+  explanation: The others are authorisation by law with safeguards, and explicit consent.
+
+- id: safeguards
+  depth: remember
+  format: multipleChoice
+  prompt: In the contract and consent cases, which safeguards must the controller offer at least?
+  options:
+    - { text: "Human intervention, the chance to express one's view, and the right to contest", correct: true }
+    - { text: "A copy of the source code", correct: false }
+    - { text: "Compensation for every refusal", correct: false }
+    - { text: "A second automated decision", correct: false }
+  explanation: Article 22(3).
+
+- id: schufa-hold
+  depth: remember
+  format: multipleChoice
+  prompt: What did the Court hold in SCHUFA (C-634/21)?
+  options:
+    - { text: "Producing a probability score is an automated decision where a third party draws strongly on it to decide on a contract", correct: true }
+    - { text: "Credit bureaus are outside the GDPR", correct: false }
+    - { text: "Scores are never decisions", correct: false }
+    - { text: "Only banks can make automated decisions", correct: false }
+  explanation: Splitting the pipeline does not remove Article 22.
+
+# understand
+- id: rubber
+  depth: understand
+  format: multipleChoice
+  prompt: Why does a human who always approves the model's output not take a decision outside Article 22?
+  options:
+    - { text: "Without authority, competence and information to change the outcome, the decision is still solely automated in substance", correct: true }
+    - { text: "Humans can never take part in automated decisions", correct: false }
+    - { text: "Article 22 covers all human decisions", correct: false }
+    - { text: "Approval must be in writing", correct: false }
+  explanation: Meaningful involvement is the test, not a signature.
+
+- id: algorithm-dump
+  depth: understand
+  format: multipleChoice
+  prompt: Why did the Court in Dun & Bradstreet reject handing over the algorithm as an explanation?
+  options:
+    - { text: "A complex algorithm is neither transparent nor intelligible to the person", correct: true }
+    - { text: "Algorithms are always trade secrets", correct: false }
+    - { text: "Algorithms contain other people's data", correct: false }
+    - { text: "The GDPR forbids sharing code", correct: false }
+  explanation: The person must understand which data were used and how.
+
+- id: trade-secrets
+  depth: understand
+  format: multipleChoice
+  prompt: A controller says the explanation would reveal trade secrets. What must happen under C-203/22?
+  options:
+    - { text: "The information goes to the supervisory authority or court, which balances the interests", correct: true }
+    - { text: "The controller may refuse outright", correct: false }
+    - { text: "The person must sign a non-disclosure agreement", correct: false }
+    - { text: "The decision is reversed", correct: false }
+  explanation: A blanket trade-secret exclusion is not allowed.
+
+- id: two-rights
+  depth: understand
+  format: multipleChoice
+  prompt: How does the AI Act's right to explanation differ from the GDPR's in scope?
+  options:
+    - { text: "It covers decisions based on a high-risk system's output even when a human is involved", correct: true }
+    - { text: "It only covers solely automated decisions", correct: false }
+    - { text: "It replaces the GDPR right", correct: false }
+    - { text: "It only covers public bodies", correct: false }
+  explanation: The GDPR right is tied to solely automated decisions; the AI Act's to high-risk systems.
+
+# apply
+- id: counterfactual
+  depth: apply
+  format: multipleChoice
+  prompt: A rejected applicant asks why. Which explanation best fits Dun & Bradstreet?
+  options:
+    - { text: "The main factors used, the applicant's values for them, and that a debt-to-income ratio 8 points lower would have led to approval", correct: true }
+    - { text: "The model's 400-page technical file", correct: false }
+    - { text: "A statement that the model is accurate", correct: false }
+    - { text: "The score alone", correct: false }
+  explanation: The Court noted that showing how a change in data would change the result can help.
+
+- id: lending-design
+  depth: apply
+  format: ordering
+  prompt: Order the design steps for an automated consumer loan decision.
+  steps:
+    - Decide whether the decision will be solely automated
+    - If so, choose the ground, such as necessity for the contract
+    - Build in human intervention, the right to be heard and to contest
+    - Build explanations of the main factors into the decision record
+  explanation: The ground and safeguards follow from the first choice; explanations are needed either way.
+
+- id: vendor-score
+  depth: apply
+  format: scenario
+  prompt: "A bank follows a vendor's credit score in 99% of cases, with no further analysis. The vendor says Article 22 is the bank's problem only. Is that right?"
+  options:
+    - { text: "No", correct: true }
+    - { text: "Yes", correct: false }
+    - { text: "Only if the vendor is outside the EU", correct: false }
+  reasons:
+    - { text: "Under SCHUFA, a score a lender draws strongly on can itself be the automated decision", correct: true }
+    - { text: "Vendors can never be controllers", correct: false }
+    - { text: "Article 22 only covers the final signature", correct: false }
+  explanation: Both may have Article 22 duties.
+
+- id: health-decision
+  depth: apply
+  format: multipleChoice
+  prompt: A health insurer wants solely automated acceptance decisions based on applicants' health data. What does Article 22(4) require?
+  options:
+    - { text: "Explicit consent or a substantial public interest under law, with suitable safeguards", correct: true }
+    - { text: "Only a contract", correct: false }
+    - { text: "Nothing beyond Article 22(2)", correct: false }
+    - { text: "It is always prohibited", correct: false }
+  explanation: Special category data narrows the grounds.
+
+# analyse
+- id: letter-error
+  depth: analyse
+  format: spotTheError
+  prompt: A bank's reply to a rejected applicant who asked for an explanation. Which line fails the GDPR test?
+  lines:
+    - "Your application was assessed by our automated credit model."
+    - "The main factors were your income, existing debts and payment history."
+    - "The details of how these factors are weighed are a trade secret, so we cannot say more."
+    - "You can ask for a review by a credit officer."
+  errorLine: 2
+  explanation: Trade-secret claims go to the authority or court for balancing, not a blanket refusal.
+
+- id: real-review
+  depth: analyse
+  format: multipleChoice
+  prompt: A bank adds a reviewer who sees only the final score and has 20 seconds per case. What follows for Article 22?
+  options:
+    - { text: "The decision is likely still solely automated, so a ground and safeguards are needed", correct: true }
+    - { text: "Any human step takes it outside Article 22", correct: false }
+    - { text: "The reviewer becomes the controller", correct: false }
+    - { text: "Article 22 no longer applies to credit", correct: false }
+  explanation: Meaningful review needs information, time and authority.
+
+- id: overlap
+  depth: analyse
+  format: multipleChoice
+  prompt: A bank uses a high-risk credit model with genuine human review. Which explanation duties apply?
+  options:
+    - { text: "The AI Act right to explanation, and GDPR transparency duties, but not Article 22's restriction", correct: true }
+    - { text: "None, since a human decides", correct: false }
+    - { text: "Only Article 22", correct: false }
+    - { text: "Only a duty to the regulator", correct: false }
+  explanation: Genuine review removes the solely automated condition, not the AI Act right.
+
+# evaluate
+- id: automate-or-not
+  depth: evaluate
+  format: scenario
+  prompt: "A bank wants instant online loan decisions for small loans. Should it fully automate them?"
+  options:
+    - { text: "Yes, using the contract ground with built-in safeguards and explanations", correct: true }
+    - { text: "No; Article 22 forbids automated credit decisions", correct: false }
+    - { text: "Yes, with no safeguards needed for small loans", correct: false }
+  reasons:
+    - { text: "Article 22 allows it when necessary for the contract, with human intervention and the right to contest", correct: true }
+    - { text: "All automated decisions are prohibited", correct: false }
+    - { text: "Small loans have no significant effect", correct: false }
+  explanation: Speed and compliance can coexist when the safeguards are designed in.
+
+- id: vendor-clause
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which clause is most important in a contract for a vendor credit model, given C-203/22?
+  options:
+    - { text: "The vendor supplies decision-level explanations and cooperates if trade secrets must go to an authority or court", correct: true }
+    - { text: "The vendor's model is declared a trade secret, so no explanations are given", correct: false }
+    - { text: "The bank waives all explanation duties", correct: false }
+    - { text: "Explanations are given only to regulators", correct: false }
+  explanation: The bank cannot refuse explanations on the vendor's behalf.
+
+- id: explain-method
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which explanation approach best serves applicants and the law?
+  options:
+    - { text: "Main factors with the applicant's values, plus what change would flip the outcome", correct: true }
+    - { text: "A global feature importance chart for all applicants", correct: false }
+    - { text: "The full model code", correct: false }
+    - { text: "A general statement about using AI", correct: false }
+  explanation: It must be specific to the person and let them contest the decision.
