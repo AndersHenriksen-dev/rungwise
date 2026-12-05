@@ -1,0 +1,16 @@
+{
+  "name": "@rungwise/qa",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An automated walk through the web build loaded with every content pack: lessons, sittings, unlocking and checkpoints.",
+  "type": "module",
+  "scripts": {
+    "walk": "node src/walk.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "playwright": "1.63.0",
+    "typescript": "~6.0.3"
+  }
+}

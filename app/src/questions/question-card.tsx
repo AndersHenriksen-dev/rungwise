@@ -2,7 +2,10 @@ import * as Haptics from "expo-haptics";
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { Button } from "@/components/button";
+// From the module itself, not `@/data`, which screen tests replace with a mock.
+import { isQaBuild } from "@/data/config";
 import type { Answer, DepthLevel, Question } from "@/screen-data/types";
+import { answerKey } from "./answer-key";
 import { gradeAnswer } from "./grade";
 import { MultipleChoice } from "./multiple-choice";
 import { Numeric } from "./numeric";
@@ -39,6 +42,16 @@ function FormatInput({
     case "scenario":
       return <Scenario question={question} checked={checked} onDraft={onDraft} />;
   }
+}
+
+/** The answer key in a hidden element, for the automated web walk. Rendered only in QA builds. */
+function QaAnswerKey({ question }: { question: Question }) {
+  if (!isQaBuild()) return null;
+  return (
+    <Text testID="qa-answer-key" style={{ display: "none" }}>
+      {JSON.stringify({ id: question.id, ...answerKey(question) })}
+    </Text>
+  );
 }
 
 function Feedback({ correct, explanation }: { correct: boolean; explanation: string }) {
@@ -85,6 +98,7 @@ export function QuestionCard({
   return (
     <View className="flex-1">
       <ScrollView className="flex-1" contentContainerClassName="grow">
+        <QaAnswerKey question={question} />
         <Text className="mt-6 text-xs font-semibold uppercase tracking-widest text-muted">
           {topic} · {DEPTH_LABEL[question.depth]}
         </Text>

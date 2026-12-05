@@ -27,3 +27,4 @@ A page is written in the same pull request that introduces the tool, and updated
 | [yaml.md](yaml.md) | The `yaml` package, for lesson visual blocks |
 | [eas-build-and-update.md](eas-build-and-update.md) | EAS Build and EAS Update |
 | [eas-hosting.md](eas-hosting.md) | EAS Hosting, for the web demo |
+| [playwright-web-walk.md](playwright-web-walk.md) | Playwright, for the automated walk through the web app |

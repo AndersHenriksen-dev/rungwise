@@ -1,0 +1,46 @@
+name: QA
+
+# The automated walk through the web app with every content pack loaded. It takes about an hour over all
+# the content, so it runs weekly and by hand, not on every push.
+on:
+  workflow_dispatch:
+    inputs:
+      areas:
+        description: Only walk these areas, comma separated (empty for all)
+        type: string
+        default: ""
+  schedule:
+    - cron: "0 3 * * 1" # Mondays 03:00 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  web-walk:
+    name: Walk the web app with every content pack
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @rungwise/qa exec playwright install --with-deps chromium
+      - name: Walk
+        env:
+          AREAS: ${{ inputs.areas }}
+        run: |
+          if [ -n "$AREAS" ]; then pnpm qa:walk --areas "$AREAS"; else pnpm qa:walk; fi
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-walk-report
+          path: outputs/qa/report.*

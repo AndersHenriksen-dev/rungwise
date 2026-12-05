@@ -1,6 +1,8 @@
 """Write every area's pack and the manifest into the web demo, so the demo serves the full content itself.
 
-Run it with `uv run content-web` before `expo export --platform web`. The web demo never talks to Supabase, so the
+Run it with `uv run content-web` before `expo export --platform web`. `uv run content-web --fresh` numbers every pack 1
+without reading the live manifest, for a build that only a fresh browser opens, such as the automated web walk
+(`qa/`). The web demo never talks to Supabase, so the
 packs ship as static files next to the app. Versions follow the same rule as `content-publish`, planned against the
 manifest the live demo serves, so a browser that installed a pack before replaces it only when its content changed.
 """
@@ -73,7 +75,15 @@ def main() -> int:
     if problems:
         print(f"not exporting: {len(problems)} problems; run uv run content-check")
         return 1
-    live = fetch_live_manifest(CONFIG.public_base + "manifest.json", CONFIG.timeout_seconds)
+    fresh = sys.argv[1:] == ["--fresh"]
+    if sys.argv[1:] and not fresh:
+        print("usage: content-web [--fresh]")
+        return 2
+    live = (
+        Manifest(packs=[])
+        if fresh
+        else fetch_live_manifest(CONFIG.public_base + "manifest.json", CONFIG.timeout_seconds)
+    )
     files = plan_packs(content, live)
     write_web_content(files, REPO_ROOT / CONFIG.out_dir, CONFIG.public_base)
     changed = sum(f.changed for f in files)
