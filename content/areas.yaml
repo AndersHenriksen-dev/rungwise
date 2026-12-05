@@ -113,3 +113,14 @@
     - regression-suites
     - online-evaluation
     - eval-plan
+- id: ai-automation-choices
+  title: Choosing the tool and redesigning the process
+  route:
+    - automation-spectrum
+    - rules-scripts-rpa
+    - ml-vs-llms
+    - choosing-automation
+    - hybrid-pipelines
+    - process-mapping
+    - redesign-around-ai
+    - redesign-example

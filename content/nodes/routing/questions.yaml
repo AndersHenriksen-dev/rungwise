@@ -40,9 +40,9 @@
     n: { min: 10000, max: 200000, step: 10000 }
   derived:
     c: r * n
-  prompt: "A router call costs {r} USD and runs on every input. What does routing alone cost for {n:int} inputs, in USD?"
+  prompt: "A router call costs {r:d4} USD and runs on every input. What does routing alone cost for {n:int} inputs, in USD?"
   answer: { expression: c, unit: USD, tolerance: { relative: 0.001 } }
-  explanation: "The router runs on every input: {n:int} × {r} = {c} USD."
+  explanation: "The router runs on every input: {n:int} × {r:d4} = {c} USD."
 
 # understand
 - id: why-separate
@@ -121,9 +121,9 @@
     l: { values: [0.01, 0.02] }
   derived:
     c: r + easy * (ra * s + (1 - ra) * l) + (1 - easy) * (ra * l + (1 - ra) * s)
-  prompt: "{easy:pct} of inputs are easy. A router costing {r} USD is right {ra:pct} of the time and sends easy inputs to a small model ({s} USD) and hard ones to a large model ({l} USD). What is the expected cost per input, in USD? Give four decimals."
+  prompt: "{easy:pct} of inputs are easy. A router costing {r:d4} USD is right {ra:pct} of the time and sends easy inputs to a small model ({s:d3} USD) and hard ones to a large model ({l} USD). What is the expected cost per input, in USD? Give four decimals."
   answer: { expression: c, unit: USD, tolerance: { absolute: 0.00006 } }
-  explanation: "{r} + {easy} × ({ra} × {s} + (1 − {ra}) × {l}) + (1 − {easy}) × ({ra} × {l} + (1 − {ra}) × {s}) = {c:d4} USD."
+  explanation: "{r:d4} + {easy} × ({ra} × {s:d3} + (1 − {ra}) × {l}) + (1 − {easy}) × ({ra} × {l} + (1 − {ra}) × {s:d3}) = {c:d4} USD."
 
 - id: pick-router
   depth: apply

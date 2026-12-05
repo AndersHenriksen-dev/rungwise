@@ -359,3 +359,15 @@
   url: https://arxiv.org/abs/2306.05685
   licence: arXiv non-exclusive licence; facts only, no text copied
   accessedOn: 2026-12-05
+- id: hammer-reengineering-1990
+  title: "Reengineering Work: Don't Automate, Obliterate (Hammer, Harvard Business Review, July-August 1990)"
+  publisher: Harvard Business Review
+  url: https://hbr.org/1990/07/reengineering-work-dont-automate-obliterate
+  licence: Copyrighted article; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: eba-ml-irb-2023
+  title: Follow-up report on the use of machine learning for internal ratings-based models
+  publisher: European Banking Authority
+  url: https://www.eba.europa.eu/eba-publishes-follow-report-use-machine-learning-internal-ratings-based-models
+  licence: EBA website reuse permitted with acknowledgement; facts only
+  accessedOn: 2026-12-05

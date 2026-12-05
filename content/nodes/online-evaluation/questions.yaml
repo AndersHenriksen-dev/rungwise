@@ -99,7 +99,7 @@
     k: n * s
   prompt: "The system handles {n:int} interactions a week. You grade a random {s:pct1} sample. How many interactions are graded each week?"
   answer: { expression: k, unit: interactions, tolerance: { absolute: 0.1 } }
-  explanation: "{n:int} × {s} = {k:int}."
+  explanation: "{n:int} × {s:d3} = {k:int}."
 
 - id: override-trend
   depth: apply

@@ -165,6 +165,53 @@ class TestQuestions:
         )
         assert check_template(q, random.Random(0)) != []
 
+    def test_finds_a_bare_placeholder_that_hides_decimals(self) -> None:
+        q = question(
+            format="numeric",
+            prompt="A call costs {r} USD.",
+            params={"r": {"values": [0.004]}},
+            answer={"expression": "r", "tolerance": {"absolute": 0.001}},
+        )
+        assert check_template(q, random.Random(0)) == [
+            "a/q: {r} hides decimals of its value; give it a format such as d3"
+        ]
+
+    def test_finds_a_hidden_derived_value_in_an_option(self) -> None:
+        options = [
+            {"text": "{c} USD", "correct": True},
+            {"text": "never", "correct": False},
+            {"text": "always", "correct": False},
+            {"text": "sometimes", "correct": False},
+        ]
+        q = question(
+            format="multipleChoice",
+            params={"r": {"min": 0.001, "max": 0.009, "step": 0.001}},
+            derived={"c": "r * 3"},
+            options=options,
+        )
+        assert check_template(q, random.Random(0)) == [
+            "a/q: {c} hides decimals of its value; give it a format such as d3"
+        ]
+
+    def test_accepts_float_noise_on_a_bare_placeholder(self) -> None:
+        q = question(
+            format="numeric",
+            prompt="Total {t}.",
+            params={"a": {"values": [0.1]}},
+            derived={"t": "a + 0.2"},
+            answer={"expression": "t", "tolerance": {"absolute": 0.01}},
+        )
+        assert check_template(q, random.Random(0)) == []
+
+    def test_accepts_a_formatted_placeholder_with_many_decimals(self) -> None:
+        q = question(
+            format="numeric",
+            prompt="A call costs {r:d3} USD.",
+            params={"r": {"values": [0.004]}},
+            answer={"expression": "r", "tolerance": {"absolute": 0.001}},
+        )
+        assert check_template(q, random.Random(0)) == []
+
     def test_finds_a_derived_value_read_before_it_is_defined(self) -> None:
         q = question(format="ordering", steps=["1", "2", "3"], params={"a": {"values": [1]}}, derived={"b": "c + a"})
         assert check_template(q, random.Random(0)) == ["a/q: derived b reads c before it is defined"]

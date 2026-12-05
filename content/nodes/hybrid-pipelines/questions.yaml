@@ -1,0 +1,213 @@
+# remember
+- id: stages
+  depth: remember
+  format: multipleChoice
+  prompt: Which sequence is a typical hybrid pipeline?
+  options:
+    - { text: "Fetch and normalise, model reads, rules validate, decide, exceptions to people, act and log", correct: true }
+    - { text: "Model decides, then data is fetched", correct: false }
+    - { text: "People read, then a model approves", correct: false }
+    - { text: "Rules read documents, then RPA decides", correct: false }
+  explanation: Each stage does what it is best at.
+
+- id: cheap-first
+  depth: remember
+  format: multipleChoice
+  prompt: Where should cheap deterministic filters go?
+  options:
+    - { text: "Before any model call", correct: true }
+    - { text: "After the decision", correct: false }
+    - { text: "Only in testing", correct: false }
+    - { text: "Nowhere", correct: false }
+  explanation: They save cost and remove noise.
+
+- id: structured
+  depth: remember
+  format: multipleChoice
+  prompt: Why ask the model for structured output in a pipeline?
+  options:
+    - { text: "Typed fields can be validated by rules", correct: true }
+    - { text: "It makes the model more creative", correct: false }
+    - { text: "It is cheaper per token", correct: false }
+    - { text: "Prose cannot be stored", correct: false }
+  explanation: Validation needs structure.
+
+- id: log
+  depth: remember
+  format: multipleChoice
+  prompt: Why log each stage's input and output?
+  options:
+    - { text: "To trace a wrong result to the stage that caused it", correct: true }
+    - { text: "To slow the pipeline", correct: false }
+    - { text: "Models require logs", correct: false }
+    - { text: "To train the rules engine", correct: false }
+  explanation: Traceability makes fixes targeted.
+
+# understand
+- id: validation-effect
+  depth: understand
+  format: multipleChoice
+  prompt: What does a validation stage do to errors?
+  options:
+    - { text: "Moves them from silently wrong to sent to a person", correct: true }
+    - { text: "Removes the need for people", correct: false }
+    - { text: "Makes the model more accurate", correct: false }
+    - { text: "Hides them", correct: false }
+  explanation: The straight-through rate falls, silent errors fall more.
+
+- id: independent
+  depth: understand
+  format: multipleChoice
+  prompt: Why check an extracted invoice total against the sum of the line items?
+  options:
+    - { text: "It is an independent fact that catches extraction errors", correct: true }
+    - { text: "Totals are always wrong", correct: false }
+    - { text: "It makes the invoice valid", correct: false }
+    - { text: "The model asks for it", correct: false }
+  explanation: Cross-checks catch quiet errors.
+
+- id: handoff
+  depth: understand
+  format: multipleChoice
+  prompt: Why should every stage be able to hand a case to a person?
+  options:
+    - { text: "Cases that do not fit should not be forced through", correct: true }
+    - { text: "People are cheaper than code", correct: false }
+    - { text: "To keep people busy", correct: false }
+    - { text: "Stages cannot fail", correct: false }
+  explanation: Forced cases become silent errors.
+
+- id: stage-evals
+  depth: understand
+  format: multipleChoice
+  prompt: Why evaluate each stage as well as the whole pipeline?
+  options:
+    - { text: "Stage evals show where to improve; end-to-end shows what the process delivers", correct: true }
+    - { text: "End-to-end evals are impossible", correct: false }
+    - { text: "Stages never interact", correct: false }
+    - { text: "It is cheaper than one eval", correct: false }
+  explanation: Both views are needed.
+
+# apply
+- id: slip
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [1000, 5000, 10000] }
+    a: { values: [0.9, 0.95, 0.97] }
+    v: { values: [0.7, 0.8, 0.9] }
+  derived:
+    s: n * (1 - a) * (1 - v)
+  prompt: "{n:int} documents go through extraction that is right {a:pct} of the time. Validation catches {v:pct} of extraction errors. How many wrong documents slip through?"
+  answer: { expression: s, unit: documents, tolerance: { absolute: 0.6 } }
+  explanation: "{n:int} × (1 − {a}) × (1 − {v}) = {s:int}."
+
+- id: through
+  depth: apply
+  format: numeric
+  params:
+    a: { values: [0.9, 0.95] }
+    b: { values: [0.85, 0.9, 0.95] }
+    c: { values: [0.8, 0.9] }
+  derived:
+    t: a * b * c * 100
+  prompt: "Three stages pass a case straight through at rates of {a:pct}, {b:pct} and {c:pct}, independently. What share of cases go straight through the whole pipeline, in percent? Give one decimal."
+  answer: { expression: t, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "{a} × {b} × {c} = {t:d1}%."
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the stages for processing emailed supplier invoices.
+  steps:
+    - Drop duplicates and non-invoices with rules
+    - Extract supplier, amount and lines with a model
+    - Check totals and supplier against the master data
+    - Approve within limits by rule, others to a person
+  explanation: Filter, read, validate, decide.
+
+- id: refund
+  depth: apply
+  format: scenario
+  prompt: "A model reads complaint emails and proposes refunds. Where should the refund decision sit?"
+  options:
+    - { text: "A rule approves small refunds within limits; a person approves the rest", correct: true }
+    - { text: "The model executes all refunds directly", correct: false }
+    - { text: "No refunds are processed", correct: false }
+  reasons:
+    - { text: "Keep consequential decisions out of the model where possible", correct: true }
+    - { text: "Models are reliable enough to pay out alone", correct: false }
+    - { text: "Refunds cannot be automated", correct: false }
+  explanation: The model prepares; rules or people decide.
+
+# analyse
+- id: design-flaw
+  depth: analyse
+  format: spotTheError
+  prompt: A pipeline for onboarding business customers. Which line is the weak point?
+  lines:
+    - "A script collects the registration documents from the portal."
+    - "A model extracts company number, owners and address as JSON."
+    - "The extracted owners are accepted without any lookup, since the model is accurate."
+    - "Cases with missing fields go to an onboarding officer."
+  errorLine: 2
+  explanation: Check model outputs against an independent register.
+
+- id: low-through
+  depth: analyse
+  format: multipleChoice
+  prompt: After adding validation, straight-through processing fell from 92% to 85%, and errors found in audit fell from 6% to 1%. How should this be read?
+  options:
+    - { text: "A good trade: silent errors became handoffs", correct: true }
+    - { text: "A failure: automation fell", correct: false }
+    - { text: "Noise", correct: false }
+    - { text: "Validation is broken", correct: false }
+  explanation: Fewer silent errors is usually worth more.
+
+- id: trace
+  depth: analyse
+  format: multipleChoice
+  prompt: Wrong payments appear, but logs only record the final decision. What is the problem?
+  options:
+    - { text: "You cannot tell which stage caused the error", correct: true }
+    - { text: "None; the decision is enough", correct: false }
+    - { text: "Logs are too large", correct: false }
+    - { text: "The model needs retraining", correct: false }
+  explanation: Log each stage.
+
+# evaluate
+- id: all-model
+  depth: evaluate
+  format: scenario
+  prompt: "A team wants one agent to fetch, read, validate and pay supplier invoices end to end. What do you advise?"
+  options:
+    - { text: "Split it into a pipeline with deterministic fetch, validation and payment limits around the model", correct: true }
+    - { text: "Approve the single agent", correct: false }
+    - { text: "Keep all of it manual", correct: false }
+  reasons:
+    - { text: "Each stage gets the tool that fits, and payments stay behind rules", correct: true }
+    - { text: "One component is always simpler to run safely", correct: false }
+    - { text: "Invoices cannot be automated", correct: false }
+  explanation: Design the chain, not just the model.
+
+- id: best-check
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which validation of a model-extracted IBAN is strongest?
+  options:
+    - { text: "Checksum, plus matching it to the supplier's IBAN on file", correct: true }
+    - { text: "Asking the model if it is sure", correct: false }
+    - { text: "Checking the length only", correct: false }
+    - { text: "None; IBANs are easy", correct: false }
+  explanation: Independent facts beat self-assessment.
+
+- id: priority
+  depth: evaluate
+  format: multipleChoice
+  prompt: A pipeline has budget for one improvement. Stage evals show extraction at 97%, validation catching 50% of errors, and decision rules at 99.9%. Which stage lets the most wrong cases through unchecked, and so should get the budget?
+  options:
+    - { text: "Validation, which lets half of extraction errors through", correct: true }
+    - { text: "Decision rules", correct: false }
+    - { text: "A larger extraction model", correct: false }
+    - { text: "More logging", correct: false }
+  explanation: Stage evals show where to improve.

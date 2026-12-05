@@ -1,0 +1,211 @@
+# remember
+- id: work-vs-elapsed
+  depth: remember
+  format: multipleChoice
+  prompt: In the example, how did work time compare with elapsed time?
+  options:
+    - { text: "About 75 minutes of work against about 9 working days elapsed", correct: true }
+    - { text: "Work and elapsed time were equal", correct: false }
+    - { text: "Work took 9 days, elapsed time 75 minutes", correct: false }
+    - { text: "Neither was measured", correct: false }
+  explanation: Waiting dominated.
+
+- id: keep-scorecard
+  depth: remember
+  format: multipleChoice
+  prompt: What happened to the validated credit scorecard in the redesign?
+  options:
+    - { text: "It was kept", correct: true }
+    - { text: "It was replaced by a language model", correct: false }
+    - { text: "It was removed", correct: false }
+    - { text: "It was turned into rules", correct: false }
+  explanation: Validated structured scoring stays with classic ML.
+
+- id: letter
+  depth: remember
+  format: multipleChoice
+  prompt: Which tool produces the offer letter in the new flow?
+  options:
+    - { text: "A script filling a template", correct: true }
+    - { text: "A language model", correct: false }
+    - { text: "An underwriter", correct: false }
+    - { text: "RPA", correct: false }
+  explanation: Structured data into a template.
+
+- id: act
+  depth: remember
+  format: multipleChoice
+  prompt: Why must the redesign document AI Act duties?
+  options:
+    - { text: "Credit scoring of natural persons is high-risk under the AI Act", correct: true }
+    - { text: "All loan letters are high-risk", correct: false }
+    - { text: "Scripts are high-risk", correct: false }
+    - { text: "It does not need to", correct: false }
+  explanation: The duties attach to the use.
+
+# understand
+- id: completeness
+  depth: understand
+  format: multipleChoice
+  prompt: Why could the completeness check step be removed?
+  options:
+    - { text: "Checking documents on upload removes the reason it existed", correct: true }
+    - { text: "Completeness no longer matters", correct: false }
+    - { text: "Customers stopped uploading", correct: false }
+    - { text: "The scorecard checks completeness", correct: false }
+  explanation: Move checks to the front.
+
+- id: data-entry
+  depth: understand
+  format: multipleChoice
+  prompt: Why was data entry a step to remove rather than speed up?
+  options:
+    - { text: "It existed only to move data from PDFs into the system", correct: true }
+    - { text: "Data entry is always wrong", correct: false }
+    - { text: "Typists were unavailable", correct: false }
+    - { text: "The system had no fields", correct: false }
+  explanation: Capture information once, at the source.
+
+- id: signoff
+  depth: understand
+  format: multipleChoice
+  prompt: Why change sign-off from every loan to a risk-based limit?
+  options:
+    - { text: "The rule was set for older volumes; risk-based routing keeps scrutiny where it matters", correct: true }
+    - { text: "Sign-offs are illegal", correct: false }
+    - { text: "Managers asked for it", correct: false }
+    - { text: "Large loans are safer", correct: false }
+  explanation: Keep controls, drop outdated ones.
+
+- id: sample
+  depth: understand
+  format: multipleChoice
+  prompt: Why review a random sample of automatic decisions weekly?
+  options:
+    - { text: "It is a control that catches silent errors in the automated path", correct: true }
+    - { text: "To slow down decisions", correct: false }
+    - { text: "Customers request it", correct: false }
+    - { text: "Scripts need it to run", correct: false }
+  explanation: Automation needs ongoing checks.
+
+# apply
+- id: rework-days
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [3000, 4000, 5000] }
+    a: { values: [0.3, 0.35] }
+    b: { values: [0.05, 0.1] }
+    d: { values: [4, 5] }
+  derived:
+    s: n * (a - b) * d
+  prompt: "{n:int} applications a month. Rework falls from {a:pct} to {b:pct}, and each loop costs {d} days. How many case-days of delay are saved each month?"
+  answer: { expression: s, unit: case-days, tolerance: { absolute: 0.6 } }
+  explanation: "{n:int} × ({a} − {b}) × {d} = {s:int}."
+
+- id: uw-hours
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [3000, 4000, 5000] }
+    r: { values: [0.2, 0.25, 0.3] }
+    m: { values: [30, 40] }
+  derived:
+    h: n * r * m / 60
+  prompt: "{n:int} applications a month; {r:pct} go to underwriters, who spend {m} minutes on each. How many underwriter hours a month? Round to whole hours."
+  answer: { expression: h, unit: hours, tolerance: { absolute: 0.6 } }
+  explanation: "{n:int} × {r} × {m} ÷ 60 = {h:int} hours."
+
+- id: tool-match
+  depth: apply
+  format: multipleChoice
+  prompt: Which tool checks that extracted monthly income matches the declared income within 10%?
+  options:
+    - { text: "A rule", correct: true }
+    - { text: "A language model", correct: false }
+    - { text: "The scorecard", correct: false }
+    - { text: "RPA", correct: false }
+  explanation: A listable check.
+
+- id: flow-order
+  depth: apply
+  format: ordering
+  prompt: Order the new flow.
+  steps:
+    - Model checks documents on upload and tells the customer what is missing
+    - Model extracts income and costs; rules validate them
+    - Scorecard scores the application
+    - Rules route routine cases to an automatic offer, others to an underwriter
+  explanation: Front checks, read and validate, score, route.
+
+# analyse
+- id: flaw
+  depth: analyse
+  format: spotTheError
+  prompt: A draft of the new loan flow. Which line is the weak point?
+  lines:
+    - "Documents are checked on upload, with missing items shown to the customer."
+    - "Extracted income is checked against declared income by rule."
+    - "Automatic decisions are not logged, to keep the flow fast."
+    - "Unusual cases go to an underwriter with flags and score prepared."
+  errorLine: 2
+  explanation: Controls such as audit trails are rebuilt in, not dropped.
+
+- id: default-watch
+  depth: analyse
+  format: multipleChoice
+  prompt: Six months after launch, defaults on automatic decisions are 2.4% against 1.5% on underwriter decisions for similar scores. What should happen?
+  options:
+    - { text: "Investigate the automated path, such as extraction errors or routing rules, and tighten them", correct: true }
+    - { text: "Nothing; automation is faster", correct: false }
+    - { text: "Stop all lending", correct: false }
+    - { text: "Raise the limits", correct: false }
+  explanation: That is why the comparison is monitored.
+
+- id: bolt-version
+  depth: analyse
+  format: multipleChoice
+  prompt: A rival plan adds AI only to the data entry step, cutting 20 minutes to 2. What does the map predict?
+  options:
+    - { text: "Elapsed time barely moves, since queues, sign-offs and rework remain", correct: true }
+    - { text: "Elapsed time halves", correct: false }
+    - { text: "Rework disappears", correct: false }
+    - { text: "Sign-offs speed up", correct: false }
+  explanation: A bolt-on speeds a step, not the process.
+
+# evaluate
+- id: replace-uw
+  depth: evaluate
+  format: scenario
+  prompt: "A sponsor asks to send every application through the automatic path and drop underwriters. What do you advise?"
+  options:
+    - { text: "Keep underwriters for unusual and large cases", correct: true }
+    - { text: "Drop underwriters", correct: false }
+    - { text: "Send everything to underwriters", correct: false }
+  reasons:
+    - { text: "Judgement and accountability are needed where cases do not fit the rules", correct: true }
+    - { text: "Models handle every case well", correct: false }
+    - { text: "Automation never helps", correct: false }
+  explanation: Route by complexity.
+
+- id: measures
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which set of measures best shows whether the redesign works?
+  options:
+    - { text: "Elapsed time, rework rate, extraction accuracy, routing share, sample review results and default rates", correct: true }
+    - { text: "Number of AI calls", correct: false }
+    - { text: "Underwriter headcount only", correct: false }
+    - { text: "Customer survey only", correct: false }
+  explanation: Speed, quality and risk together.
+
+- id: transfer
+  depth: evaluate
+  format: multipleChoice
+  prompt: What carries over from this example to other processes?
+  options:
+    - { text: "The method: map, question each step, choose tools by part, rebuild flow and controls", correct: true }
+    - { text: "The exact numbers", correct: false }
+    - { text: "Using a scorecard everywhere", correct: false }
+    - { text: "Removing all sign-offs", correct: false }
+  explanation: The numbers are illustrative; the method is general.

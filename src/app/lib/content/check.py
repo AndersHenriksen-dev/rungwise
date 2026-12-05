@@ -9,12 +9,12 @@ from __future__ import annotations
 import random
 import re
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from datetime import date, timedelta
 
 from app.lib.content.expressions import ExpressionError, evaluate, names_in, parse
 from app.lib.content.load import Content, Node, Question, load_content
-from app.lib.content.templates import PLACEHOLDER, draw_values, render_text
+from app.lib.content.templates import PLACEHOLDER, draw_values, format_value, render_text
 from app.lib.content.visuals import check_visuals, without_visuals
 from app.lib.schema.question_schema import (
     Choice,
@@ -247,6 +247,28 @@ def _check_names(question: Question) -> list[str]:
     return problems
 
 
+def _shortest(value: float) -> str:
+    """The value at the finest format the app has, without trailing zeros."""
+    text = format_value(value, "d4")
+    return text.rstrip("0").rstrip(".") if "." in text else text
+
+
+def _hidden_decimals(question: Question, values: Mapping[str, float]) -> list[str]:
+    """A bare `{name}` shows at most two decimals, so a value with more would read as a different number."""
+    bare = {
+        match.group(1)
+        for texts in _texts(question).values()
+        for text in texts
+        for match in PLACEHOLDER.finditer(text)
+        if match.group(2) is None
+    }
+    return [
+        f"{{{name}}} hides decimals of its value; give it a format such as d3"
+        for name in sorted(bare)
+        if name in values and format_value(values[name], None) != _shortest(values[name])
+    ]
+
+
 def _check_one_draw(question: Question, rng: random.Random) -> list[str]:
     try:
         values = draw_values(question.params, question.derived, rng)
@@ -255,7 +277,7 @@ def _check_one_draw(question: Question, rng: random.Random) -> list[str]:
             evaluate(question.answer.expression, values)
     except ExpressionError as error:
         return [str(error)]
-    problems = []
+    problems = _hidden_decimals(question, values)
     for group, texts in rendered.items():
         problems += [f"{group}: two entries both read {t!r}" for t, c in Counter(texts).items() if c > 1]
         problems += [f"{group}: empty after rendering" for t in texts if not t.strip()]
