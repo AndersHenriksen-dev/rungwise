@@ -4,7 +4,7 @@ import { PanResponder, Platform, Pressable, ScrollView, Text, View } from "react
 import { Disclaimer } from "@/components/disclaimer";
 import { Pill } from "@/components/pill";
 import { ProgressBar } from "@/components/progress-bar";
-import { Screen } from "@/components/screen";
+import { ABOVE_TABS, Screen } from "@/components/screen";
 import { pathHref } from "@/path/next-item";
 import { useStats, useTopics } from "@/screen-data/hooks";
 import { AreaCard } from "@/topics/area-card";
@@ -40,7 +40,7 @@ export default function TopicScreen() {
 
   if (topic === undefined) return null;
   return (
-    <Screen>
+    <Screen edges={ABOVE_TABS}>
       <View className="flex-row items-center justify-between gap-2">
         <TopicBadge topicId={topic.id} title={topic.title} onPress={() => setDrawerOpen(true)} />
         <View className="flex-row items-center gap-1">

@@ -185,6 +185,14 @@ One line each: what I chose, and the reason. Include the options I chose against
   code changes go over the air, so the free 15 Android builds a month is far more than needed.
 - The runtime version follows the app `version` (`appVersion` policy), not the `fingerprint` policy: one rule I can see
   (bump `version` for native changes) beats a hash that can differ between my Windows laptop and the build server.
+- The home screens sit in a bottom tab bar (Ladder, Progress, Recap) from `expo-router/js-tabs`, which is plain
+  JavaScript, so it ships over the air. Lessons, paths and practice still push over the tabs as full screens.
+- A recap reuses the pack's questions instead of generating new ones at runtime: it covers only nodes I have answered,
+  asks no deeper than the deepest level I reached on each, puts questions I have never answered first, takes turns
+  between nodes, and redraws template numbers and option order. 8 questions a run. Answers count as reviews.
+- Re-reading a lesson from a recap opens it in a modal over the run, so the run stays mounted and the question,
+  including a chosen answer, is where I left it.
+- The Progress tab is a draft: one row of dots per installed area, filled per mastered lesson.
 
 ## Data I do not trust
 

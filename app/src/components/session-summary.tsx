@@ -7,12 +7,14 @@ export function SessionSummary({
   message,
   correct,
   total,
+  doneLabel = "Back to the path",
   onDone,
 }: {
   title: string;
   message: string;
   correct: number;
   total: number;
+  doneLabel?: string;
   onDone: () => void;
 }) {
   return (
@@ -26,7 +28,7 @@ export function SessionSummary({
         </Text>
         <Text className="text-base text-inverse opacity-80">{message}</Text>
       </View>
-      <Button label="Back to the path" onPress={onDone} />
+      <Button label={doneLabel} onPress={onDone} />
     </View>
   );
 }
