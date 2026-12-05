@@ -233,3 +233,21 @@
   url: https://code.claude.com/docs/en/agent-sdk/subagents
   licence: No reuse licence stated; facts only, no text copied
   accessedOn: 2026-12-04
+- id: eu-ai-act
+  title: "Regulation (EU) 2024/1689 (Artificial Intelligence Act), consolidated text as amended by Regulation (EU) 2026/1744"
+  publisher: European Union, EUR-Lex; read through the European Commission AI Act Service Desk
+  url: https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-113
+  licence: EU legal texts, reuse allowed with acknowledgement (Commission Decision 2011/833/EU); facts only
+  accessedOn: 2026-12-05
+- id: eu-ai-omnibus
+  title: "Regulation (EU) 2026/1744 amending the Artificial Intelligence Act (Digital Omnibus on AI)"
+  publisher: European Union, EUR-Lex
+  url: https://eur-lex.europa.eu/eli/reg/2026/1744/oj
+  licence: EU legal texts, reuse allowed with acknowledgement (Commission Decision 2011/833/EU); facts only
+  accessedOn: 2026-12-05
+- id: ec-gpai-guidelines-faq
+  title: Guidelines on the scope of obligations for providers of general-purpose AI models, FAQ
+  publisher: European Commission, Shaping Europe's digital future
+  url: https://digital-strategy.ec.europa.eu/en/faqs/guidelines-obligations-gpai-providers
+  licence: Commission content, reuse allowed with acknowledgement (Commission Decision 2011/833/EU); facts only
+  accessedOn: 2026-12-05
