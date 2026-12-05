@@ -165,3 +165,19 @@
     - ai-red-teaming
     - ai-security-rules
     - ai-incident-response
+- id: ai-production
+  title: Running AI in production
+  topic: ai
+  route:
+    - production-readiness
+    - slos-for-ai
+    - latency-and-streaming
+    - rate-limits
+    - retries-and-backoff
+    - fallbacks-and-degradation
+    - model-lifecycle
+    - prompt-and-config-versioning
+    - tracing-and-logging
+    - cost-in-production
+    - safe-rollouts
+    - production-monitoring

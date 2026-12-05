@@ -1,0 +1,5 @@
+title: "Model versions, deprecation and migration"
+area: ai-production
+prerequisites: [production-readiness]
+sources: [anthropic-model-deprecations]
+validAsOf: 2026-12-05

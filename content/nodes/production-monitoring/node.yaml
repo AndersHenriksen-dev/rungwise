@@ -1,0 +1,5 @@
+title: "Monitoring AI in production"
+area: ai-production
+prerequisites: [tracing-and-logging, slos-for-ai]
+sources: [google-sre-monitoring, google-sre-embracing-risk]
+validAsOf: 2026-12-05

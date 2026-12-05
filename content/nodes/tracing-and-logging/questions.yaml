@@ -1,0 +1,209 @@
+# remember
+- id: trace
+  depth: remember
+  format: multipleChoice
+  prompt: What is a trace?
+  options:
+    - { text: "The record of one request from start to finish, made of timed spans", correct: true }
+    - { text: "A single log line", correct: false }
+    - { text: "A model's training data", correct: false }
+    - { text: "A monthly report", correct: false }
+  explanation: Each step is a span.
+
+- id: otel
+  depth: remember
+  format: multipleChoice
+  prompt: What do OpenTelemetry's semantic conventions for generative AI provide?
+  options:
+    - { text: "Standard names for what to record on model calls, agent steps and tool calls", correct: true }
+    - { text: "A new language model", correct: false }
+    - { text: "A pricing table", correct: false }
+    - { text: "A prompt library", correct: false }
+  explanation: Shared names make traces portable across tools.
+
+- id: status
+  depth: remember
+  format: multipleChoice
+  prompt: What is the stability status of these conventions as of December 2026?
+  options:
+    - { text: "In development, so names can still change", correct: true }
+    - { text: "Final and frozen", correct: false }
+    - { text: "Withdrawn", correct: false }
+    - { text: "A legal requirement", correct: false }
+  explanation: Plan for changes.
+
+- id: content
+  depth: remember
+  format: multipleChoice
+  prompt: How do the conventions treat prompt and answer content?
+  options:
+    - { text: "As sensitive, not captured by default; recording it is an opt-in", correct: true }
+    - { text: "As always recorded", correct: false }
+    - { text: "As public", correct: false }
+    - { text: "As forbidden to record", correct: false }
+  explanation: Content often holds personal data.
+
+# understand
+- id: request-id
+  depth: understand
+  format: multipleChoice
+  prompt: Why record the provider's request ID?
+  options:
+    - { text: "The provider's support needs it to investigate a specific call", correct: true }
+    - { text: "It sets the price", correct: false }
+    - { text: "It encrypts the call", correct: false }
+    - { text: "It is the user's ID", correct: false }
+  explanation: Anthropic returns one with every response.
+
+- id: finish
+  depth: understand
+  format: multipleChoice
+  prompt: Why record the finish reason?
+  options:
+    - { text: "It shows answers cut off by the token limit", correct: true }
+    - { text: "It shows the user's satisfaction", correct: false }
+    - { text: "It sets the latency", correct: false }
+    - { text: "It is required for billing", correct: false }
+  explanation: A truncated answer can look complete to a user.
+
+- id: portable
+  depth: understand
+  format: multipleChoice
+  prompt: Why use a standard like OpenTelemetry instead of a vendor's own format?
+  options:
+    - { text: "Traces work across monitoring tools and vendors, avoiding lock-in", correct: true }
+    - { text: "It is always cheaper", correct: false }
+    - { text: "Vendors forbid their own formats", correct: false }
+    - { text: "It makes models faster", correct: false }
+  explanation: Switching tools does not mean losing history.
+
+- id: gdpr
+  depth: understand
+  format: multipleChoice
+  prompt: Why do logs with prompt content need GDPR care?
+  options:
+    - { text: "Logs that contain personal data are personal data", correct: true }
+    - { text: "GDPR does not apply to logs", correct: false }
+    - { text: "Logs are always anonymous", correct: false }
+    - { text: "Only paper records count", correct: false }
+  explanation: Access control, retention limits and masking apply.
+
+# apply
+- id: storage
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [10000, 50000, 200000] }
+    k: { values: [4, 8, 20] }
+    d: { values: [30, 90] }
+  derived:
+    gb: n * k * d / 1000000
+  prompt: "A feature handles {n:int} requests a day, and storing full content takes about {k:int} KB per request. How many GB does {d:int} days of retention hold? Use 1 GB = 1,000,000 KB."
+  answer: { expression: gb, unit: GB, tolerance: { absolute: 0.01 } }
+  explanation: "{n:int} × {k:int} × {d:int} / 1,000,000 = {gb:d2} GB."
+
+- id: truncated
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [2000, 8000, 30000] }
+    p: { values: [0.5, 1.5, 4] }
+  derived:
+    x: n * p / 100
+  prompt: "Traces show {p:d1}% of {n:int} answers stopped because they hit the output token limit. How many answers is that?"
+  answer: { expression: x, unit: answers, tolerance: { absolute: 0.5 } }
+  explanation: "{n:int} × {p:d1}% = {x:d1}. Raise the limit or ask for shorter answers."
+
+- id: complaint
+  depth: apply
+  format: multipleChoice
+  prompt: A customer complains about yesterday's answer. Which trace data lets you explain it fastest?
+  options:
+    - { text: "Model, configuration version, retrieved documents and tool calls for that conversation", correct: true }
+    - { text: "The average latency for the day", correct: false }
+    - { text: "The total token bill", correct: false }
+    - { text: "The number of users", correct: false }
+  explanation: Replay what happened in that request.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the spans of a typical RAG agent request.
+  steps:
+    - The user request arrives
+    - Documents are retrieved
+    - The model calls a tool
+    - The model writes the final answer
+  explanation: Each step is a timed span in one trace.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A logging plan for a customer assistant. Which line is the problem?
+  lines:
+    - "Every model call records model, version, tokens and latency."
+    - "Full prompts and answers, including CPR numbers, are kept forever for all users."
+    - "Provider request IDs are stored with each call."
+    - "Errors and finish reasons are recorded."
+  errorLine: 1
+  explanation: Content needs opt-in, masking, access control and a retention limit.
+
+- id: no-version
+  depth: analyse
+  format: multipleChoice
+  prompt: Traces record the model but not the configuration version. What can you not answer?
+  options:
+    - { text: "Which prompt and settings produced a given answer", correct: true }
+    - { text: "How many tokens were used", correct: false }
+    - { text: "Which model answered", correct: false }
+    - { text: "How long it took", correct: false }
+  explanation: Add a version attribute.
+
+- id: cost-split
+  depth: analyse
+  format: multipleChoice
+  prompt: Finance asks which feature drove a cost rise. What makes this answerable?
+  options:
+    - { text: "Token usage recorded per call with the feature and version on each trace", correct: true }
+    - { text: "The provider's monthly invoice alone", correct: false }
+    - { text: "Asking each team", correct: false }
+    - { text: "Average latency", correct: false }
+  explanation: Attribute tokens to features.
+
+# evaluate
+- id: policy
+  depth: evaluate
+  format: scenario
+  prompt: "Compliance wants full conversation content logged for every customer for 10 years. Engineering wants to log no content at all. What do you propose?"
+  options:
+    - { text: "Metadata always; content only where needed, masked, access-controlled and kept for a defined period", correct: true }
+    - { text: "Everything for 10 years", correct: false }
+    - { text: "No content ever", correct: false }
+  reasons:
+    - { text: "It meets review and complaint needs while respecting data minimisation", correct: true }
+    - { text: "Storage is free and GDPR does not apply", correct: false }
+    - { text: "Content is never needed to investigate complaints", correct: false }
+  explanation: Balance investigation needs with minimisation.
+
+- id: standard
+  depth: evaluate
+  format: multipleChoice
+  prompt: The conventions are still in development. Should a bank use them now?
+  options:
+    - { text: "Yes, with the expectation of updating names as they settle", correct: true }
+    - { text: "No, wait until they are final", correct: false }
+    - { text: "Only for non-AI systems", correct: false }
+    - { text: "Only if a regulator requires it", correct: false }
+  explanation: A moving standard beats a private one.
+
+- id: first
+  depth: evaluate
+  format: multipleChoice
+  prompt: A team has no tracing at all. What should it add first?
+  options:
+    - { text: "One trace ID per request with model, version, tokens, latency and errors on each call", correct: true }
+    - { text: "Full content logging for every call", correct: false }
+    - { text: "A dashboard with 50 charts", correct: false }
+    - { text: "Nothing until an incident", correct: false }
+  explanation: The basics answer most questions.

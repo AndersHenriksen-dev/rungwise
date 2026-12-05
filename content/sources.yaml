@@ -407,3 +407,51 @@
   url: https://www.anthropic.com/research/prompt-injection-defenses
   licence: No reuse licence stated; facts only, no text copied
   accessedOn: 2026-12-05
+- id: anthropic-rate-limits
+  title: Rate limits
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/api/rate-limits
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: anthropic-api-errors
+  title: Claude API errors
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/api/errors
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: anthropic-model-deprecations
+  title: Model deprecations
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/about-claude/model-deprecations
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: anthropic-batch-processing
+  title: Batch processing
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/build-with-claude/message-batches
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: otel-genai-semconv
+  title: Semantic conventions for generative AI
+  publisher: OpenTelemetry (GitHub, open-telemetry/semantic-conventions-genai)
+  url: https://github.com/open-telemetry/semantic-conventions-genai
+  licence: Apache License 2.0; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: google-sre-embracing-risk
+  title: "Site Reliability Engineering, Chapter 3: Embracing Risk"
+  publisher: Google (sre.google)
+  url: https://sre.google/sre-book/embracing-risk/
+  licence: CC BY-NC-ND 4.0; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: google-sre-monitoring
+  title: "Site Reliability Engineering, Chapter 6: Monitoring Distributed Systems"
+  publisher: Google (sre.google)
+  url: https://sre.google/sre-book/monitoring-distributed-systems/
+  licence: CC BY-NC-ND 4.0; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: aws-backoff-jitter
+  title: Timeouts, retries and backoff with jitter
+  publisher: Amazon Web Services (Amazon Builders' Library)
+  url: https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05

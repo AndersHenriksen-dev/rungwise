@@ -1,0 +1,209 @@
+# remember
+- id: batch
+  depth: remember
+  format: multipleChoice
+  prompt: What does Anthropic's Message Batches API charge compared with standard prices?
+  options:
+    - { text: "50%", correct: true }
+    - { text: "90%", correct: false }
+    - { text: "150%", correct: false }
+    - { text: "The same", correct: false }
+  explanation: In exchange, results come within 24 hours.
+
+- id: batch-time
+  depth: remember
+  format: multipleChoice
+  prompt: Within what time are batch results available?
+  options:
+    - { text: "Within 24 hours, with most batches finishing in under 1 hour", correct: true }
+    - { text: "Within 1 second", correct: false }
+    - { text: "Within 30 days", correct: false }
+    - { text: "There is no limit", correct: false }
+  explanation: Batches that do not finish in 24 hours expire.
+
+- id: stack
+  depth: remember
+  format: multipleChoice
+  prompt: Can prompt caching discounts be combined with batch pricing?
+  options:
+    - { text: "Yes, the discounts stack", correct: true }
+    - { text: "No, one or the other", correct: false }
+    - { text: "Only on weekends", correct: false }
+    - { text: "Only for output tokens", correct: false }
+  explanation: Cache hits in batches are best effort.
+
+- id: unit
+  depth: remember
+  format: multipleChoice
+  prompt: What is the meaningful unit of AI cost in production?
+  options:
+    - { text: "Cost per completed task, including retries and failures", correct: true }
+    - { text: "Cost per token", correct: false }
+    - { text: "Cost per server", correct: false }
+    - { text: "Cost per employee", correct: false }
+  explanation: Compare it with the task's value.
+
+# understand
+- id: why-task
+  depth: understand
+  format: multipleChoice
+  prompt: Why can cost per call understate the real cost?
+  options:
+    - { text: "A task can take several calls, retries and failed attempts", correct: true }
+    - { text: "Providers hide some calls", correct: false }
+    - { text: "Calls are free", correct: false }
+    - { text: "Tokens are counted twice", correct: false }
+  explanation: Divide by the success rate too.
+
+- id: attribute
+  depth: understand
+  format: multipleChoice
+  prompt: Why attribute tokens to feature and version on each trace?
+  options:
+    - { text: "A cost rise can be traced to its cause in minutes", correct: true }
+    - { text: "It lowers the price", correct: false }
+    - { text: "Providers require it", correct: false }
+    - { text: "It improves answers", correct: false }
+  explanation: A longer prompt, a viral feature or a loop each show up.
+
+- id: batch-fit
+  depth: understand
+  format: multipleChoice
+  prompt: Which work suits batch processing?
+  options:
+    - { text: "Overnight summaries of the day's documents", correct: true }
+    - { text: "Live customer chat", correct: false }
+    - { text: "Fraud checks during card payment", correct: false }
+    - { text: "Voice assistant replies", correct: false }
+  explanation: Batch is for work that can wait.
+
+- id: guard
+  depth: understand
+  format: multipleChoice
+  prompt: Why check quality after every cost change?
+  options:
+    - { text: "Every cost lever can lower quality, and a cheaper wrong answer is not a saving", correct: true }
+    - { text: "Quality always rises when cost falls", correct: false }
+    - { text: "Regulators require monthly checks", correct: false }
+    - { text: "It is not needed", correct: false }
+  explanation: Track quality SLIs alongside cost.
+
+# apply
+- id: per-task
+  depth: apply
+  format: numeric
+  params:
+    c: { values: [0.05, 0.1, 0.2] }
+    k: { values: [3, 6] }
+    s: { values: [80, 90, 95] }
+  derived:
+    t: c * k / (s / 100)
+  prompt: "Each call costs {c:d2} kr, a task takes {k:int} calls, and {s:int}% of tasks succeed. What is the cost per successful task in kr?"
+  answer: { expression: t, unit: kr, tolerance: { absolute: 0.005 } }
+  explanation: "{c:d2} × {k:int} / {s:int}% = {t:d3} kr."
+
+- id: batch-save
+  depth: apply
+  format: numeric
+  params:
+    m: { values: [4000, 12000, 30000] }
+    b: { values: [40, 60, 75] }
+  derived:
+    s: m * b / 100 * 0.5
+  prompt: "A feature costs {m:int} kr a month, and {b:int}% of that work can wait for batch processing at 50% of standard prices. How many kr a month does moving it save?"
+  answer: { expression: s, unit: kr, tolerance: { absolute: 0.5 } }
+  explanation: "{m:int} × {b:int}% × 50% = {s:kr}."
+
+- id: lever
+  depth: apply
+  format: multipleChoice
+  prompt: Traces show that a new prompt version doubled average output length and cost. Which lever fits?
+  options:
+    - { text: "Ask for shorter answers and check quality holds", correct: true }
+    - { text: "Move live chat to batch", correct: false }
+    - { text: "Add more retries", correct: false }
+    - { text: "Buy a higher tier", correct: false }
+  explanation: The driver was output length.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the steps of a cost review.
+  steps:
+    - Measure cost per completed task
+    - Attribute cost by feature and version
+    - Find the main driver
+    - Pull a lever and check quality held
+  explanation: Measure, attribute, diagnose, act.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A cost-cutting plan. Which line is the mistake?
+  lines:
+    - "Move the overnight report summaries to the batch API."
+    - "Cache the shared policy text."
+    - "Switch the credit assistant to the smallest model with no evaluation, to save 70%."
+    - "Track quality SLIs weekly after the changes."
+  errorLine: 2
+  explanation: A model switch needs evaluation first.
+
+- id: driver
+  depth: analyse
+  format: multipleChoice
+  prompt: Cost per task rose 40% while traffic stayed flat and prompts did not change. Traces show more calls per task. What is the likely cause?
+  options:
+    - { text: "More retries or longer agent loops, perhaps from rising errors", correct: true }
+    - { text: "Lower prices", correct: false }
+    - { text: "Fewer users", correct: false }
+    - { text: "Shorter answers", correct: false }
+  explanation: Calls per task is the moving part.
+
+- id: viral
+  depth: analyse
+  format: multipleChoice
+  prompt: One feature's spend tripled in a week and nearly hit the organisation's limit, slowing other features. What was missing?
+  options:
+    - { text: "Workspace separation with its own spend limit", correct: true }
+    - { text: "A larger model", correct: false }
+    - { text: "Longer prompts", correct: false }
+    - { text: "Nothing", correct: false }
+  explanation: One feature should not spend another's budget.
+
+# evaluate
+- id: choose
+  depth: evaluate
+  format: scenario
+  prompt: "Finance asks you to cut a 60,000 kr monthly AI bill by a third. Half is overnight document processing, half is live chat. What do you recommend first?"
+  options:
+    - { text: "Move overnight processing to batch and cache shared prompt content, then check quality", correct: true }
+    - { text: "Switch live chat to the cheapest model immediately", correct: false }
+    - { text: "Turn off live chat at night", correct: false }
+  reasons:
+    - { text: "Batching the overnight half saves about 15,000 kr with no quality change, and caching adds more", correct: true }
+    - { text: "Cheaper models never lower quality", correct: false }
+    - { text: "Chat costs nothing at night", correct: false }
+  explanation: Start with levers that do not touch quality.
+
+- id: value
+  depth: evaluate
+  format: multipleChoice
+  prompt: A feature costs 2 kr per successful task and saves 15 minutes of staff time. How should you judge its cost?
+  options:
+    - { text: "Against the value of 15 minutes of staff time, not against other features' token costs", correct: true }
+    - { text: "Any cost over 1 kr is too high", correct: false }
+    - { text: "Cost does not matter", correct: false }
+    - { text: "Only by tokens per call", correct: false }
+  explanation: Cost per task is compared with value per task.
+
+- id: alert
+  depth: evaluate
+  format: multipleChoice
+  prompt: What cost alert is most useful day to day?
+  options:
+    - { text: "Cost per task or per feature jumping well above its usual level", correct: true }
+    - { text: "The monthly invoice arriving", correct: false }
+    - { text: "Any single expensive call", correct: false }
+    - { text: "No alerts, only quarterly reviews", correct: false }
+  explanation: Catch runaway loops and viral growth within hours.
