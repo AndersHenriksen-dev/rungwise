@@ -134,6 +134,7 @@
     - redesign-example
 - id: ai-retrieval
   title: Retrieval and RAG
+  topic: ai
   route:
     - why-rag
     - rag-pipeline
