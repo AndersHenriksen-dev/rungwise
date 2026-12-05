@@ -118,8 +118,9 @@ One line each: what I chose, and the reason. Include the options I chose against
   screen readers.
 - Flow diagrams lay themselves out (ranks by longest path, loops routed outside the boxes), so content gives nodes and
   edges, never coordinates. Labels shrink from 12 dp to 9 dp when a word would not fit a narrow box.
-- The web deploy job exists but is off until the repository variable `EXPO_WEB_DEPLOY` is `true` and the `EXPO_TOKEN`
-  secret is set.
+- The web demo deploys to https://rungwise.expo.app from CI once the repository variable `EXPO_WEB_DEPLOY` is `true`
+  and the `EXPO_TOKEN` secret is set. A run started by hand on `main` deploys without an app change, so the first
+  deploy needs no dummy commit.
 - The app look is mockup option A, "Ladder" (warm paper ground, the path as literal rungs, one dark Next rung card),
   picked over a dark trail and a light card list. The mockup is in `docs/design/`.
 - NativeWind 4.2.7 with Tailwind 3, not NativeWind 5: 5 is a release candidate and its docs say it is not for
