@@ -1,0 +1,208 @@
+# remember
+- id: unit
+  depth: remember
+  format: multipleChoice
+  prompt: What is the right unit of analysis when planning where AI fits in a company?
+  options:
+    - { text: "Tasks within workflows", correct: true }
+    - { text: "Whole job titles", correct: false }
+    - { text: "Departments", correct: false }
+    - { text: "Software licences", correct: false }
+  explanation: A job bundles tasks with very different AI fit.
+
+- id: automate-def
+  depth: remember
+  format: multipleChoice
+  prompt: What distinguishes automation from augmentation?
+  options:
+    - { text: "In automation the model does the task and people check it; in augmentation the model helps a person do it", correct: true }
+    - { text: "Automation uses agents; augmentation uses chat", correct: false }
+    - { text: "Automation is cheaper in every case", correct: false }
+    - { text: "Augmentation is only for coding", correct: false }
+  explanation: Both are valid; they fit different tasks.
+
+- id: api-pattern
+  depth: remember
+  format: multipleChoice
+  prompt: In Anthropic's March 2026 Economic Index, how did API use differ from chat use?
+  options:
+    - { text: "API workflows were far more directive, with customer service tasks common", correct: true }
+    - { text: "API use was mostly learning and validation", correct: false }
+    - { text: "API use had no coding", correct: false }
+    - { text: "There was no difference", correct: false }
+  explanation: Companies building models into systems tend to automate.
+
+- id: concentration
+  depth: remember
+  format: multipleChoice
+  prompt: About what share of API traffic did the top ten tasks account for in that report?
+  options:
+    - { text: "About a third", correct: true }
+    - { text: "About 1%", correct: false }
+    - { text: "About 90%", correct: false }
+    - { text: "About half of 1%", correct: false }
+  explanation: Value concentrates in a few high-volume tasks.
+
+# understand
+- id: job-trap
+  depth: understand
+  format: multipleChoice
+  prompt: Why does asking "can AI do the credit officer's job?" lead planning astray?
+  options:
+    - { text: "The job mixes tasks AI does well with tasks it should not do, so the answer is always misleading", correct: true }
+    - { text: "Credit officers are exempt from AI", correct: false }
+    - { text: "AI can do every job", correct: false }
+    - { text: "Jobs are too small a unit", correct: false }
+  explanation: It produces hype or dismissal instead of projects.
+
+- id: rules-code
+  depth: understand
+  format: multipleChoice
+  prompt: Why is checking explicit credit policy rules a poor task for a language model?
+  options:
+    - { text: "Explicit rules are cheaper and more reliable in code", correct: true }
+    - { text: "Models cannot read rules", correct: false }
+    - { text: "Policy rules are confidential", correct: false }
+    - { text: "Rules change too rarely", correct: false }
+  explanation: Use the simplest mechanism that does the job.
+
+- id: workflow
+  depth: understand
+  format: multipleChoice
+  prompt: Extraction now takes 2 minutes instead of 15, but customers see no faster decisions. What is the most likely reason?
+  options:
+    - { text: "The workflow still queues work elsewhere, so saved time was not captured", correct: true }
+    - { text: "The model is too slow", correct: false }
+    - { text: "Extraction does not matter", correct: false }
+    - { text: "Customers do not notice speed", correct: false }
+  explanation: Task savings become value only when the workflow changes.
+
+- id: rule-of-thumb
+  depth: understand
+  format: multipleChoice
+  prompt: When should a task be automated rather than augmented?
+  options:
+    - { text: "When output is cheap to check and errors are cheap to fix", correct: true }
+    - { text: "Whenever the model is accurate in a demo", correct: false }
+    - { text: "When the task needs expert judgement", correct: false }
+    - { text: "When errors are expensive", correct: false }
+  explanation: Judgement-heavy or high-cost tasks suit augmentation.
+
+# apply
+- id: hours-freed
+  depth: apply
+  format: numeric
+  params:
+    n: { min: 200, max: 2000, step: 100 }
+    before: { values: [10, 15, 20, 30] }
+    after: { values: [2, 3, 5] }
+  derived:
+    hours: n * 4.3 * (before - after) / 60
+  prompt: "A team handles {n:int} documents a week. AI extraction cuts each from {before} to {after} minutes. How many hours does that free per month, taking 4.3 weeks a month? Give one decimal."
+  answer: { expression: hours, unit: hours, tolerance: { absolute: 0.06 } }
+  explanation: "{n:int} × 4.3 × ({before} − {after}) ÷ 60 = {hours:d1} hours."
+
+- id: classify-task
+  depth: apply
+  format: multipleChoice
+  prompt: For an insurance claims handler, which task is the best first candidate for automation?
+  options:
+    - { text: "Extracting dates, amounts and policy numbers from claim forms", correct: true }
+    - { text: "Deciding contested claims", correct: false }
+    - { text: "Calling a bereaved customer", correct: false }
+    - { text: "Negotiating with a lawyer", correct: false }
+  explanation: High volume, structured output, cheap to check.
+
+- id: decompose
+  depth: apply
+  format: ordering
+  prompt: Order the steps for finding AI opportunities in one role.
+  steps:
+    - List the role's tasks with weekly volume and time
+    - Score each task's AI fit
+    - Choose automate, augment or keep human for each
+    - Redesign the workflow so freed time turns into value
+  explanation: Inventory, score, decide, redesign.
+
+- id: augment-pick
+  depth: apply
+  format: multipleChoice
+  prompt: Which task suits augmentation rather than automation?
+  options:
+    - { text: "Drafting a credit memo the officer edits and signs", correct: true }
+    - { text: "Tagging emails by product", correct: false }
+    - { text: "Extracting invoice totals", correct: false }
+    - { text: "Translating standard form letters", correct: false }
+  explanation: The memo needs judgement to check and carries the officer's name.
+
+# analyse
+- id: plan-error
+  depth: analyse
+  format: spotTheError
+  prompt: An AI plan for a claims team. Which line shows job-level thinking?
+  lines:
+    - "Claim form extraction: automate with sampled checks."
+    - "Customer update letters: draft for handler review."
+    - "Replace the claims handler role with an AI agent by next year."
+    - "Fraud indicators: flag for handler attention."
+  errorLine: 2
+  explanation: The others are task-level plans that keep judgement with people.
+
+- id: volume
+  depth: analyse
+  format: multipleChoice
+  prompt: A team found 60 AI-suitable tasks. Five of them make up 70% of the hours. What should it do first?
+  options:
+    - { text: "Focus on the five high-volume tasks", correct: true }
+    - { text: "Build all 60 in parallel", correct: false }
+    - { text: "Pick the five most interesting technically", correct: false }
+    - { text: "Wait for a better model", correct: false }
+  explanation: Value concentrates; so should effort.
+
+- id: hidden-wait
+  depth: analyse
+  format: multipleChoice
+  prompt: A pilot saves 40% of handling time but the end-to-end cycle time is unchanged. Where should the team look?
+  options:
+    - { text: "At queues, hand-offs and approvals between tasks", correct: true }
+    - { text: "At the model's accuracy", correct: false }
+    - { text: "At the prompt length", correct: false }
+    - { text: "At the cloud region", correct: false }
+  explanation: Cycle time is set by the workflow, not one task.
+
+# evaluate
+- id: headline
+  depth: evaluate
+  format: multipleChoice
+  prompt: A board asks "how many jobs will AI replace here?" What is the most useful answer?
+  options:
+    - { text: "Reframe to tasks: which high-volume tasks change, how much time is freed, and how workflows will use it", correct: true }
+    - { text: "Give a single headcount number", correct: false }
+    - { text: "Say none, to avoid worry", correct: false }
+    - { text: "Say all, to show ambition", correct: false }
+  explanation: Task-level answers lead to decisions.
+
+- id: automate-claim
+  depth: evaluate
+  format: scenario
+  prompt: "A vendor proposes fully automating a bank's complaint responses, which regulators review and which carry legal risk. Is automation the right mode?"
+  options:
+    - { text: "No; augment, with drafts that staff check and send", correct: true }
+    - { text: "Yes; automate fully", correct: false }
+    - { text: "No; keep AI out entirely", correct: false }
+  reasons:
+    - { text: "Errors are expensive and checking needs judgement, which favours augmentation", correct: true }
+    - { text: "Complaints are too short for AI", correct: false }
+    - { text: "Regulators ban AI drafts", correct: false }
+  explanation: Drafting still saves most of the time.
+
+- id: first-move
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which first step gives a company the best AI project pipeline?
+  options:
+    - { text: "A task inventory weighted by volume and time across key workflows", correct: true }
+    - { text: "Buying chat licences for everyone", correct: false }
+    - { text: "Hiring a large AI research team", correct: false }
+    - { text: "Waiting for competitors to move", correct: false }
+  explanation: The inventory finds where value concentrates.

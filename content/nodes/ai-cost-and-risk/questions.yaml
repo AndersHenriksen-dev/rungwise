@@ -1,0 +1,219 @@
+# remember
+- id: lines
+  depth: remember
+  format: multipleChoice
+  prompt: Which cost lines belong in an AI business case besides the build?
+  options:
+    - { text: "Run, maintenance, compliance where regulated, and expected errors", correct: true }
+    - { text: "Only the model licence", correct: false }
+    - { text: "Only hardware", correct: false }
+    - { text: "None; AI has no running cost", correct: false }
+  explanation: Maintenance and expected errors are the most often missed.
+
+- id: error-formula
+  depth: remember
+  format: multipleChoice
+  prompt: Which expression gives the expected yearly cost of errors?
+  options:
+    - { text: "Volume × error rate × share not caught × cost per harmful error", correct: true }
+    - { text: "Error rate × build cost", correct: false }
+    - { text: "Volume × cost per error", correct: false }
+    - { text: "Error rate ÷ volume", correct: false }
+  explanation: Review steps reduce the uncaught share.
+
+- id: payback
+  depth: remember
+  format: multipleChoice
+  prompt: How is the payback period calculated here?
+  options:
+    - { text: "Build cost divided by net annual value", correct: true }
+    - { text: "Net annual value divided by build cost", correct: false }
+    - { text: "Gross value minus build cost", correct: false }
+    - { text: "Run cost divided by volume", correct: false }
+  explanation: A EUR 270,000 build netting EUR 180,000 a year pays back in 1.5 years.
+
+- id: underestimated
+  depth: remember
+  format: multipleChoice
+  prompt: Which part of the build is usually the largest and least predictable?
+  options:
+    - { text: "Integration with existing systems", correct: true }
+    - { text: "Writing the first prompt", correct: false }
+    - { text: "Choosing a model", correct: false }
+    - { text: "Naming the project", correct: false }
+  explanation: Getting data out of legacy systems and results back in dominates.
+
+# understand
+- id: migration
+  depth: understand
+  format: multipleChoice
+  prompt: Why does an AI system need a yearly maintenance budget even if nothing seems broken?
+  options:
+    - { text: "Models are retired and replaced, and data and rules drift, so evaluation and updates recur", correct: true }
+    - { text: "Licences double every year", correct: false }
+    - { text: "Prompts expire", correct: false }
+    - { text: "It does not", correct: false }
+  explanation: Without an owner and budget, quality degrades quietly.
+
+- id: tradeoff
+  depth: understand
+  format: multipleChoice
+  prompt: What is the core trade-off in designing review steps?
+  options:
+    - { text: "More checking lowers uncaught errors but uses time, which reduces the saving", correct: true }
+    - { text: "Checking raises model accuracy", correct: false }
+    - { text: "Checking has no cost", correct: false }
+    - { text: "Checking removes all errors", correct: false }
+  explanation: The right level depends on the cost of an error.
+
+- id: agent-cost
+  depth: understand
+  format: multipleChoice
+  prompt: Why can an agent-based design cost far more per case than a single call?
+  options:
+    - { text: "The loop resends a growing context on every turn", correct: true }
+    - { text: "Agents use a more expensive price list", correct: false }
+    - { text: "Agents cannot be cached", correct: false }
+    - { text: "Agents always use the largest model", correct: false }
+  explanation: Input grows with the square of the turns.
+
+- id: skills
+  depth: understand
+  format: multipleChoice
+  prompt: Why is skill loss a risk of fully automating a task?
+  options:
+    - { text: "Staff may no longer be able to catch the system's mistakes or take over when it fails", correct: true }
+    - { text: "Staff will forget how to use computers", correct: false }
+    - { text: "It is a legal requirement to keep skills", correct: false }
+    - { text: "Automated tasks cannot be audited", correct: false }
+  explanation: Fallbacks and oversight need skilled people.
+
+# apply
+- id: run-cost
+  depth: apply
+  format: numeric
+  params:
+    tin: { values: [2000, 4000, 6000, 10000] }
+    tout: { values: [300, 500, 800, 1500] }
+    pin: { values: [1, 2, 4] }
+    pout: { values: [5, 10, 20] }
+    n: { min: 50000, max: 500000, step: 50000 }
+  derived:
+    c: n * (tin * pin + tout * pout) / 1000000
+  prompt: "Each case uses {tin:int} input and {tout:int} output tokens, priced at {pin} and {pout} USD per million. What is the yearly model cost for {n:int} cases, in USD?"
+  answer: { expression: c, unit: USD, tolerance: { relative: 0.001 } }
+  explanation: "{n:int} × ({tin:int} × {pin} + {tout:int} × {pout}) ÷ 1,000,000 = {c:d2} USD."
+
+- id: expected-errors
+  depth: apply
+  format: numeric
+  params:
+    n: { min: 20000, max: 200000, step: 20000 }
+    r: { values: [0.01, 0.02, 0.05] }
+    d: { values: [0.05, 0.1, 0.2, 0.5] }
+    k: { values: [50, 200, 1000] }
+  derived:
+    e: n * r * d * k
+  prompt: "A system handles {n:int} cases a year with a {r:pct} error rate. Reviews catch all but {d:pct} of errors, and each uncaught error costs EUR {k}. What is the expected yearly error cost in EUR?"
+  answer: { expression: e, unit: EUR, tolerance: { relative: 0.001 } }
+  explanation: "{n:int} × {r} × {d} × {k} = EUR {e:int}."
+
+- id: payback-calc
+  depth: apply
+  format: numeric
+  params:
+    g: { values: [200000, 300000, 500000] }
+    run: { values: [10000, 30000] }
+    m: { values: [40000, 60000] }
+    e: { values: [20000, 50000] }
+    b: { values: [150000, 250000, 400000] }
+  derived:
+    net: g - run - m - e
+    p: b / net
+  prompt: "Gross value is EUR {g:int} a year; run cost EUR {run:int}, maintenance EUR {m:int} and expected errors EUR {e:int}. The build costs EUR {b:int}. What is the payback period in years? Give two decimals."
+  answer: { expression: p, unit: years, tolerance: { absolute: 0.005 } }
+  explanation: "Net value is EUR {net:int}, so {b:int} ÷ {net:int} = {p:d2} years."
+
+- id: cost-steps
+  depth: apply
+  format: ordering
+  prompt: Order the steps for completing the cost side of a business case.
+  steps:
+    - Estimate the build, including integration and the evaluation set
+    - Estimate run cost per case and multiply by volume
+    - Add yearly maintenance and any compliance work
+    - Estimate expected error cost under the planned review design
+    - Compute net value and payback
+  explanation: Net value needs every line first.
+
+# analyse
+- id: case-gap
+  depth: analyse
+  format: spotTheError
+  prompt: A cost section of a business case for a customer chatbot. Which line is the biggest gap?
+  lines:
+    - "Build: 14 person-weeks including integration with the CRM."
+    - "Run: token cost per conversation times expected volume."
+    - "Maintenance: none, since the vendor maintains the model."
+    - "Errors: wrong answers estimated from the pilot, with escalation to staff."
+  errorLine: 2
+  explanation: Model migrations, evaluation and prompt updates are the company's work, not the vendor's.
+
+- id: reputation
+  depth: analyse
+  format: multipleChoice
+  prompt: A chatbot's expected direct error cost is small, but one wrong answer could go viral. How should the case handle it?
+  options:
+    - { text: "Name reputation as a risk, rate it, and add mitigations such as scope limits and escalation", correct: true }
+    - { text: "Ignore it, since the expected cost is small", correct: false }
+    - { text: "Cancel the project", correct: false }
+    - { text: "Add EUR 1 billion to costs", correct: false }
+  explanation: Some risks need naming and mitigation more than a number.
+
+- id: lock-in
+  depth: analyse
+  format: multipleChoice
+  prompt: All prompts, evaluation data and logs live only in one vendor's platform. What risk is that?
+  options:
+    - { text: "Lock-in, which makes switching slow and costly", correct: true }
+    - { text: "Concentration of tasks", correct: false }
+    - { text: "Skill loss", correct: false }
+    - { text: "No risk", correct: false }
+  explanation: Keep copies of the artefacts that make a switch possible.
+
+# evaluate
+- id: review-level
+  depth: evaluate
+  format: scenario
+  prompt: "Full review of every case catches nearly all errors but halves the time saving. Sampling 10% keeps most of the saving but lets 8% of errors through, each costing EUR 20. Which is better if errors are rare?"
+  options:
+    - { text: "Sampling, if the expected error cost is below the time it saves", correct: true }
+    - { text: "Full review, always", correct: false }
+    - { text: "No review", correct: false }
+  reasons:
+    - { text: "Compare the expected error cost with the value of the time saved", correct: true }
+    - { text: "Any uncaught error is unacceptable", correct: false }
+    - { text: "Reviews never catch errors", correct: false }
+  explanation: The right level is a priced trade-off, not a rule.
+
+- id: run-matters
+  depth: evaluate
+  format: multipleChoice
+  prompt: When should run cost drive the decision rather than be a footnote?
+  options:
+    - { text: "When the design uses long agent loops or very high volume at low value per case", correct: true }
+    - { text: "Always; it is the largest cost", correct: false }
+    - { text: "Never", correct: false }
+    - { text: "Only for internal tools", correct: false }
+  explanation: Single calls are often cheap; loops and huge volumes are not.
+
+- id: compliance-early
+  depth: evaluate
+  format: multipleChoice
+  prompt: Why plan compliance cost at the start rather than after the pilot?
+  options:
+    - { text: "Design choices made early, such as oversight and data use, are cheap to change then and costly later", correct: true }
+    - { text: "Regulators require it on day one", correct: false }
+    - { text: "Compliance cost falls over time", correct: false }
+    - { text: "Pilots are exempt from law", correct: false }
+  explanation: Retrofitting oversight or data minimisation is expensive.
