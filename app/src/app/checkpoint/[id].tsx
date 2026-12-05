@@ -1,21 +1,16 @@
-import { CHECKPOINT_PASS_MARK, CHECKPOINT_QUESTIONS } from "@rungwise/engine";
+import { attemptPasses, CHECKPOINT_PASS_MARK } from "@rungwise/engine";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Text } from "react-native";
 import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
 import { SessionSummary } from "@/components/session-summary";
-import { useAreas } from "@/data/hooks";
+import { useAreas } from "@/data";
 import { areaParam, pathHref } from "@/path/next-item";
 import { QuestionSession, type SessionResult } from "@/questions/question-session";
-import { useAnswerRecorder, useAreaPath, useCheckpointQuestions, useFrozen } from "@/screen-data/hooks";
+import { useAreaPath, useCheckpointQuestions, useCheckpointRecorder, useFrozen } from "@/screen-data/hooks";
 
 const NO_NODES: readonly string[] = [];
-
-/** How many right answers pass a run of `total`, at the engine's ratio (8 of 10). Short only when a node has no questions. */
-function passMark(total: number): number {
-  return Math.ceil((total * CHECKPOINT_PASS_MARK) / CHECKPOINT_QUESTIONS);
-}
 
 export default function CheckpointScreen() {
   const router = useRouter();
@@ -28,8 +23,7 @@ export default function CheckpointScreen() {
   // Hold the first node list, so a recorded answer replanning the path does not swap the questions mid-run.
   const nodeIds = useFrozen(next?.kind === "checkpoint" && next.id === id ? next.questionNodeIds : NO_NODES);
   const questions = useCheckpointQuestions(nodeIds);
-  const place = useMemo(() => ({ kind: "checkpoint", checkpointId: id }) as const, [id]);
-  const record = useAnswerRecorder(place);
+  const recorder = useCheckpointRecorder(id);
   const [result, setResult] = useState<SessionResult | null>(null);
 
   if (questions.length === 0) {
@@ -39,15 +33,18 @@ export default function CheckpointScreen() {
       </Screen>
     );
   }
-  const passed = result !== null && result.correct >= passMark(result.total);
+  const passed = result !== null && attemptPasses(result.correct);
   return (
     <Screen>
       {result === null ? (
         <QuestionSession
           questions={questions}
           topic="Checkpoint"
-          onAnswer={record}
-          onFinish={setResult}
+          onAnswer={recorder.answer}
+          onFinish={(finished) => {
+            recorder.finish();
+            setResult(finished);
+          }}
           onClose={() => router.back()}
         />
       ) : (
@@ -56,7 +53,7 @@ export default function CheckpointScreen() {
           message={
             passed
               ? "The next rungs are open."
-              : `You need ${passMark(result.total)} right to pass. Review the weak rungs and try again.`
+              : `You need ${CHECKPOINT_PASS_MARK} right to pass. Review the weak rungs and try again.`
           }
           correct={result.correct}
           total={result.total}

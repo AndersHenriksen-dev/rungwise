@@ -9,13 +9,11 @@ import { useAnswerRecorder, useNodeIndex, useRecapQuestions, useRecapScopes, use
 import { type RecapScope, recapSource } from "@/screen-data/recap";
 import { readLastTopic, saveLastTopic } from "@/topics/last-topic";
 
-const PRACTICE = { kind: "practice" } as const;
-
 /** One recap run: varied questions from the scope's studied nodes, a lesson to peek at, then the tally. */
 function RecapRun({ scope, onDone }: { scope: RecapScope; onDone: () => void }) {
   const questions = useRecapQuestions(scope.studiedNodeIds);
   const nodeIndex = useNodeIndex();
-  const record = useAnswerRecorder(PRACTICE);
+  const record = useAnswerRecorder();
   const [result, setResult] = useState<SessionResult | null>(null);
   const [peekNodeId, setPeekNodeId] = useState<string | null>(null);
 

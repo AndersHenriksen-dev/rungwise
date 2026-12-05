@@ -39,9 +39,15 @@ export function placeCheckpoints(path: readonly string[]): Checkpoint[] {
   return checkpoints;
 }
 
+/** Say whether one finished attempt of 10 passes: 8 or more correct (SPEC section 3). */
+export function attemptPasses(correct: number): boolean {
+  return correct >= CHECKPOINT_PASS_MARK;
+}
+
 /**
  * Say whether a checkpoint has been passed: its answers, taken in order in attempts of 10, include an attempt with at
- * least 8 correct. An unfinished attempt never passes.
+ * least 8 correct. An unfinished attempt never passes. The app writes an attempt's answers only once all 10 are given,
+ * which is what keeps every block of 10 here one whole attempt.
  */
 export function isCheckpointPassed(answers: readonly Answer[], checkpointId: string): boolean {
   const results = answers
@@ -50,7 +56,7 @@ export function isCheckpointPassed(answers: readonly Answer[], checkpointId: str
     .map((answer) => answer.correct);
   for (let start = 0; start + CHECKPOINT_QUESTIONS <= results.length; start += CHECKPOINT_QUESTIONS) {
     const correct = results.slice(start, start + CHECKPOINT_QUESTIONS).filter(Boolean).length;
-    if (correct >= CHECKPOINT_PASS_MARK) {
+    if (attemptPasses(correct)) {
       return true;
     }
   }
