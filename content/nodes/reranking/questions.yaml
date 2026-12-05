@@ -1,0 +1,212 @@
+# remember
+- id: what
+  depth: remember
+  format: multipleChoice
+  prompt: What does reranking do?
+  options:
+    - { text: "Rescores first-stage candidates with a more precise model and keeps the best", correct: true }
+    - { text: "Rebuilds the index", correct: false }
+    - { text: "Rewrites the question", correct: false }
+    - { text: "Generates the answer", correct: false }
+  explanation: A slower, more precise second stage.
+
+- id: numbers
+  depth: remember
+  format: multipleChoice
+  prompt: In Anthropic's experiments, how many candidates were reranked and how many kept?
+  options:
+    - { text: "150 reranked, 20 kept", correct: true }
+    - { text: "20 reranked, 5 kept", correct: false }
+    - { text: "1000 reranked, 1 kept", correct: false }
+    - { text: "10 reranked, 10 kept", correct: false }
+  explanation: Wide net, careful scoring.
+
+- id: gain
+  depth: remember
+  format: multipleChoice
+  prompt: What did adding reranking do to the reduction in retrieval failures in Anthropic's tests?
+  options:
+    - { text: "Raised it from 49% to 67%", correct: true }
+    - { text: "Lowered it", correct: false }
+    - { text: "No change", correct: false }
+    - { text: "Raised it from 5% to 10%", correct: false }
+  explanation: On top of contextual embeddings and BM25.
+
+- id: cost
+  depth: remember
+  format: multipleChoice
+  prompt: What is the main cost of reranking, besides price?
+  options:
+    - { text: "Added latency per question", correct: true }
+    - { text: "A larger index", correct: false }
+    - { text: "Re-embedding all chunks", correct: false }
+    - { text: "Losing citations", correct: false }
+  explanation: The reranker runs on every candidate.
+
+# understand
+- id: together
+  depth: understand
+  format: multipleChoice
+  prompt: Why can a reranker judge relevance better than embedding similarity?
+  options:
+    - { text: "It reads the question and the chunk together rather than comparing vectors made separately", correct: true }
+    - { text: "It uses more chunks", correct: false }
+    - { text: "It is always a larger model than the answer model", correct: false }
+    - { text: "It ignores the question", correct: false }
+  explanation: It judges whether this chunk answers this question.
+
+- id: only-reorder
+  depth: understand
+  format: multipleChoice
+  prompt: Why must the first stage still find the right chunk?
+  options:
+    - { text: "A reranker can only reorder the candidates it is given", correct: true }
+    - { text: "Rerankers search the index again", correct: false }
+    - { text: "The first stage writes the answer", correct: false }
+    - { text: "It does not need to", correct: false }
+  explanation: Recall is the first stage's job.
+
+- id: jobs
+  depth: understand
+  format: multipleChoice
+  prompt: What are the two stages tuned for?
+  options:
+    - { text: "First stage for recall, reranker for precision", correct: true }
+    - { text: "Both for speed", correct: false }
+    - { text: "First stage for precision, reranker for recall", correct: false }
+    - { text: "Both for cost", correct: false }
+  explanation: Get it in, then get it to the top.
+
+- id: count-tradeoff
+  depth: understand
+  format: multipleChoice
+  prompt: What happens if too few candidates are reranked?
+  options:
+    - { text: "The right chunk may not be among them", correct: true }
+    - { text: "Latency grows", correct: false }
+    - { text: "Costs rise", correct: false }
+    - { text: "Nothing", correct: false }
+  explanation: Too many costs time; too few loses recall.
+
+# apply
+- id: latency
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [50, 100, 150] }
+    b: { values: [25, 50] }
+    m: { values: [40, 60, 80] }
+  derived:
+    t: n / b * m
+  prompt: "A reranker scores candidates in batches of {b}, each batch taking {m} ms, one after another. How many milliseconds does reranking {n} candidates add?"
+  answer: { expression: t, unit: ms, tolerance: { absolute: 0.1 } }
+  explanation: "{n} ÷ {b} × {m} = {t:int} ms."
+
+- id: rr-cost
+  depth: apply
+  format: numeric
+  params:
+    q: { values: [10000, 50000, 100000] }
+    p: { values: [1, 2] }
+  derived:
+    c: q / 1000 * p
+  prompt: "A reranker costs USD {p} per 1,000 searches. What does it cost for {q:int} questions a month, in USD?"
+  answer: { expression: c, unit: USD, tolerance: { absolute: 0.01 } }
+  explanation: "{q:int} ÷ 1,000 × {p} = USD {c:int}."
+
+- id: diagnose
+  depth: apply
+  format: scenario
+  prompt: "Recall at 150 after the first stage is 98%, but recall at 20 after reranking is 81%. Which stage needs work?"
+  options:
+    - { text: "The reranker", correct: true }
+    - { text: "The first stage", correct: false }
+    - { text: "Neither", correct: false }
+  reasons:
+    - { text: "The right chunks reach the candidates but are not lifted into the top 20", correct: true }
+    - { text: "The first stage misses most chunks", correct: false }
+    - { text: "81% is perfect", correct: false }
+  explanation: Measure after each stage.
+
+- id: diagnose2
+  depth: apply
+  format: multipleChoice
+  prompt: Recall at 150 after the first stage is 72%. What does this tell you about adding a better reranker?
+  options:
+    - { text: "It cannot fix the 28% missing from the candidates; improve the first stage", correct: true }
+    - { text: "It will fix everything", correct: false }
+    - { text: "Recall is irrelevant", correct: false }
+    - { text: "Rerank fewer candidates", correct: false }
+  explanation: The reranker only reorders.
+
+# analyse
+- id: plan-flaw
+  depth: analyse
+  format: spotTheError
+  prompt: A reranking plan for a chat assistant with a 2-second response target. Which line is the weak point?
+  lines:
+    - "First stage: hybrid search, top 150 candidates."
+    - "Rerank all 5,000 chunks in the index for every question."
+    - "Keep the top 20 for the prompt."
+    - "Measure recall after each stage on the eval set."
+  errorLine: 1
+  explanation: Reranking the whole index defeats the two-stage design and the latency target.
+
+- id: topic-vs-answer
+  depth: analyse
+  format: multipleChoice
+  prompt: Embedding search returns many chunks about mortgages in general for "what is the fee for early repayment?". How does a reranker help?
+  options:
+    - { text: "It lifts the chunk that actually states the early repayment fee above chunks only on the topic", correct: true }
+    - { text: "It adds new chunks", correct: false }
+    - { text: "It shortens the question", correct: false }
+    - { text: "It does not help", correct: false }
+  explanation: Answering the question beats sharing the topic.
+
+- id: llm-rerank
+  depth: analyse
+  format: multipleChoice
+  prompt: A team uses a large language model to rerank 150 chunks per question, and latency triples. What alternative should they test?
+  options:
+    - { text: "A dedicated reranking model, or fewer candidates", correct: true }
+    - { text: "More candidates", correct: false }
+    - { text: "Removing the first stage", correct: false }
+    - { text: "A larger answer model", correct: false }
+  explanation: Weigh precision against latency.
+
+# evaluate
+- id: add-rr
+  depth: evaluate
+  format: scenario
+  prompt: "A batch research tool over regulations has no latency limit and misses relevant passages in the top 20. Should you add reranking?"
+  options:
+    - { text: "Yes, and test it on the eval set", correct: true }
+    - { text: "No, reranking never helps", correct: false }
+    - { text: "No, use fewer chunks", correct: false }
+  reasons:
+    - { text: "Without a latency limit, reranking's main cost hardly matters, and it moved results most in Anthropic's tests", correct: true }
+    - { text: "Rerankers only work in chat", correct: false }
+    - { text: "Fewer chunks raise recall", correct: false }
+  explanation: The trade-off favours reranking here.
+
+- id: when-skip
+  depth: evaluate
+  format: multipleChoice
+  prompt: When might you skip reranking?
+  options:
+    - { text: "When the index is small and passing more chunks to the answer model is enough", correct: true }
+    - { text: "Always", correct: false }
+    - { text: "When recall is low in the first stage", correct: false }
+    - { text: "When accuracy matters", correct: false }
+  explanation: Simpler designs can do the same job.
+
+- id: metric
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which measurement best decides whether reranking is worth its latency?
+  options:
+    - { text: "Recall at the prompt size, and answer quality, with and without reranking, against the latency added", correct: true }
+    - { text: "The reranker's price only", correct: false }
+    - { text: "The vendor's benchmark", correct: false }
+    - { text: "User opinion before launch", correct: false }
+  explanation: Weigh measured gain against measured cost.

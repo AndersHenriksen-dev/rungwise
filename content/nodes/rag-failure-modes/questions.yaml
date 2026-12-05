@@ -1,0 +1,210 @@
+# remember
+- id: where
+  depth: remember
+  format: multipleChoice
+  prompt: Where do most RAG failures sit?
+  options:
+    - { text: "In the documents and the retrieval", correct: true }
+    - { text: "In the model only", correct: false }
+    - { text: "In the user interface", correct: false }
+    - { text: "In the network", correct: false }
+  explanation: Check those before blaming the model.
+
+- id: leaked
+  depth: remember
+  format: multipleChoice
+  prompt: What is a leaked passage?
+  options:
+    - { text: "A chunk the user should not see that reaches the prompt", correct: true }
+    - { text: "A chunk that was deleted", correct: false }
+    - { text: "A chunk with a typo", correct: false }
+    - { text: "A chunk in another language", correct: false }
+  explanation: Missing or wrong access filters cause it.
+
+- id: injection
+  depth: remember
+  format: multipleChoice
+  prompt: What is indirect prompt injection in RAG?
+  options:
+    - { text: "Instructions inside a retrieved document that the model follows", correct: true }
+    - { text: "A user typing a long question", correct: false }
+    - { text: "A bug in the embedding model", correct: false }
+    - { text: "A slow search", correct: false }
+  explanation: Covered in depth in the security area.
+
+- id: split
+  depth: remember
+  format: multipleChoice
+  prompt: What is a split answer failure?
+  options:
+    - { text: "The answer needs two chunks and only one is retrieved", correct: true }
+    - { text: "The answer is cut off by length", correct: false }
+    - { text: "Two users get different answers", correct: false }
+    - { text: "The answer is in two languages", correct: false }
+  explanation: Multi-passage questions test for it.
+
+# understand
+- id: order
+  depth: understand
+  format: multipleChoice
+  prompt: Why check first whether the answer is supported by the retrieved passages?
+  options:
+    - { text: "It separates generation faults from retrieval and document faults", correct: true }
+    - { text: "It is the cheapest check only", correct: false }
+    - { text: "Retrieval never fails", correct: false }
+    - { text: "Documents are always right", correct: false }
+  explanation: The diagnostic order narrows the cause.
+
+- id: missing
+  depth: understand
+  format: multipleChoice
+  prompt: Why is missing content dangerous?
+  options:
+    - { text: "If the system does not abstain, it guesses", correct: true }
+    - { text: "It makes the index larger", correct: false }
+    - { text: "It slows search", correct: false }
+    - { text: "It is harmless", correct: false }
+  explanation: Abstention tests matter.
+
+- id: ignored
+  depth: understand
+  format: multipleChoice
+  prompt: What does "ignored context" mean?
+  options:
+    - { text: "The model answers from training data instead of the retrieved passage", correct: true }
+    - { text: "The retriever ignores the question", correct: false }
+    - { text: "The user ignores the answer", correct: false }
+    - { text: "The index ignores new documents", correct: false }
+  explanation: A generation failure.
+
+- id: misrank
+  depth: understand
+  format: multipleChoice
+  prompt: Why can a chunk on a similar product outrank the right one?
+  options:
+    - { text: "Embeddings see them as close in meaning, and nothing distinguishes the product", correct: true }
+    - { text: "Search is random", correct: false }
+    - { text: "The right chunk is too short", correct: false }
+    - { text: "Models prefer other products", correct: false }
+  explanation: Metadata filters and context help.
+
+# apply
+- id: diagnose1
+  depth: apply
+  format: scenario
+  prompt: "An answer gives last year's fee. Logs show the current fee schedule was retrieved, and the answer is not supported by it. Where is the fault?"
+  options:
+    - { text: "Generation: the model ignored the context", correct: true }
+    - { text: "Retrieval", correct: false }
+    - { text: "The documents", correct: false }
+  reasons:
+    - { text: "The right passage arrived, but the answer did not come from it", correct: true }
+    - { text: "The schedule was not retrieved", correct: false }
+    - { text: "The schedule is wrong", correct: false }
+  explanation: Follow the diagnostic order.
+
+- id: diagnose2
+  depth: apply
+  format: multipleChoice
+  prompt: An answer gives last year's fee, faithfully citing last year's schedule, which is still in the index. Where is the fault?
+  options:
+    - { text: "Documents: the outdated schedule should be removed or filtered", correct: true }
+    - { text: "Generation", correct: false }
+    - { text: "The user", correct: false }
+    - { text: "Nowhere", correct: false }
+  explanation: Outdated content.
+
+- id: test-count
+  depth: apply
+  format: numeric
+  params:
+    f: { values: [6, 8, 10] }
+    t: { values: [10, 15, 20] }
+  derived:
+    n: f * t
+  prompt: "You write {t} eval tasks for each of {f} failure types. How many tasks is that?"
+  answer: { expression: n, unit: tasks, tolerance: { absolute: 0.1 } }
+  explanation: "{f} × {t} = {n:int}."
+
+- id: steps
+  depth: apply
+  format: ordering
+  prompt: Order the diagnostic questions for a bad answer.
+  steps:
+    - Is every claim supported by the retrieved passages?
+    - Were the right passages retrieved?
+    - Is the right document in the index, current and readable?
+    - Is the document itself correct?
+  explanation: Generation, retrieval, index, content.
+
+# analyse
+- id: plan-flaw
+  depth: analyse
+  format: spotTheError
+  prompt: A test plan for RAG failures. Which line leaves a serious gap?
+  lines:
+    - "Questions about documents replaced last month."
+    - "Questions whose answers need two sections combined."
+    - "All test questions are asked as an administrator who can see every document."
+    - "Documents with planted instructions, to test injection."
+  errorLine: 2
+  explanation: Leaks only show when asked as a restricted user.
+
+- id: email
+  depth: analyse
+  format: multipleChoice
+  prompt: An assistant indexing customer emails replied to a staff question with "transfer the balance to account X", text that appeared in one email. What failure is this?
+  options:
+    - { text: "Indirect prompt injection from a retrieved document", correct: true }
+    - { text: "Missing content", correct: false }
+    - { text: "Split answer", correct: false }
+    - { text: "Poor extraction", correct: false }
+  explanation: Treat retrieved text as data, not instructions.
+
+- id: mix
+  depth: analyse
+  format: multipleChoice
+  prompt: An answer quotes the interest rate of one product and the fee of another. Both chunks were retrieved. What failure is this?
+  options:
+    - { text: "Wrong combination in generation", correct: true }
+    - { text: "Missed passage", correct: false }
+    - { text: "Leaked passage", correct: false }
+    - { text: "Outdated content", correct: false }
+  explanation: Labels and metadata in the prompt help the model keep them apart.
+
+# evaluate
+- id: priority
+  depth: evaluate
+  format: scenario
+  prompt: "A month of production failures splits as 45% outdated documents, 30% missed passages, 15% unsupported claims, 10% other. Where do you start?"
+  options:
+    - { text: "Document freshness: remove superseded versions and automate re-indexing", correct: true }
+    - { text: "A larger answer model", correct: false }
+    - { text: "Reranking", correct: false }
+  reasons:
+    - { text: "The largest share sits in the documents, which a model or reranker cannot fix", correct: true }
+    - { text: "Models fix outdated documents", correct: false }
+    - { text: "Reranking removes old versions", correct: false }
+  explanation: Fix the biggest cause first.
+
+- id: ownership
+  depth: evaluate
+  format: multipleChoice
+  prompt: Who should own document freshness in a policy assistant?
+  options:
+    - { text: "The policy owners, with a process that updates the index when policies change", correct: true }
+    - { text: "The model vendor", correct: false }
+    - { text: "The users", correct: false }
+    - { text: "Nobody", correct: false }
+  explanation: Content quality is a business responsibility.
+
+- id: best-test
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which test suite best protects a RAG system?
+  options:
+    - { text: "Tasks for each failure type, run as different users, plus every new production failure", correct: true }
+    - { text: "A demo of ten good questions", correct: false }
+    - { text: "Only latency tests", correct: false }
+    - { text: "Only an overall satisfaction survey", correct: false }
+  explanation: Each failure needs its own tests.

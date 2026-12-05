@@ -124,3 +124,19 @@
     - process-mapping
     - redesign-around-ai
     - redesign-example
+- id: ai-retrieval
+  title: Retrieval and RAG
+  route:
+    - why-rag
+    - rag-pipeline
+    - chunking
+    - embeddings-search
+    - hybrid-search
+    - contextual-retrieval
+    - reranking
+    - grounded-answers
+    - retrieval-metrics
+    - evaluating-rag
+    - rag-failure-modes
+    - rag-data-governance
+    - rag-or-alternatives

@@ -1,0 +1,5 @@
+title: "Splitting documents into chunks"
+area: ai-retrieval
+prerequisites: [rag-pipeline]
+sources: [anthropic-contextual-retrieval]
+validAsOf: 2026-12-05

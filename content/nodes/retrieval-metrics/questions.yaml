@@ -1,0 +1,213 @@
+# remember
+- id: recall-def
+  depth: remember
+  format: multipleChoice
+  prompt: What is recall@k?
+  options:
+    - { text: "The share of relevant chunks that appear in the top k retrieved", correct: true }
+    - { text: "The share of the top k that are relevant", correct: false }
+    - { text: "The rank of the first relevant chunk", correct: false }
+    - { text: "The number of chunks in the index", correct: false }
+  explanation: It shows whether retrieval found the answer.
+
+- id: precision-def
+  depth: remember
+  format: multipleChoice
+  prompt: What is precision@k?
+  options:
+    - { text: "The share of the top k that are relevant", correct: true }
+    - { text: "The share of relevant chunks found", correct: false }
+    - { text: "The average rank", correct: false }
+    - { text: "The answer accuracy", correct: false }
+  explanation: It shows how much of the prompt is useful.
+
+- id: mrr-def
+  depth: remember
+  format: multipleChoice
+  prompt: What does mean reciprocal rank reward?
+  options:
+    - { text: "Ranking the first relevant chunk high", correct: true }
+    - { text: "Retrieving many chunks", correct: false }
+    - { text: "Short chunks", correct: false }
+    - { text: "Fast search", correct: false }
+  explanation: 1 divided by the rank, averaged.
+
+- id: anthropic-metric
+  depth: remember
+  format: multipleChoice
+  prompt: How did Anthropic report its contextual retrieval results?
+  options:
+    - { text: "As 1 minus recall@20, the share of relevant chunks missed in the top 20", correct: true }
+    - { text: "As precision@1", correct: false }
+    - { text: "As answer accuracy", correct: false }
+    - { text: "As latency", correct: false }
+  explanation: A failure rate on recall.
+
+# understand
+- id: recall-matters
+  depth: understand
+  format: multipleChoice
+  prompt: Why is recall@k the most important retrieval metric for RAG?
+  options:
+    - { text: "A passage that is not retrieved cannot be used in the answer", correct: true }
+    - { text: "It is the easiest to compute", correct: false }
+    - { text: "Precision does not matter at all", correct: false }
+    - { text: "Regulators require it", correct: false }
+  explanation: Missing context means a wrong or no answer.
+
+- id: precision-cap
+  depth: understand
+  format: multipleChoice
+  prompt: Why can precision@20 be at most 5% when each question has one relevant chunk?
+  options:
+    - { text: "At most 1 of the 20 can be relevant", correct: true }
+    - { text: "Search returns only 5% relevant chunks by design", correct: false }
+    - { text: "Precision is capped by the model", correct: false }
+    - { text: "It is a rounding effect", correct: false }
+  explanation: 1 ÷ 20 = 5%.
+
+- id: choose-k
+  depth: understand
+  format: multipleChoice
+  prompt: How should k be chosen for recall@k?
+  options:
+    - { text: "To match the number of chunks actually passed to the model", correct: true }
+    - { text: "As large as possible", correct: false }
+    - { text: "Always 1", correct: false }
+    - { text: "At random", correct: false }
+  explanation: Measure what the model will see.
+
+- id: segment
+  depth: understand
+  format: multipleChoice
+  prompt: Why look at retrieval misses by segment?
+  options:
+    - { text: "A good average can hide a segment with poor recall", correct: true }
+    - { text: "Segments are always equal", correct: false }
+    - { text: "Averages cannot be computed", correct: false }
+    - { text: "It is faster", correct: false }
+  explanation: Products, document types and languages differ.
+
+# apply
+- id: calc-recall
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [200, 300, 500] }
+    m: { values: [0.05, 0.1, 0.15] }
+  derived:
+    r: (1 - m) * 100
+  prompt: "In {n} test questions with one relevant chunk each, the relevant chunk is missing from the top 20 in {m:pct} of them. What is recall@20 in percent?"
+  answer: { expression: r, unit: "%", tolerance: { absolute: 0.1 } }
+  explanation: "1 − {m} = {r:int}%."
+
+- id: calc-precision
+  depth: apply
+  format: numeric
+  params:
+    k: { values: [5, 10] }
+    r: { values: [1, 2, 3] }
+  derived:
+    p: r / k * 100
+  prompt: "For one question, {r} of the top {k} retrieved chunks are relevant. What is precision@{k} in percent?"
+  answer: { expression: p, unit: "%", tolerance: { absolute: 0.1 } }
+  explanation: "{r} ÷ {k} = {p:int}%."
+
+- id: calc-mrr
+  depth: apply
+  format: numeric
+  params:
+    a: { values: [1, 2] }
+    b: { values: [1, 4, 5] }
+    c: { values: [2, 10] }
+  derived:
+    m: (1 / a + 1 / b + 1 / c) / 3
+  prompt: "Three questions have their first relevant chunk at ranks {a}, {b} and {c}. What is the mean reciprocal rank? Give three decimals."
+  answer: { expression: m, tolerance: { absolute: 0.0006 } }
+  explanation: "(1 ÷ {a} + 1 ÷ {b} + 1 ÷ {c}) ÷ 3 = {m:d3}."
+
+- id: stage-recall
+  depth: apply
+  format: scenario
+  prompt: "You want to know whether to improve first-stage search or the reranker. What do you measure?"
+  options:
+    - { text: "Recall at the candidate count after search, and recall at the prompt size after reranking", correct: true }
+    - { text: "Only final answer accuracy", correct: false }
+    - { text: "Only latency", correct: false }
+  reasons:
+    - { text: "Recall at each stage shows where the relevant chunks are lost", correct: true }
+    - { text: "Answer accuracy separates the stages", correct: false }
+    - { text: "Latency measures relevance", correct: false }
+  explanation: Measure per stage.
+
+# analyse
+- id: plan-flaw
+  depth: analyse
+  format: spotTheError
+  prompt: A retrieval evaluation plan. Which line is the weak point?
+  lines:
+    - "300 real staff questions, each with expert-marked relevant chunks."
+    - "We pass 10 chunks to the model, so we report recall@10."
+    - "We judge retrieval quality mainly by precision@50."
+    - "We compare configurations on the same 300 questions."
+  errorLine: 2
+  explanation: With few relevant chunks, precision at 50 is tiny; recall at the prompt size matters.
+
+- id: hidden
+  depth: analyse
+  format: multipleChoice
+  prompt: Overall recall@20 is 93%, but for questions in Danish about English documents it is 61%. What should you do?
+  options:
+    - { text: "Treat cross-language retrieval as a weak segment and test embedding models or query translation for it", correct: true }
+    - { text: "Nothing; the average is good", correct: false }
+    - { text: "Remove Danish questions", correct: false }
+    - { text: "Raise k to 1000", correct: false }
+  explanation: Averages hide segments.
+
+- id: rechunk
+  depth: analyse
+  format: multipleChoice
+  prompt: After re-chunking, recall dropped to near zero overnight, but answers look fine. What is the likely cause?
+  options:
+    - { text: "The marked relevant chunk IDs no longer match the new chunks", correct: true }
+    - { text: "Retrieval broke", correct: false }
+    - { text: "The model improved", correct: false }
+    - { text: "Questions changed", correct: false }
+  explanation: Map relevance by document and section after re-chunking.
+
+# evaluate
+- id: compare
+  depth: evaluate
+  format: scenario
+  prompt: "Hybrid search gives recall@20 of 91% and embeddings alone 88%, on 150 questions. Should you switch to hybrid?"
+  options:
+    - { text: "Check the paired difference and its interval first, and look at which questions changed", correct: true }
+    - { text: "Yes, 3 points is clearly better", correct: false }
+    - { text: "No, differences under 5 points never matter", correct: false }
+  reasons:
+    - { text: "On 150 questions, 3 points may be noise; paired comparison shows whether it is real", correct: true }
+    - { text: "Any increase is significant", correct: false }
+    - { text: "Small gains are never real", correct: false }
+  explanation: Eval statistics apply to retrieval too.
+
+- id: which-metric
+  depth: evaluate
+  format: multipleChoice
+  prompt: For an assistant that passes 5 chunks to the model, which metric should headline the retrieval report?
+  options:
+    - { text: "Recall@5", correct: true }
+    - { text: "Precision@100", correct: false }
+    - { text: "Recall@1000", correct: false }
+    - { text: "Index size", correct: false }
+  explanation: Match k to what the model sees.
+
+- id: build-set
+  depth: evaluate
+  format: multipleChoice
+  prompt: What is the best source for a retrieval eval set?
+  options:
+    - { text: "Real questions with expert-marked relevant passages", correct: true }
+    - { text: "Questions generated from random chunks with no review", correct: false }
+    - { text: "Vendor benchmarks", correct: false }
+    - { text: "Questions the system already answers well", correct: false }
+  explanation: Real and labelled, as for any eval.

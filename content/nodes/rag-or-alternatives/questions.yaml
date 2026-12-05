@@ -1,0 +1,211 @@
+# remember
+- id: options
+  depth: remember
+  format: multipleChoice
+  prompt: Which are the four main ways to give a model knowledge it lacks?
+  options:
+    - { text: "Long context, RAG, tools and queries, fine-tuning", correct: true }
+    - { text: "Bigger models, more GPUs, longer answers, more users", correct: false }
+    - { text: "RAG only", correct: false }
+    - { text: "Rules, scripts, RPA, OCR", correct: false }
+  explanation: Each fits a different kind of knowledge.
+
+- id: ft-for
+  depth: remember
+  format: multipleChoice
+  prompt: What is fine-tuning good for?
+  options:
+    - { text: "Style, format and narrow task behaviour", correct: true }
+    - { text: "Adding facts that change weekly", correct: false }
+    - { text: "Per-user access control", correct: false }
+    - { text: "Citing sources", correct: false }
+  explanation: It shapes behaviour, not live knowledge.
+
+- id: tools-for
+  depth: remember
+  format: multipleChoice
+  prompt: Where should a question like "what is this customer's balance?" be answered from?
+  options:
+    - { text: "A tool or query against the live system", correct: true }
+    - { text: "A RAG index of documents", correct: false }
+    - { text: "A fine-tuned model", correct: false }
+    - { text: "The model's training data", correct: false }
+  explanation: Structured, live data.
+
+- id: lc-limit
+  depth: remember
+  format: multipleChoice
+  prompt: Below roughly what size can knowledge simply go in the prompt?
+  options:
+    - { text: "About 200,000 tokens", correct: true }
+    - { text: "About 200 tokens", correct: false }
+    - { text: "About 200 million tokens", correct: false }
+    - { text: "There is no limit", correct: false }
+  explanation: With caching for repeated use.
+
+# understand
+- id: ft-facts
+  depth: understand
+  format: multipleChoice
+  prompt: Why is fine-tuning a poor way to add facts?
+  options:
+    - { text: "Facts in parameters are hard to update, cannot be cited and cannot be filtered by user", correct: true }
+    - { text: "Fine-tuning is always too cheap", correct: false }
+    - { text: "Fine-tuned models cannot read", correct: false }
+    - { text: "Facts are not allowed in training", correct: false }
+  explanation: The problems RAG was introduced to solve.
+
+- id: lc-access
+  depth: understand
+  format: multipleChoice
+  prompt: Why does long context not suit documents with per-user access?
+  options:
+    - { text: "Everything in one prompt is visible to the model for every user", correct: true }
+    - { text: "Long prompts are slow", correct: false }
+    - { text: "Long context cannot hold policies", correct: false }
+    - { text: "It always leaks", correct: false }
+  explanation: RAG can filter per user.
+
+- id: rag-numbers
+  depth: understand
+  format: multipleChoice
+  prompt: Why is RAG the wrong tool for "how many loans over EUR 1 million last quarter?"
+  options:
+    - { text: "The answer needs a count over live structured data, which a query gives exactly", correct: true }
+    - { text: "RAG cannot read numbers", correct: false }
+    - { text: "Loans are confidential", correct: false }
+    - { text: "The question is too short", correct: false }
+  explanation: Retrieval returns passages, not aggregates.
+
+- id: combine
+  depth: understand
+  format: multipleChoice
+  prompt: Why do real assistants often combine channels?
+  options:
+    - { text: "Different kinds of knowledge suit different channels", correct: true }
+    - { text: "To use more tokens", correct: false }
+    - { text: "Vendors require it", correct: false }
+    - { text: "One channel is always enough", correct: false }
+  explanation: Terms in the prompt, procedures by RAG, data by tools.
+
+# apply
+- id: cost-compare
+  depth: apply
+  format: numeric
+  params:
+    t: { values: [50000, 100000, 150000] }
+    r: { values: [4000, 8000] }
+    q: { values: [10000, 50000] }
+  derived:
+    d: (t - r) * q / 1000000
+  prompt: "Long context puts {t:int} tokens in every prompt; RAG puts {r:int}. For {q:int} questions, how many million more input tokens does long context use? Give one decimal."
+  answer: { expression: d, unit: million tokens, tolerance: { absolute: 0.06 } }
+  explanation: "({t:int} − {r:int}) × {q:int} ÷ 10⁶ = {d:d1} million. Caching lowers the cost of repeated tokens."
+
+- id: pick1
+  depth: apply
+  format: multipleChoice
+  prompt: A 40-page product guide that changes yearly, for one team with equal access. Which option fits first?
+  options:
+    - { text: "Long context with caching", correct: true }
+    - { text: "Fine-tuning", correct: false }
+    - { text: "A full RAG pipeline", correct: false }
+    - { text: "Tools", correct: false }
+  explanation: Small and stable.
+
+- id: pick2
+  depth: apply
+  format: multipleChoice
+  prompt: The model must always answer in the bank's fixed complaint-letter structure. Which option can help, besides prompting?
+  options:
+    - { text: "Fine-tuning on example letters", correct: true }
+    - { text: "RAG over all letters", correct: false }
+    - { text: "Long context of the whole archive", correct: false }
+    - { text: "A database query", correct: false }
+  explanation: Format and style are what fine-tuning shapes.
+
+- id: design
+  depth: apply
+  format: scenario
+  prompt: "A customer service assistant must explain terms (30 pages), follow procedures (20,000 pages, changing often), and show the customer's own transactions. How should knowledge be supplied?"
+  options:
+    - { text: "Terms in the prompt, procedures via RAG, transactions via a tool with the customer's permissions", correct: true }
+    - { text: "Everything via RAG", correct: false }
+    - { text: "Everything fine-tuned into the model", correct: false }
+  reasons:
+    - { text: "Each kind of knowledge goes through the channel that suits it", correct: true }
+    - { text: "RAG handles live transactions best", correct: false }
+    - { text: "Fine-tuning keeps changing procedures current", correct: false }
+  explanation: Combine channels.
+
+# analyse
+- id: plan-flaw
+  depth: analyse
+  format: spotTheError
+  prompt: A plan for a wealth adviser assistant. Which line uses the wrong channel?
+  lines:
+    - "Investment policy (60 pages) is kept in the prompt with caching."
+    - "Research notes (2 million tokens) are searched with RAG."
+    - "Client portfolio positions are fine-tuned into the model monthly."
+    - "Answers cite the research note passages used."
+  errorLine: 2
+  explanation: Positions are live structured data for a tool.
+
+- id: ft-fail
+  depth: analyse
+  format: multipleChoice
+  prompt: A model fine-tuned on fee schedules in March quotes March fees in June after a change. What does this show?
+  options:
+    - { text: "Facts in parameters go stale until retraining; fees belong in documents or systems", correct: true }
+    - { text: "Fine-tuning failed technically", correct: false }
+    - { text: "The fees are wrong", correct: false }
+    - { text: "Users asked badly", correct: false }
+  explanation: Use RAG or tools for changing facts.
+
+- id: rag-sql
+  depth: analyse
+  format: multipleChoice
+  prompt: A RAG assistant over monthly PDF reports gives wrong totals for "total deposits in Q3". Why?
+  options:
+    - { text: "It retrieves passages instead of computing over the data; a query on the source data fits", correct: true }
+    - { text: "Chunks are too small", correct: false }
+    - { text: "The model cannot add", correct: false }
+    - { text: "Reranking is missing", correct: false }
+  explanation: Aggregates over data need queries.
+
+# evaluate
+- id: proposal
+  depth: evaluate
+  format: scenario
+  prompt: "A team proposes fine-tuning a model on all internal policies so it knows them. What do you advise?"
+  options:
+    - { text: "Use RAG or long context for the policies, and fine-tune only for format or style if needed", correct: true }
+    - { text: "Fine-tune on all policies", correct: false }
+    - { text: "Do nothing", correct: false }
+  reasons:
+    - { text: "Policies change and must be cited and access-filtered, which fine-tuning cannot do", correct: true }
+    - { text: "Fine-tuned facts update themselves", correct: false }
+    - { text: "Policies are not useful to models", correct: false }
+  explanation: Match the channel to the knowledge.
+
+- id: first-q
+  depth: evaluate
+  format: multipleChoice
+  prompt: What is the best first question when choosing how to supply knowledge?
+  options:
+    - { text: "What kind of knowledge is it: structured and live, small and stable, or large and changing?", correct: true }
+    - { text: "Which vector database is cheapest?", correct: false }
+    - { text: "Which model is largest?", correct: false }
+    - { text: "How long should answers be?", correct: false }
+  explanation: The kind of knowledge decides the channel.
+
+- id: overkill
+  depth: evaluate
+  format: multipleChoice
+  prompt: When is RAG over-engineering?
+  options:
+    - { text: "When the knowledge is small, stable and equally accessible, so long context would do", correct: true }
+    - { text: "When documents change daily", correct: false }
+    - { text: "When users have different access", correct: false }
+    - { text: "When there are millions of pages", correct: false }
+  explanation: Simplest design that works.
