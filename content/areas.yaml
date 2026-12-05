@@ -129,6 +129,15 @@
     - regression-suites
     - online-evaluation
     - eval-plan
+  sections:
+    - title: Why and what to test
+      start: why-evals
+    - title: Grading answers
+      start: code-graders
+    - title: Reading the numbers
+      start: classification-metrics
+    - title: Agents and production
+      start: evaluating-agents
 - id: ai-automation-choices
   title: Choosing the tool and redesigning the process
   topic: ai
@@ -141,6 +150,11 @@
     - process-mapping
     - redesign-around-ai
     - redesign-example
+  sections:
+    - title: Choosing the tool
+      start: automation-spectrum
+    - title: Redesigning the process
+      start: process-mapping
 - id: ai-retrieval
   title: Retrieval and RAG
   topic: ai
@@ -158,6 +172,13 @@
     - rag-failure-modes
     - rag-data-governance
     - rag-or-alternatives
+  sections:
+    - title: How RAG works
+      start: why-rag
+    - title: Better search
+      start: hybrid-search
+    - title: Measuring and running RAG
+      start: retrieval-metrics
 - id: ai-security
   title: Securing AI systems
   topic: ai
@@ -174,6 +195,15 @@
     - ai-red-teaming
     - ai-security-rules
     - ai-incident-response
+  sections:
+    - title: Threats
+      start: ai-threat-landscape
+    - title: Prompt injection
+      start: prompt-injection
+    - title: Other risks
+      start: excessive-agency
+    - title: Testing and response
+      start: ai-red-teaming
 - id: ai-production
   title: Running AI in production
   topic: ai
@@ -190,3 +220,12 @@
     - cost-in-production
     - safe-rollouts
     - production-monitoring
+  sections:
+    - title: Service levels and speed
+      start: production-readiness
+    - title: When calls fail
+      start: rate-limits
+    - title: Versions and change
+      start: model-lifecycle
+    - title: Watching it run
+      start: tracing-and-logging
