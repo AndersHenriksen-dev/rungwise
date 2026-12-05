@@ -136,8 +136,9 @@ def _upload(supabase_url: str, key: str, name: str, text: str, cache_control: st
 
 def main() -> int:
     """Check the content, then upload the changed packs and, when any changed, the manifest."""
-    supabase_url = os.environ["SUPABASE_URL"].rstrip("/")
-    key = os.environ["SUPABASE_SECRET_KEY"]
+    # Strip both, since a secret piped in from PowerShell ends in CRLF, and a newline is not a valid header value.
+    supabase_url = os.environ["SUPABASE_URL"].strip().rstrip("/")
+    key = os.environ["SUPABASE_SECRET_KEY"].strip()
     content = load_content(REPO_ROOT / CHECK_CONFIG.content_dir)
     problems = check_content(content, date.today())
     if problems:
