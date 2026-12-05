@@ -1,0 +1,5 @@
+title: "Evaluating a RAG system end to end"
+area: ai-retrieval
+prerequisites: [retrieval-metrics, grounded-answers]
+sources: [anthropic-contextual-retrieval, anthropic-agent-evals]
+validAsOf: 2026-12-05

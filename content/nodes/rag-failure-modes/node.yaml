@@ -1,0 +1,5 @@
+title: "How RAG systems fail"
+area: ai-retrieval
+prerequisites: [evaluating-rag]
+sources: [anthropic-contextual-retrieval]
+validAsOf: 2026-12-05

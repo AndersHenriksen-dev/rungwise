@@ -1,0 +1,207 @@
+# remember
+- id: rag-def
+  depth: remember
+  format: multipleChoice
+  prompt: What does retrieval-augmented generation do?
+  options:
+    - { text: "Finds relevant passages in your documents and puts them in the prompt", correct: true }
+    - { text: "Retrains the model on your documents every night", correct: false }
+    - { text: "Generates new documents for the archive", correct: false }
+    - { text: "Removes the need for a model", correct: false }
+  explanation: The model then answers from those passages.
+
+- id: lewis
+  depth: remember
+  format: multipleChoice
+  prompt: What did Lewis et al. (2020) pair a language model with?
+  options:
+    - { text: "A searchable index of documents, a non-parametric memory", correct: true }
+    - { text: "A rules engine", correct: false }
+    - { text: "A second language model", correct: false }
+    - { text: "A human reviewer", correct: false }
+  explanation: Parametric memory plus non-parametric memory.
+
+- id: threshold
+  depth: remember
+  format: multipleChoice
+  prompt: In its 2024 contextual retrieval post, below roughly what size did Anthropic suggest a knowledge base can go in the prompt in full?
+  options:
+    - { text: "About 200,000 tokens, roughly 500 pages", correct: true }
+    - { text: "About 2,000 tokens", correct: false }
+    - { text: "About 20 million tokens", correct: false }
+    - { text: "Any size", correct: false }
+  explanation: Prompt caching makes repeated use cheaper.
+
+- id: benefit
+  depth: remember
+  format: multipleChoice
+  prompt: Which is a benefit of RAG named by Lewis et al.?
+  options:
+    - { text: "Knowledge can be updated by changing documents, without retraining", correct: true }
+    - { text: "Models become smaller", correct: false }
+    - { text: "Prompts become shorter", correct: false }
+    - { text: "No evaluation is needed", correct: false }
+  explanation: Provenance and updating are the core benefits.
+
+# understand
+- id: why-wrong
+  depth: understand
+  format: multipleChoice
+  prompt: Why can a model without RAG answer questions about your credit policy wrongly but fluently?
+  options:
+    - { text: "It answers from general training knowledge, which may differ from your policy", correct: true }
+    - { text: "It cannot write about credit", correct: false }
+    - { text: "It always refuses", correct: false }
+    - { text: "It reads the policy but ignores it", correct: false }
+  explanation: Fluency is not knowledge of your documents.
+
+- id: parametric
+  depth: understand
+  format: multipleChoice
+  prompt: Why is knowledge stored in a model's parameters hard to manage?
+  options:
+    - { text: "It is hard to inspect, update or trace to a source", correct: true }
+    - { text: "It is always out of date by one day", correct: false }
+    - { text: "It is stored on paper", correct: false }
+    - { text: "It is easy to edit", correct: false }
+  explanation: Documents are easier to change and cite.
+
+- id: citations
+  depth: understand
+  format: multipleChoice
+  prompt: Why do source references matter in a bank's assistant?
+  options:
+    - { text: "A person can check the answer against the passage it came from", correct: true }
+    - { text: "They make answers longer", correct: false }
+    - { text: "They are required by every model", correct: false }
+    - { text: "They hide errors", correct: false }
+  explanation: Checkability is a core benefit.
+
+- id: when-needed
+  depth: understand
+  format: multipleChoice
+  prompt: When does RAG become necessary rather than optional?
+  options:
+    - { text: "When documents are too many to fit, change often, or must be filtered by who asks", correct: true }
+    - { text: "Whenever a model is used", correct: false }
+    - { text: "Only for images", correct: false }
+    - { text: "Only for small document sets", correct: false }
+  explanation: Otherwise the whole text may fit in the prompt.
+
+# apply
+- id: pages
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [100, 300, 1200, 4000] }
+    t: { values: [400, 500] }
+  derived:
+    n: p * t
+  prompt: "A policy library has {p:int} pages of about {t} tokens each. How many tokens is that in total?"
+  answer: { expression: n, unit: tokens, tolerance: { absolute: 0.1 } }
+  explanation: "{p:int} × {t} = {n:int} tokens. Compare with about 200,000 to decide whether RAG is needed."
+
+- id: fit
+  depth: apply
+  format: multipleChoice
+  prompt: A team's product terms are 150 pages and change twice a year. What is the simplest design?
+  options:
+    - { text: "Put the whole text in the prompt and use prompt caching", correct: true }
+    - { text: "Build a full RAG index with reranking", correct: false }
+    - { text: "Fine-tune a model on the terms", correct: false }
+    - { text: "Use no documents", correct: false }
+  explanation: 150 pages is well under about 500.
+
+- id: large
+  depth: apply
+  format: multipleChoice
+  prompt: A bank wants an assistant over 40,000 contracts that change daily. Which approach fits?
+  options:
+    - { text: "RAG over an index of the contracts", correct: true }
+    - { text: "Put all contracts in one prompt", correct: false }
+    - { text: "Rely on the model's training data", correct: false }
+    - { text: "Retrain the model daily", correct: false }
+  explanation: Too large and too changeable to fit.
+
+- id: flow
+  depth: apply
+  format: ordering
+  prompt: Order what happens when a staff member asks a RAG assistant a question.
+  steps:
+    - The question is used to search the documents
+    - The relevant passages are added to the prompt
+    - The model answers from the passages
+    - The answer is returned with source references
+  explanation: Search, assemble, answer, cite.
+
+# analyse
+- id: design-flaw
+  depth: analyse
+  format: spotTheError
+  prompt: A design for a fee assistant. Which line undermines RAG's main benefit?
+  lines:
+    - "Fee schedules are indexed and searched for each question."
+    - "The top passages are added to the prompt."
+    - "The model is told to use its own knowledge if it prefers."
+    - "Answers cite the fee schedule section used."
+  errorLine: 2
+  explanation: Answers should come from the retrieved passages.
+
+- id: stale
+  depth: analyse
+  format: multipleChoice
+  prompt: After a fee change, an assistant without RAG keeps quoting old fees. What is the root cause?
+  options:
+    - { text: "The fees live in the model's training data, which cannot be updated by editing documents", correct: true }
+    - { text: "The fee schedule is wrong", correct: false }
+    - { text: "Customers ask badly", correct: false }
+    - { text: "The model is broken", correct: false }
+  explanation: RAG lets you update knowledge by changing documents.
+
+- id: overbuilt
+  depth: analyse
+  format: multipleChoice
+  prompt: A team built a vector database, chunking and reranking for a 60-page handbook. What is the main critique?
+  options:
+    - { text: "It adds moving parts where putting the handbook in the prompt would do", correct: true }
+    - { text: "Handbooks cannot be indexed", correct: false }
+    - { text: "Reranking is always wrong", correct: false }
+    - { text: "Nothing; more is better", correct: false }
+  explanation: Choose the simplest design that works.
+
+# evaluate
+- id: choose
+  depth: evaluate
+  format: scenario
+  prompt: "Compliance wants an assistant over all EU and Danish financial regulation, about 30,000 pages, with answers staff can verify. What do you recommend?"
+  options:
+    - { text: "RAG with source references to the exact passages", correct: true }
+    - { text: "A model answering from training data", correct: false }
+    - { text: "All 30,000 pages in every prompt", correct: false }
+  reasons:
+    - { text: "The corpus is far too large for the prompt, and verification needs traceable sources", correct: true }
+    - { text: "Training data covers all regulation accurately", correct: false }
+    - { text: "Any amount of text fits in a prompt", correct: false }
+  explanation: Size and checkability both point to RAG.
+
+- id: value
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which benefit of RAG matters most for a regulated firm?
+  options:
+    - { text: "Answers can be traced to the source passage and checked", correct: true }
+    - { text: "Answers sound more confident", correct: false }
+    - { text: "It removes the need for review", correct: false }
+    - { text: "It makes models cheaper", correct: false }
+  explanation: Traceability supports oversight.
+
+- id: first-q
+  depth: evaluate
+  format: multipleChoice
+  prompt: A team proposes RAG for a new assistant. What is the best first question?
+  options:
+    - { text: "How large is the knowledge, how often does it change, and must access be filtered by user?", correct: true }
+    - { text: "Which vector database is newest?", correct: false }
+    - { text: "How many GPUs do we own?", correct: false }
+    - { text: "Can we skip evaluation?", correct: false }
+  explanation: The answers decide whether RAG is needed.

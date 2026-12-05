@@ -1,0 +1,5 @@
+title: "Why retrieval: giving a model your documents"
+area: ai-retrieval
+prerequisites: []
+sources: [lewis-rag-2020, anthropic-contextual-retrieval]
+validAsOf: 2026-12-05

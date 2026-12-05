@@ -1,0 +1,5 @@
+title: "Measuring retrieval: recall@k and friends"
+area: ai-retrieval
+prerequisites: [reranking]
+sources: [anthropic-contextual-retrieval]
+validAsOf: 2026-12-05

@@ -1,0 +1,5 @@
+title: "Keyword search and hybrid retrieval"
+area: ai-retrieval
+prerequisites: [embeddings-search]
+sources: [anthropic-contextual-retrieval]
+validAsOf: 2026-12-05

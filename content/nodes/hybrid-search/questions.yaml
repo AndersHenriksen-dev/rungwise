@@ -1,0 +1,207 @@
+# remember
+- id: bm25
+  depth: remember
+  format: multipleChoice
+  prompt: What is BM25?
+  options:
+    - { text: "A keyword ranking function that builds on TF-IDF", correct: true }
+    - { text: "An embedding model", correct: false }
+    - { text: "A vector database", correct: false }
+    - { text: "A reranking model", correct: false }
+  explanation: It ranks by shared words.
+
+- id: hybrid-def
+  depth: remember
+  format: multipleChoice
+  prompt: What is hybrid search?
+  options:
+    - { text: "Running keyword and embedding search together and merging the results", correct: true }
+    - { text: "Searching two databases of the same kind", correct: false }
+    - { text: "Searching with two languages", correct: false }
+    - { text: "Using a person and a model", correct: false }
+  explanation: Each covers the other's blind spots.
+
+- id: rrf
+  depth: remember
+  format: multipleChoice
+  prompt: What does reciprocal rank fusion use to merge lists?
+  options:
+    - { text: "Each chunk's rank in each list", correct: true }
+    - { text: "The raw scores added together", correct: false }
+    - { text: "The chunk length", correct: false }
+    - { text: "A random draw", correct: false }
+  explanation: Ranks avoid the problem of different score scales.
+
+- id: rrf-k
+  depth: remember
+  format: multipleChoice
+  prompt: What value is the constant k in reciprocal rank fusion often set to?
+  options:
+    - { text: "60", correct: true }
+    - { text: "1", correct: false }
+    - { text: "1000", correct: false }
+    - { text: "0", correct: false }
+  explanation: It damps the difference between top ranks.
+
+# understand
+- id: rare
+  depth: understand
+  format: multipleChoice
+  prompt: Why does BM25 weight rare words more?
+  options:
+    - { text: "A rare word shared with the query says more about relevance than a common one", correct: true }
+    - { text: "Rare words are shorter", correct: false }
+    - { text: "Common words are wrong", correct: false }
+    - { text: "It is cheaper", correct: false }
+  explanation: "'KF-2041' tells more than 'the'."
+
+- id: damp
+  depth: understand
+  format: multipleChoice
+  prompt: Why does BM25 count repeated words less and less?
+  options:
+    - { text: "So a chunk repeating a word many times does not dominate", correct: true }
+    - { text: "To make search slower", correct: false }
+    - { text: "Repeated words are typos", correct: false }
+    - { text: "To favour long documents", correct: false }
+  explanation: Saturation keeps ranking balanced.
+
+- id: scales
+  depth: understand
+  format: multipleChoice
+  prompt: Why not simply add BM25 and embedding scores?
+  options:
+    - { text: "They are on different scales, so one would swamp the other", correct: true }
+    - { text: "Addition is too slow", correct: false }
+    - { text: "Scores are secret", correct: false }
+    - { text: "They are always equal", correct: false }
+  explanation: Rank-based fusion avoids this.
+
+- id: complement
+  depth: understand
+  format: multipleChoice
+  prompt: Where does keyword search beat embedding search?
+  options:
+    - { text: "Exact identifiers, codes and legal references", correct: true }
+    - { text: "Paraphrased questions", correct: false }
+    - { text: "Questions in another language", correct: false }
+    - { text: "Synonyms", correct: false }
+  explanation: And embeddings win on meaning.
+
+# apply
+- id: calc-rrf
+  depth: apply
+  format: numeric
+  params:
+    a: { values: [1, 2, 3, 5] }
+    b: { values: [1, 4, 8, 10] }
+  derived:
+    s: (1 / (60 + a) + 1 / (60 + b)) * 1000
+  prompt: "With k = 60, a chunk ranks {a} in embedding search and {b} in BM25. What is its reciprocal rank fusion score, times 1000? Give two decimals."
+  answer: { expression: s, tolerance: { absolute: 0.006 } }
+  explanation: "(1 ÷ (60 + {a}) + 1 ÷ (60 + {b})) × 1000 = {s:d2}."
+
+- id: one-list
+  depth: apply
+  format: numeric
+  params:
+    a: { values: [1, 2, 3] }
+  derived:
+    s: 1 / (60 + a) * 1000
+  prompt: "With k = 60, a chunk ranks {a} in BM25 and does not appear in the embedding results. What is its fusion score, times 1000? Give two decimals."
+  answer: { expression: s, tolerance: { absolute: 0.006 } }
+  explanation: "Only one term: 1 ÷ (60 + {a}) × 1000 = {s:d2}."
+
+- id: which-search
+  depth: apply
+  format: multipleChoice
+  prompt: A staff member asks about "regulation (EU) 2022/2554, article 19". Which search is most likely to find the exact article?
+  options:
+    - { text: "BM25 keyword search", correct: true }
+    - { text: "Embedding search alone", correct: false }
+    - { text: "Neither", correct: false }
+    - { text: "A random sample", correct: false }
+  explanation: Exact legal references suit keywords.
+
+- id: paraphrase
+  depth: apply
+  format: multipleChoice
+  prompt: A customer asks "what happens if I pay late?" and the terms say "default interest on overdue amounts". Which search is most likely to find it?
+  options:
+    - { text: "Embedding search", correct: true }
+    - { text: "BM25 alone", correct: false }
+    - { text: "Exact string match", correct: false }
+    - { text: "Neither", correct: false }
+  explanation: Same meaning, different words.
+
+# analyse
+- id: design-flaw
+  depth: analyse
+  format: spotTheError
+  prompt: A hybrid search design. Which line is the weak point?
+  lines:
+    - "Run BM25 and embedding search on every question."
+    - "Apply the user's access filter to both searches."
+    - "Merge by adding the raw BM25 score to the cosine similarity."
+    - "Tune the merge on our eval set."
+  errorLine: 2
+  explanation: Raw scores are on different scales; use ranks or tuned weights.
+
+- id: danish
+  depth: analyse
+  format: multipleChoice
+  prompt: BM25 misses "boliglån" when documents say "boliglånet" or "boliglånsrenten". What is the cause?
+  options:
+    - { text: "Keyword search lacks Danish handling of inflections and compound words", correct: true }
+    - { text: "Embeddings are broken", correct: false }
+    - { text: "The documents are wrong", correct: false }
+    - { text: "BM25 cannot handle long words", correct: false }
+  explanation: Language handling decides what matches.
+
+- id: both-top
+  depth: analyse
+  format: multipleChoice
+  prompt: Chunk X ranks 2nd in both searches. Chunk Y ranks 1st in embeddings and is absent from BM25. Under fusion with k = 60, which scores higher?
+  options:
+    - { text: "X", correct: true }
+    - { text: "Y", correct: false }
+    - { text: "They tie", correct: false }
+    - { text: "It cannot be told", correct: false }
+  explanation: "X: 2 ÷ 62 ≈ 0.032; Y: 1 ÷ 61 ≈ 0.016."
+
+# evaluate
+- id: add-bm25
+  depth: evaluate
+  format: scenario
+  prompt: "An embedding-only assistant often misses questions with product codes and policy numbers. What do you recommend?"
+  options:
+    - { text: "Add BM25 and merge with fusion, then compare on the eval set", correct: true }
+    - { text: "Switch to a bigger answer model", correct: false }
+    - { text: "Ask users not to use codes", correct: false }
+  reasons:
+    - { text: "Keyword search covers exact identifiers, and Anthropic found the combination reduced failures", correct: true }
+    - { text: "The answer model controls retrieval", correct: false }
+    - { text: "Users can avoid codes", correct: false }
+  explanation: Hybrid search covers both kinds of question.
+
+- id: weighting
+  depth: evaluate
+  format: multipleChoice
+  prompt: How should you decide whether to weight keyword search more than embeddings?
+  options:
+    - { text: "Tune the weights on an eval set that reflects real questions", correct: true }
+    - { text: "Always 50/50", correct: false }
+    - { text: "Ask the vendor", correct: false }
+    - { text: "Pick the newest method", correct: false }
+  explanation: Data decides.
+
+- id: filters
+  depth: evaluate
+  format: multipleChoice
+  prompt: Access filters are applied only to embedding search, not to BM25. What is the risk?
+  options:
+    - { text: "Keyword results can leak chunks the user may not see", correct: true }
+    - { text: "None; BM25 is safe", correct: false }
+    - { text: "Searches become slower", correct: false }
+    - { text: "Embeddings stop working", correct: false }
+  explanation: Filters must apply to every search path.

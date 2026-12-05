@@ -1,0 +1,5 @@
+title: "Access, freshness and personal data in RAG"
+area: ai-retrieval
+prerequisites: [rag-failure-modes]
+sources: [eu-gdpr, anthropic-contextual-retrieval]
+validAsOf: 2026-12-05

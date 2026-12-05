@@ -371,3 +371,15 @@
   url: https://www.eba.europa.eu/eba-publishes-follow-report-use-machine-learning-internal-ratings-based-models
   licence: EBA website reuse permitted with acknowledgement; facts only
   accessedOn: 2026-12-05
+- id: anthropic-contextual-retrieval
+  title: Introducing Contextual Retrieval
+  publisher: Anthropic
+  url: https://www.anthropic.com/engineering/contextual-retrieval
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: lewis-rag-2020
+  title: "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (Lewis et al., NeurIPS 2020)"
+  publisher: arXiv
+  url: https://arxiv.org/abs/2005.11401
+  licence: arXiv non-exclusive licence; facts only, no text copied
+  accessedOn: 2026-12-05
