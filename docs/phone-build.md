@@ -65,8 +65,8 @@ every push to `main`, but only when the repository has these two settings (GitHu
 variables, Actions):
 
 - Variable `SUPABASE_URL`: `https://<project>.supabase.co`.
-- Secret `SUPABASE_SECRET_KEY`: a secret key from Supabase (Project settings, API keys, Secret keys). It can write to
-  the bucket, so it never goes in `.env` or the app.
+- Secret `SUPABASE_SECRET_KEY`: the legacy `service_role` key from Supabase (Project settings, API keys, Legacy API
+  keys), since Storage only accepts a JWT. It can write to the bucket, so it never goes in `.env` or the app.
 
 To publish by hand instead, set the same two values in the shell and run `uv run content-publish`. It uploads only the
 areas whose pack changed, with the version raised by one, so the app replaces them.

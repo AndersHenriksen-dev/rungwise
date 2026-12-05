@@ -8,7 +8,9 @@ is uploaded last, so the app never sees an entry for a pack that is not there ye
 
 from __future__ import annotations
 
+import base64
 import hashlib
+import json
 import os
 import re
 import sys
@@ -95,22 +97,12 @@ def build_manifest(files: list[PackFile], public_base: str) -> Manifest:
     )
 
 
-def auth_headers(key: str) -> dict[str, str]:
-    """The headers that authenticate a Storage request with the key.
-
-    A `sb_secret_` key is not a JWT, and Storage rejects it on `Authorization: Bearer` ("Invalid Compact JWS"), so it
-    goes on `apikey` alone and the API gateway swaps it for a service role token. A legacy service role JWT goes on
-    both.
-    """
-    return {"apikey": key} if key.startswith("sb_") else {"Authorization": f"Bearer {key}", "apikey": key}
-
-
 def _fetch_manifest(supabase_url: str, key: str) -> Manifest:
     # The authenticated endpoint, not the public URL: the CDN may serve a public copy up to a minute old, and planning
     # against it would reuse a version number with new bytes.
     request = urllib.request.Request(
         f"{supabase_url}/storage/v1/object/{CONFIG.bucket}/manifest.json",
-        headers=auth_headers(key),
+        headers={"Authorization": f"Bearer {key}", "apikey": key},
     )
     try:
         with urllib.request.urlopen(request, timeout=CONFIG.timeout_seconds) as response:
@@ -130,7 +122,8 @@ def _upload(supabase_url: str, key: str, name: str, text: str, cache_control: st
         data=text.encode("utf-8"),
         method="POST",
         headers={
-            **auth_headers(key),
+            "Authorization": f"Bearer {key}",
+            "apikey": key,
             "Content-Type": "application/json",
             "Cache-Control": cache_control,
             "x-upsert": "true",
@@ -144,26 +137,42 @@ def _upload(supabase_url: str, key: str, name: str, text: str, cache_control: st
         raise RuntimeError(f"uploading {name} failed: {error.code} {body}") from error
 
 
+def _jwt_role(token: str) -> str | None:
+    # Only the payload's role is read, to pick a key; Supabase verifies the signature, so nothing here trusts it.
+    try:
+        payload = token.split(".")[1]
+        claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+    except (IndexError, ValueError, RecursionError):
+        return None
+    role = claims.get("role") if isinstance(claims, dict) else None
+    return role if isinstance(role, str) else None
+
+
 def secret_key(raw: str) -> str:
-    """The one secret key in the `SUPABASE_SECRET_KEY` value, which may hold every key the CLI lists.
+    """The key to write to Storage with, from a `SUPABASE_SECRET_KEY` value that may hold every key the CLI lists.
+
+    Storage verifies the Authorization header as a JWT, so it takes the legacy service role JWT: a `sb_secret_` key is
+    not a JWT and Storage rejects it.
 
     Args:
         raw: The environment value as set, possibly piped from a Windows shell with a byte order mark and CRLF.
 
     Returns:
-        The single `sb_secret_` key inside the value, or the value itself when it is one line with none (a legacy
-        service role key).
+        The one service role JWT in the value, else the value itself when it is one line.
 
     Raises:
-        ValueError: When the value holds several secret keys, or several lines and none. The message never contains
+        ValueError: When the value has several lines and not exactly one service role JWT. The message never contains
             the value.
     """
     key = raw.strip().lstrip("\ufeff").strip()
-    found: set[str] = set(re.findall(r"sb_secret_[A-Za-z0-9_-]+", key))
-    if len(found) == 1:
-        return found.pop()
-    if found or "\n" in key or "\r" in key:
-        raise ValueError(f"SUPABASE_SECRET_KEY holds {len(found)} sb_secret_ keys; set it to the one secret key")
+    tokens: list[str] = re.findall(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+", key)
+    service_roles = {token for token in tokens if _jwt_role(token) == "service_role"}
+    if len(service_roles) == 1:
+        return service_roles.pop()
+    if service_roles or "\n" in key or "\r" in key:
+        raise ValueError(
+            f"SUPABASE_SECRET_KEY holds {len(service_roles)} service role keys; set it to the one service role key"
+        )
     return key
 
 
