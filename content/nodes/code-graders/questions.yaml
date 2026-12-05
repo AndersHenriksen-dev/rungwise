@@ -148,7 +148,7 @@
     - "Parse the output into a date, accepting common formats."
     - "Fail if the output does not parse as a date."
     - "Compare the output string to the reference string exactly."
-    - "Fail if the date is in the future."
+    - "Fail if the output is empty."
   errorLine: 2
   explanation: Compare parsed dates, not raw strings.
 

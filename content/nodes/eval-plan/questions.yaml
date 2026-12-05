@@ -134,7 +134,7 @@
     - Agree thresholds with the business and risk
     - Build the eval set and choose graders
     - Gate the release on the thresholds
-    - Sample production and add failures to the set
+    - After launch, sample production and add new failures to the set
   explanation: Define, build, gate, loop.
 
 # analyse

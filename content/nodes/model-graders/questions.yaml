@@ -93,8 +93,8 @@
   depth: apply
   format: numeric
   params:
-    n: { values: [50, 80, 100] }
-    a: { values: [0.78, 0.84, 0.9] }
+    n: { values: [50, 100, 200] }
+    a: { values: [0.8, 0.84, 0.9] }
   derived:
     k: n * a
   prompt: "Experts and a judge grade the same {n} answers. They agree on {k:int}. What is the agreement rate in percent?"
@@ -107,7 +107,7 @@
   params:
     n: { values: [100, 200] }
     c: { values: [0.6, 0.7] }
-    w: { values: [0.6, 0.65, 0.7] }
+    w: { values: [0.6, 0.7, 0.8] }
   derived:
     k: n * c * w
   prompt: "You compare prompts A and B on {n} pairs, judging each pair in both orders. The two verdicts agree on {c:pct} of pairs; the rest count as ties. Of the consistent pairs, A wins {w:pct}. How many pairs count as wins for A?"

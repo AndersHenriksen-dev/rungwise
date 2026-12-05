@@ -137,7 +137,7 @@
     - Reset the test environment to known starting data
     - Run the agent on the task
     - Check the outcome state and the hard constraints
-    - Record cost, tool calls and the transcript
+    - Afterwards, record cost, tool calls and the transcript for review
   explanation: Reset, run, grade, record.
 
 # analyse
