@@ -55,23 +55,32 @@ export function pickSitting(
 }
 
 /**
- * One question per checkpoint node, in the engine's order. A node listed twice gets a different question the second
- * time while it has one.
+ * The questions for one checkpoint attempt: one per node the engine listed, in its order, and always as many as it
+ * listed (10), since the engine judges a checkpoint in whole attempts of 10. A node listed twice gets a different
+ * question the second time while it has one. A node with no questions gives its place to a question from the other
+ * listed nodes, so a gap in the content cannot shorten the attempt. Empty only when no listed node has a question.
  */
 export function pickCheckpoint(
   questions: readonly PackQuestion[],
   nodeIds: readonly string[],
   random: () => number,
 ): PackQuestion[] {
+  const listed = new Set(nodeIds);
+  const spares = shuffled(
+    questions.filter((question) => listed.has(question.nodeId)),
+    random,
+  );
+  if (spares.length === 0) return [];
   const used = new Set<string>();
-  return nodeIds.flatMap((nodeId) => {
+  const pickFrom = (pool: readonly PackQuestion[]): PackQuestion | undefined =>
+    pool.find((question) => !used.has(question.id)) ?? pool[0];
+  return nodeIds.map((nodeId) => {
     const own = shuffled(
       questions.filter((question) => question.nodeId === nodeId),
       random,
     );
-    const pick = own.find((question) => !used.has(question.id)) ?? own[0];
-    if (pick === undefined) return [];
+    const pick = (own.length > 0 ? pickFrom(own) : pickFrom(spares)) as PackQuestion;
     used.add(pick.id);
-    return [pick];
+    return pick;
   });
 }

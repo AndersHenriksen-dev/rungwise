@@ -54,4 +54,24 @@ describe("PathScreen", () => {
       dataState.engineAnswers = [];
     }
   });
+
+  it("offers the checkpoint once the first section is mastered, and opens it from the Climb button", async () => {
+    const section = ["percentages", "growth-rates", "compound-interest", "rule-of-72"];
+    dataState.engineAnswers = section.flatMap((nodeId, node) =>
+      Array.from({ length: 4 }, (_, turn) => ({
+        nodeId,
+        depth: "apply" as const,
+        correct: true,
+        answeredAt: new Date(Date.UTC(2026, 0, 1, 12, node * 4 + turn)),
+        context: "lesson" as const,
+      })),
+    );
+    try {
+      await render(<PathScreen />);
+      await fireEvent.press(screen.getByRole("button", { name: "Start Checkpoint 1" }));
+      expect(mockPush).toHaveBeenCalledWith(expect.stringMatching(/^\/checkpoint\/[a-z0-9-]+\?area=sample-maths$/));
+    } finally {
+      dataState.engineAnswers = [];
+    }
+  });
 });
