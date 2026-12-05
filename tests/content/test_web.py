@@ -39,3 +39,9 @@ def test_any_other_error_stops_the_export(monkeypatch: pytest.MonkeyPatch) -> No
     monkeypatch.setattr(urllib.request, "urlopen", lambda *_args, **_kwargs: _raise(500))
     with pytest.raises(RuntimeError, match="500"):
         fetch_live_manifest("https://demo.test/content/manifest.json", 5)
+
+
+def test_a_body_that_is_not_a_manifest_stops_the_export(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *_args, **_kwargs: io.BytesIO(b"<html>not found</html>"))
+    with pytest.raises(RuntimeError, match="reading"):
+        fetch_live_manifest("https://demo.test/content/manifest.json", 5)

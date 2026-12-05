@@ -19,7 +19,7 @@ async function fetchText(url: string): Promise<string> {
 
 /**
  * Content packs served over HTTP: the manifest at `url` and the packs it lists, parsed with the shared Zod schemas and
- * checked against the manifest's SHA-256. Pack URLs in the manifest may be relative to it.
+ * checked against the manifest's SHA-256.
  */
 export function packContentSource(url: string): ContentSource {
   return httpContentSource({

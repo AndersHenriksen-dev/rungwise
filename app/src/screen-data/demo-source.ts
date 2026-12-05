@@ -1,27 +1,29 @@
-import { type ContentSource, packContentSource } from "@/data";
+import { type ContentSource, type ManifestEntry, packContentSource } from "@/data";
 import { SAMPLE_CONTENT_SOURCE } from "./sample-source";
 
 /** Where the web build serves the packs that `uv run content-web` writes into `app/public/content/`. */
 const WEB_MANIFEST_PATH = "/content/manifest.json";
 
 /**
- * A source that reads `primary`, and `fallback` when the primary manifest cannot be read. The choice is made once per
- * manifest call, so every pack comes from the same source as the manifest that listed it.
+ * A source that reads `primary`, and `fallback` when the primary manifest cannot be read. Each entry remembers the
+ * source whose manifest listed it, so its pack comes from the same place even when two updates overlap.
  */
 export function withFallback(primary: ContentSource, fallback: ContentSource): ContentSource {
-  let chosen = primary;
+  const owners = new WeakMap<ManifestEntry, ContentSource>();
+  const remember = (source: ContentSource, entries: readonly ManifestEntry[]) => {
+    for (const entry of entries) owners.set(entry, source);
+    return entries;
+  };
   return {
     async manifest() {
       try {
-        chosen = primary;
-        return await primary.manifest();
+        return remember(primary, await primary.manifest());
       } catch (error: unknown) {
         console.warn("Content manifest failed, using the fallback", error);
-        chosen = fallback;
-        return fallback.manifest();
+        return remember(fallback, await fallback.manifest());
       }
     },
-    pack: (entry) => chosen.pack(entry),
+    pack: (entry) => (owners.get(entry) ?? primary).pack(entry),
   };
 }
 

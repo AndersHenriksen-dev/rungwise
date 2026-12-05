@@ -8,10 +8,13 @@ manifest the live demo serves, so a browser that installed a pack before replace
 from __future__ import annotations
 
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import date
 from pathlib import Path
+
+from pydantic import ValidationError
 
 from app.lib.content.check import CONFIG as CHECK_CONFIG
 from app.lib.content.check import check_content
@@ -35,16 +38,21 @@ def fetch_live_manifest(url: str, timeout_seconds: int) -> Manifest:
     """The manifest the live demo serves, or an empty one before the first deploy.
 
     Raises:
-        RuntimeError: On any answer other than 200 or 404. Planning against an empty manifest then would restart every
-            area at version 1, and browsers holding a higher version would never update.
+        RuntimeError: On a network error, an answer other than 200 or 404, or a body that is not a manifest. Planning
+            against an empty manifest then would restart every area at version 1, and browsers holding a higher
+            version would never update.
     """
+    # A cached copy could be one deploy old, and planning against it would reuse a version number with new bytes.
+    request = urllib.request.Request(f"{url}?t={time.time_ns()}", headers={"Cache-Control": "no-cache"})
     try:
-        with urllib.request.urlopen(url, timeout=timeout_seconds) as response:
+        with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
             return Manifest.model_validate_json(response.read())
     except urllib.error.HTTPError as error:
         if error.code == 404:
             return Manifest(packs=[])
         raise RuntimeError(f"reading {url} failed: {error.code}") from error
+    except (urllib.error.URLError, TimeoutError, ValidationError) as error:
+        raise RuntimeError(f"reading {url} failed: {error}") from error
 
 
 def write_web_content(files: list[PackFile], out_dir: Path, public_base: str) -> None:

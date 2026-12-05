@@ -23,8 +23,9 @@ describe("withFallback", () => {
     const primary = fakeSource("full");
     const fallback = fakeSource("sample");
     const source = withFallback(primary, fallback);
-    expect(await source.manifest()).toEqual([entry("full")]);
-    await source.pack(entry("full")).catch(() => undefined);
+    const [listed] = await source.manifest();
+    expect(listed).toEqual(entry("full"));
+    if (listed) await source.pack(listed).catch(() => undefined);
     expect(primary.packs).toEqual(["full"]);
     expect(fallback.packs).toEqual([]);
   });
@@ -33,8 +34,9 @@ describe("withFallback", () => {
     const primary = fakeSource("full", true);
     const fallback = fakeSource("sample");
     const source = withFallback(primary, fallback);
-    expect(await source.manifest()).toEqual([entry("sample")]);
-    await source.pack(entry("sample")).catch(() => undefined);
+    const [listed] = await source.manifest();
+    expect(listed).toEqual(entry("sample"));
+    if (listed) await source.pack(listed).catch(() => undefined);
     expect(fallback.packs).toEqual(["sample"]);
     expect(primary.packs).toEqual([]);
   });
