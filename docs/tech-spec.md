@@ -113,7 +113,7 @@ Added to the template's existing workflow:
 |---|---|---|
 | `ts-checks` | Any TS package changed | `biome ci`, `tsc --noEmit`, Jest for the changed packages and their dependents |
 | `schema` | `schema/` changed | Regenerates Zod schemas, TS types and Pydantic models, and fails if the committed files differ |
-| `web-deploy` | Merge to `main` touching `app/` | Exports the web build and runs `eas deploy --prod` |
+| `web-deploy` | Merge to `main` touching `app/`, or a run started by hand on `main` | Exports the web build and runs `eas deploy --prod` to https://rungwise.expo.app |
 
 The template's Python jobs and gitleaks scan stay as they are.
 
