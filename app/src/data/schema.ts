@@ -65,6 +65,9 @@ export const contentPacks = sqliteTable("content_packs", {
   validAsOf: text("valid_as_of").notNull(),
   /** The area's node ids in path order, as the pack's `route`. */
   route: text("route", { mode: "json" }).$type<string[]>().notNull(),
+  /** The area's display name and its topic ("finance" or "ai"), from the pack. Empty for packs that predate them. */
+  title: text("title"),
+  topic: text("topic"),
   importedAt: text("imported_at").notNull(),
 });
 

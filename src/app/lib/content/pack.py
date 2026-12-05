@@ -37,6 +37,8 @@ def build_pack(content: Content, area_id: str, version: int) -> ContentPack:
     cited |= {source for node in nodes for question in node.questions for source in question.sources or []}
     return ContentPack(
         area=area.id,
+        title=area.title,
+        topic=area.topic,
         version=version,
         validAsOf=min(node.meta.validAsOf for node in nodes),
         route=list(area.route),

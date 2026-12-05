@@ -18,7 +18,7 @@ shaped by [manifest.schema.json](../schema/src/json/manifest.schema.json).
 
 ```text
 content/
-|-- areas.yaml              each area: id, title, and its route (node ids in path order)
+|-- areas.yaml              each area: id, title, topic (finance or ai) and its route (node ids in path order)
 |-- sources.yaml            every source cited anywhere, with its licence and the day it was checked
 `-- nodes/<node-id>/
     |-- node.yaml           title, area, prerequisites (at most 3), sources, validAsOf
