@@ -1,0 +1,211 @@
+# remember
+- id: shapes
+  depth: remember
+  format: multipleChoice
+  prompt: In a hub and spokes model, what do the spokes own?
+  options:
+    - { text: "Their use cases, the business case and the value delivered", correct: true }
+    - { text: "The model gateway and its keys", correct: false }
+    - { text: "The company-wide AI standards", correct: false }
+    - { text: "Nothing; the hub builds everything", correct: false }
+  explanation: The hub provides the platform and standards; spokes own use cases and value.
+
+- id: hub-role
+  depth: remember
+  format: multipleChoice
+  prompt: Which description of the hub fits a hub and spokes model?
+  options:
+    - { text: "A platform and a standards body, not a project factory", correct: true }
+    - { text: "The team that builds every AI project", correct: false }
+    - { text: "A committee that meets once a year", correct: false }
+    - { text: "The procurement department", correct: false }
+  explanation: The hub enables; it does not run every project.
+
+- id: govern
+  depth: remember
+  format: multipleChoice
+  prompt: Which NIST AI RMF function covers roles, responsibilities and lines of communication for AI risk?
+  options:
+    - { text: "Govern", correct: true }
+    - { text: "Map", correct: false }
+    - { text: "Measure", correct: false }
+    - { text: "Manage", correct: false }
+  explanation: An operating model makes those roles real day to day.
+
+- id: champion
+  depth: remember
+  format: multipleChoice
+  prompt: What is an AI champion?
+  options:
+    - { text: "A person in a team trained more deeply, who shares what works and brings back what does not", correct: true }
+    - { text: "The executive sponsor of the AI budget", correct: false }
+    - { text: "The vendor's account manager", correct: false }
+    - { text: "The best-performing model in an evaluation", correct: false }
+  explanation: Champions spread everyday use and feed the project pipeline.
+
+# understand
+- id: central-limit
+  depth: understand
+  format: multipleChoice
+  prompt: Why does a fully centralised AI team struggle as demand grows?
+  options:
+    - { text: "It becomes a queue, and its projects lack business ownership", correct: true }
+    - { text: "Central teams cannot use cloud models", correct: false }
+    - { text: "Regulators forbid central teams", correct: false }
+    - { text: "It is always more expensive per project", correct: false }
+  explanation: Consistency early on comes at the cost of speed and ownership later.
+
+- id: decentral-limit
+  depth: understand
+  format: multipleChoice
+  prompt: What is the main weakness of a fully decentralised model?
+  options:
+    - { text: "Duplicated platforms, thinly spread skills and inconsistent risk control", correct: true }
+    - { text: "Projects are too close to the work", correct: false }
+    - { text: "It is too slow", correct: false }
+    - { text: "Business units lose interest", correct: false }
+  explanation: Speed comes at the cost of consistency.
+
+- id: gateway
+  depth: understand
+  format: multipleChoice
+  prompt: Why route all model calls through one governed gateway?
+  options:
+    - { text: "Approved providers, logging, cost tracking and data controls are applied once for every use case", correct: true }
+    - { text: "It makes the models more accurate", correct: false }
+    - { text: "It removes the need for evaluation", correct: false }
+    - { text: "Providers charge less for gateway traffic", correct: false }
+  explanation: Shared controls avoid each team building its own.
+
+- id: funding-effect
+  depth: understand
+  format: multipleChoice
+  prompt: Why does charging spokes the full cost of everything, shared parts included, cause a problem?
+  options:
+    - { text: "Nobody funds shared components that every spoke needs", correct: true }
+    - { text: "Spokes ask for too many projects", correct: false }
+    - { text: "Model usage becomes free", correct: false }
+    - { text: "The hub grows too large", correct: false }
+  explanation: Fund the platform centrally; charge usage and projects to the spoke that benefits.
+
+# apply
+- id: chargeback
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [400000, 600000, 800000] }
+    u: { values: [0.2, 0.3, 0.4] }
+  derived:
+    c: 500000 * u
+  prompt: "The hub's platform costs EUR {p:int} a year and is funded centrally. Model usage is charged to spokes. If the claims team made {u:pct} of last year's model calls, and usage cost EUR 500000 in total, what is the claims team charged for usage? Ignore the platform cost."
+  answer: { expression: c, unit: EUR, tolerance: { relative: 0.01 } }
+  explanation: "Only usage is charged: 500000 × {u} = EUR {c:int}. The platform's EUR {p:int} stays central."
+
+- id: allocate
+  depth: apply
+  format: multipleChoice
+  prompt: Under the common funding split, who pays for a retrieval component that four business units will use?
+  options:
+    - { text: "The hub, funded centrally as infrastructure", correct: true }
+    - { text: "The first business unit to need it", correct: false }
+    - { text: "Each unit builds its own copy", correct: false }
+    - { text: "The vendor", correct: false }
+  explanation: Shared components are platform; usage and projects go to spokes.
+
+- id: champions-count
+  depth: apply
+  format: numeric
+  params:
+    t: { min: 20, max: 80, step: 5 }
+    k: { values: [1, 2] }
+  derived:
+    n: t * k
+  prompt: "A company has {t} teams and wants {k} champions in each. How many champions does it need to train?"
+  answer: { expression: n, unit: champions, tolerance: { absolute: 0.1 } }
+  explanation: "{t} × {k} = {n:int} champions."
+
+- id: early-stage
+  depth: apply
+  format: scenario
+  prompt: "A company has no AI platform and two engineers with model experience. How should the first flagship be built?"
+  options:
+    - { text: "Mostly by a small central team, building the platform as it goes", correct: true }
+    - { text: "Each business unit builds its own at once", correct: false }
+    - { text: "Wait until every unit has skills", correct: false }
+  reasons:
+    - { text: "Early on, scarce skills and a missing platform favour a central start that later moves to enabling", correct: true }
+    - { text: "Central teams are always best", correct: false }
+    - { text: "Business units never build AI", correct: false }
+  explanation: The shape evolves with maturity.
+
+# analyse
+- id: model-error
+  depth: analyse
+  format: spotTheError
+  prompt: An operating model draft. Which line most likely undermines it?
+  lines:
+    - "The hub runs the model gateway, evaluation harness and monitoring."
+    - "The hub sets the fit test, business case template and readiness gate."
+    - "The hub owns the business case and value of every use case."
+    - "Each spoke names a business owner for each system in production."
+  errorLine: 2
+  explanation: Value must be owned by the spoke that captures it.
+
+- id: queue
+  depth: analyse
+  format: multipleChoice
+  prompt: A central AI team has a backlog of 40 requests and delivers 6 a year. Business units are starting to buy their own tools. What does this signal?
+  options:
+    - { text: "The central model has become a bottleneck; time to move toward enabling spokes", correct: true }
+    - { text: "The central team needs to work harder", correct: false }
+    - { text: "AI demand is a passing trend", correct: false }
+    - { text: "Business units should be blocked from buying", correct: false }
+  explanation: Shadow buying is a sign the shape no longer fits.
+
+- id: low-usage
+  depth: analyse
+  format: multipleChoice
+  prompt: A company rolled out an assistant to 3000 staff with one hour of training. Six months later, 15% use it weekly. Which addition is most likely to raise use?
+  options:
+    - { text: "A champion network sharing what works in each team", correct: true }
+    - { text: "A larger model", correct: false }
+    - { text: "A second round of the same training", correct: false }
+    - { text: "Removing the assistant", correct: false }
+  explanation: Champions spread use faster than training alone.
+
+# evaluate
+- id: shadow
+  depth: evaluate
+  format: scenario
+  prompt: "Three business units each built their own model gateway with different logging. What should the company do?"
+  options:
+    - { text: "Move them onto one hub gateway over time, keeping use cases with the units", correct: true }
+    - { text: "Leave them as they are", correct: false }
+    - { text: "Shut down all three use cases", correct: false }
+  reasons:
+    - { text: "Shared controls give consistent risk control without taking ownership of the value away", correct: true }
+    - { text: "Duplication has no cost", correct: false }
+    - { text: "Decentralised AI is never allowed", correct: false }
+  explanation: Consolidate the platform, not the ownership.
+
+- id: best-split
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which funding design best supports a hub and spokes model?
+  options:
+    - { text: "Platform and standards funded centrally; model usage and project work charged to the spoke that benefits", correct: true }
+    - { text: "Everything funded by the hub", correct: false }
+    - { text: "Everything charged to spokes, including the platform", correct: false }
+    - { text: "Each project funds itself from savings before it starts", correct: false }
+  explanation: Each use case carries its own run cost in its business case.
+
+- id: mature
+  depth: evaluate
+  format: multipleChoice
+  prompt: Spokes now have their own product owners and builders. What should the hub do?
+  options:
+    - { text: "Shift from building projects to enabling: platform, standards and specialist help", correct: true }
+    - { text: "Take back all building to stay in control", correct: false }
+    - { text: "Disband entirely", correct: false }
+    - { text: "Stop reviewing risk", correct: false }
+  explanation: The hub still runs the platform and the governance process.

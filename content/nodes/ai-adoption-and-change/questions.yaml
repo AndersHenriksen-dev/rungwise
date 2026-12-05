@@ -1,0 +1,212 @@
+# remember
+- id: art4
+  depth: remember
+  format: multipleChoice
+  prompt: Which AI Act article asks providers and deployers to take measures for their staff's AI literacy?
+  options:
+    - { text: "Article 4", correct: true }
+    - { text: "Article 5", correct: false }
+    - { text: "Article 50", correct: false }
+    - { text: "Article 73", correct: false }
+  explanation: Role-based training also serves compliance.
+
+- id: levels
+  depth: remember
+  format: multipleChoice
+  prompt: Which three training levels does the lesson suggest?
+  options:
+    - { text: "Everyone, daily users of a specific system, and champions and builders", correct: true }
+    - { text: "Junior, senior and executive", correct: false }
+    - { text: "Beginner, intermediate and expert, the same for every role", correct: false }
+    - { text: "IT, legal and HR", correct: false }
+  explanation: Depth follows how people work with the tools.
+
+- id: not-adoption
+  depth: remember
+  format: multipleChoice
+  prompt: Which number does not measure adoption?
+  options:
+    - { text: "Licences issued", correct: true }
+    - { text: "Weekly active share of intended users", correct: false }
+    - { text: "Override and edit rates", correct: false }
+    - { text: "Time on the task before and after", correct: false }
+  explanation: A licence is permission, not use.
+
+- id: study
+  depth: remember
+  format: multipleChoice
+  prompt: What did Anthropic's November 2025 productivity estimate leave out?
+  options:
+    - { text: "The time people spend checking outputs", correct: true }
+    - { text: "The time the model takes to answer", correct: false }
+    - { text: "Tasks longer than one minute", correct: false }
+    - { text: "All coding tasks", correct: false }
+  explanation: Real gains in a process are usually smaller than about 80%.
+
+# understand
+- id: match-cause
+  depth: understand
+  format: multipleChoice
+  prompt: Why does more training not fix adoption when targets still assume the old way of working?
+  options:
+    - { text: "Training fixes not knowing how; it does nothing for incentives that point the other way", correct: true }
+    - { text: "Training never works", correct: false }
+    - { text: "Targets do not affect behaviour", correct: false }
+    - { text: "The tool must be replaced first", correct: false }
+  explanation: Match the answer to the cause.
+
+- id: on-top
+  depth: understand
+  format: multipleChoice
+  prompt: Why redesign the process instead of adding the tool on top?
+  options:
+    - { text: "If old steps remain, people keep doing them and the time is not saved", correct: true }
+    - { text: "Processes must change for licensing", correct: false }
+    - { text: "Old processes are illegal", correct: false }
+    - { text: "Tools cannot be added to existing processes", correct: false }
+  explanation: A form that asks for a manual summary gets one.
+
+- id: silence
+  depth: understand
+  format: multipleChoice
+  prompt: Why be open about what time saved will be used for?
+  options:
+    - { text: "Silence is read as the worst case, and people hide their gains or avoid the tool", correct: true }
+    - { text: "The AI Act requires a staffing plan", correct: false }
+    - { text: "It makes the tool more accurate", correct: false }
+    - { text: "Unions forbid AI otherwise", correct: false }
+  explanation: Fear of role loss is a common reason not to adopt.
+
+- id: override-meaning
+  depth: understand
+  format: multipleChoice
+  prompt: What can a very low override rate signal?
+  options:
+    - { text: "Users may be trusting outputs without checking them", correct: true }
+    - { text: "The tool is always right", correct: false }
+    - { text: "Nobody uses the tool", correct: false }
+    - { text: "Training was too long", correct: false }
+  explanation: Read override rates alongside quality samples.
+
+# apply
+- id: active-share
+  depth: apply
+  format: numeric
+  params:
+    n: { min: 400, max: 2000, step: 100 }
+    a: { values: [0.25, 0.4, 0.55] }
+  derived:
+    u: n * a
+  prompt: "A tool is intended for {n:int} staff. Last week {u:int} of them used it. What share is that? Give a percentage."
+  answer: { expression: a * 100, unit: "%", tolerance: { absolute: 0.6 } }
+  explanation: "{u:int} ÷ {n:int} = {a:pct}."
+
+- id: real-gain
+  depth: apply
+  format: numeric
+  params:
+    t: { values: [20, 30, 40] }
+    m: { values: [6, 8, 10] }
+    c: { values: [4, 5, 6] }
+  derived:
+    s: (t - m - c) / t * 100
+  prompt: "A task took {t} minutes. With the tool, the model's part takes {m} minutes of the person's time, and checking the output takes {c} more. By what percentage is the task time cut? Give a whole number."
+  answer: { expression: s, unit: "%", tolerance: { absolute: 0.6 } }
+  explanation: "({t} − {m} − {c}) ÷ {t} = {s:int}%. Leaving out checking would overstate the gain."
+
+- id: fix-cause
+  depth: apply
+  format: scenario
+  prompt: "Claims handlers know how to use the tool but rarely do. Their bonus is based on cases closed by hand. What should change first?"
+  options:
+    - { text: "The targets, so cases closed with the tool count", correct: true }
+    - { text: "More training", correct: false }
+    - { text: "A bigger model", correct: false }
+  reasons:
+    - { text: "The cause is an incentive that points the other way, which training does not fix", correct: true }
+    - { text: "Training always fixes adoption", correct: false }
+    - { text: "Model size drives adoption", correct: false }
+  explanation: Match the answer to the cause.
+
+- id: rollout-order
+  depth: apply
+  format: ordering
+  prompt: Order the change steps for a new tool.
+  steps:
+    - Explain the reason and what the time saved will be used for
+    - Train each role on its own tasks
+    - Remove the old steps from the process
+    - Measure active use and time on task
+  explanation: Reason, skill, process, then measurement.
+
+# analyse
+- id: plan-flaw
+  depth: analyse
+  format: spotTheError
+  prompt: An adoption plan. Which line is the weak point?
+  lines:
+    - "Role-based training on each team's own tasks, with records kept."
+    - "Champions in each team and a support channel for questions."
+    - "Success measured by the number of licences issued by year end."
+    - "Process forms updated to drop the manual summary step."
+  errorLine: 2
+  explanation: Measure active use, depth, override rates and time on task.
+
+- id: hidden
+  depth: analyse
+  format: multipleChoice
+  prompt: A survey says 70% of staff use AI weekly, but the approved tool's logs show 20%. What is the most likely reading?
+  options:
+    - { text: "Many use unapproved tools, likely because the rules are unclear or the approved tool falls short", correct: true }
+    - { text: "The survey is wrong and nobody uses AI", correct: false }
+    - { text: "The logs are broken", correct: false }
+    - { text: "Staff use AI only at home", correct: false }
+  explanation: Unsure what is allowed, people use AI out of sight.
+
+- id: high-override
+  depth: analyse
+  format: multipleChoice
+  prompt: Users edit 85% of the tool's drafts heavily, and active use is falling. What is the most likely issue?
+  options:
+    - { text: "The tool is not helping on these tasks", correct: true }
+    - { text: "Users are too careful", correct: false }
+    - { text: "Training was too good", correct: false }
+    - { text: "The override rate is healthy", correct: false }
+  explanation: Very high edit rates point to the tool, not the users.
+
+# evaluate
+- id: one-module
+  depth: evaluate
+  format: scenario
+  prompt: "HR proposes one 30-minute e-learning module on AI for all 5000 staff, to cover adoption and Article 4. What do you advise?"
+  options:
+    - { text: "Keep it as the everyone level, and add role-based training for daily users and champions", correct: true }
+    - { text: "Accept it as enough", correct: false }
+    - { text: "Skip training", correct: false }
+  reasons:
+    - { text: "Literacy measures should fit roles and context, and adoption needs training on people's own tasks", correct: true }
+    - { text: "Article 4 requires exactly one module", correct: false }
+    - { text: "Training has no effect on adoption", correct: false }
+  explanation: Literacy is role-based.
+
+- id: best-metric
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which measure best shows that a tool is changing how work gets done?
+  options:
+    - { text: "Time on the task, measured the same way before and after, alongside active use", correct: true }
+    - { text: "Number of training sessions held", correct: false }
+    - { text: "Number of prompts sent", correct: false }
+    - { text: "User satisfaction score alone", correct: false }
+  explanation: Use without changed task time is not yet value.
+
+- id: fear
+  depth: evaluate
+  format: multipleChoice
+  prompt: Staff worry the tool will cut jobs. Which response is strongest?
+  options:
+    - { text: "State plainly what the time saved will be used for and what will not change", correct: true }
+    - { text: "Say nothing until the rollout is done", correct: false }
+    - { text: "Promise that nothing will ever change", correct: false }
+    - { text: "Make use mandatory and monitor it", correct: false }
+  explanation: Honest, specific answers build more trust than silence or promises.
