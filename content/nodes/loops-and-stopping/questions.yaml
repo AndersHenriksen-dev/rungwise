@@ -1,0 +1,213 @@
+# remember
+- id: natural-stop
+  depth: remember
+  format: multipleChoice
+  prompt: In the happy case, what ends an agent loop?
+  options:
+    - { text: "The model answers without calling a tool", correct: true }
+    - { text: "The turn cap is reached", correct: false }
+    - { text: "The context window fills", correct: false }
+    - { text: "A human presses stop", correct: false }
+  explanation: Every other stop is a condition your code adds.
+
+- id: turn-count
+  depth: remember
+  format: multipleChoice
+  prompt: In the Claude Agent SDK, how many tool-using turns does a max turns setting of 10 allow if the run must still end with a final answer?
+  options:
+    - { text: "9, since the final text-only turn counts too", correct: true }
+    - { text: "10, since the answer is free", correct: false }
+    - { text: "11, since the first turn is not counted", correct: false }
+    - { text: "5, since each turn is a call and a result", correct: false }
+  explanation: Without room for the answer turn, the run ends with the max turns error subtype and no final response.
+
+- id: budget-check
+  depth: remember
+  format: multipleChoice
+  prompt: When does the Agent SDK compare spend with the max budget cap?
+  options:
+    - { text: "After each model response arrives, so the response that crosses the cap still completes", correct: true }
+    - { text: "Before each request, so spend never passes the cap", correct: false }
+    - { text: "Only at the end of the run", correct: false }
+    - { text: "Once per minute", correct: false }
+  explanation: Leave headroom for one response, plus subagents still running.
+
+- id: context-rot
+  depth: remember
+  format: multipleChoice
+  prompt: What does Anthropic's context engineering guide mean by context rot?
+  options:
+    - { text: "As the window fills, the model's ability to recall information from it declines", correct: true }
+    - { text: "Cached prompts expire after five minutes", correct: false }
+    - { text: "Old tool results are deleted by the API", correct: false }
+    - { text: "Long prompts are cut at the context limit", correct: false }
+  explanation: It is why context has diminishing returns, and why drift grows on long runs.
+
+# understand
+- id: drift-vs-loop
+  depth: understand
+  format: multipleChoice
+  prompt: Why is drift harder to catch than a loop?
+  options:
+    - { text: "Each step looks reasonable on its own; only a comparison with the goal shows it", correct: true }
+    - { text: "Drift only happens in multi-agent systems", correct: false }
+    - { text: "Drift does not cost tokens", correct: false }
+    - { text: "Loops are always caught by the API", correct: false }
+  explanation: A loop repeats visibly in the trace. Drift keeps changing things, just the wrong things.
+
+- id: code-check
+  depth: understand
+  format: scenario
+  prompt: "An agent ends its runs by saying \"all tests pass\". In 6% of runs they do not. What should decide that the run is done?"
+  options:
+    - { text: "A test run in code after the agent stops", correct: true }
+    - { text: "A stronger instruction to be honest", correct: false }
+    - { text: "A higher turn cap", correct: false }
+  reasons:
+    - { text: "A success check in code does not depend on the model's own claim", correct: true }
+    - { text: "Models cannot run tests", correct: false }
+    - { text: "More turns always fix false claims", correct: false }
+  explanation: Prefer checks in code over the model's word that it is done.
+
+- id: caps-as-signal
+  depth: understand
+  format: multipleChoice
+  prompt: 30% of an agent's runs end on the turn cap. What does that most likely mean?
+  options:
+    - { text: "The agent lacks a tool, a success check or a progress check", correct: true }
+    - { text: "The cap is working as designed", correct: false }
+    - { text: "The cap should be doubled", correct: false }
+    - { text: "The model is too small", correct: false }
+  explanation: Caps are a backstop. Frequent cap stops point at a missing piece of design.
+
+- id: plateau
+  depth: understand
+  format: multipleChoice
+  prompt: Why does a plateau check beat a bigger iteration cap in an evaluator loop?
+  options:
+    - { text: "Rounds are not independent; a draft that failed several times often fails again for the same reason", correct: true }
+    - { text: "Plateau checks are cheaper to run than the evaluator", correct: false }
+    - { text: "Bigger caps are not allowed by the API", correct: false }
+    - { text: "The evaluator gets less accurate after five rounds", correct: false }
+  explanation: The geometric model assumes independence, which real retries rarely have.
+
+# apply
+- id: still-running
+  depth: apply
+  format: numeric
+  params:
+    q: { values: [0.2, 0.25, 0.3, 0.4, 0.5] }
+    k: { min: 3, max: 10, step: 1 }
+  derived:
+    s: (1 - q) ** k * 100
+  prompt: "Each evaluator round passes with probability {q}, independently. What percent of runs are still going after {k} rounds? Give one decimal."
+  answer: { expression: s, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "(1 − {q})^{k} = {s:d1}%."
+
+- id: cap-size
+  depth: apply
+  format: numeric
+  params:
+    q: { values: [0.2, 0.25, 0.3, 0.4, 0.5] }
+    e: { values: [0.01, 0.02, 0.05] }
+  derived:
+    k: ceil(ln(e) / ln(1 - q))
+  prompt: "Each round passes with probability {q}. What is the smallest round cap that lets at most {e:pct} of runs reach it?"
+  answer: { expression: k, unit: rounds, tolerance: { absolute: 0.1 } }
+  explanation: "ln {e} ÷ ln(1 − {q}), rounded up, is {k:int}."
+
+- id: expected-rounds
+  depth: apply
+  format: numeric
+  params:
+    q: { values: [0.2, 0.25, 0.4, 0.5] }
+    c: { values: [0.02, 0.03, 0.05] }
+    n: { min: 1000, max: 20000, step: 1000 }
+  derived:
+    cost: n * c / q
+  prompt: "Each round costs {c:d2} USD and passes with probability {q}, independently, with no cap. What do {n:int} tasks cost in USD on average?"
+  answer: { expression: cost, unit: USD, tolerance: { relative: 0.001 } }
+  explanation: "Expected rounds are 1 ÷ {q}, so {n:int} × {c:d2} ÷ {q} = {cost:d2} USD."
+
+- id: stop-layers
+  depth: apply
+  format: ordering
+  prompt: Order the checks run at the end of each turn, from first to last.
+  steps:
+    - Has a success check in code passed?
+    - Has the state changed in the last three turns?
+    - Has a turn or spend cap been reached?
+  explanation: Success first, so a finished run stops; progress next; the caps catch whatever is left.
+
+# analyse
+- id: oscillation
+  depth: analyse
+  format: spotTheError
+  prompt: An agent fixing a build. Which line first shows it is oscillating?
+  lines:
+    - "Turn 3: edits parser.ts; test A passes, test B fails."
+    - "Turn 4: edits lexer.ts; test B passes, test A fails."
+    - "Turn 5: reverts lexer.ts to its turn 3 state; test A passes, test B fails."
+    - "Turn 6: edits lexer.ts as in turn 4."
+  errorLine: 2
+  explanation: Turn 5 returns to an earlier state, which a state hash check catches. Turn 6 is the cycle repeating.
+
+- id: drift-trace
+  depth: analyse
+  format: spotTheError
+  prompt: An agent asked to fix a failing date test. Which line shows drift?
+  lines:
+    - "Turn 4: finds the date parser assumes US format."
+    - "Turn 12: fixes the parser; the test passes."
+    - "Turn 13: notices the logger has inconsistent formats too."
+    - "Turn 14 to 40: refactors the logging module across 22 files."
+  errorLine: 3
+  explanation: The goal was met at turn 12. Turns 14 to 40 serve a goal nobody set.
+
+- id: silent-cap
+  depth: analyse
+  format: multipleChoice
+  prompt: A nightly agent sometimes produces no output and no error. Its runs log only cost and duration. What is the first fix?
+  options:
+    - { text: "Log why each run ended: success, progress stop, turn cap, spend cap or user stop", correct: true }
+    - { text: "Remove the turn cap", correct: false }
+    - { text: "Switch to a larger model", correct: false }
+    - { text: "Run it twice a night", correct: false }
+  explanation: A run that ends silently on a cap is a bug you cannot see without the end reason.
+
+# evaluate
+- id: bigger-cap
+  depth: evaluate
+  format: scenario
+  prompt: "A colleague proposes raising an evaluator loop's cap from 5 to 15 rounds because 12% of runs hit it. The score in those runs stops rising after round 3. What do you advise?"
+  options:
+    - { text: "Keep 5 and add a plateau check with escalation", correct: true }
+    - { text: "Raise it to 15", correct: false }
+    - { text: "Remove the cap", correct: false }
+  reasons:
+    - { text: "The scores show more rounds will not help; they only add cost", correct: true }
+    - { text: "Caps are never needed with evaluators", correct: false }
+    - { text: "More rounds always raise quality", correct: false }
+  explanation: Escalating stuck runs to a person or a different strategy helps; 10 more identical rounds do not.
+
+- id: budget-headroom
+  depth: evaluate
+  format: multipleChoice
+  prompt: A hard spend limit of 5 USD per run must never be passed. Responses cost up to 0.40 USD, and subagents may be running. How should the SDK budget be set?
+  options:
+    - { text: "Below 5 USD, leaving room for one response plus running subagents", correct: true }
+    - { text: "At exactly 5 USD", correct: false }
+    - { text: "At 5.40 USD", correct: false }
+    - { text: "No budget; use the turn cap only", correct: false }
+  explanation: The check runs after a response arrives, so spend can pass the cap by that response and subagent spend.
+
+- id: drift-fix
+  depth: evaluate
+  format: multipleChoice
+  prompt: A 200-turn research agent drifts from the user's question after compaction. Which fix addresses the cause most directly?
+  options:
+    - { text: "Keep the goal and acceptance criteria in a progress file and require compaction summaries to carry them", correct: true }
+    - { text: "Raise the turn cap", correct: false }
+    - { text: "Turn compaction off", correct: false }
+    - { text: "Use a higher effort setting", correct: false }
+  explanation: Drift is a context problem; the goal has to survive in what the model still sees.

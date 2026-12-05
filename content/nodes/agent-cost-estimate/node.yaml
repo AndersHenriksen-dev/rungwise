@@ -1,0 +1,5 @@
+title: "Cost blowups: estimating an agent's token bill"
+area: agent-patterns
+prerequisites: [prompt-caching, multi-agent-handoffs]
+sources: [anthropic-pricing, anthropic-prompt-caching, anthropic-multi-agent-research, anthropic-agent-sdk-loop]
+validAsOf: 2026-12-05

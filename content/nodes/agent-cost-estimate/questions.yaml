@@ -1,0 +1,219 @@
+# remember
+- id: input-formula
+  depth: remember
+  format: multipleChoice
+  prompt: An agent has a fixed prefix of S tokens and adds about d tokens of history per turn. Which expression gives its total input over T turns, before caching?
+  options:
+    - { text: "T S + d T (T + 1) ÷ 2", correct: true }
+    - { text: "S + d T", correct: false }
+    - { text: "T (S + d)", correct: false }
+    - { text: "S × d × T", correct: false }
+  explanation: Turn k sends S + k d tokens; summing over T turns gives the prefix term and a triangular history term.
+
+- id: cache-prices
+  depth: remember
+  format: multipleChoice
+  prompt: On Claude Sonnet 5.5, how are 5-minute cache writes and cache reads priced against base input?
+  options:
+    - { text: "Writes 1.25 times, reads 0.05 times", correct: true }
+    - { text: "Writes 2 times, reads 0.1 times", correct: false }
+    - { text: "Writes 1 time, reads free", correct: false }
+    - { text: "Writes 1.25 times, reads 0.5 times", correct: false }
+  explanation: Most models read at 0.1 times; Opus 5.5 and Sonnet 5.5 read at 0.05 times. One-hour writes cost 2 times.
+
+- id: multi-agent-tokens
+  depth: remember
+  format: multipleChoice
+  prompt: In Anthropic's research system, what alone explained 80% of the performance variance on its browsing eval?
+  options:
+    - { text: "Token usage", correct: true }
+    - { text: "Model choice", correct: false }
+    - { text: "Number of subagents", correct: false }
+    - { text: "Prompt length", correct: false }
+  explanation: Tool call count and model choice were the two other factors. Multi-agent systems used about 15 times the tokens of chat.
+
+- id: batch
+  depth: remember
+  format: multipleChoice
+  prompt: What does the Batch API do to token prices?
+  options:
+    - { text: "Halves both input and output prices", correct: true }
+    - { text: "Halves input prices only", correct: false }
+    - { text: "Removes cache write charges", correct: false }
+    - { text: "Cuts output prices by 90%", correct: false }
+  explanation: A 50% discount on both, for work that can wait.
+
+# understand
+- id: quadratic
+  depth: understand
+  format: multipleChoice
+  prompt: An agent's history dominates its input. Its runs grow from 30 turns to 60. Roughly what happens to input cost per run?
+  options:
+    - { text: "About 4 times, because history cost grows with the square of turns", correct: true }
+    - { text: "About 2 times, in line with turns", correct: false }
+    - { text: "It stays flat, because caching absorbs it", correct: false }
+    - { text: "About 8 times", correct: false }
+  explanation: The history term is d T (T + 1) ÷ 2, so doubling T roughly quadruples it.
+
+- id: cache-shape
+  depth: understand
+  format: multipleChoice
+  prompt: What does prompt caching change about an agent's input cost?
+  options:
+    - { text: "Not the quadratic shape, but the price of every re-read token", correct: true }
+    - { text: "It makes input cost grow linearly in turns", correct: false }
+    - { text: "It removes the cost of the prefix entirely", correct: false }
+    - { text: "Only the output cost", correct: false }
+  explanation: The same tokens are resent; they are just billed at the cache read rate.
+
+- id: cache-break
+  depth: understand
+  format: spotTheError
+  prompt: An agent's cache hit rate is near zero. Which line in its setup explains it?
+  lines:
+    - "Tool definitions are sorted by name and never change during a run."
+    - "The system prompt starts with the current time to the second."
+    - "A cache breakpoint sits on the last tool result each turn."
+    - "Each turn appends new messages to the end of the history."
+  errorLine: 1
+  explanation: A changing prefix invalidates everything after it, so every turn writes instead of reads.
+
+- id: tail-pricing
+  depth: understand
+  format: multipleChoice
+  prompt: Why should an agent's budget be set from its 95th percentile run rather than its mean?
+  options:
+    - { text: "Cost grows with the square of turns, so long runs cost far more than their share of turns", correct: true }
+    - { text: "The API bills at the 95th percentile", correct: false }
+    - { text: "The mean is always higher than the 95th percentile", correct: false }
+    - { text: "Caching does not work on long runs", correct: false }
+  explanation: A few long runs can dominate the bill.
+
+# apply
+- id: total-input
+  depth: apply
+  format: numeric
+  params:
+    s: { min: 4000, max: 20000, step: 1000 }
+    d: { min: 500, max: 4000, step: 500 }
+    t: { min: 10, max: 60, step: 5 }
+  derived:
+    total: t * s + d * t * (t + 1) / 2
+  prompt: "An agent has a {s:int}-token prefix and adds {d:int} tokens of history per turn. How many input tokens does a {t}-turn run send, before caching?"
+  answer: { expression: total, unit: tokens, tolerance: { relative: 0.001 } }
+  explanation: "{t} × {s:int} + {d:int} × {t} × ({t} + 1) ÷ 2 = {total:int} tokens."
+
+- id: cached-run
+  depth: apply
+  format: numeric
+  params:
+    s: { min: 4000, max: 12000, step: 2000 }
+    d: { min: 1000, max: 3000, step: 500 }
+    t: { min: 10, max: 40, step: 10 }
+    r: { values: [0.05, 0.1] }
+  derived:
+    total: t * s + d * t * (t + 1) / 2
+    writes: s + d * t
+    cost: (writes * 1.25 * 2 + (total - writes) * r * 2) / 1000000
+  prompt: "Input costs 2 USD per million tokens, cache writes 1.25 times that, and cache reads {r} times. A {t}-turn run has a {s:int}-token prefix and adds {d:int} tokens a turn. Each turn writes only its new tokens and reads the rest from cache; the prefix is written once. What is the input cost in USD? Give three decimals."
+  answer: { expression: cost, unit: USD, tolerance: { absolute: 0.001 } }
+  explanation: "Writes {writes:int} tokens, reads the other {total:int} minus {writes:int}. Total {cost:d3} USD."
+
+- id: cost-per-success
+  depth: apply
+  format: numeric
+  params:
+    c: { values: [0.2, 0.4, 0.8, 1.5] }
+    p: { values: [0.6, 0.7, 0.8, 0.9] }
+    n: { min: 1000, max: 20000, step: 1000 }
+  derived:
+    total: n * c / p
+  prompt: "A run costs {c:d2} USD and succeeds {p:pct} of the time. Failed runs are retried until they succeed, independently. What do {n:int} successful tasks cost in USD?"
+  answer: { expression: total, unit: USD, tolerance: { relative: 0.001 } }
+  explanation: "Expected runs per success are 1 ÷ {p}, so {n:int} × {c:d2} ÷ {p} = {total:d2} USD."
+
+- id: estimate-steps
+  depth: apply
+  format: ordering
+  prompt: Order the steps for estimating an agent's monthly bill before launch.
+  steps:
+    - Measure the prefix from the real system prompt and tools
+    - Measure tokens per turn and the turn distribution from trial runs
+    - Price the median and 95th percentile run with caching as configured
+    - Multiply by subagents, retries and monthly volume
+  explanation: Each step needs the one before; caps are then set from the 95th percentile.
+
+# analyse
+- id: doubled-bill
+  depth: analyse
+  format: numeric
+  params:
+    s: { min: 4000, max: 12000, step: 2000 }
+    d: { min: 1000, max: 4000, step: 500 }
+    t: { min: 10, max: 40, step: 5 }
+  derived:
+    before: t * s + d * t * (t + 1) / 2
+    after: 2 * t * s + d * 2 * t * (2 * t + 1) / 2
+    ratio: after / before
+  prompt: "A tool change doubles the turns per run, from {t} to twice that. The prefix is {s:int} tokens and each turn adds {d:int}. By what factor does input per run grow, before caching? Give two decimals."
+  answer: { expression: ratio, unit: "×", tolerance: { absolute: 0.01 } }
+  explanation: "From {before:int} to {after:int} tokens, {ratio:d2} times. History pushes it toward 4."
+
+- id: subagent-bill
+  depth: analyse
+  format: multipleChoice
+  prompt: A single agent costs 0.30 USD a task. A team rebuilds it as a lead plus 5 subagents, each with its own 8,000-token prefix and history. Quality is unchanged. What is the main finding?
+  options:
+    - { text: "Each subagent pays its own prefix and history, so the bill rises with no gain to pay for it", correct: true }
+    - { text: "Subagents share the lead's cache, so cost is unchanged", correct: false }
+    - { text: "Parallel subagents are billed once for the batch", correct: false }
+    - { text: "Cost falls, since each context is shorter", correct: false }
+  explanation: Multi-agent pays when the task needs it, such as heavy parallel research; here it does not.
+
+- id: haiku-cliff
+  depth: analyse
+  format: multipleChoice
+  prompt: A Haiku 5.5 subagent's prompts grow from 90,000 to 110,000 tokens over a run. What happens to its input price?
+  options:
+    - { text: "It rises from 0.10 to 0.50 USD per million for every request over 100,000 tokens, on the whole request", correct: true }
+    - { text: "Only the 10,000 tokens over the line cost more", correct: false }
+    - { text: "Nothing; Haiku has one price", correct: false }
+    - { text: "The request is rejected", correct: false }
+  explanation: The long context price applies to the whole request, so crossing the line costs 5 times as much.
+
+# evaluate
+- id: fix-blowup
+  depth: evaluate
+  format: scenario
+  prompt: "An agent's bill tripled in a week. Traces show the same turn counts, but the cache read share fell from 90% to 5% after a release that added the user's local time to the system prompt. What do you do?"
+  options:
+    - { text: "Move the time out of the prefix, into the latest user message", correct: true }
+    - { text: "Lower the turn cap", correct: false }
+    - { text: "Switch to a smaller model", correct: false }
+  reasons:
+    - { text: "The changing prefix broke the cache, so every turn pays write prices for the full history", correct: true }
+    - { text: "Fewer turns always fix cost problems", correct: false }
+    - { text: "Smaller models do not need caching", correct: false }
+  explanation: Keep the prefix stable and put anything that changes after the last breakpoint.
+
+- id: cap-choice
+  depth: evaluate
+  format: multipleChoice
+  prompt: Median runs take 12 turns and the 95th percentile 35. A run of 80 turns costs 25 times the median. Which guardrail set is best?
+  options:
+    - { text: "A turn cap near the 95th percentile, a per-run spend cap with headroom, and an alert on the share of capped runs", correct: true }
+    - { text: "A turn cap at the median, so no run costs more than a typical one", correct: false }
+    - { text: "No caps; average cost is what matters", correct: false }
+    - { text: "A monthly spend cap only", correct: false }
+  explanation: The cap at the median would fail half the runs. A monthly cap alone lets one bad day eat the month.
+
+- id: batch-fit
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which agent workload is the best fit for the Batch API discount?
+  options:
+    - { text: "Nightly classification of 50,000 documents, read in the morning", correct: true }
+    - { text: "A support agent replying to customers in chat", correct: false }
+    - { text: "A coding agent a developer is watching", correct: false }
+    - { text: "A voice assistant", correct: false }
+  explanation: Batch trades latency for a 50% discount, so it fits work nobody is waiting on.

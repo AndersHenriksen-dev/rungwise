@@ -1,0 +1,217 @@
+# remember
+- id: simplest-first
+  depth: remember
+  format: multipleChoice
+  prompt: What does Anthropic's guide recommend before building any agentic system?
+  options:
+    - { text: "Find the simplest solution possible; one call with retrieval and examples is often enough", correct: true }
+    - { text: "Start with an agent and remove autonomy where it fails", correct: false }
+    - { text: "Pick a framework first so patterns can be swapped later", correct: false }
+    - { text: "Build a multi-agent system so work can run in parallel", correct: false }
+  explanation: Complexity is added only when a simpler rung fails a measured test.
+
+- id: agent-test
+  depth: remember
+  format: multipleChoice
+  prompt: Which property of a task, above all, points to an agent rather than a workflow?
+  options:
+    - { text: "The number and order of steps cannot be predicted before the input arrives", correct: true }
+    - { text: "The task uses more than three tools", correct: false }
+    - { text: "The task needs a long prompt", correct: false }
+    - { text: "The output must follow a schema", correct: false }
+  explanation: If you can write the path down, code should own it.
+
+- id: token-multiple
+  depth: remember
+  format: multipleChoice
+  prompt: In Anthropic's multi-agent research data, about how many times the tokens of a chat interaction did single agents and multi-agent systems use?
+  options:
+    - { text: "About 4 times and about 15 times", correct: true }
+    - { text: "About 2 times and about 4 times", correct: false }
+    - { text: "About 15 times and about 40 times", correct: false }
+    - { text: "The same as chat, since caching removes the difference", correct: false }
+  explanation: The loop resends growing context, and each subagent has its own.
+
+- id: framework-risk
+  depth: remember
+  format: multipleChoice
+  prompt: What risk of agent frameworks does the guide name?
+  options:
+    - { text: "Abstraction layers hide prompts and responses and make extra complexity tempting", correct: true }
+    - { text: "Frameworks cannot call tools", correct: false }
+    - { text: "Frameworks always cost more tokens per call", correct: false }
+    - { text: "Frameworks block prompt caching", correct: false }
+  explanation: Start with the API directly and know what any framework does underneath.
+
+# understand
+- id: hybrid
+  depth: understand
+  format: multipleChoice
+  prompt: An insurance claims pipeline routes by claim type, extracts 20 fields, and sometimes must hunt through attachments for evidence. What design fits best?
+  options:
+    - { text: "A workflow, with one capped agent step for the evidence search", correct: true }
+    - { text: "One agent for the whole pipeline", correct: false }
+    - { text: "A single call with all attachments in the prompt", correct: false }
+    - { text: "One agent per field, run in parallel", correct: false }
+  explanation: Keep the known steps in code and put judgement only where the path is unknown.
+
+- id: variance
+  depth: understand
+  format: multipleChoice
+  prompt: Why is an agent's cost harder to budget than a workflow's, at the same average cost?
+  options:
+    - { text: "Its turn count varies by input, so cost and latency have a long tail", correct: true }
+    - { text: "Agents are billed at a higher price per token", correct: false }
+    - { text: "Agents cannot use the Batch API", correct: false }
+    - { text: "Agent output tokens are not reported", correct: false }
+  explanation: A workflow makes the same calls every time; an agent decides how many to make.
+
+- id: trust
+  depth: understand
+  format: multipleChoice
+  prompt: Why does the guide tie agents to trusted environments and sandboxed testing?
+  options:
+    - { text: "The agent acts over many turns on its own decisions, so mistakes can compound before anyone sees them", correct: true }
+    - { text: "Agents need network access that sandboxes give", correct: false }
+    - { text: "Sandboxes make agents run faster", correct: false }
+    - { text: "Agents cannot be logged outside a sandbox", correct: false }
+  explanation: Autonomy means higher cost and compounding errors, so test it where errors are cheap.
+
+- id: testing-gap
+  depth: understand
+  format: scenario
+  prompt: "Your team must prove to an auditor that a document pipeline handles each input type correctly. Which design is easier to defend?"
+  options:
+    - { text: "A workflow with fixed steps", correct: true }
+    - { text: "An agent with a long system prompt", correct: false }
+    - { text: "Either, equally", correct: false }
+  reasons:
+    - { text: "Each fixed step can be tested on its own, and the path is the same for every run", correct: true }
+    - { text: "Workflows never make mistakes", correct: false }
+    - { text: "Auditors do not accept language models", correct: false }
+  explanation: An agent needs evals over many runs to show the same thing, and still has variance.
+
+# apply
+- id: break-even
+  depth: apply
+  format: numeric
+  params:
+    w: { values: [0.7, 0.75, 0.8, 0.85] }
+    gap: { values: [0.05, 0.08, 0.1, 0.12] }
+    cw: { values: [0.02, 0.03, 0.05] }
+    ca: { values: [0.3, 0.4, 0.6, 0.8] }
+  derived:
+    a: w + gap
+    v: (ca - cw) / gap
+  prompt: "A workflow succeeds {w:pct} of the time at {cw:d2} USD a run. An agent succeeds {a:pct} at {ca:d2} USD. Above what value per success, in USD, does the agent pay? Give two decimals."
+  answer: { expression: v, unit: USD, tolerance: { absolute: 0.01 } }
+  explanation: "({ca:d2} − {cw:d2}) ÷ {gap:d2} = {v:d2} USD."
+
+- id: net-value
+  depth: apply
+  format: numeric
+  params:
+    val: { values: [2, 5, 10, 20] }
+    tasks: { min: 1000, max: 10000, step: 1000 }
+  derived:
+    diff: tasks * ((val * 0.91 - 0.40) - (val * 0.82 - 0.04))
+  prompt: "Agent: 91% success at 0.40 USD a run. Workflow: 82% at 0.04 USD. Each success is worth {val} USD. Over {tasks:int} tasks, how many USD more does the agent earn than the workflow? A negative answer means it earns less."
+  answer: { expression: diff, unit: USD, tolerance: { absolute: 0.5 } }
+  explanation: "Per task: {val} × 0.09 − 0.36. Times {tasks:int} = {diff:d2} USD."
+
+- id: pick-rung
+  depth: apply
+  format: multipleChoice
+  prompt: Tickets must be tagged with one of 9 product areas. One call with 30 labelled examples tags 96% correctly on a held-out set, which meets the target. What next?
+  options:
+    - { text: "Ship the single call and monitor it", correct: true }
+    - { text: "Wrap it in an agent that can look up product docs", correct: false }
+    - { text: "Add an evaluator loop on every ticket", correct: false }
+    - { text: "Route to 9 specialist prompts", correct: false }
+  explanation: The lowest rung passed the measured test, so there is nothing to climb for.
+
+- id: build-order
+  depth: apply
+  format: ordering
+  prompt: Order the steps for choosing a design for a new task, by the ladder.
+  steps:
+    - Write an eval set with a success target
+    - Try one call with retrieval and examples
+    - If it misses, try a workflow with the path fixed in code
+    - If steps cannot be fixed in advance, try an agent with caps
+  explanation: Without the eval set, no rung can fail a measured test, so the climb has no stopping rule.
+
+# analyse
+- id: too-much-agent
+  depth: analyse
+  format: spotTheError
+  prompt: Notes from an agent review. Which observation shows the task should be a workflow?
+  lines:
+    - "Average run: 14 turns, 0.31 USD."
+    - "Success rate on the eval set: 93%."
+    - "In 97% of traces the agent calls the same 5 tools in the same order."
+    - "Failures are mostly timeouts from one slow API."
+  errorLine: 2
+  explanation: A fixed sequence in almost every trace means the path is known, so code should own it.
+
+- id: too-little-agent
+  depth: analyse
+  format: scenario
+  prompt: "A support chain has grown from 4 steps to 19, with a branch for each special case. Each new branch breaks an older one, and failures cluster where one more lookup was needed. What would you change?"
+  options:
+    - { text: "Replace the branching part with a capped agent that has the lookup tools", correct: true }
+    - { text: "Add more branches with better tests", correct: false }
+    - { text: "Move to a bigger model in the same chain", correct: false }
+  reasons:
+    - { text: "The next step depends on what earlier lookups reveal, which a fixed path cannot plan for", correct: true }
+    - { text: "Agents are always more accurate than chains", correct: false }
+    - { text: "Chains cannot have more than 10 steps", correct: false }
+  explanation: Keep the stable steps in code and hand the unpredictable lookups to an agent.
+
+- id: hidden-cost
+  depth: analyse
+  format: multipleChoice
+  prompt: An agent and a workflow both reach 90% success. The agent's average cost is 0.12 USD and the workflow's is 0.10 USD. What else should decide it?
+  options:
+    - { text: "The agent's cost and latency tail, and how each can be tested and debugged", correct: true }
+    - { text: "Nothing; pick the cheaper one on the average", correct: false }
+    - { text: "The agent, because it is more flexible", correct: false }
+    - { text: "Which uses the newer model", correct: false }
+  explanation: Averages hide the agent's long tail, and the workflow's fixed path is easier to test.
+
+# evaluate
+- id: value-claim
+  depth: evaluate
+  format: scenario
+  prompt: "A vendor says an agent lifts success from 80% to 88% for 0.50 USD a task, against 0.05 USD today. Each success saves a 3 USD manual step. Should you switch?"
+  options:
+    - { text: "No", correct: true }
+    - { text: "Yes", correct: false }
+    - { text: "Only if the vendor offers a discount of 10%", correct: false }
+  reasons:
+    - { text: "The break-even is 0.45 ÷ 0.08 = 5.63 USD per success, above the 3 USD saved", correct: true }
+    - { text: "Agents are never worth their cost", correct: false }
+    - { text: "An 8-point gain is always worth paying for", correct: false }
+  explanation: A 10% discount gives 0.40 ÷ 0.08 = 5 USD, still above 3 USD.
+
+- id: rewrite-or-not
+  depth: evaluate
+  format: multipleChoice
+  prompt: A working agent runs 6 turns on average and handles inputs where the path really varies. A colleague wants to rewrite it as a workflow to save cost. What is the best response?
+  options:
+    - { text: "Check traces first; if the paths really vary, keep the agent and cut cost with caching and caps", correct: true }
+    - { text: "Rewrite it, since workflows are always cheaper", correct: false }
+    - { text: "Split it into a multi-agent system", correct: false }
+    - { text: "Raise the turn cap to reduce failures first", correct: false }
+  explanation: The ladder runs both ways, but only on evidence from traces and evals.
+
+- id: framework-choice
+  depth: evaluate
+  format: multipleChoice
+  prompt: A team new to agents wants a framework that hides the model calls behind a graph DSL. What is the strongest advice?
+  options:
+    - { text: "Build the first version on the API directly, and adopt a framework only once they know what it does underneath", correct: true }
+    - { text: "Use the framework, since it removes the need for evals", correct: false }
+    - { text: "Avoid any framework forever", correct: false }
+    - { text: "Use two frameworks so they can compare", correct: false }
+  explanation: Hidden prompts and responses are the guide's named risk; understanding them comes first.

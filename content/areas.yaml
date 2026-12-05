@@ -57,3 +57,6 @@
     - agent-memory
     - mcp
     - human-approval
+    - workflow-or-agent
+    - loops-and-stopping
+    - agent-cost-estimate
