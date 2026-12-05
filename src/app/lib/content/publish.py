@@ -95,12 +95,22 @@ def build_manifest(files: list[PackFile], public_base: str) -> Manifest:
     )
 
 
+def auth_headers(key: str) -> dict[str, str]:
+    """The headers that authenticate a Storage request with the key.
+
+    A `sb_secret_` key is not a JWT, and Storage rejects it on `Authorization: Bearer` ("Invalid Compact JWS"), so it
+    goes on `apikey` alone and the API gateway swaps it for a service role token. A legacy service role JWT goes on
+    both.
+    """
+    return {"apikey": key} if key.startswith("sb_") else {"Authorization": f"Bearer {key}", "apikey": key}
+
+
 def _fetch_manifest(supabase_url: str, key: str) -> Manifest:
     # The authenticated endpoint, not the public URL: the CDN may serve a public copy up to a minute old, and planning
     # against it would reuse a version number with new bytes.
     request = urllib.request.Request(
         f"{supabase_url}/storage/v1/object/{CONFIG.bucket}/manifest.json",
-        headers={"Authorization": f"Bearer {key}", "apikey": key},
+        headers=auth_headers(key),
     )
     try:
         with urllib.request.urlopen(request, timeout=CONFIG.timeout_seconds) as response:
@@ -120,8 +130,7 @@ def _upload(supabase_url: str, key: str, name: str, text: str, cache_control: st
         data=text.encode("utf-8"),
         method="POST",
         headers={
-            "Authorization": f"Bearer {key}",
-            "apikey": key,
+            **auth_headers(key),
             "Content-Type": "application/json",
             "Cache-Control": cache_control,
             "x-upsert": "true",
