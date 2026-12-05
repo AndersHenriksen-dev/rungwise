@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -134,11 +135,34 @@ def _upload(supabase_url: str, key: str, name: str, text: str, cache_control: st
         raise RuntimeError(f"uploading {name} failed: {error.code} {body}") from error
 
 
+def secret_key(raw: str) -> str:
+    """The one secret key in the `SUPABASE_SECRET_KEY` value, which may hold every key the CLI lists.
+
+    Args:
+        raw: The environment value as set, possibly piped from a Windows shell with a byte order mark and CRLF.
+
+    Returns:
+        The value itself when it is one line, otherwise the single `sb_secret_` key inside it.
+
+    Raises:
+        ValueError: When the value has several lines and not exactly one secret key among them. The message never
+            contains the value.
+    """
+    key = raw.strip().lstrip("\ufeff").strip()
+    if "\n" not in key and "\r" not in key:
+        return key
+    found: set[str] = set(re.findall(r"sb_secret_[A-Za-z0-9_-]+", key))
+    if len(found) != 1:
+        raise ValueError(
+            f"SUPABASE_SECRET_KEY has several lines and {len(found)} sb_secret_ keys; set it to the one secret key"
+        )
+    return found.pop()
+
+
 def main() -> int:
     """Check the content, then upload the changed packs and, when any changed, the manifest."""
     supabase_url = os.environ["SUPABASE_URL"].rstrip("/")
-    # A secret piped in from a Windows shell can carry a byte order mark and a trailing CRLF, which no header allows.
-    key = os.environ["SUPABASE_SECRET_KEY"].strip().lstrip("﻿")
+    key = secret_key(os.environ["SUPABASE_SECRET_KEY"])
     content = load_content(REPO_ROOT / CHECK_CONFIG.content_dir)
     problems = check_content(content, date.today())
     if problems:
