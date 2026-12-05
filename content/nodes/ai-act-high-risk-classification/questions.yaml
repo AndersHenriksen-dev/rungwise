@@ -1,0 +1,209 @@
+# remember
+- id: two-routes
+  depth: remember
+  format: multipleChoice
+  prompt: What are the two routes by which an AI system becomes high-risk under Article 6?
+  options:
+    - { text: "Being a safety component of an Annex I product needing third-party assessment, or being a use listed in Annex III", correct: true }
+    - { text: "Using personal data, or being sold to public bodies", correct: false }
+    - { text: "Exceeding a compute threshold, or having many users", correct: false }
+    - { text: "Being a general-purpose model, or being open source", correct: false }
+  explanation: Article 6(1) covers products, Article 6(2) the Annex III uses.
+
+- id: insurance-scope
+  depth: remember
+  format: multipleChoice
+  prompt: Which insurance use does Annex III list as high-risk?
+  options:
+    - { text: "Risk assessment and pricing for natural persons in life and health insurance", correct: true }
+    - { text: "All insurance pricing", correct: false }
+    - { text: "Motor and property claims handling", correct: false }
+    - { text: "Reinsurance pricing", correct: false }
+  explanation: Point 5(c) is limited to life and health insurance for individuals.
+
+- id: profiling-rule
+  depth: remember
+  format: multipleChoice
+  prompt: When can an Annex III system never use the Article 6(3) exit?
+  options:
+    - { text: "When it performs profiling of natural persons", correct: true }
+    - { text: "When it is built on a general-purpose model", correct: false }
+    - { text: "When it is used by a bank", correct: false }
+    - { text: "When it is open source", correct: false }
+  explanation: Profiling systems are always high-risk.
+
+- id: exit-paperwork
+  depth: remember
+  format: multipleChoice
+  prompt: A provider decides its Annex III system is not high-risk under Article 6(3). What must it do?
+  options:
+    - { text: "Document the assessment before launch, register under Article 49(2), and share it with authorities on request", correct: true }
+    - { text: "Nothing; the exit is automatic", correct: false }
+    - { text: "Get approval from the AI Office", correct: false }
+    - { text: "Publish its source code", correct: false }
+  explanation: The exit is a written, registered position.
+
+# understand
+- id: fraud-carve
+  depth: understand
+  format: multipleChoice
+  prompt: Why is a card fraud model not high-risk under point 5(b), even though it runs on personal data?
+  options:
+    - { text: "Point 5(b) expressly excludes systems used to detect financial fraud", correct: true }
+    - { text: "Fraud models do not infer", correct: false }
+    - { text: "Banks are exempt from Annex III", correct: false }
+    - { text: "Fraud models are prohibited instead", correct: false }
+  explanation: GDPR still applies to the personal data it processes.
+
+- id: natural-persons
+  depth: understand
+  format: multipleChoice
+  prompt: Why is a model that scores limited companies for business loans not high-risk under point 5(b)?
+  options:
+    - { text: "Point 5(b) covers the creditworthiness of natural persons", correct: true }
+    - { text: "Business lending is prohibited", correct: false }
+    - { text: "Business loans are below the size threshold", correct: false }
+    - { text: "Companies have no rights", correct: false }
+  explanation: Sole traders are natural persons, so scoring them is a different matter.
+
+- id: why-profiling
+  depth: understand
+  format: multipleChoice
+  prompt: Why is most credit scoring unable to use the Article 6(3) exit?
+  options:
+    - { text: "It evaluates personal aspects such as economic situation and reliability, which is profiling", correct: true }
+    - { text: "Credit scoring is always automated end to end", correct: false }
+    - { text: "Banks are not allowed exits", correct: false }
+    - { text: "Credit scores are published", correct: false }
+  explanation: Profiling closes the exit.
+
+- id: employer
+  depth: understand
+  format: multipleChoice
+  prompt: Why does Annex III point 4 matter to every bank, whatever its products?
+  options:
+    - { text: "Every bank is an employer, and hiring and workforce management uses are listed", correct: true }
+    - { text: "Point 4 covers all bank products", correct: false }
+    - { text: "Point 4 covers IT systems", correct: false }
+    - { text: "Point 4 is the financial services point", correct: false }
+  explanation: CV ranking and performance monitoring tools are high-risk under point 4.
+
+# apply
+- id: classify-motor
+  depth: apply
+  format: multipleChoice
+  prompt: An insurer prices motor insurance for individuals with a machine learning model. High-risk under Annex III?
+  options:
+    - { text: "No; point 5(c) covers only life and health insurance", correct: true }
+    - { text: "Yes; all insurance pricing for individuals is listed", correct: false }
+    - { text: "Yes, because it profiles", correct: false }
+    - { text: "Only for drivers under 25", correct: false }
+  explanation: Profiling only matters once a use is listed in Annex III.
+
+- id: payslip
+  depth: apply
+  format: scenario
+  prompt: "A tool reads payslips and fills the income fields of a loan form for a credit officer, who then decides. It does not rate applicants. Can it be outside the high-risk tier?"
+  options:
+    - { text: "Yes, if the assessment is documented", correct: true }
+    - { text: "No; anything in lending is high-risk", correct: false }
+    - { text: "Yes, with no paperwork", correct: false }
+  reasons:
+    - { text: "It performs a narrow procedural or preparatory task without profiling", correct: true }
+    - { text: "Payslips are not personal data", correct: false }
+    - { text: "Credit officers are exempt", correct: false }
+  explanation: Article 6(4) requires a documented assessment and registration.
+
+- id: classify-steps
+  depth: apply
+  format: ordering
+  prompt: Order the steps for classifying a credit-related AI system.
+  steps:
+    - Check whether the use is listed in Annex III
+    - Check whether the system profiles natural persons
+    - If not, check the Article 6(3) conditions
+    - Document and register any decision that it is not high-risk
+  explanation: Listing first, then profiling, then the conditions, then the paperwork.
+
+- id: hr-tool
+  depth: apply
+  format: multipleChoice
+  prompt: A bank's HR team uses AI to allocate shifts based on each employee's personal traits. Which classification fits?
+  options:
+    - { text: "High-risk under point 4, as task allocation based on personal traits", correct: true }
+    - { text: "Minimal risk, as it is internal", correct: false }
+    - { text: "Prohibited", correct: false }
+    - { text: "Not covered, since it is not hiring", correct: false }
+  explanation: Point 4 covers decisions in work relationships, not only recruitment.
+
+# analyse
+- id: creep
+  depth: analyse
+  format: spotTheError
+  prompt: Changelog for a payslip extraction tool documented as not high-risk. Which change ends that status?
+  lines:
+    - "v1.1: supports Danish and Swedish payslips."
+    - "v1.2: highlights fields it could not read."
+    - "v1.3: adds a 'repayment risk' flag for each applicant based on income stability."
+    - "v1.4: exports to the core banking system."
+  errorLine: 2
+  explanation: Rating applicants' repayment risk evaluates personal aspects, which is profiling.
+
+- id: wrong-exit
+  depth: analyse
+  format: multipleChoice
+  prompt: A vendor claims its life insurance pricing model is not high-risk because underwriters can override it. What is wrong?
+  options:
+    - { text: "Pricing individuals profiles them, so the exit is closed whatever the override", correct: true }
+    - { text: "Nothing; overrides make it preparatory", correct: false }
+    - { text: "Life insurance is not in Annex III", correct: false }
+    - { text: "Only public insurers are covered", correct: false }
+  explanation: Human override does not reopen an exit that profiling closes.
+
+- id: safety-component
+  depth: analyse
+  format: multipleChoice
+  prompt: A lift maker adds AI that suggests the best time for routine cleaning. Is it high-risk under Article 6(1)?
+  options:
+    - { text: "Likely not; a function used only for non-safety aspects is not a safety component", correct: true }
+    - { text: "Yes; any AI in a lift is high-risk", correct: false }
+    - { text: "Yes, if the lift needs third-party assessment", correct: false }
+    - { text: "It is prohibited", correct: false }
+  explanation: The Omnibus clarified that convenience and efficiency functions are not safety components, unless failure endangers safety.
+
+# evaluate
+- id: which-exit
+  depth: evaluate
+  format: multipleChoice
+  prompt: A bank has 12 Annex III-related tools and wants to minimise high-risk work. Which approach is sound?
+  options:
+    - { text: "Test each against profiling and the 6(3) conditions, and document every exit", correct: true }
+    - { text: "Declare all 12 preparatory", correct: false }
+    - { text: "Add human review to each so all exit", correct: false }
+    - { text: "Rename them so they are not credit tools", correct: false }
+  explanation: Exits are tested per system and must survive a supervisor's reading of the documentation.
+
+- id: design-for-exit
+  depth: evaluate
+  format: scenario
+  prompt: "A product team asks if it should design a credit tool to stay narrow and preparatory, so it falls outside the high-risk tier. Is that a legitimate design goal?"
+  options:
+    - { text: "Yes, if the design truly does not profile or influence decisions", correct: true }
+    - { text: "No; designing around rules is unlawful", correct: false }
+    - { text: "Yes, whatever the tool actually does", correct: false }
+  reasons:
+    - { text: "The Act sets the tier by what the system does, so a truly narrow tool is lower risk", correct: true }
+    - { text: "All credit tools must be high-risk", correct: false }
+    - { text: "Labels decide the tier", correct: false }
+  explanation: The test is substance; feature creep that adds profiling ends the exit.
+
+- id: unlisted-risk
+  depth: evaluate
+  format: multipleChoice
+  prompt: An anti-money-laundering model is not listed in Annex III. What is the best conclusion?
+  options:
+    - { text: "It is not high-risk under the AI Act, but GDPR and financial supervision still govern it", correct: true }
+    - { text: "It is unregulated", correct: false }
+    - { text: "It is prohibited", correct: false }
+    - { text: "It is high-risk because it profiles", correct: false }
+  explanation: Profiling only matters for listed uses; other law still applies.

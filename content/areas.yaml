@@ -60,3 +60,16 @@
     - workflow-or-agent
     - loops-and-stopping
     - agent-cost-estimate
+- id: ai-regulation
+  title: AI regulation and compliance
+  route:
+    - ai-act-scope-and-roles
+    - ai-act-risk-tiers
+    - ai-act-timeline
+    - ai-act-prohibitions-and-literacy
+    - ai-act-high-risk-classification
+    - ai-act-provider-duties
+    - ai-act-deployer-duties
+    - ai-act-transparency
+    - ai-act-gpai
+    - ai-act-enforcement

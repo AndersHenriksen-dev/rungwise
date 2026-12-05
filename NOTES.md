@@ -173,6 +173,10 @@ One line each: what I chose, and the reason. Include the options I chose against
   `sources.yaml`, and every AI node sets `validAsOf`, because these facts change every few months.
 - Prices in lessons are written as USD, never with a dollar sign, which the lesson checker reads as maths.
 - Numeric AI questions take prices as parameters in the prompt, so they stay correct when the price list changes.
+- The "AI regulation and compliance" area cites the AI Act as consolidated after the Digital Omnibus on AI (Regulation
+  (EU) 2026/1744), read article by article on the Commission's AI Act Service Desk, because older sources still show
+  the pre-Omnibus high-risk dates. Proposed laws, such as the GDPR changes in the Digital Omnibus, are named as
+  proposals and never taught as law.
 - The theme is derived from one primary hue. `tokens.json` stays the palette at the default hue (42 degrees); any other
   hue turns every token's HSV hue by the same amount and keeps its saturation and value, so neutrals stay faintly
   tinted and the accent keeps its strength. Correct and incorrect keep green and red. Text on the accent is dark or
