@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { ABOVE_TABS, Screen } from "@/components/screen";
 import { SessionSummary } from "@/components/session-summary";
@@ -6,7 +7,7 @@ import { LessonPeek } from "@/lesson/lesson-peek";
 import { QuestionSession, type SessionResult } from "@/questions/question-session";
 import { useAnswerRecorder, useNodeIndex, useRecapQuestions, useRecapScopes, useTopics } from "@/screen-data/hooks";
 import { type RecapScope, recapSource } from "@/screen-data/recap";
-import { readLastTopic } from "@/topics/last-topic";
+import { readLastTopic, saveLastTopic } from "@/topics/last-topic";
 
 const PRACTICE = { kind: "practice" } as const;
 
@@ -79,6 +80,12 @@ function ScopeCard({ scope, onStart }: { scope: RecapScope; onStart: () => void 
 export default function RecapScreen() {
   const topics = useTopics();
   const [topicId, setTopicId] = useState(readLastTopic);
+  // Tabs stay mounted, so the topic picked on the ladder is read again each time this tab comes into view.
+  useFocusEffect(useCallback(() => setTopicId(readLastTopic()), []));
+  const pickTopic = (id: string) => {
+    setTopicId(id);
+    saveLastTopic(id);
+  };
   const topic = topics.find((candidate) => candidate.id === topicId) ?? topics[0];
   const scopes = useRecapScopes(topic);
   const [running, setRunning] = useState<RecapScope | null>(null);
@@ -107,7 +114,7 @@ export default function RecapScreen() {
               accessibilityRole="tab"
               accessibilityLabel={`${candidate.title} topic`}
               accessibilityState={{ selected }}
-              onPress={() => setTopicId(candidate.id)}
+              onPress={() => pickTopic(candidate.id)}
               className={`min-h-12 justify-center rounded-full border border-line px-4 ${
                 selected ? "bg-ink" : "bg-surface"
               }`}

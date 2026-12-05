@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import RecapScreen from "@/app/(tabs)/recap";
 import { dataState } from "@/screen-data/data-mock";
 
+jest.mock("expo-router", () => ({ useFocusEffect: jest.fn() }));
 jest.mock("@/data", () => jest.requireActual("@/screen-data/data-mock").dataMock);
 jest.mock("expo-haptics", () => ({
   notificationAsync: jest.fn(() => Promise.resolve()),
