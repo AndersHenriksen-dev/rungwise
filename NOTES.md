@@ -150,6 +150,14 @@ One line each: what I chose, and the reason. Include the options I chose against
   question does not stall there.
 - Answers are logged with context "lesson" on a node's first sitting, "review" once the node has answers, and
   "checkpoint" inside a checkpoint.
+- A checkpoint attempt holds its answers until all 10 are given and then writes them together. The engine judges a
+  checkpoint in blocks of 10 answers, so a run left halfway would otherwise shift every later block and could pass or
+  fail the wrong attempt. A run left halfway is written as lessons or reviews: it still counts towards mastery, not
+  towards the checkpoint. This keeps the answer schema unchanged; an attempt id on each answer is the alternative if
+  attempts ever need to be told apart some other way. If the app is killed mid-run, the held answers (at most 9) are
+  lost; a checkpoint takes 2 to 3 minutes, so I accept that over voiding an attempt each time the phone switches app.
+- A checkpoint attempt is always 10 questions: a node with no questions gives its place to another covered node's
+  question, since a short attempt could never pass.
 - The web demo installs a bundled 8-node sample pack (`app/src/screen-data/sample-pack.ts`) until the content pipeline
   publishes real packs, so the demo works with no network or backend.
 - The web build only opens SQLite when the page is cross-origin isolated (`Cross-Origin-Opener-Policy: same-origin`,

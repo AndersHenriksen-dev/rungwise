@@ -1,4 +1,4 @@
-import { checkpointQuestionNodes, isCheckpointPassed, placeCheckpoints } from "./checkpoints";
+import { attemptPasses, checkpointQuestionNodes, isCheckpointPassed, placeCheckpoints } from "./checkpoints";
 import { memoryByNode } from "./scheduling";
 import { answer, T0 } from "./test-support";
 
@@ -27,6 +27,13 @@ describe("placeCheckpoints", () => {
 
   it("places none on an empty path", () => {
     expect(placeCheckpoints([])).toEqual([]);
+  });
+});
+
+describe("attemptPasses", () => {
+  it("passes an attempt at 8 correct and fails it at 7", () => {
+    expect(attemptPasses(8)).toBe(true);
+    expect(attemptPasses(7)).toBe(false);
   });
 });
 

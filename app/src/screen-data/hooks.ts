@@ -7,8 +7,9 @@ import {
   planPath,
 } from "@rungwise/engine";
 import type { AnswerEvent } from "@rungwise/schema";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  type AnswerInput,
   useAnswerLog,
   useAreas,
   useConceptEdges,
@@ -179,32 +180,84 @@ export function useRecapQuestions(nodeIds: readonly string[]): readonly Question
   return useFrozen(drawn);
 }
 
-/** Where an answer is recorded from. A node answered before counts as a review, a new one as a lesson. */
-export type AnswerPlace =
-  | { readonly kind: "practice" }
-  | { readonly kind: "checkpoint"; readonly checkpointId: string };
+/** The event-log fields of one answer, before the context says where it was given. */
+function answerFields(question: Question, answer: Answer, correct: boolean) {
+  return {
+    questionId: question.id,
+    nodeId: question.nodeId,
+    depth: question.depth,
+    format: question.format,
+    correct,
+    response: answer,
+  };
+}
 
-/** A function that writes one answer to the event log, with what the engine and the stats need. */
-export function useAnswerRecorder(place: AnswerPlace): (question: Question, answer: Answer, correct: boolean) => void {
+/** Outside a checkpoint, a node answered before counts as a review and a new one as a lesson. */
+function practiceContext(studied: Set<string>, nodeId: string): AnswerEvent["context"] {
+  return studied.has(nodeId) ? "review" : "lesson";
+}
+
+/** A function that writes one practice or recap answer to the event log, with what the engine and the stats need. */
+export function useAnswerRecorder(): (question: Question, answer: Answer, correct: boolean) => void {
   const record = useRecordAnswer();
   const log = useAnswerLog();
   const studied = useMemo(() => new Set(log.map((event) => event.nodeId)), [log]);
   return useCallback(
     (question, answer, correct) => {
-      const context: AnswerEvent["context"] =
-        place.kind === "checkpoint" ? "checkpoint" : studied.has(question.nodeId) ? "review" : "lesson";
-      record({
-        questionId: question.id,
-        nodeId: question.nodeId,
-        depth: question.depth,
-        format: question.format,
-        context,
-        ...(place.kind === "checkpoint" ? { checkpointId: place.checkpointId } : {}),
-        correct,
-        response: answer,
-      });
+      record({ ...answerFields(question, answer, correct), context: practiceContext(studied, question.nodeId) });
     },
-    [record, place, studied],
+    [record, studied],
+  );
+}
+
+/** What a checkpoint screen hands its question run: `answer` for each answer, `finish` once all 10 are given. */
+export type CheckpointRecorder = {
+  readonly answer: (question: Question, answer: Answer, correct: boolean) => void;
+  readonly finish: () => void;
+};
+
+/**
+ * Record one checkpoint attempt. The engine judges a checkpoint in whole attempts of 10, so the answers are held until
+ * `finish` and then written together as checkpoint answers. Leaving the screen before that writes them as lessons or
+ * reviews instead, at the times they were given: they still count towards mastery and memory, but not as an attempt.
+ */
+export function useCheckpointRecorder(checkpointId: string): CheckpointRecorder {
+  const record = useRecordAnswer();
+  const log = useAnswerLog();
+  const held = useRef<AnswerInput[]>([]);
+  // The unmount cleanup below must see the latest log and writer without re-running, or it would flush mid-attempt.
+  const latest = useRef({ record, log });
+  latest.current = { record, log };
+
+  useEffect(
+    () => () => {
+      const { record: write, log: current } = latest.current;
+      const studied = new Set(current.map((event) => event.nodeId));
+      for (const { checkpointId: _attempt, ...input } of held.current) {
+        write({ ...input, context: practiceContext(studied, input.nodeId) });
+        studied.add(input.nodeId);
+      }
+      held.current = [];
+    },
+    [],
+  );
+
+  return useMemo(
+    () => ({
+      answer: (question, answer, correct) => {
+        held.current.push({
+          ...answerFields(question, answer, correct),
+          context: "checkpoint",
+          checkpointId,
+          answeredAt: new Date(),
+        });
+      },
+      finish: () => {
+        for (const input of held.current) latest.current.record(input);
+        held.current = [];
+      },
+    }),
+    [checkpointId],
   );
 }
 

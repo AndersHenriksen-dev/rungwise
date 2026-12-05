@@ -1,5 +1,6 @@
 export { type Answer, type AnswerContext, DEPTH_LEVELS, groupByNode } from "./answer";
 export {
+  attemptPasses,
   CHECKPOINT_PASS_MARK,
   CHECKPOINT_QUESTIONS,
   type Checkpoint,

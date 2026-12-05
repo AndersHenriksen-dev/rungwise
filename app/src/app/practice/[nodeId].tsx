@@ -9,8 +9,6 @@ import { QuestionSession, type SessionResult } from "@/questions/question-sessio
 import { useAnswerRecorder, useLesson, useMasteredDepths, usePracticeQuestions } from "@/screen-data/hooks";
 import { sittingMessage } from "@/screen-data/sitting-outcome";
 
-const PRACTICE = { kind: "practice" } as const;
-
 export default function PracticeScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
@@ -18,7 +16,7 @@ export default function PracticeScreen() {
   const areaId = areaParam(routeParam(params.area));
   const lesson = useLesson(nodeId);
   const questions = usePracticeQuestions(nodeId);
-  const record = useAnswerRecorder(PRACTICE);
+  const record = useAnswerRecorder();
   const mastered = useMasteredDepths(nodeId);
   const [result, setResult] = useState<SessionResult | null>(null);
 

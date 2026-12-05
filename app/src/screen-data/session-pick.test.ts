@@ -55,7 +55,14 @@ describe("pickCheckpoint", () => {
     expect(new Set(picks.map((question) => question.id)).size).toBe(2);
   });
 
-  it("skips a node with no questions", () => {
+  it("fills a node with no questions from the other listed nodes, so the attempt keeps its length", () => {
+    const picks = pickCheckpoint(ALL, ["percentages", "unknown", "inflation"], Math.random);
+    expect(picks).toHaveLength(3);
+    expect(picks.every((question) => question.nodeId === "percentages" || question.nodeId === "inflation")).toBe(true);
+    expect(new Set(picks.map((question) => question.id)).size).toBe(3);
+  });
+
+  it("is empty when no listed node has a question", () => {
     expect(pickCheckpoint(ALL, ["unknown"], Math.random)).toEqual([]);
   });
 });
