@@ -1,0 +1,5 @@
+title: When a workflow beats an agent
+area: agent-patterns
+prerequisites: [routing, evaluator-optimizer, compounding-reliability]
+sources: [anthropic-building-effective-agents, anthropic-multi-agent-research, anthropic-agent-sdk-loop]
+validAsOf: 2026-12-05
