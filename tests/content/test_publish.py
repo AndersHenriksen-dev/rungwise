@@ -73,6 +73,14 @@ def test_the_secret_key_is_picked_from_every_key_the_cli_lists() -> None:
 
 
 def test_several_lines_without_one_secret_key_stop_without_showing_the_value() -> None:
-    with pytest.raises(ValueError, match="0 sb_secret_ keys") as error:
+    with pytest.raises(ValueError, match="holds 0 sb_secret_ keys") as error:
         publish.secret_key("eyJanon\neyJservice")
     assert "eyJ" not in str(error.value)
+
+
+def test_a_one_line_list_of_keys_still_yields_the_secret_key() -> None:
+    assert publish.secret_key('[{"api_key":"sb_publishable_x"},{"api_key":"sb_secret_z"}]') == "sb_secret_z"
+
+
+def test_a_legacy_service_role_key_is_used_as_it_is() -> None:
+    assert publish.secret_key("eyJhbGciOi.payload.sig\n") == "eyJhbGciOi.payload.sig"

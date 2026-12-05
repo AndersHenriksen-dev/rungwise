@@ -142,21 +142,20 @@ def secret_key(raw: str) -> str:
         raw: The environment value as set, possibly piped from a Windows shell with a byte order mark and CRLF.
 
     Returns:
-        The value itself when it is one line, otherwise the single `sb_secret_` key inside it.
+        The single `sb_secret_` key inside the value, or the value itself when it is one line with none (a legacy
+        service role key).
 
     Raises:
-        ValueError: When the value has several lines and not exactly one secret key among them. The message never
-            contains the value.
+        ValueError: When the value holds several secret keys, or several lines and none. The message never contains
+            the value.
     """
     key = raw.strip().lstrip("\ufeff").strip()
-    if "\n" not in key and "\r" not in key:
-        return key
     found: set[str] = set(re.findall(r"sb_secret_[A-Za-z0-9_-]+", key))
-    if len(found) != 1:
-        raise ValueError(
-            f"SUPABASE_SECRET_KEY has several lines and {len(found)} sb_secret_ keys; set it to the one secret key"
-        )
-    return found.pop()
+    if len(found) == 1:
+        return found.pop()
+    if found or "\n" in key or "\r" in key:
+        raise ValueError(f"SUPABASE_SECRET_KEY holds {len(found)} sb_secret_ keys; set it to the one secret key")
+    return key
 
 
 def main() -> int:
