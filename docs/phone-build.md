@@ -57,6 +57,20 @@ eas env:list --environment preview    # check both are there
 
 The values are the same as in my local `.env`.
 
+### 4b. Let CI publish the lessons
+
+Lessons are not inside the APK. On first launch, and whenever it is online, the app downloads `manifest.json` and one
+pack per area from the public `content-packs` bucket in Supabase. The `Publish content packs` job in CI uploads them on
+every push to `main`, but only when the repository has these two settings (GitHub repo, Settings, Secrets and
+variables, Actions):
+
+- Variable `SUPABASE_URL`: `https://<project>.supabase.co`.
+- Secret `SUPABASE_SECRET_KEY`: a secret key from Supabase (Project settings, API keys, Secret keys). It can write to
+  the bucket, so it never goes in `.env` or the app.
+
+To publish by hand instead, set the same two values in the shell and run `uv run content-publish`. It uploads only the
+areas whose pack changed, with the version raised by one, so the app replaces them.
+
 ## Building and installing
 
 ### 5. Start the build
