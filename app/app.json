@@ -40,6 +40,15 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "7e7330fd-6dc3-4af3-8396-ab748a61665a"
+      }
+    },
+    "owner": "andershenriksen-dev",
+    "updates": {
+      "url": "https://u.expo.dev/7e7330fd-6dc3-4af3-8396-ab748a61665a"
     }
   }
 }
