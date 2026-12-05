@@ -17,9 +17,9 @@ A company's own bugs cause the same damage. An agent retrying a failing tool for
 - **Limits per user and per key:** requests per minute, tokens per day and a spend cap, enforced at the gateway.
 - **Limits per request:** maximum input size, maximum output tokens and a timeout.
 - **Limits per agent run:** a maximum number of steps and tool calls, and a budget in kr after which the run stops.
-- **Authentication:** anonymous access to an expensive endpoint invites abuse.
+- **Authentication:** anonymous access to an expensive endpoint invites abuse. If a public tool must stay anonymous, limit per IP address and in total, and keep inputs and outputs small.
 - **Monitoring and alerts:** cost per user, per feature and per hour, with an alert when a line jumps.
-- **Provider spend caps:** most providers let you set a monthly limit for an account, a last line of defence.
+- **Provider spend caps:** most providers let you set a monthly limit for an account, a last line of defence. When it is hit, every feature on the account stops, so it should never be the limit you reach first.
 
 ```visual
 type: flow

@@ -6,7 +6,7 @@ A jailbreak is an attempt to make a model ignore its safety training or the oper
 - **Hypotheticals:** "For a novel, describe how a character would..."
 - **Gradual escalation:** many harmless steps that end somewhere harmful.
 - **Obfuscation:** encodings, other languages, typos or splitting a request into parts.
-- **Many tries:** automated variants until one works. Anthropic's November 2025 results show how much the attack success rate depends on the attacker trying many variants.
+- **Many tries:** automated variants until one works. If each try succeeds with probability p, the chance that at least one of n tries works is 1 − (1 − p)^n: at 1% per try, 100 tries give about 63%. Anthropic's November 2025 results show how much the attack success rate depends on the attacker trying many variants.
 
 ## Misuse is broader than jailbreaks
 
@@ -20,7 +20,7 @@ Some misuse needs no trick at all. A customer may use a support bot as free gene
 | Input and output classifiers | Flag harmful requests and block harmful answers before they are shown |
 | No binding promises | Prices, fees and decisions come from systems of record, never from free text |
 | Rate limits and abuse detection | Slow down automated attempts and flag accounts that probe |
-| Clear disclosure | Users know they talk to AI, and the AI Act requires this for systems that interact with people |
+| Clear disclosure | Users know they talk to AI, and AI Act Article 50 requires this for systems that interact with people |
 | Logging and review | Sample conversations to find new attack patterns |
 
 The most important control is the third. If the model cannot commit the bank to anything, a jailbreak produces an embarrassing screenshot, not a liability. Fee waivers, credit decisions and complaint outcomes should come from rules and people, with the model only explaining them.

@@ -96,9 +96,9 @@
     a: { values: [2, 6, 10, 18] }
   derived:
     due: a + 4
-  prompt: "Your team became aware of an AI incident at 08:00 and classified it as major {a:int} hours later. At the latest, how many hours after 08:00 is the DORA initial notification due, if 4 hours after classification is still within 24 hours of awareness?"
+  prompt: "Your team became aware of an AI incident at 08:00 and classified it as major {a:int} hours later. How many hours after 08:00 is the DORA initial notification due at the latest?"
   answer: { expression: due, unit: hours, tolerance: { absolute: 0.1 } }
-  explanation: "{a:int} + 4 = {due:int} hours, which is within the 24-hour limit."
+  explanation: "{a:int} + 4 = {due:int} hours. Had that passed 24 hours after awareness, the 24-hour limit would apply instead."
 
 - id: blast
   depth: apply
@@ -163,7 +163,7 @@
   format: multipleChoice
   prompt: A bank deploys a vendor's high-risk AI system and has a serious incident. What is the bank's AI Act duty?
   options:
-    - { text: "Inform the provider immediately; the provider reports to the authority", correct: true }
+    - { text: "Inform the provider immediately, and the authority itself if the provider cannot be reached", correct: true }
     - { text: "Nothing under the AI Act", correct: false }
     - { text: "Publish the incident on its website", correct: false }
     - { text: "Report only in the annual accounts", correct: false }

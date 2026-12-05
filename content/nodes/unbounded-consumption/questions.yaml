@@ -129,13 +129,13 @@
 - id: order
   depth: apply
   format: ordering
-  prompt: Order the limits as a request passes through, from outermost to innermost.
+  prompt: Order the limits from the narrowest scope to the widest.
   steps:
-    - Limits per user and key at the gateway
     - Limits on request size and output tokens
     - Step and budget limits on the agent run
+    - Limits per user and key at the gateway
     - The provider's monthly spend cap
-  explanation: The provider cap is the last line of defence.
+  explanation: One request, one run, one user, then the whole account.
 
 # analyse
 - id: spot
@@ -182,7 +182,7 @@
     - { text: "Launch with no limits to maximise reach", correct: false }
     - { text: "Require a full customer onboarding first", correct: false }
   reasons:
-    - { text: "Without sign-in, limits and alerts are the only way to bound the worst-case cost", correct: true }
+    - { text: "Without sign-in, tight limits and alerts are what bound the worst-case cost", correct: true }
     - { text: "Public tools are never abused", correct: false }
     - { text: "Onboarding is the only control that exists", correct: false }
   explanation: Make the worst case a number you accept.

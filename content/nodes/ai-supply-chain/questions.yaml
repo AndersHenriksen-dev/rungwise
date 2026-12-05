@@ -128,10 +128,10 @@
   format: ordering
   prompt: Order the steps for taking a new open model into use.
   steps:
-    - Check the publisher and licence
+    - Check the publisher and source
     - Download a weights-only file and verify its checksum
     - Evaluate it on your test set
-    - Add it to the inventory and deploy
+    - Record it in the inventory and deploy
   explanation: Provenance, integrity, quality, record.
 
 # analyse
@@ -141,11 +141,11 @@
   prompt: A RAG design for a client portal. Which line is the vector weakness?
   lines:
     - "Each client uploads its documents."
-    - "All clients' documents go into one shared index."
-    - "Search returns the top matches from the whole index."
+    - "All clients' documents go into one index, tagged with the client they belong to."
+    - "Search returns the top matches from the whole index, ignoring the tags."
     - "Answers cite the documents used."
   errorLine: 2
-  explanation: Without filtering by client, one client's search can return another's documents.
+  explanation: Without filtering by the client tag, one client's search can return another's documents.
 
 - id: trigger
   depth: analyse

@@ -1,4 +1,4 @@
-Excessive agency is when an AI system can do more than its task needs, so that a wrong or manipulated output turns into a harmful action. OWASP's 2025 list ranked it sixth; in the 2026 edition it rose to third, the biggest jump among the top risks, because so many systems now act through tools. The fix is old security thinking applied to a new kind of user: least privilege.
+Excessive agency is when an AI system can do more than its task needs, so that a wrong or manipulated output turns into a harmful action. OWASP's 2025 list ranked it sixth; in the 2026 edition it rose to third because so many systems now act through tools. The fix is old security thinking applied to a new kind of user: least privilege.
 
 ## Three root causes
 
@@ -17,7 +17,7 @@ The three often appear together. A broad tool, run with a broad account, with no
 - **Narrow tools beat general ones.** A tool called "get invoice by number" is safer than "run any SQL query". A general shell or SQL tool gives the model every action the account can take.
 - **Act as the user, not as the system.** When an agent works for a customer, it should use that customer's rights. A shared service account with access to every customer lets one manipulated conversation reach everyone's data.
 - **Enforce limits outside the model.** "Never refund more than 2,000 kr" in a prompt is a request. The same limit in the refund tool's code is a control.
-- **Match approval to consequence.** The permission and approval lesson in the agents area covers how to sort actions by reversibility and reach; apply that sorting to every tool before launch.
+- **Match approval to consequence.** The lesson on human approval and permissions in the agents area covers how to sort actions by reversibility and reach; apply that sorting to every tool before launch.
 
 ```visual
 type: flow

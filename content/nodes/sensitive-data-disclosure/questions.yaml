@@ -40,7 +40,7 @@
     - { text: "Data minimisation", correct: true }
     - { text: "Right to portability", correct: false }
     - { text: "Lawful basis of contract", correct: false }
-    - { text: "Data protection by default only for cookies", correct: false }
+    - { text: "Freedom of expression", correct: false }
   explanation: Article 5 lists data minimisation among the principles.
 
 # understand

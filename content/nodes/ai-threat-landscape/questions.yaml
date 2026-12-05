@@ -93,7 +93,7 @@
   depth: apply
   format: numeric
   params:
-    old: { values: [5, 6, 9, 10] }
+    old: { values: [6, 9, 10] }
     up: { values: [2, 4] }
   derived:
     new: old - up

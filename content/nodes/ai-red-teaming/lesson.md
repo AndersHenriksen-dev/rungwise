@@ -2,7 +2,7 @@ Red-teaming means attacking your own system on purpose, before someone else does
 
 ## What makes AI red-teaming different
 
-- **Results are rates, not pass or fail.** An attack that fails once may work on the tenth try. Run each attack many times and report the success rate with its sample size.
+- **Results are rates, not pass or fail.** An attack that fails once may work on the tenth try. Run each attack many times and report the success rate with its sample size. A rough guide, the rule of three: to see a problem that occurs at rate p at least once with 95% confidence, you need about 3 / p runs, so 300 runs for a 1% attack.
 - **The attack surface is language.** Testers need creativity in words, languages and formats, not just tools that scan ports.
 - **The target is the whole system.** Test the model inside its real tools, permissions, data and output handling, not the bare model. A model that is fooled but cannot act is a finding of low severity; a fooled model that can send email is high.
 

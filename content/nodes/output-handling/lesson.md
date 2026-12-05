@@ -1,4 +1,4 @@
-Whatever a model writes should be treated like text typed by an unknown user on the internet. If it can be influenced by injected content, then its output is attacker-controlled input to whatever reads it next: a web page, a database, a shell, an email system or another model. OWASP calls the failure to check this improper output handling. It was fifth in the 2025 list and fell to tenth in 2026, partly because frameworks now handle the common cases better. It still causes serious incidents when a team builds its own plumbing.
+Whatever a model writes should be treated like text typed by an unknown user on the internet. If it can be influenced by injected content, then its output is attacker-controlled input to whatever reads it next: a web page, a database, a shell, an email system or another model. OWASP calls the failure to check this improper output handling. It was fifth in the 2025 list and fell to tenth in 2026, as other risks were judged more pressing. Many frameworks now escape common outputs by default, but not all do. It still causes serious incidents when a team builds its own plumbing.
 
 ## The classic attacks, through a new door
 

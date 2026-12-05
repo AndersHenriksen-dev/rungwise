@@ -28,9 +28,9 @@ One incident can start several reporting duties at once:
 
 - **DORA:** if it is a major ICT-related incident, the initial notification is due within 4 hours of classifying it as major and no later than 24 hours after becoming aware.
 - **GDPR:** if personal data was breached, notify the supervisory authority within 72 hours of becoming aware, unless the breach is unlikely to put people at risk.
-- **AI Act:** for a serious incident with a high-risk system, the provider reports; a deployer informs the provider immediately.
+- **AI Act:** under Article 73, for a serious incident with a high-risk system, the provider reports; a deployer informs the provider immediately, and the authority if the provider cannot be reached. For Annex III systems this applies from 2 December 2027.
 
-Run one classification step that asks all three sets of questions, so no clock is missed.
+Run one classification step that asks all three sets of questions, so no clock is missed. The clocks run while you investigate, so classify early and update the reports as facts come in.
 
 ```visual
 type: flow

@@ -17,7 +17,7 @@ OWASP 2025 called this system prompt leakage; the 2026 edition renamed it hidden
 ## Controls
 
 - **Keep secrets out of the context.** Credentials belong in the tool's code or a vault, never in the prompt.
-- **Filter retrieval by the asker's rights** before search results reach the model, not after. The retrieval area's governance lesson covers this in depth.
+- **Filter retrieval by the asker's rights** before search results reach the model, not after. The lesson on RAG data governance in the retrieval area covers this in depth.
 - **Minimise.** GDPR Article 5 requires data minimisation: send the model only the fields the task needs. A model cannot leak a CPR number it never saw.
 - **Isolate sessions.** No shared memory or cache across customers unless designed and tested for it.
 - **Scan outputs** for patterns such as account numbers, CPR numbers and API keys before they leave the system.

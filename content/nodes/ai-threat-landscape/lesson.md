@@ -28,7 +28,7 @@ The Open Worldwide Application Security Project (OWASP) publishes the most used 
 
 ## What changed in 2026
 
-OWASP announced the 2026 edition on 2 September 2026. As reported by Help Net Security, the ranking weighted 75% expert consensus and 25% data from 6,639 real incidents. The main moves:
+OWASP has published a 2026 edition. As reported by Help Net Security in August 2026, the ranking weighted 75% expert consensus and 25% data from 6,639 real incidents. The main moves:
 
 - Prompt injection stays first and now covers cross-modal attacks, such as instructions hidden in images or audio.
 - Excessive agency rose to third, reflecting how many systems now act through tools.

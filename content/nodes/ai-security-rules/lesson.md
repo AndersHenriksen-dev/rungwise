@@ -8,7 +8,7 @@ Article 15 requires high-risk AI systems to reach an appropriate level of accura
 - **Robustness.** The system should be resilient to errors, faults and inconsistencies, for example through backup or fail-safe plans. Systems that keep learning after deployment must reduce the risk of biased feedback loops.
 - **Cybersecurity.** The system must resist attempts by unauthorised parties to change its use, outputs or performance by exploiting vulnerabilities.
 
-Article 15 then names the AI-specific attacks the technical measures must prevent, detect, respond to, resolve and control. They map closely to the OWASP list:
+Article 15 then names the AI-specific attacks the technical measures must prevent, detect, respond to, resolve and control. They map roughly to the OWASP list:
 
 | Article 15 names | OWASP risk |
 |---|---|
@@ -26,7 +26,7 @@ DORA does not mention AI by name, and it does not need to. An AI system supporti
 
 - It goes in the ICT asset inventory, with its models, data sources and dependencies.
 - Its risks are identified and controlled under the ICT risk management framework.
-- It is covered by the resilience testing programme, where AI-specific tests such as prompt injection red-teaming belong.
+- It is covered by the resilience testing programme, which tests ICT supporting critical or important functions at least once a year, and where AI-specific tests such as prompt injection red-teaming belong.
 - A hosted model provider is an ICT third-party provider, with contract terms, exit plans and register entries.
 - An AI security incident can be a major ICT-related incident with reporting deadlines.
 

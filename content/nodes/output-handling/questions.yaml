@@ -19,7 +19,7 @@
     - { text: "From tenth to first", correct: false }
     - { text: "It stayed fifth", correct: false }
     - { text: "It was removed", correct: false }
-  explanation: Frameworks handle common cases better, but it still matters.
+  explanation: Other risks were judged more pressing, but it still matters.
 
 - id: xss
   depth: remember
