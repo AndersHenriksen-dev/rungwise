@@ -1,0 +1,214 @@
+# remember
+- id: two-questions
+  depth: remember
+  format: multipleChoice
+  prompt: Which two questions decide whether an agent action should need approval?
+  options:
+    - { text: "Can it be undone, and how far does it reach?", correct: true }
+    - { text: "Which tool is it, and how long does it take?", correct: false }
+    - { text: "How many tokens does it use, and which model chose it?", correct: false }
+    - { text: "Is it the first call, and is it parallel?", correct: false }
+  explanation: Reversibility and reach set the default of allow, ask or deny.
+
+- id: deny-wins
+  depth: remember
+  format: multipleChoice
+  prompt: In the Claude Agent SDK, what happens when a hook returns "allow" for a call that also matches a deny rule?
+  options:
+    - { text: "It is denied: a hook's allow does not skip the deny and ask rules", correct: true }
+    - { text: "It runs, because hooks come first", correct: false }
+    - { text: "The user is asked to choose", correct: false }
+    - { text: "The agent stops with an error", correct: false }
+  explanation: Deny rules are checked regardless of a hook's result, so hooks cannot open holes the rules closed.
+
+- id: dont-ask
+  depth: remember
+  format: multipleChoice
+  prompt: In the SDK's "don't ask" mode, what happens to a call that no rule allowed?
+  options:
+    - { text: "It is denied instead of being sent to the approval callback", correct: true }
+    - { text: "It is approved", correct: false }
+    - { text: "The user is asked", correct: false }
+    - { text: "It is queued until a rule is added", correct: false }
+  explanation: Pair an explicit allow list with don't ask mode for a locked-down agent.
+
+- id: mcp-consent
+  depth: remember
+  format: multipleChoice
+  prompt: What does the MCP spec require of hosts before a tool is invoked?
+  options:
+    - { text: "Explicit user consent", correct: true }
+    - { text: "A signed tool manifest", correct: false }
+    - { text: "Nothing; servers handle consent", correct: false }
+    - { text: "A second model's review", correct: false }
+  explanation: The protocol cannot enforce it, so the host must.
+
+# understand
+- id: same-tool
+  depth: understand
+  format: multipleChoice
+  prompt: Why should permission rules match on a call's arguments, not just the tool name?
+  options:
+    - { text: "One tool can do both safe and dangerous things, such as a shell running tests or deleting files", correct: true }
+    - { text: "Tool names are not sent to the permission system", correct: false }
+    - { text: "Argument rules are faster", correct: false }
+    - { text: "Models always use the wrong tool name", correct: false }
+  explanation: The risk is in what the call does, so rules should see the action.
+
+- id: fatigue
+  depth: understand
+  format: scenario
+  prompt: "Reviewers approve 200 agent requests a day, 199 of them routine file reads. A dangerous request slips through. What is the root cause, and the fix?"
+  options:
+    - { text: "Approval fatigue; allow the routine reads so prompts are rare and worth reading", correct: true }
+    - { text: "Reviewers are careless; train them", correct: false }
+    - { text: "Too few reviewers; hire more", correct: false }
+  reasons:
+    - { text: "A prompt that is almost always routine teaches a reflexive click, and the rare dangerous one gets the same click", correct: true }
+    - { text: "Routine reads are dangerous", correct: false }
+    - { text: "More reviewers read more carefully", correct: false }
+  explanation: The fix is fewer, better prompts, not more effort per prompt.
+
+- id: what-to-show
+  depth: understand
+  format: spotTheError
+  prompt: An approval card for a payment agent. Which line makes the approval meaningless?
+  lines:
+    - "Agent request: run tool 'payments'."
+    - "Reason given by the agent: invoice 2026-118 is due."
+    - "Approve or reject."
+    - "Approvals are logged with the approver's name."
+  errorLine: 0
+  explanation: The card hides the amount, the recipient and the account. A person cannot judge what they cannot see.
+
+- id: checkpoints
+  depth: understand
+  format: multipleChoice
+  prompt: Besides permission rules stopping it, when does Anthropic's agents guide say an agent should return to a human?
+  options:
+    - { text: "At checkpoints and when it hits a blocker", correct: true }
+    - { text: "Only at the end of the task", correct: false }
+    - { text: "Never; autonomy is the point", correct: false }
+    - { text: "After every tool call", correct: false }
+  explanation: Pausing for feedback at checkpoints and blockers keeps a person in control of the direction, not just the actions.
+
+# apply
+- id: expected-loss
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [0.001, 0.002, 0.005, 0.01] }
+    loss: { values: [500, 5000, 20000, 100000] }
+  derived:
+    el: p * loss
+  prompt: "An action goes wrong with probability {p}, and a wrong one costs {loss:kr}. What is the expected loss per action, in kroner? Give two decimals."
+  answer: { expression: el, unit: kr, tolerance: { absolute: 0.006 } }
+  explanation: "{p} × {loss:int} = {el:d2} kr. Compare it with the cost of a review."
+
+- id: review-cost
+  depth: apply
+  format: numeric
+  params:
+    sec: { values: [15, 30, 60, 120] }
+    rate: { values: [400, 600, 900] }
+  derived:
+    c: sec / 3600 * rate
+  prompt: "A review takes {sec} seconds of a person's time at {rate:kr} an hour. What does one review cost, in kroner? Give two decimals."
+  answer: { expression: c, unit: kr, tolerance: { absolute: 0.006 } }
+  explanation: "{sec} ÷ 3,600 × {rate} = {c:d2} kr."
+
+- id: tier-it
+  depth: apply
+  format: multipleChoice
+  prompt: An agent can drop tables in the production database. No business process needs it to. What is the right rule?
+  options:
+    - { text: "A deny rule", correct: true }
+    - { text: "An ask rule", correct: false }
+    - { text: "An allow rule with logging", correct: false }
+    - { text: "No rule; the prompt says not to", correct: false }
+  explanation: An action that should never happen gets denied; a prompt nobody needs only adds fatigue and risk.
+
+- id: decision-order
+  depth: apply
+  format: ordering
+  prompt: Order the Agent SDK's permission checks for a tool call.
+  steps:
+    - Hooks
+    - Deny rules
+    - Ask rules
+    - Permission mode
+    - Allow rules
+    - The approval callback
+  explanation: Deny rules come before anything can approve; the callback only sees calls nothing else decided.
+
+# analyse
+- id: self-approval
+  depth: analyse
+  format: spotTheError
+  prompt: A design for an agent with approvals. Which line defeats the approval?
+  lines:
+    - "Payments over 1,000 kr need approval in the ops dashboard."
+    - "The agent shows the amount, payee and invoice on the approval card."
+    - "The agent also has a tool to call the ops dashboard API, including its approve endpoint."
+    - "All approvals are logged."
+  errorLine: 2
+  explanation: If the agent can reach the approve endpoint, an injected instruction can approve its own request.
+
+- id: batch-design
+  depth: analyse
+  format: multipleChoice
+  prompt: A refactoring agent asks for approval on each of 40 file edits in one task. What is the better design?
+  options:
+    - { text: "One approval for the whole change, shown as a single diff, after the edits are made in a branch", correct: true }
+    - { text: "Allow all edits everywhere with no review", correct: false }
+    - { text: "Keep 40 prompts for safety", correct: false }
+    - { text: "Deny file edits", correct: false }
+  explanation: Edits in a branch are reversible; batching turns 40 reflexes into one real review.
+
+- id: injection-holds
+  depth: analyse
+  format: multipleChoice
+  prompt: Why are approvals on irreversible actions the control that matters most against prompt injection?
+  options:
+    - { text: "They still hold when the model has been fooled, as long as the approver sees the real arguments", correct: true }
+    - { text: "They stop the model from reading untrusted text", correct: false }
+    - { text: "They make the model immune to injection", correct: false }
+    - { text: "They hide tool results from the model", correct: false }
+  explanation: Filters and prompts reduce risk; a gate on consequences works even when they fail.
+
+# evaluate
+- id: ask-or-allow
+  depth: evaluate
+  format: scenario
+  prompt: "An agent sends routine order confirmations to customers. One goes wrong in 2,000 and a wrong one costs about 40 kr to fix. A review costs 5 kr. Ask or allow?"
+  options:
+    - { text: "Allow, and audit a sample", correct: true }
+    - { text: "Ask on every email", correct: false }
+    - { text: "Deny sending", correct: false }
+  reasons:
+    - { text: "Expected loss is 0.02 kr per email, far below the 5 kr a review costs", correct: true }
+    - { text: "Customer emails are always reversible", correct: false }
+    - { text: "Reviews make errors more likely", correct: false }
+  explanation: Prompts are for actions whose expected loss exceeds the cost of reading them.
+
+- id: locked-down
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which configuration fits an unattended nightly agent that only needs to read logs and write a report file?
+  options:
+    - { text: "An allow list of exactly those tools with don't ask mode, so anything else is denied", correct: true }
+    - { text: "Bypass permissions mode, since nobody is awake to approve", correct: false }
+    - { text: "Default mode with an approval callback that waits for a person", correct: false }
+    - { text: "No tools", correct: false }
+  explanation: With no one to ask, undecided calls should be refused, not approved or left waiting.
+
+- id: approval-metric
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which metric best shows that an approval process is working rather than rubber-stamping?
+  options:
+    - { text: "A non-trivial share of requests rejected or edited, with time spent per review that rises for risky actions", correct: true }
+    - { text: "A 100% approval rate", correct: false }
+    - { text: "The number of approvals per day", correct: false }
+    - { text: "Average review time under one second", correct: false }
+  explanation: If nothing is ever rejected and reviews take a second, nobody is reviewing.

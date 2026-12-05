@@ -49,3 +49,11 @@
     - parallelisation
     - evaluator-optimizer
     - compounding-reliability
+    - agent-loop
+    - tool-design
+    - context-engineering
+    - orchestrator-workers
+    - multi-agent-handoffs
+    - agent-memory
+    - mcp
+    - human-approval

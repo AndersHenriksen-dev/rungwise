@@ -1,0 +1,219 @@
+# remember
+- id: search-not-list
+  depth: remember
+  format: multipleChoice
+  prompt: In Anthropic's address book example, which tool suits an agent best?
+  options:
+    - { text: "search contacts, returning only the matches", correct: true }
+    - { text: "list contacts, returning the whole book", correct: false }
+    - { text: "get contact by row number", correct: false }
+    - { text: "export contacts as CSV", correct: false }
+  explanation: An agent pays for every token it reads. Listing everything makes it search by reading.
+
+- id: poka-yoke
+  depth: remember
+  format: multipleChoice
+  prompt: In Anthropic's guide, what fixed a coding agent's mistakes with relative file paths?
+  options:
+    - { text: "Changing the tool to require absolute paths", correct: true }
+    - { text: "Adding a warning to the system prompt", correct: false }
+    - { text: "Using a larger model", correct: false }
+    - { text: "Adding a tool to print the current directory", correct: false }
+  explanation: Poka-yoke changes the interface so the mistake cannot happen.
+
+- id: cap
+  depth: remember
+  format: multipleChoice
+  prompt: What default cap does Claude Code put on a tool response, per Anthropic's post on writing tools?
+  options:
+    - { text: "25,000 tokens", correct: true }
+    - { text: "4,096 tokens", correct: false }
+    - { text: "1M tokens", correct: false }
+    - { text: "No cap", correct: false }
+  explanation: Anything that can grow should be paginated, filtered or truncated with sensible defaults.
+
+- id: namespacing
+  depth: remember
+  format: multipleChoice
+  prompt: Why namespace tools by service, such as asana search and jira search?
+  options:
+    - { text: "It draws clear boundaries when an agent sees many tools from many servers", correct: true }
+    - { text: "The API requires unique prefixes", correct: false }
+    - { text: "It makes tools run faster", correct: false }
+    - { text: "It hides tools from the model", correct: false }
+  explanation: Overlapping or vague tools get confused; prefixes tell the agent which system it is acting on.
+
+# understand
+- id: consolidate-why
+  depth: understand
+  format: multipleChoice
+  prompt: Why does a get customer context tool beat separate get customer, list transactions and list notes tools for an agent?
+  options:
+    - { text: "It removes intermediate outputs the agent would read and carry in every later turn, and saves two round trips", correct: true }
+    - { text: "Agents can only call one tool per turn", correct: false }
+    - { text: "Separate tools cannot return JSON", correct: false }
+    - { text: "It is easier to write", correct: false }
+  explanation: The tool does the joins in code and returns only what matters.
+
+- id: uuid
+  depth: understand
+  format: scenario
+  prompt: "A ticket tool returns assignee as \"a3f9c2e1-77b0-4c2a-9d1e-0b8e2f6c5a14\". Option A returns \"Mette Holm (support, Aarhus)\". Option B keeps the UUID. Which helps the agent more, and why?"
+  options:
+    - { text: "Option A, adding the UUID only if a later tool needs it", correct: true }
+    - { text: "Option B", correct: false }
+    - { text: "Neither matters to a model", correct: false }
+  reasons:
+    - { text: "Agents work far better with meaningful names than cryptic ids, which they tend to garble", correct: true }
+    - { text: "UUIDs are longer, so they cost more", correct: false }
+    - { text: "Names are guaranteed unique", correct: false }
+  explanation: Resolve ids to language; keep the technical id where a downstream call needs it.
+
+- id: truncation-note
+  depth: understand
+  format: spotTheError
+  prompt: A log search tool's behaviour. Which line causes the agent to draw wrong conclusions?
+  lines:
+    - "It returns at most 200 matching lines by default."
+    - "Each line includes 2 lines of context."
+    - "When there are more matches, the extra ones are dropped without notice."
+    - "A page parameter fetches later matches."
+  errorLine: 2
+  explanation: A silent cut makes the agent believe it saw everything. Say how many matches exist and how to get the rest.
+
+- id: eval-not-read
+  depth: understand
+  format: multipleChoice
+  prompt: Why does the post insist on evaluating tools with agents rather than reviewing their code?
+  options:
+    - { text: "How a model reads names, descriptions and results only shows up in real runs and transcripts", correct: true }
+    - { text: "Tool code is too long to review", correct: false }
+    - { text: "Agents can fix the tools automatically", correct: false }
+    - { text: "Code review is not allowed for tools", correct: false }
+  explanation: Redundant calls, parameter errors and confusion between tools appear in transcripts, not in code.
+
+# apply
+- id: concise-saving
+  depth: apply
+  format: numeric
+  params:
+    d: { values: [180, 206, 250, 300] }
+    c: { values: [50, 72, 90] }
+    calls: { min: 5, max: 20, step: 1 }
+    later: { min: 5, max: 25, step: 5 }
+  derived:
+    saved: (d - c) * calls * later
+  prompt: "A tool's detailed response is {d} tokens and its concise one {c}. An agent calls it {calls} times, and each result is carried for about {later} more turns. Ignoring caching, how many input tokens does the concise format save?"
+  answer: { expression: saved, unit: tokens, tolerance: { relative: 0.001 } }
+  explanation: "({d} − {c}) × {calls} × {later} = {saved:int} tokens."
+
+- id: list-vs-search
+  depth: apply
+  format: numeric
+  params:
+    n: { min: 500, max: 5000, step: 500 }
+    per: { values: [20, 30, 40] }
+    m: { values: [3, 5] }
+  derived:
+    ratio: n / m
+  prompt: "An address book has {n:int} contacts at about {per} tokens each. A list tool returns all of them; a search tool returns the {m} best matches. How many times larger is the list result?"
+  answer: { expression: ratio, unit: "×", tolerance: { relative: 0.001 } }
+  explanation: "{n:int} × {per} against {m} × {per} tokens: {ratio:d1} times."
+
+- id: write-error
+  depth: apply
+  format: multipleChoice
+  prompt: A booking tool receives the date "05/12/2026". Which error message best follows the guidance?
+  options:
+    - { text: "Dates must be YYYY-MM-DD; got 05/12/2026, which could mean 5 December or 12 May", correct: true }
+    - { text: "Invalid input", correct: false }
+    - { text: "Error 422", correct: false }
+    - { text: "ValueError at line 88 of booking.py", correct: false }
+  explanation: Say the rule, echo the input and show why it failed, so the next call can fix it.
+
+- id: eval-steps
+  depth: apply
+  format: ordering
+  prompt: Order the tool evaluation loop from Anthropic's post.
+  steps:
+    - Write realistic tasks with verifiable outcomes
+    - Run each task in a simple agent loop with the tools
+    - Collect accuracy, tool calls, tokens and tool errors
+    - Read the transcripts for confusion and redundant calls
+    - Improve the tools and confirm on held-out tasks
+  explanation: Held-out tasks stop you from tuning tools to your own test set.
+
+# analyse
+- id: redundant-calls
+  depth: analyse
+  format: multipleChoice
+  prompt: Transcripts show an agent calling get page 1, get page 2, up to get page 9 on almost every task. What does this most suggest?
+  options:
+    - { text: "The page size or filtering is wrong for the task; a search or filter parameter would cut the calls", correct: true }
+    - { text: "The model is too small", correct: false }
+    - { text: "The tool description is too long", correct: false }
+    - { text: "Parallel tool use is off", correct: false }
+  explanation: The post reads many redundant calls as a sign to rightsize pagination or add filtering.
+
+- id: wrapper
+  depth: analyse
+  format: spotTheError
+  prompt: A plan to give a support agent access to the billing system. Which line repeats the most common mistake?
+  lines:
+    - "We will expose all 46 billing API endpoints as tools, one each."
+    - "Each tool will have a description of when to use it."
+    - "We will cap results at 50 rows with a page parameter."
+    - "We will evaluate on 60 real support tickets."
+  errorLine: 0
+  explanation: Wrapping every endpoint gives overlapping tools and many intermediate outputs. Build a few task-shaped tools first.
+
+- id: param-errors
+  depth: analyse
+  format: multipleChoice
+  prompt: An eval shows 30% of calls to a tool fail with invalid parameter errors, while accuracy on tasks that reach the tool is fine. Where do you look first?
+  options:
+    - { text: "The tool's description and schema: names, types and examples for each parameter", correct: true }
+    - { text: "The model's temperature", correct: false }
+    - { text: "The task prompts", correct: false }
+    - { text: "The tool's back-end performance", correct: false }
+  explanation: Many parameter errors point at an unclear interface; enums and required fields can make the errors impossible.
+
+# evaluate
+- id: metric-win
+  depth: evaluate
+  format: scenario
+  prompt: "A tool redesign keeps task accuracy at 88% and cuts average tool calls per task from 14 to 9. Is it worth shipping?"
+  options:
+    - { text: "Yes", correct: true }
+    - { text: "No, accuracy did not improve", correct: false }
+    - { text: "Only if accuracy also rises", correct: false }
+  reasons:
+    - { text: "Fewer calls mean fewer results carried in later turns, so cost and latency fall at the same accuracy", correct: true }
+    - { text: "Tool calls are free", correct: false }
+    - { text: "Fewer calls always mean higher accuracy later", correct: false }
+  explanation: Tool metrics are leading indicators. Confirm on held-out tasks before shipping.
+
+- id: two-options
+  depth: evaluate
+  format: scenario
+  prompt: "A finance agent must pay invoices. Option A: tools get vendor, get invoice, create payment, approve payment. Option B: one pay invoice tool that takes an invoice id, checks the vendor and amount in code, and creates a payment awaiting approval. Which is better?"
+  options:
+    - { text: "Option B", correct: true }
+    - { text: "Option A", correct: false }
+    - { text: "They are equivalent", correct: false }
+  reasons:
+    - { text: "It does the checks in code and cannot skip approval, so fewer steps can go wrong and the risky one cannot be misused", correct: true }
+    - { text: "Agents cannot call four tools", correct: false }
+    - { text: "Fewer tools always means higher accuracy", correct: false }
+  explanation: Task-shaped tools with built-in checks are both consolidation and poka-yoke.
+
+- id: overfit
+  depth: evaluate
+  format: multipleChoice
+  prompt: After ten rounds of tool tuning, accuracy on your 40 eval tasks rose from 70% to 95%. What is the most important next check?
+  options:
+    - { text: "Run a held-out set of tasks you did not tune on", correct: true }
+    - { text: "Ship, since 95% is high", correct: false }
+    - { text: "Tune ten more rounds to reach 100%", correct: false }
+    - { text: "Switch to a larger model to confirm", correct: false }
+  explanation: The post relies on held-out test sets to avoid overfitting tools to the training tasks.

@@ -1,0 +1,220 @@
+# remember
+- id: context-rot
+  depth: remember
+  format: multipleChoice
+  prompt: What does Anthropic's context engineering post mean by context rot?
+  options:
+    - { text: "As tokens in the window grow, the model's ability to recall what is in it falls", correct: true }
+    - { text: "Cached context expires after 5 minutes", correct: false }
+    - { text: "Old messages are deleted by the API", correct: false }
+    - { text: "Models forget their training data over time", correct: false }
+  explanation: It appears across models, more gently in some, so context is a finite resource with diminishing returns.
+
+- id: three-techniques
+  depth: remember
+  format: multipleChoice
+  prompt: Which three techniques does the post give for tasks that outgrow a context window?
+  options:
+    - { text: "Compaction, structured note-taking and sub-agents", correct: true }
+    - { text: "Larger windows, more tools and higher effort", correct: false }
+    - { text: "Caching, batching and routing", correct: false }
+    - { text: "Fine-tuning, RAG and voting", correct: false }
+  explanation: Compaction summarises, notes live outside the window, and sub-agents explore in clean windows.
+
+- id: lightest
+  depth: remember
+  format: multipleChoice
+  prompt: What does the post call one of the safest, lightest forms of compaction?
+  options:
+    - { text: "Clearing old tool results from deep in the history", correct: true }
+    - { text: "Deleting the system prompt", correct: false }
+    - { text: "Dropping the user's messages", correct: false }
+    - { text: "Lowering effort", correct: false }
+  explanation: Once a result is far back, the agent rarely needs its raw text again.
+
+- id: jit
+  depth: remember
+  format: multipleChoice
+  prompt: In just-in-time retrieval, what does the agent keep in context instead of the data itself?
+  options:
+    - { text: "Lightweight references such as file paths, stored queries or links, loaded with tools when needed", correct: true }
+    - { text: "Embeddings of every document", correct: false }
+    - { text: "A summary of the whole corpus", correct: false }
+    - { text: "Nothing; it re-reads everything each turn", correct: false }
+  explanation: Claude Code uses search tools such as glob and grep rather than loading a codebase up front.
+
+# understand
+- id: altitude
+  depth: understand
+  format: spotTheError
+  prompt: A system prompt for a support agent, in four parts. Which part is at the wrong altitude?
+  lines:
+    - "You help customers of a Danish bank with card and account questions."
+    - "Use the search policy tool before answering any policy question."
+    - "If the customer says 'card' and 'abroad' and the amount is over 5,000 kr and it is a weekend, reply with template 17b."
+    - "Escalate to a human when a customer disputes a charge."
+  errorLine: 2
+  explanation: Brittle if-then logic hard-codes one case and breaks on the next. Give the principle and let the model use judgement.
+
+- id: big-window
+  depth: understand
+  format: multipleChoice
+  prompt: A model now has a 1M-token window. Does that make context engineering unnecessary?
+  options:
+    - { text: "No: recall still falls as the window fills, and every token is paid for on every turn", correct: true }
+    - { text: "Yes: everything fits, so nothing needs to be chosen", correct: false }
+    - { text: "Yes, as long as prompt caching is on", correct: false }
+    - { text: "No, but only because of the price", correct: false }
+  explanation: A bigger window raises the ceiling; the smallest high-signal context still works best.
+
+- id: choose-technique
+  depth: understand
+  format: scenario
+  prompt: "A coding agent works through a migration with clear milestones over several sessions. Which technique fits best, and why?"
+  options:
+    - { text: "Structured note-taking", correct: true }
+    - { text: "Compaction only", correct: false }
+    - { text: "Loading the whole repository up front", correct: false }
+  reasons:
+    - { text: "Notes outside the window survive compaction and new sessions, and milestones give them a natural shape", correct: true }
+    - { text: "Notes are cheaper than tool calls", correct: false }
+    - { text: "Compaction cannot run in coding agents", correct: false }
+  explanation: The post matches notes to iterative work with milestones, compaction to long conversations, sub-agents to parallel research.
+
+- id: thinking-fills
+  depth: understand
+  format: multipleChoice
+  prompt: A thinking-heavy agent hits its context limit long before its visible transcript looks long. Why?
+  options:
+    - { text: "Current models keep earlier thinking blocks in the history, where they count as input", correct: true }
+    - { text: "Thinking tokens are counted twice", correct: false }
+    - { text: "The summary of thinking is stored separately", correct: false }
+    - { text: "Tool definitions grow every turn", correct: false }
+  explanation: Watch the input token count, not the length of what you see.
+
+# apply
+- id: compaction-turns
+  depth: apply
+  format: numeric
+  params:
+    k: { values: [2000, 3000, 4000] }
+    t: { values: [50000, 60000, 80000, 100000] }
+    s: { values: [5000, 8000, 10000] }
+  derived:
+    cycle: floor((t - s) / k)
+  prompt: "An agent adds {k:int} tokens a turn. Compaction triggers at {t:int} tokens and leaves a {s:int}-token summary. How many whole turns fit between compactions?"
+  answer: { expression: cycle, unit: turns, tolerance: { absolute: 0.5 } }
+  explanation: "({t:int} − {s:int}) ÷ {k:int}, rounded down: {cycle} turns."
+
+- id: compaction-total
+  depth: apply
+  format: numeric
+  params:
+    k: { values: [2000, 3000] }
+    t: { values: [40000, 60000] }
+    s: { values: [4000, 6000] }
+    n: { min: 50, max: 200, step: 50 }
+  derived:
+    compacted: n * (s + t) / 2
+    uncompacted: k * n * (n + 1) / 2
+    ratio: uncompacted / compacted
+  prompt: "Over {n} turns, an agent adds {k:int} tokens a turn. Without compaction input is k n(n+1)/2. With compaction at {t:int} back to a {s:int}-token summary, each turn sends about the average of the two. How many times more input does the uncompacted run bill? Give one decimal."
+  answer: { expression: ratio, unit: "×", tolerance: { absolute: 0.06 } }
+  explanation: "Without: {uncompacted:int}. With: {n} × ({s:int} + {t:int}) ÷ 2 = {compacted:int}. Ratio {ratio:d1}."
+
+- id: keep-or-drop
+  depth: apply
+  format: multipleChoice
+  prompt: You write the summarisation prompt for compacting a debugging session. What should it tell the model to keep?
+  options:
+    - { text: "Decisions made, bugs still open and their evidence, files changed, and the next step", correct: true }
+    - { text: "Every tool output, word for word", correct: false }
+    - { text: "Only the user's first message", correct: false }
+    - { text: "The thinking from every turn", correct: false }
+  explanation: Keep what a fresh window needs to continue; drop raw output that can be fetched again.
+
+- id: jit-steps
+  depth: apply
+  format: ordering
+  prompt: Order how a just-in-time agent finds the code behind a failing test.
+  steps:
+    - Read the test failure message
+    - Search the repository for the failing function's name
+    - Open only the files the search returned
+    - Make the fix
+  explanation: Each step reveals what to load next, so the window holds only what matters.
+
+# analyse
+- id: lost-detail
+  depth: analyse
+  format: spotTheError
+  prompt: A long agent run after compaction. Which line first shows the summary lost the finding?
+  lines:
+    - "Turns 1 to 40: the agent found that the bug only appears with Danish locale dates."
+    - "Turn 41: compaction to a 3,000-token summary."
+    - "Turn 42: the agent starts testing with US date formats again."
+    - "Turn 60: the agent rediscovers the locale clue."
+  errorLine: 2
+  explanation: The summary dropped the key finding, so the agent repeated work. The summary prompt must keep conclusions and their evidence.
+
+- id: upfront-vs-jit
+  depth: analyse
+  format: scenario
+  prompt: "A support agent answers from a 300-page policy handbook that changes weekly. Option A puts the whole handbook in every prompt. Option B gives a search tool over it. Which is better, and why?"
+  options:
+    - { text: "Option B", correct: true }
+    - { text: "Option A", correct: false }
+    - { text: "They are equivalent with caching", correct: false }
+  reasons:
+    - { text: "Each answer needs a few sections; loading all of them wastes attention and tokens, and search reads the current version", correct: true }
+    - { text: "Search tools are always more accurate", correct: false }
+    - { text: "Handbooks cannot be cached", correct: false }
+  explanation: Caching lowers the price of A but not the attention cost. Load what the question needs.
+
+- id: subagent-or-compact
+  depth: analyse
+  format: multipleChoice
+  prompt: An agent's window fills mostly with raw search results from exploring 30 sources, of which it uses 4. Which technique fits best?
+  options:
+    - { text: "Sub-agents that search in their own windows and return short findings", correct: true }
+    - { text: "Compaction every 5 turns", correct: false }
+    - { text: "A larger context window", correct: false }
+    - { text: "Higher effort", correct: false }
+  explanation: The detail is needed only while searching. Keeping it out of the lead agent's window entirely beats summarising it later.
+
+# evaluate
+- id: compaction-risk
+  depth: evaluate
+  format: scenario
+  prompt: "Compaction at 40,000 tokens cuts a legal research agent's cost by 70%, but reviewers find it now misses earlier contract clauses in 6% of cases. What do you do?"
+  options:
+    - { text: "Keep compaction but make the summary keep clause references, or move findings to notes, then re-measure", correct: true }
+    - { text: "Ship it; 70% is a large saving", correct: false }
+    - { text: "Turn compaction off for good", correct: false }
+  reasons:
+    - { text: "The loss comes from what the summary drops, which is fixable without giving up the saving", correct: true }
+    - { text: "Compaction always loses information, so it is never acceptable", correct: false }
+    - { text: "Missed clauses do not matter in research", correct: false }
+  explanation: Tune what is kept before trading accuracy for cost in a domain where a miss is expensive.
+
+- id: prompt-growth
+  depth: evaluate
+  format: multipleChoice
+  prompt: Over six months a system prompt has grown to 14,000 tokens of rules, each added after an incident. Accuracy is drifting down. What is the best next step?
+  options:
+    - { text: "Rewrite it at the right altitude: principles and a few examples, tested against the incident cases", correct: true }
+    - { text: "Add more rules for the new failures", correct: false }
+    - { text: "Move to a model with a larger window", correct: false }
+    - { text: "Raise effort to max", correct: false }
+  explanation: Accreted rules become brittle and contradictory and spend attention on every turn.
+
+- id: hybrid
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which setup is the best default for a coding agent working in a large repository?
+  options:
+    - { text: "Load a short project instructions file up front, and explore the rest with search and read tools", correct: true }
+    - { text: "Load the whole repository into the window", correct: false }
+    - { text: "Load nothing, not even project instructions", correct: false }
+    - { text: "Embed the repository and inject the top 50 chunks every turn", correct: false }
+  explanation: A small, always-relevant context up front plus just-in-time exploration is the hybrid the post describes.
