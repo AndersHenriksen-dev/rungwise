@@ -18,10 +18,13 @@ credentialless`), because expo-sqlite on the web only opens its database in a cr
 
 ## How this repo uses it
 
-- The `web-deploy` job in `.github/workflows/ci.yml` exports the web build and runs
+- `uv run content-web` writes every area's pack and a manifest into `app/public/content/`. The export copies
+  `public/` into the site, so the demo serves its own content at `/content/manifest.json`.
+- The `web-deploy` job in `.github/workflows/ci.yml` runs that, exports the web build and runs
   `eas deploy --prod --non-interactive --dev-domain rungwise`, with `eas-cli` pinned to one version because it runs
   with the token in its environment.
-- It runs on a push to `main` that changes `app/`, or when CI is started by hand on `main` from the Actions tab.
+- It runs on a push to `main` that changes `app/`, `content/` or the content code, or when CI is started by hand
+  on `main` from the Actions tab.
 - It is off until the repository variable `EXPO_WEB_DEPLOY` is `true`. It logs in to Expo with the `EXPO_TOKEN`
   secret, a personal access token from <https://expo.dev/settings/access-tokens>.
 
@@ -29,6 +32,7 @@ credentialless`), because expo-sqlite on the web only opens its database in a cr
 
 ```bash
 cd app
+uv run content-web                        # from the repo root: the packs, into app/public/content/
 pnpm export:web                           # build the site into dist/
 pnpm dlx eas-cli@latest deploy            # a preview deployment with its own URL, production untouched
 pnpm dlx eas-cli@latest deploy --prod     # replace what https://rungwise.expo.app serves

@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Packs written by `uv run content-web` for the web demo, rebuilt from content/ on every deploy
+public/content/
