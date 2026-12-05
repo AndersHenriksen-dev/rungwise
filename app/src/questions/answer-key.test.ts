@@ -1,3 +1,4 @@
+import { isNumberCorrect } from "@rungwise/engine";
 import { FIXTURE_QUESTIONS } from "@/screen-data/test-support";
 import type { NumericQuestion } from "@/screen-data/types";
 import { answerKey, shortestEntry } from "./answer-key";
@@ -39,5 +40,13 @@ describe("answerKey", () => {
 
   it("spells a number as pad keys", () => {
     expect(answerKey(numeric(-2.5, { absolute: 0.01 })).right).toEqual(["Change sign", "2", "Decimal point", "5"]);
+  });
+});
+
+describe("the wrong numeric answer", () => {
+  it("grades wrong even under a wide tolerance", () => {
+    const question = numeric(5, { absolute: 50 });
+    const taps = answerKey(question).wrong;
+    expect(isNumberCorrect(Number(taps.join("")), question.expected, question.tolerance)).toBe(false);
   });
 });

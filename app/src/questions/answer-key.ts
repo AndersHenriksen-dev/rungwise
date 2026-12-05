@@ -31,9 +31,15 @@ export function shortestEntry(question: NumericQuestion): string | undefined {
   return undefined;
 }
 
+/** A whole number that grades wrong: far from the answer, and short enough for the pad. */
 function wrongEntry(question: NumericQuestion): string {
-  const wrong = Math.round(Math.abs(question.expected) * 2 + 10);
-  return String(wrong);
+  for (const candidate of [Math.round(Math.abs(question.expected) * 2 + 10), 0, 1]) {
+    const entry = String(candidate);
+    if (entry.length <= MAX_ENTRY_LENGTH && !isNumberCorrect(candidate, question.expected, question.tolerance)) {
+      return entry;
+    }
+  }
+  return "9".repeat(MAX_ENTRY_LENGTH);
 }
 
 function pick(choices: readonly Choice[], correct: boolean): string {

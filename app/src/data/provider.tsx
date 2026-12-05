@@ -5,7 +5,7 @@ import { AppState, Text } from "react-native";
 import migrations from "../../drizzle/migrations";
 import { insertEvents, listAnswers } from "./answers";
 import { type ExpoAppDatabase, openAppDatabase } from "./client";
-import { isDemoMode, supabaseSettings } from "./config";
+import { isDemoMode, isQaBuild, supabaseSettings } from "./config";
 import { supabaseContentSource } from "./content-remote";
 import { type ContentSource, updateContent } from "./content-update";
 import { buildDemoAnswers } from "./demo";
@@ -55,7 +55,8 @@ function useStartup(value: DataContextValue, ready: boolean, contentSource: Cont
       if (contentSource) {
         await updateContent(db, contentSource).catch((error: unknown) => console.warn("Content update failed", error));
       }
-      if (demo) seedDemo(db);
+      // The QA walk climbs every path from the first rung, so its build starts with no answers.
+      if (demo && !isQaBuild()) seedDemo(db);
       await requestSync();
     };
     void start();
