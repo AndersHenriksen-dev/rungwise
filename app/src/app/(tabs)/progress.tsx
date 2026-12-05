@@ -5,10 +5,10 @@ import { ABOVE_TABS, Screen } from "@/components/screen";
 import { useTopics } from "@/screen-data/hooks";
 import type { AreaSummary } from "@/screen-data/types";
 
-/** One area as a row of dots, one per lesson, filled for each mastered one. */
+/** One area as a row of dots, one per lesson, filled for each one done. */
 function AreaDots({ area }: { area: AreaSummary }) {
   return (
-    <View accessible accessibilityLabel={`${area.title}: ${area.mastered} of ${area.total} lessons mastered`}>
+    <View accessible accessibilityLabel={`${area.title}: ${area.mastered} of ${area.total} lessons done`}>
       <Text className="text-sm text-ink">{area.title}</Text>
       <View className="mt-1.5 flex-row flex-wrap gap-1">
         {Array.from({ length: area.total }, (_, index) => ({
@@ -34,7 +34,7 @@ export default function ProgressScreen() {
       <Text accessibilityRole="header" className="text-xl font-bold text-ink">
         Progress
       </Text>
-      <Text className="mt-1 text-sm text-muted">Draft. One dot per lesson, filled once mastered.</Text>
+      <Text className="mt-1 text-sm text-muted">Draft. One dot per lesson, filled once done.</Text>
       <ScrollView className="mt-4 flex-1" contentContainerClassName="gap-3 pb-4">
         {topics.map((topic) => (
           <View key={topic.id} className="gap-3 rounded-xl border border-line bg-surface p-4">

@@ -37,19 +37,19 @@ describe("PathScreen", () => {
     expect(screen.getByRole("button", { name: "Compound interest, locked" })).toBeDisabled();
   });
 
-  it("shows a passed sitting as a step on the rung before the next rung opens", async () => {
-    dataState.engineAnswers = Array.from({ length: 4 }, (_, index) => ({
+  it("opens the next rung after one passed sitting", async () => {
+    dataState.engineAnswers = [true, true, true, false].map((correct, index) => ({
       nodeId: "percentages",
       depth: "remember" as const,
-      correct: true,
-      answeredAt: new Date(Date.UTC(2026, 0, 1, 12, index)),
+      correct,
+      answeredAt: new Date(Date.now() - (4 - index) * 60_000),
       context: "lesson" as const,
     }));
     try {
       await render(<PathScreen />);
-      expect(screen.getByRole("button", { name: "Percentages, Now, 1 of 3 steps done" })).toBeOnTheScreen();
-      expect(screen.getByText(/Step 2 of 3\./)).toBeOnTheScreen();
-      expect(screen.getByRole("button", { name: "Growth rates, locked" })).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Percentages, Done, level 1 of 5" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Growth rates, Now" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Start Growth rates" })).toBeOnTheScreen();
     } finally {
       dataState.engineAnswers = [];
     }

@@ -19,7 +19,7 @@ describe("area links", () => {
       nextHref({ kind: "checkpoint", id: "cp-1", title: "Checkpoint", questionNodeIds: [] }, "maths-foundation"),
     ).toBe("/checkpoint/cp-1?area=maths-foundation");
     expect(
-      itemHref({ kind: "lesson", id: "n-1", title: "Lesson", status: "open", level: 0, steps: 0, due: false }, "x&y=1"),
+      itemHref({ kind: "lesson", id: "n-1", title: "Lesson", status: "open", level: 0, due: false }, "x&y=1"),
     ).toBe("/lesson/n-1");
   });
 });

@@ -1,4 +1,4 @@
-import { UNLOCK_STEPS } from "@rungwise/engine";
+import { DEPTH_LEVELS } from "@rungwise/engine";
 import { Pressable, Text, View } from "react-native";
 import { canOpen } from "@/path/next-item";
 import type { PathItem, RungStatus } from "@/screen-data/types";
@@ -10,7 +10,7 @@ const CONTAINER: Record<RungStatus, string> = {
   locked: "border border-dashed border-line",
 };
 
-const TAG: Record<RungStatus, string> = { mastered: "Mastered", open: "Open", next: "Now", locked: "" };
+const TAG: Record<RungStatus, string> = { mastered: "Done", open: "Open", next: "Now", locked: "" };
 
 function tagFor(item: PathItem): string {
   if (item.kind === "checkpoint" && item.status === "mastered") return "Passed";
@@ -18,22 +18,21 @@ function tagFor(item: PathItem): string {
   return TAG[item.status];
 }
 
-/** "1/3" on a lesson rung that is open but not mastered, so a passed sitting shows before the rung unlocks the next. */
-function stepsFor(item: PathItem): string {
-  if (item.kind !== "lesson" || item.status === "locked" || item.status === "mastered") return "";
-  return `${item.steps}/${UNLOCK_STEPS.length}`;
+/** "2/5" on a lesson rung with a passed level: how deep I have taken it, so every passed sitting shows on the path. */
+function levelFor(item: PathItem): string {
+  return item.kind === "lesson" && item.level > 0 ? `${item.level}/${DEPTH_LEVELS.length}` : "";
 }
 
 /** One rung of the ladder. Locked rungs, and checkpoints that are not next, are visible but cannot be opened. */
 export function Rung({ item, number, onPress }: { item: PathItem; number: number; onPress: () => void }) {
   const locked = item.status === "locked";
   const tag = tagFor(item);
-  const steps = stepsFor(item);
-  const stepsLabel = steps === "" ? "" : `, ${item.steps} of ${UNLOCK_STEPS.length} steps done`;
+  const level = levelFor(item);
+  const levelLabel = level === "" ? "" : `, level ${item.level} of ${DEPTH_LEVELS.length}`;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${item.title}${tag === "" ? ", locked" : `, ${tag}`}${stepsLabel}`}
+      accessibilityLabel={`${item.title}${tag === "" ? ", locked" : `, ${tag}`}${levelLabel}`}
       accessibilityState={{ disabled: !canOpen(item) }}
       disabled={!canOpen(item)}
       onPress={onPress}
@@ -49,7 +48,7 @@ export function Rung({ item, number, onPress }: { item: PathItem; number: number
         </Text>
       </View>
       <Text className={`flex-1 text-base font-semibold ${locked ? "text-muted" : "text-ink"}`}>{item.title}</Text>
-      {steps === "" ? null : <Text className="text-xs text-muted">{steps}</Text>}
+      {level === "" ? null : <Text className="text-xs text-muted">{level}</Text>}
       {tag === "" ? null : <Text className="text-xs font-semibold text-ink">{tag}</Text>}
     </Pressable>
   );

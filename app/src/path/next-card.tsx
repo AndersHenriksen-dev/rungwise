@@ -1,4 +1,4 @@
-import { CHECKPOINT_PASS_MARK, CHECKPOINT_QUESTIONS, UNLOCK_STEPS } from "@rungwise/engine";
+import { CHECKPOINT_PASS_MARK, CHECKPOINT_QUESTIONS, DEPTH_LEVELS } from "@rungwise/engine";
 import { Text, View } from "react-native";
 import { Button } from "@/components/button";
 import { useLesson } from "@/screen-data/hooks";
@@ -26,10 +26,10 @@ function Card({
   );
 }
 
-/** "Step 2 of 3. " while the rung is still working towards unlocking the next one, else nothing. */
+/** "Level 2 of 5. " when the next step deepens a rung already passed, else nothing. */
 function stepText(next: Extract<NextStep, { kind: "lesson" | "detour" }>): string {
-  const step = UNLOCK_STEPS.indexOf(next.depth) + 1;
-  return step === 0 ? "" : `Step ${step} of ${UNLOCK_STEPS.length}. `;
+  const level = DEPTH_LEVELS.indexOf(next.depth) + 1;
+  return level <= 1 ? "" : `Level ${level} of ${DEPTH_LEVELS.length}. `;
 }
 
 function LessonCard({
