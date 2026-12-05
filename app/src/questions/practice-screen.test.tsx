@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import PracticeScreen from "@/app/practice/[nodeId]";
-import { recordAnswerMock } from "@/screen-data/data-mock";
+import type { AnswerInput } from "@/data/answers";
+import { dataState, recordAnswerMock } from "@/screen-data/data-mock";
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({ back: jest.fn(), dismissTo: jest.fn() }),
@@ -39,5 +40,24 @@ describe("PracticeScreen", () => {
     expect(screen.getByText(/2 \/ 4/)).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "300 kr" })).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+  });
+
+  it("says how many steps are left before the next rung opens", async () => {
+    // Recorded answers land in the log the screen reads, as they do in SQLite.
+    recordAnswerMock.mockImplementation((input: AnswerInput) => {
+      dataState.engineAnswers = [...dataState.engineAnswers, { ...input, answeredAt: new Date() }];
+    });
+    try {
+      await render(<PracticeScreen />);
+      for (let turn = 0; turn < 4; turn += 1) {
+        await fireEvent.press(screen.getByRole("button", { name: "300 kr" }));
+        await fireEvent.press(screen.getByRole("button", { name: "Check" }));
+        await fireEvent.press(screen.getByRole("button", { name: "Continue" }));
+      }
+      expect(screen.getByText("Step 1 of 3 done. 2 more sittings open the next rung.")).toBeOnTheScreen();
+    } finally {
+      recordAnswerMock.mockReset();
+      dataState.engineAnswers = [];
+    }
   });
 });

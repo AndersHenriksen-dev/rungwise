@@ -1,6 +1,6 @@
 import type { Answer } from "./answer";
 import { buildGraph } from "./graph";
-import { planPath } from "./path";
+import { planPath, unlockStepsDone } from "./path";
 import { answer, edge, masterUpTo, node, T0 } from "./test-support";
 
 // A chain of 7 nodes in one area: two sections (4 and 3 nodes) with a checkpoint after each.
@@ -79,9 +79,28 @@ describe("planPath", () => {
     expect(plan([...all, ...checkpoints]).next).toEqual({ kind: "lesson", nodeId: "n1", depth: "analyse" });
   });
 
+  it("counts a passed sitting as an unlock step before the node unlocks anything", () => {
+    const stepsOf = (answers: readonly Answer[]) =>
+      plan(answers).items.find((item) => item.kind === "node" && item.nodeId === "n1");
+    expect(stepsOf([])).toMatchObject({ steps: 0, status: "open" });
+    expect(stepsOf(masterUpTo("n1", "remember"))).toMatchObject({ steps: 1, status: "open" });
+    expect(stepsOf(masterUpTo("n1", "understand"))).toMatchObject({ steps: 2, status: "open" });
+    expect(stepsOf(masterUpTo("n1", "apply"))).toMatchObject({ steps: 3, status: "mastered" });
+  });
+
   it("reports due reviews and the rank", () => {
     const result = plan(masterUpTo("n1", "apply"));
     expect(result.rank).toBe(3);
     expect(result.dueReviews).toEqual([]);
+  });
+});
+
+describe("unlockStepsDone", () => {
+  it("counts mastered steps up to apply and ignores deeper levels", () => {
+    expect(unlockStepsDone(new Set(["remember", "analyse"]))).toBe(1);
+  });
+
+  it("counts apply alone as every step done, since apply alone unlocks", () => {
+    expect(unlockStepsDone(new Set(["apply"]))).toBe(3);
   });
 });

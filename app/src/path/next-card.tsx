@@ -1,4 +1,4 @@
-import { CHECKPOINT_PASS_MARK, CHECKPOINT_QUESTIONS } from "@rungwise/engine";
+import { CHECKPOINT_PASS_MARK, CHECKPOINT_QUESTIONS, UNLOCK_STEPS } from "@rungwise/engine";
 import { Text, View } from "react-native";
 import { Button } from "@/components/button";
 import { useLesson } from "@/screen-data/hooks";
@@ -26,6 +26,12 @@ function Card({
   );
 }
 
+/** "Step 2 of 3. " while the rung is still working towards unlocking the next one, else nothing. */
+function stepText(next: Extract<NextStep, { kind: "lesson" | "detour" }>): string {
+  const step = UNLOCK_STEPS.indexOf(next.depth) + 1;
+  return step === 0 ? "" : `Step ${step} of ${UNLOCK_STEPS.length}. `;
+}
+
 function LessonCard({
   next,
   areaId,
@@ -36,7 +42,7 @@ function LessonCard({
   onStart: (href: string) => void;
 }) {
   const lesson = useLesson(next.id);
-  const minutes = lesson === undefined ? "" : `${lesson.minutes} min lesson, then questions`;
+  const minutes = lesson === undefined ? "" : `${stepText(next)}${lesson.minutes} min lesson, then questions`;
   return (
     <Card
       label={next.kind === "detour" ? "Shore up first" : "Next rung"}

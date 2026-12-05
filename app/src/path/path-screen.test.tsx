@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import PathScreen from "@/app/area/[areaId]";
 import { DISCLAIMER } from "@/components/disclaimer";
+import { dataState } from "@/screen-data/data-mock";
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -34,5 +35,23 @@ describe("PathScreen", () => {
   it("does not open a locked rung", async () => {
     await render(<PathScreen />);
     expect(screen.getByRole("button", { name: "Compound interest, locked" })).toBeDisabled();
+  });
+
+  it("shows a passed sitting as a step on the rung before the next rung opens", async () => {
+    dataState.engineAnswers = Array.from({ length: 4 }, (_, index) => ({
+      nodeId: "percentages",
+      depth: "remember" as const,
+      correct: true,
+      answeredAt: new Date(Date.UTC(2026, 0, 1, 12, index)),
+      context: "lesson" as const,
+    }));
+    try {
+      await render(<PathScreen />);
+      expect(screen.getByRole("button", { name: "Percentages, Now, 1 of 3 steps done" })).toBeOnTheScreen();
+      expect(screen.getByText(/Step 2 of 3\./)).toBeOnTheScreen();
+      expect(screen.getByRole("button", { name: "Growth rates, locked" })).toBeDisabled();
+    } finally {
+      dataState.engineAnswers = [];
+    }
   });
 });
