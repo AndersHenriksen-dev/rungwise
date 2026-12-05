@@ -251,3 +251,75 @@
   url: https://digital-strategy.ec.europa.eu/en/faqs/guidelines-obligations-gpai-providers
   licence: Commission content, reuse allowed with acknowledgement (Commission Decision 2011/833/EU); facts only
   accessedOn: 2026-12-05
+- id: eu-gdpr
+  title: "Regulation (EU) 2016/679 (General Data Protection Regulation)"
+  publisher: European Union, EUR-Lex
+  url: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+  licence: EU legal texts, reuse allowed with acknowledgement (Commission Decision 2011/833/EU); facts only
+  accessedOn: 2026-12-05
+- id: edpb-opinion-28-2024
+  title: "Opinion 28/2024 on certain data protection aspects related to the processing of personal data in the context of AI models"
+  publisher: European Data Protection Board
+  url: https://edpb.europa.eu/system/files/2024-12/edpb_opinion_202428_ai-models_en.pdf
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: cjeu-c-634-21
+  title: "Judgment of the Court of Justice in Case C-634/21, SCHUFA Holding (Scoring), 7 December 2023"
+  publisher: Court of Justice of the European Union, via EUR-Lex
+  url: https://eur-lex.europa.eu/eli/C/2024/913/oj/eng
+  licence: EU legal texts, reuse allowed with acknowledgement (Commission Decision 2011/833/EU); facts only
+  accessedOn: 2026-12-05
+- id: cjeu-c-203-22
+  title: "Judgment of the Court of Justice in Case C-203/22, Dun & Bradstreet Austria, 27 February 2025 (press release 22/25)"
+  publisher: Court of Justice of the European Union
+  url: https://curia.europa.eu/jcms/upload/docs/application/pdf/2025-02/cp250022en.pdf
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: ep-digital-omnibus-status
+  title: "Legislative train: The Digital Omnibus Regulation Proposal (2025/0360(COD))"
+  publisher: European Parliament
+  url: https://www.europarl.europa.eu/legislative-train/spotlight-JD26/file-digital-package
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: eu-dora
+  title: "Regulation (EU) 2022/2554 on digital operational resilience for the financial sector (DORA)"
+  publisher: European Union, EUR-Lex
+  url: https://eur-lex.europa.eu/eli/reg/2022/2554/oj
+  licence: EU legal texts, reuse allowed with acknowledgement (Commission Decision 2011/833/EU); facts only
+  accessedOn: 2026-12-05
+- id: esma-dora
+  title: Digital Operational Resilience Act (DORA)
+  publisher: European Securities and Markets Authority
+  url: https://www.esma.europa.eu/digital-operational-resilience-act-dora
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: eu-dora-incident-rts
+  title: "Commission Delegated Regulation (EU) 2025/301 on the content and time limits of major ICT-related incident reports"
+  publisher: European Union, EUR-Lex
+  url: https://eur-lex.europa.eu/eli/reg_del/2025/301/oj
+  licence: EU legal texts, reuse allowed with acknowledgement (Commission Decision 2011/833/EU); facts only
+  accessedOn: 2026-12-05
+- id: fma-dora-incidents
+  title: "DORA: ICT-related incidents"
+  publisher: Finanzmarktaufsicht (FMA), Austrian financial supervisor
+  url: https://www.fma.gv.at/en/dora-ict-related-incidents/
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: fma-dora-testing
+  title: "DORA: Digital operational resilience testing"
+  publisher: Finanzmarktaufsicht (FMA), Austrian financial supervisor
+  url: https://www.fma.gv.at/en/dora-digital-operational-resilience/
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: esas-ctpp-designation
+  title: European Supervisory Authorities designate critical ICT third-party providers under DORA
+  publisher: European Securities and Markets Authority (joint ESAs release, 18 November 2025)
+  url: https://www.esma.europa.eu/press-news/esma-news/european-supervisory-authorities-designate-critical-ict-third-party-providers
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: ec-ai-act-msa-list
+  title: Market surveillance authorities under the AI Act
+  publisher: European Commission, Shaping Europe's digital future
+  url: https://digital-strategy.ec.europa.eu/en/policies/market-surveillance-authorities-under-ai-act
+  licence: Commission content, reuse allowed with acknowledgement (Commission Decision 2011/833/EU); facts only
+  accessedOn: 2026-12-05

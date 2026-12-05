@@ -1,0 +1,209 @@
+# remember
+- id: responsible
+  depth: remember
+  format: multipleChoice
+  prompt: Under DORA, who is responsible for compliance when a bank uses a vendor's model API?
+  options:
+    - { text: "The bank, which remains at all times fully responsible", correct: true }
+    - { text: "The vendor, once the contract is signed", correct: false }
+    - { text: "The lead overseer", correct: false }
+    - { text: "Responsibility is split 50/50", correct: false }
+  explanation: Responsibility cannot be outsourced.
+
+- id: register
+  depth: remember
+  format: multipleChoice
+  prompt: Which contractual arrangements belong in a financial entity's register of information?
+  options:
+    - { text: "All contractual arrangements for ICT services from third-party providers", correct: true }
+    - { text: "Only contracts above EUR 1 million", correct: false }
+    - { text: "Only contracts with EU providers", correct: false }
+    - { text: "Only AI contracts", correct: false }
+  explanation: The register is reported to supervisors using standard templates.
+
+- id: ctpp-date
+  depth: remember
+  format: multipleChoice
+  prompt: When did the European Supervisory Authorities designate the first critical ICT third-party providers?
+  options:
+    - { text: "18 November 2025", correct: true }
+    - { text: "17 January 2025", correct: false }
+    - { text: "2 August 2026", correct: false }
+    - { text: "1 January 2027", correct: false }
+  explanation: Designated providers are overseen by a lead overseer.
+
+- id: critical-clause
+  depth: remember
+  format: multipleChoice
+  prompt: Which clause is required only for contracts supporting critical or important functions?
+  options:
+    - { text: "Unrestricted rights of access, inspection and audit, and participation in TLPT", correct: true }
+    - { text: "A description of the services", correct: false }
+    - { text: "Data processing locations", correct: false }
+    - { text: "Termination rights", correct: false }
+  explanation: The other three apply to every ICT service contract.
+
+# understand
+- id: oversight-not-relief
+  depth: understand
+  format: multipleChoice
+  prompt: A bank's model provider is designated as a critical ICT third-party provider. What changes for the bank?
+  options:
+    - { text: "Nothing in its own duties; the provider gets direct oversight, the bank keeps full responsibility", correct: true }
+    - { text: "The bank no longer needs an exit plan", correct: false }
+    - { text: "The bank's contract duties are lifted", correct: false }
+    - { text: "The bank must stop using the provider", correct: false }
+  explanation: Oversight of the provider complements, not replaces, the bank's duties.
+
+- id: concentration
+  depth: understand
+  format: multipleChoice
+  prompt: Why is routing three critical functions through one model provider a DORA concern?
+  options:
+    - { text: "One outage or deprecation would hit all three at once, which is concentration risk", correct: true }
+    - { text: "DORA limits each bank to one provider per function", correct: false }
+    - { text: "It is cheaper", correct: false }
+    - { text: "Providers cannot serve several functions", correct: false }
+  explanation: Concentration must be assessed before contracting.
+
+- id: exit-more
+  depth: understand
+  format: multipleChoice
+  prompt: Why is an AI exit plan more than a data export?
+  options:
+    - { text: "The bank must replace, evaluate and approve another model or process while keeping the function running", correct: true }
+    - { text: "AI data cannot be exported", correct: false }
+    - { text: "DORA forbids exports", correct: false }
+    - { text: "Exit plans are only for cloud storage", correct: false }
+  explanation: A replacement credit model may even need a new AI Act assessment.
+
+- id: standard-terms
+  depth: understand
+  format: multipleChoice
+  prompt: Why must banks usually negotiate model API terms for critical uses?
+  options:
+    - { text: "Standard terms rarely include DORA's required provisions, such as audit rights and exit terms", correct: true }
+    - { text: "Standard terms are illegal", correct: false }
+    - { text: "Negotiation lowers the token price", correct: false }
+    - { text: "Banks cannot accept online terms", correct: false }
+  explanation: The bank must still meet the contract requirements.
+
+# apply
+- id: lifecycle-order
+  depth: apply
+  format: ordering
+  prompt: Order the DORA steps for adopting a new model provider for a critical function.
+  steps:
+    - Assess criticality, due diligence and concentration risk
+    - Negotiate a contract with the required provisions
+    - Add the arrangement to the register of information
+    - Monitor the provider and test the exit strategy
+  explanation: Assessment before contract, register after, then ongoing monitoring.
+
+- id: clause-pick
+  depth: apply
+  format: multipleChoice
+  prompt: Which AI-specific clause most protects a bank's change management?
+  options:
+    - { text: "Advance notice of model version changes, with pinned versions for a stated period", correct: true }
+    - { text: "A volume discount", correct: false }
+    - { text: "A logo on the vendor's website", correct: false }
+    - { text: "Unlimited free tokens", correct: false }
+  explanation: Without notice, the vendor changes the bank's ICT asset unseen.
+
+- id: mitigate-conc
+  depth: apply
+  format: scenario
+  prompt: "A bank's fraud triage, credit assistant and support bot all call one model provider. Which plan best reduces concentration risk?"
+  options:
+    - { text: "Route calls through an internal interface, keep a tested second model, and hold evaluation sets", correct: true }
+    - { text: "Sign a longer contract with the same provider", correct: false }
+    - { text: "Accept the risk without assessment", correct: false }
+  reasons:
+    - { text: "Switching becomes fast and proven, so one provider's failure does not stop all three functions", correct: true }
+    - { text: "Longer contracts remove outage risk", correct: false }
+    - { text: "Concentration is not a DORA topic", correct: false }
+  explanation: The evaluation sets are what make a switch safe.
+
+- id: data-clause
+  depth: apply
+  format: multipleChoice
+  prompt: Which clause addresses DORA's data provisions for a model API?
+  options:
+    - { text: "Stated processing regions, retention limits for prompts, and no training on the bank's data without agreement", correct: true }
+    - { text: "A promise of high accuracy", correct: false }
+    - { text: "Free fine-tuning", correct: false }
+    - { text: "A marketing partnership", correct: false }
+  explanation: DORA requires provisions on location and on availability, integrity and confidentiality of data.
+
+# analyse
+- id: contract-gap
+  depth: analyse
+  format: spotTheError
+  prompt: A summary of a model API contract for a bank's credit decision support, a critical function. Which line is the gap?
+  lines:
+    - "Service levels with 99.9% monthly availability and response-time targets."
+    - "Processing in EU regions only, with listed subprocessors."
+    - "The vendor may change the model behind the API at any time without notice."
+    - "The bank and its supervisor have audit rights."
+  errorLine: 2
+  explanation: Unannounced model changes undermine the bank's change management and testing.
+
+- id: register-miss
+  depth: analyse
+  format: multipleChoice
+  prompt: A bank's teams signed up for 14 AI tools with company cards, none in the register of information. What is the problem?
+  options:
+    - { text: "Every ICT service arrangement must be registered and assessed; shadow AI escapes both", correct: true }
+    - { text: "None; small tools are exempt", correct: false }
+    - { text: "Only the card spend is a problem", correct: false }
+    - { text: "Registers only cover outsourcing above a threshold", correct: false }
+  explanation: Shadow AI also creates data protection risk.
+
+- id: ctpp-claim
+  depth: analyse
+  format: multipleChoice
+  prompt: A vendor says its designation as a critical ICT provider means banks can skip due diligence on it. What is wrong?
+  options:
+    - { text: "Designation adds direct oversight but does not remove the bank's duties", correct: true }
+    - { text: "Nothing; designation is a certificate", correct: false }
+    - { text: "Designated providers are banned", correct: false }
+    - { text: "Due diligence only applies to small vendors", correct: false }
+  explanation: The bank stays fully responsible.
+
+# evaluate
+- id: build-vs-api
+  depth: evaluate
+  format: scenario
+  prompt: "For a critical credit function, a bank weighs a vendor model API against hosting an open-weights model in its own cloud tenancy. Which DORA factor favours self-hosting?"
+  options:
+    - { text: "Control over version changes and exit", correct: true }
+    - { text: "No DORA duties at all", correct: false }
+    - { text: "Lower model quality", correct: false }
+  reasons:
+    - { text: "The bank decides when the model changes, and exit does not depend on the vendor's API", correct: true }
+    - { text: "Self-hosting is outside DORA", correct: false }
+    - { text: "Open-weights models are certified", correct: false }
+  explanation: The cloud provider is still an ICT third party, and the bank takes on more operations.
+
+- id: priority
+  depth: evaluate
+  format: multipleChoice
+  prompt: With limited legal capacity, which AI contracts should a bank renegotiate first?
+  options:
+    - { text: "Those supporting critical or important functions", correct: true }
+    - { text: "The cheapest ones", correct: false }
+    - { text: "The newest ones", correct: false }
+    - { text: "Those with EU vendors", correct: false }
+  explanation: The strictest contract requirements apply there.
+
+- id: exit-test
+  depth: evaluate
+  format: multipleChoice
+  prompt: How should a bank show its exit strategy for a model provider is credible?
+  options:
+    - { text: "Test it: qualify the alternative on the evaluation set and time the switch", correct: true }
+    - { text: "Write it once and file it", correct: false }
+    - { text: "Rely on the vendor's assurance", correct: false }
+    - { text: "Keep it secret from the supervisor", correct: false }
+  explanation: An untested exit plan is a hope.
