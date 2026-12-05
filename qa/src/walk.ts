@@ -15,8 +15,10 @@ import { serveExport } from "./serve.ts";
  */
 
 const REPO = resolve(import.meta.dirname, "../..");
-/** Never fetched: the walk answers every request under it from the local pack folder. Must be https for the schema. */
-const CONTENT_BASE = "https://qa.rungwise.test/content/";
+/** Where the manifest lists the packs (`src/app/config/content/web.yaml`). The walk answers it from PACKS_DIR. */
+const CONTENT_BASE = "https://rungwise.expo.app/content/";
+/** Where `uv run content-web` writes the packs; the export copies them next to the app, manifest included. */
+const PACKS_DIR = join(REPO, "app", "public", "content");
 const PORT = 8790;
 /** Longest a screen may take to show what the walk waits for. The first open imports every pack, so it gets more. */
 const SCREEN_TIMEOUT_MS = 15_000;
@@ -57,15 +59,15 @@ function run(command: string, args: readonly string[], env: Record<string, strin
 }
 
 function buildSite(out: string): void {
-  run("uv", ["run", "content-local", join(out, "content"), CONTENT_BASE]);
+  run("uv", ["run", "content-web", "--fresh"]);
   run(
     "pnpm",
     ["--filter", "@rungwise/app", "exec", "expo", "export", "--platform", "web", "--output-dir", join(out, "web")],
-    { EXPO_PUBLIC_DEMO_CONTENT_URL: `${CONTENT_BASE}manifest.json`, EXPO_PUBLIC_QA: "true" },
+    { EXPO_PUBLIC_QA: "true" },
   );
 }
 
-async function openPage(browser: Browser, out: string, findings: Findings): Promise<Page> {
+async function openPage(browser: Browser, findings: Findings): Promise<Page> {
   const page = await browser.newPage({ viewport: { width: 412, height: 915 } });
   page.on("pageerror", (error) =>
     findings.add({ severity: "bug", check: "page error", where: new URL(page.url()).pathname, message: error.message }),
@@ -81,7 +83,7 @@ async function openPage(browser: Browser, out: string, findings: Findings): Prom
   });
   await page.route(`${CONTENT_BASE}**`, async (route) => {
     const name = new URL(route.request().url()).pathname.split("/").pop() ?? "";
-    const body = await readFile(join(out, "content", name)).catch(() => undefined);
+    const body = await readFile(join(PACKS_DIR, name)).catch(() => undefined);
     await route.fulfill(body ? { status: 200, contentType: "application/json", body } : { status: 404 });
   });
   return page;
@@ -212,6 +214,8 @@ async function answerOne(page: Page, findings: Findings, mode: "right" | "wrong"
   }
   stats["questions answered"] = (stats["questions answered"] ?? 0) + 1;
   await button(page, "Continue").click();
+  // Wait for this card to go, so the next look at the screen never reads its answer key again.
+  await button(page, "Continue").waitFor({ state: "detached", timeout: SCREEN_TIMEOUT_MS });
   return key.id;
 }
 
@@ -398,26 +402,37 @@ function options(): Options {
       areas: { type: "string" },
     },
   });
-  return { out: resolve(values.out), build: !values["skip-build"], areas: values.areas?.split(",") };
+  return {
+    out: resolve(values.out),
+    build: !values["skip-build"],
+    areas: values.areas?.split(",").map((area) => area.trim()),
+  };
 }
 
 async function main(): Promise<number> {
   const opts = options();
   if (opts.build) buildSite(opts.out);
-  const packs = (await readPacks(join(opts.out, "content"))).filter(
-    (pack) => opts.areas === undefined || opts.areas.includes(pack.area),
-  );
+  const all = await readPacks(PACKS_DIR);
+  const unknown = (opts.areas ?? []).filter((area) => !all.some((pack) => pack.area === area));
+  if (unknown.length > 0) throw new Error(`unknown areas: ${unknown.join(", ")}`);
+  const packs = all.filter((pack) => opts.areas === undefined || opts.areas.includes(pack.area));
   const findings = new Findings();
   const server = await serveExport(join(opts.out, "web"), PORT);
   const browser = await chromium.launch();
   try {
-    const page = await openPage(browser, opts.out, findings);
+    const page = await openPage(browser, findings);
     await checkStartup(page, packs);
     for (const pack of packs) {
       console.log(`== ${pack.area}`);
       stats.areas = (stats.areas ?? 0) + 1;
-      await checkLessons(page, findings, pack);
-      await climb(page, findings, pack);
+      try {
+        await checkLessons(page, findings, pack);
+        await climb(page, findings, pack);
+      } catch (error: unknown) {
+        // One area that breaks the walk must not hide what the other areas would show.
+        const message = error instanceof Error ? (error.message.split("\n")[0] ?? "") : String(error);
+        findings.add({ severity: "blocker", check: "walk", where: `/area/${pack.area}`, message });
+      }
     }
     await checkTabs(page, findings);
   } finally {

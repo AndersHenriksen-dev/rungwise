@@ -220,6 +220,13 @@ One line each: what I chose, and the reason. Include the options I chose against
   name below the section's first rung. Checkpoints still fall every 5 or 6 rungs, not at section ends.
 - The app hands the engine its nodes in the order of the installed routes, so the path follows the order the content
   was written in. Before, the nodes came sorted by id, which broke ties alphabetically.
+- The automated web walk (`pnpm qa:walk`) answers questions from an answer key the QA build renders in a hidden
+  element, not by parsing the prompt: templated questions draw new numbers each time, so only the app knows the answer.
+  The key is behind the build-time `EXPO_PUBLIC_QA` flag, so the public demo never carries it.
+- The walk builds the packs with `content-web --fresh` and answers the pack URLs itself in Playwright, so it tests the
+  packs the demo ships without the network, and a fresh browser starts every path at rung 1.
+- The number pad has a sign key (±) beside the display: 14 numeric questions in 12 nodes can draw a negative answer (a
+  loss, a negative real rate, a negative expected value), which the pad could not type before.
 
 ## Data I do not trust
 

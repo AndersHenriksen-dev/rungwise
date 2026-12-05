@@ -2,6 +2,7 @@ packages:
   - app
   - engine
   - schema
+  - qa
 
 # Packages whose install scripts may run. Everything else is blocked, which stops a compromised
 # dependency from running code on install. Each entry fetches or checks a native binary for the

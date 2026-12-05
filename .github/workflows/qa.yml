@@ -1,6 +1,6 @@
 name: QA
 
-# The automated walk through the web app with every content pack loaded. It takes about an hour over all
+# The automated walk through the web app with every content pack loaded. It takes about 10 minutes over all
 # the content, so it runs weekly and by hand, not on every push.
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ jobs:
   web-walk:
     name: Walk the web app with every content pack
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7

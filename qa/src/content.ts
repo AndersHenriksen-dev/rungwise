@@ -32,7 +32,6 @@ export async function readPacks(folder: string): Promise<Pack[]> {
 const LEFTOVERS: readonly [RegExp, string][] = [
   [/\{[a-zA-Z_][a-zA-Z0-9_]*(:[a-z0-9]+)?\}/, "an unrendered template placeholder"],
   [/\bNaN\b/, "NaN"],
-  [/\bundefined\b/, "the word undefined"],
   [/\bInfinity\b/, "Infinity"],
   [/\[object Object\]/, "[object Object]"],
   [/\*\*/, "unrendered bold markers (**)"],

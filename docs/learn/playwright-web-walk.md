@@ -11,19 +11,19 @@ script, so `pnpm qa:walk` does that click-through and writes what broke to `outp
 
 The walk has three parts:
 
-1. **A QA build.** `uv run content-local` writes every pack and a manifest to `outputs/qa/content/`. The web export
-   is built with `EXPO_PUBLIC_DEMO_CONTENT_URL` pointing at a made-up https address, and `EXPO_PUBLIC_QA=true`, which
-   makes each question card carry its answer key in a hidden element (`qa-answer-key`). Both are build-time values:
-   the public demo is built without them, so it has neither.
+1. **A QA build.** `uv run content-web --fresh` writes every pack and a manifest to `app/public/content/`, as the
+   deploy does but numbered from 1. The web export is built with `EXPO_PUBLIC_QA=true`, which makes each question card
+   carry its answer key in a hidden element (`qa-answer-key`) and skips the demo's sample answers, so every path starts
+   at rung 1. It is a build-time value: the public demo is built without it.
 2. **A local server.** `qa/src/serve.ts` serves the export with the two isolation headers expo-sqlite needs on the
    web (it uses `SharedArrayBuffer`), and maps `/lesson/x` to the `lesson/[nodeId].html` page Expo exported.
-3. **The browser.** Playwright answers every request under the made-up address from the pack folder
-   (`page.route`), then uses the app the way I do: by button labels. The answer key says which buttons to tap for a
+3. **The browser.** The manifest lists the packs under `https://rungwise.expo.app/content/`; Playwright answers those
+   requests from `app/public/content/` (`page.route`), so the walk never touches the live site. Then it uses the app the way I do: by button labels. The answer key says which buttons to tap for a
    right and a wrong answer, so every format is answered through the screen, and the walk checks the screen graded
    it the way the key says.
 
 ```text
-content/ --content-local--> outputs/qa/content/  <--page.route--  Chromium  --http--> serve.ts --> outputs/qa/web/
+content/ --content-web--> app/public/content/  <--page.route--  Chromium  --http--> serve.ts --> outputs/qa/web/
 ```
 
 ## 3. How this repo uses it
@@ -41,7 +41,7 @@ content/ --content-local--> outputs/qa/content/  <--page.route--  Chromium  --ht
 ## 4. Commands
 
 ```bash
-pnpm qa:walk                                  # build, then walk every area (about an hour)
+pnpm qa:walk                                  # build, then walk every area (about 10 minutes)
 pnpm qa:walk --areas ai-security,ai-adoption  # only some areas
 pnpm qa:walk --skip-build                     # reuse outputs/qa/ from the last run
 pnpm --filter @rungwise/qa exec playwright install chromium   # once per machine
