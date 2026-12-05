@@ -49,6 +49,11 @@ export const TOPICS: readonly Topic[] = [
         title: "AI regulation and compliance",
         summary: "The EU AI Act, DORA and GDPR as they apply to AI",
       },
+      {
+        id: "ai-adoption",
+        title: "Bringing AI into a company",
+        summary: "Finding, picking, piloting and scaling AI work",
+      },
     ],
   },
 ];
