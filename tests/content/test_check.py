@@ -16,10 +16,11 @@ from app.lib.content.check import (
     check_lesson_math,
     check_question_counts,
     check_references,
+    check_sections,
     check_structure,
     check_template,
 )
-from app.lib.content.load import AreaFile, Content, Node, NodeFile, Question, load_content
+from app.lib.content.load import AreaFile, Content, Node, NodeFile, Question, SectionFile, load_content
 from app.lib.schema.content_pack_schema import Topic
 from app.lib.schema.lesson_schema import Lesson
 from app.lib.shared.settings import REPO_ROOT
@@ -220,3 +221,21 @@ class TestQuestions:
 
 def test_the_repo_content_passes_every_check() -> None:
     assert check_content(load_content(REPO_ROOT / "content"), date.today()) == []
+
+
+class TestSections:
+    def _area(self, sections: list[SectionFile]) -> AreaFile:
+        return AreaFile(id="x", title="X", topic=Topic.ai, route=["a", "b", "c"], sections=sections)
+
+    def test_accepts_sections_in_route_order(self) -> None:
+        sections = [SectionFile(title="One", start="a"), SectionFile(title="Two", start="c")]
+        assert check_sections(self._area(sections)) == []
+
+    def test_refuses_a_start_off_the_route(self) -> None:
+        problems = check_sections(self._area([SectionFile(title="One", start="z")]))
+        assert problems == ["areas.yaml: x section One starts at z, not on its route"]
+
+    def test_refuses_sections_out_of_order_or_not_from_the_start(self) -> None:
+        for starts in (["b"], ["a", "c", "b"], ["a", "a"]):
+            sections = [SectionFile(title=s, start=s) for s in starts]
+            assert len(check_sections(self._area(sections))) == 1

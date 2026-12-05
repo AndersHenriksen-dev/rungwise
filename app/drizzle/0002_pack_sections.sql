@@ -1,0 +1,1 @@
+ALTER TABLE `content_packs` ADD `sections` text;

@@ -6,6 +6,19 @@ export const contentPackSchema = z
     area: z.string().min(1).describe("The area this pack covers, for example personal-finance-dk."),
     title: z.string().min(1).describe("The area's display name, for example Personal finance (Denmark).").optional(),
     topic: z.enum(["finance", "ai"]).describe("The topic the area belongs under in the app: finance or ai.").optional(),
+    sections: z
+      .array(
+        z
+          .object({
+            title: z.string().min(1).describe("The section's name, for example The EU AI Act."),
+            startNodeId: z.string().min(1).describe("The first node of the section on the route."),
+          })
+          .strict(),
+      )
+      .describe(
+        "Named parts of the area, each starting at a node on the route and running to the next section's start, in route order.",
+      )
+      .optional(),
     version: z.number().int().gte(1).describe("Pack version; a higher number replaces a lower one."),
     validAsOf: z.string().date().describe("The oldest validAsOf of any lesson in the pack, as YYYY-MM-DD."),
     route: z

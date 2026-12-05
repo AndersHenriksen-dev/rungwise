@@ -68,6 +68,8 @@ export const contentPacks = sqliteTable("content_packs", {
   /** The area's display name and its topic ("finance" or "ai"), from the pack. Empty for packs that predate them. */
   title: text("title"),
   topic: text("topic"),
+  /** Named parts of the area, each from its start node to the next section's start. Empty when the pack names none. */
+  sections: text("sections", { mode: "json" }).$type<{ title: string; startNodeId: string }[]>(),
   importedAt: text("imported_at").notNull(),
 });
 

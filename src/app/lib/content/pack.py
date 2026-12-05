@@ -14,7 +14,7 @@ from app.lib.content.check import check_content
 from app.lib.content.load import Content, load_content
 from app.lib.schema.concept_edge_schema import ConceptEdge
 from app.lib.schema.concept_node_schema import ConceptNode
-from app.lib.schema.content_pack_schema import ContentPack
+from app.lib.schema.content_pack_schema import ContentPack, Section
 from app.lib.shared.paths import outputs_dir
 from app.lib.shared.settings import REPO_ROOT, Strict, config_for
 
@@ -39,6 +39,7 @@ def build_pack(content: Content, area_id: str, version: int) -> ContentPack:
         area=area.id,
         title=area.title,
         topic=area.topic,
+        sections=[Section(title=section.title, startNodeId=section.start) for section in area.sections] or None,
         version=version,
         validAsOf=min(node.meta.validAsOf for node in nodes),
         route=list(area.route),

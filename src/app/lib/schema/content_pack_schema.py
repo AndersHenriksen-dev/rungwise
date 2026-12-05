@@ -20,6 +20,20 @@ class Topic(Enum):
     ai = "ai"
 
 
+class Section(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    title: Annotated[str, Field(min_length=1)]
+    """
+    The section's name, for example The EU AI Act.
+    """
+    startNodeId: Annotated[str, Field(min_length=1)]
+    """
+    The first node of the section on the route.
+    """
+
+
 class ContentPack(BaseModel):
     """
     Everything the app needs for one area, published as one versioned, read-only JSON file.
@@ -39,6 +53,10 @@ class ContentPack(BaseModel):
     topic: Topic | None = None
     """
     The topic the area belongs under in the app: finance or ai.
+    """
+    sections: list[Section] | None = None
+    """
+    Named parts of the area, each starting at a node on the route and running to the next section's start, in route order.
     """
     version: Annotated[int, Field(ge=1)]
     """

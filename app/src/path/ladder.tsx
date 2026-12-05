@@ -1,7 +1,18 @@
-import { useRef } from "react";
-import { ScrollView, type ScrollViewInstance, View } from "react-native";
+import { Fragment, useRef } from "react";
+import { ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import type { PathItem } from "@/screen-data/types";
 import { Rung } from "./rung";
+
+/** A section's name across the ladder, on the ground colour so the rails pass behind it. */
+function SectionHeading({ title }: { title: string }) {
+  return (
+    <View accessibilityRole="header" className="mx-4 items-center">
+      <Text className="rounded-full bg-ground px-3 py-1 text-xs font-bold uppercase tracking-widest text-muted">
+        {title}
+      </Text>
+    </View>
+  );
+}
 
 /**
  * The path drawn as a ladder: the first node is the bottom rung and I climb upwards. Opens scrolled to the bottom so
@@ -20,7 +31,11 @@ export function Ladder({ items, onOpen }: { items: readonly PathItem[]; onOpen: 
         contentContainerClassName="grow justify-end gap-3 py-2"
       >
         {numbered.map(({ item, number }) => (
-          <Rung key={`${item.kind}:${item.id}`} item={item} number={number} onPress={() => onOpen(item)} />
+          <Fragment key={`${item.kind}:${item.id}`}>
+            <Rung item={item} number={number} onPress={() => onOpen(item)} />
+            {/* The ladder climbs upwards, so a section's name sits below its first rung. */}
+            {item.section !== undefined ? <SectionHeading title={item.section} /> : null}
+          </Fragment>
         ))}
       </ScrollView>
     </View>
