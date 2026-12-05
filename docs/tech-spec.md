@@ -97,8 +97,8 @@ NativeWind and Tailwind, building a small component library, `react-native-svg` 
 
 | Concern | Choice | Why |
 |---|---|---|
-| Android build | Local builds with `npx expo run:android` (Android Studio and the Android SDK on my laptop) | Free and unlimited; no build quota |
-| App updates | Expo Update over the air for JS and asset changes; a new local build only when native code changes | Free plan covers 1,000 monthly active users and unlimited updates |
+| Android build | EAS Build in Expo's cloud, an APK installed directly (`pnpm build:phone`); local builds with `npx expo run:android` are the fallback | No Android Studio needed; the free plan's 15 Android builds a month is plenty when code changes go over the air |
+| App updates | Expo Update over the air for JS and asset changes; a new build only when native code changes | Free plan covers 1,000 monthly active users and unlimited updates |
 | Web demo | Expo Hosting (`eas deploy`) on the free plan | One command, works with Expo Router's web output; free plan allows 100,000 requests a month. GitHub Pages is the fallback if the free plan changes |
 | Monorepo tasks | pnpm `--filter` plus path filters in GitHub Actions | Only changed packages run their checks; no extra tool |
 | Claude Code hooks | Mirror the Python template for TS | Biome formats and fixes after each TS edit; TS edits are blocked until the TS style guide has been read in the session; `tsc` and Jest run before Claude stops |
@@ -125,4 +125,4 @@ The template's Python jobs and gitleaks scan stay as they are.
 
 ### Learning docs added by this section
 
-Local Android builds and Android Studio, Expo Update, Expo Hosting, pnpm filtering in CI, Claude Code hooks.
+EAS Build and EAS Update, Expo Hosting, pnpm filtering in CI, Claude Code hooks.
