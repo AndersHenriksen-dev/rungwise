@@ -135,11 +135,11 @@
   format: ordering
   prompt: Order the steps of a safe handoff between two specialist agents.
   steps:
+    - The sender checks the hop count against the limit
     - The sender writes a structured summary of the case
     - The sender's tools for this case are released
-    - The receiver checks the hop count against the limit
     - The receiver takes ownership and continues
-  explanation: Release the sender's hold before the receiver acts, and check the hop limit so a case cannot bounce forever.
+  explanation: Check the hop limit before handing over, so a case cannot bounce forever or be left without an owner. Release the sender's hold before the receiver acts.
 
 # analyse
 - id: ping-pong

@@ -141,7 +141,6 @@
     - Read the test failure message
     - Search the repository for the failing function's name
     - Open only the files the search returned
-    - Read the related config file the code imports
     - Make the fix
   explanation: Each step reveals what to load next, so the window holds only what matters.
 
@@ -149,7 +148,7 @@
 - id: lost-detail
   depth: analyse
   format: spotTheError
-  prompt: A long agent run after compaction. Which line shows the compaction went wrong?
+  prompt: A long agent run after compaction. Which line first shows the summary lost the finding?
   lines:
     - "Turns 1 to 40: the agent found that the bug only appears with Danish locale dates."
     - "Turn 41: compaction to a 3,000-token summary."

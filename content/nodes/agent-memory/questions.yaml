@@ -72,12 +72,12 @@
 - id: contradiction
   depth: understand
   format: spotTheError
-  prompt: A customer memory file. Which practice caused the agent's wrong reply?
+  prompt: A customer memory file. Which storage rule caused the agent's wrong reply?
   lines:
     - "2026-03-01: customer prefers email."
     - "2026-09-14: customer asked to be contacted by phone from now on."
     - "New facts are appended; old entries are never edited."
-    - "The agent read the first matching entry and sent an email."
+    - "The agent found both entries and sent an email."
   errorLine: 2
   explanation: Append-only memory piles up contradictions. Update the fact in place, or mark the old one as replaced.
 

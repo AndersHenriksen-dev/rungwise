@@ -138,8 +138,7 @@
   steps:
     - Check the source and pin a version
     - Review the tools it exposes and their descriptions
-    - Enable it for the tasks that need it only
-    - Require user consent before its tools run
+    - Enable it only for the tasks that need it, with user consent before its tools run
     - Monitor its tool calls and results
   explanation: Tools are code execution; trust is earned before and checked after enabling.
 

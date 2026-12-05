@@ -73,7 +73,7 @@ You cannot judge a tool by reading it. The post's method:
 5. Improve the tools, and confirm on held-out tasks so you do not overfit.
 
 Tool metrics are leading indicators. A change that drops average tool calls per task from 14 to 9 at the same accuracy
-usually cuts cost by more than a third, since every call and its result are carried in later turns.
+often cuts cost by about as much or more, since every call and its result are carried in later turns.
 
 ## Summary
 

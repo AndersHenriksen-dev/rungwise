@@ -31,7 +31,7 @@ The Claude Agent SDK is a good model of the layers. For each tool call it checks
 ```visual
 type: flow
 direction: down
-caption: Deny rules win; only calls nothing else decided reach the person.
+caption: "Deny rules win; only calls nothing else decided reach the person. The permission mode step is left out."
 nodes:
   - { id: call, label: Tool call, kind: data }
   - { id: deny, label: Deny rules, kind: gate }
