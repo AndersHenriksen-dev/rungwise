@@ -143,7 +143,7 @@
 - id: oscillation
   depth: analyse
   format: spotTheError
-  prompt: An agent fixing a build. Which line first shows it is oscillating?
+  prompt: An agent fixing a build. Which line first returns the build to an earlier state?
   lines:
     - "Turn 3: edits parser.ts; test A passes, test B fails."
     - "Turn 4: edits lexer.ts; test B passes, test A fails."

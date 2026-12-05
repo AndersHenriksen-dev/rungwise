@@ -199,7 +199,7 @@
 - id: cap-choice
   depth: evaluate
   format: multipleChoice
-  prompt: Median runs take 12 turns and the 95th percentile 35. A run of 80 turns costs 25 times the median. Which guardrail set is best?
+  prompt: Median runs take 12 turns and the 95th percentile 35. A rare run of 80 turns costs many times the median. Which guardrail set is best?
   options:
     - { text: "A turn cap near the 95th percentile, a per-run spend cap with headroom, and an alert on the share of capped runs", correct: true }
     - { text: "A turn cap at the median, so no run costs more than a typical one", correct: false }

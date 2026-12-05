@@ -37,7 +37,7 @@ model-driven decisions are needed at scale.
 ## The one question that decides it
 
 Can you write the steps down before the input arrives? If you can, code should own them. The guide's test for an
-agent is an open-ended problem where it is hard or impossible to predict the number of steps, and where you cannot
+agent is an open-ended problem where it is difficult or impossible to predict the number of steps, and where you cannot
 hardcode a fixed path. A contract that always becomes the same 12 ledger entries is a chain. A bug report in an
 unfamiliar codebase, where the next file to read depends on what the last one said, is an agent.
 
