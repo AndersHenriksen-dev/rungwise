@@ -1,0 +1,207 @@
+# remember
+- id: three-risks
+  depth: remember
+  format: multipleChoice
+  prompt: Which three OWASP 2025 risks cover the parts an AI system is built from?
+  options:
+    - { text: "Supply chain, data and model poisoning, and vector and embedding weaknesses", correct: true }
+    - { text: "Prompt injection, jailbreaks and misinformation", correct: false }
+    - { text: "Excessive agency, output handling and consumption", correct: false }
+    - { text: "Phishing, malware and spam", correct: false }
+  explanation: LLM03, LLM04 and LLM08.
+
+- id: backdoor
+  depth: remember
+  format: multipleChoice
+  prompt: What is a backdoor in a poisoned model?
+  options:
+    - { text: "Normal behaviour until a trigger phrase appears, then the attacker's behaviour", correct: true }
+    - { text: "A hidden admin login", correct: false }
+    - { text: "A second API endpoint", correct: false }
+    - { text: "A bug in the tokenizer", correct: false }
+  explanation: It is planted through training or fine-tuning data.
+
+- id: ft-2026
+  depth: remember
+  format: multipleChoice
+  prompt: What did the 2026 OWASP edition add to poisoning?
+  options:
+    - { text: "Subverting a model through fine-tuning", correct: true }
+    - { text: "Phishing emails", correct: false }
+    - { text: "Rate limits", correct: false }
+    - { text: "Physical theft of servers", correct: false }
+  explanation: A fine-tuning job can remove safety behaviour or add hidden behaviour.
+
+- id: bom
+  depth: remember
+  format: multipleChoice
+  prompt: What is a bill of materials for an AI system?
+  options:
+    - { text: "An inventory of every model, dataset and library it uses", correct: true }
+    - { text: "The invoice from the model provider", correct: false }
+    - { text: "A list of users", correct: false }
+    - { text: "The system prompt", correct: false }
+  explanation: You cannot check what you have not listed.
+
+# understand
+- id: safe-format
+  depth: understand
+  format: multipleChoice
+  prompt: Why prefer model file formats that hold only weights?
+  options:
+    - { text: "Some formats can run code when loaded, which an attacker can abuse", correct: true }
+    - { text: "They load faster", correct: false }
+    - { text: "They are smaller", correct: false }
+    - { text: "They give better answers", correct: false }
+  explanation: A weights-only format cannot carry executable code.
+
+- id: bank-exposure
+  depth: understand
+  format: multipleChoice
+  prompt: For most banks, where is the realistic poisoning exposure?
+  options:
+    - { text: "In data they collect and fine-tune on themselves", correct: true }
+    - { text: "In the provider's base model training", correct: false }
+    - { text: "In the bank's logo", correct: false }
+    - { text: "Nowhere", correct: false }
+  explanation: Feedback, tickets and scraped documents can be poisoned.
+
+- id: embeddings
+  depth: understand
+  format: multipleChoice
+  prompt: Why should embeddings be treated as sensitive as their source text?
+  options:
+    - { text: "Text can be partly reconstructed from them", correct: true }
+    - { text: "They are always encrypted", correct: false }
+    - { text: "They contain passwords", correct: false }
+    - { text: "They are public by law", correct: false }
+  explanation: Embeddings are not anonymous.
+
+- id: dora
+  depth: understand
+  format: multipleChoice
+  prompt: How does DORA view a hosted model provider supporting an important function?
+  options:
+    - { text: "As an ICT third-party provider, subject to the usual third-party risk rules", correct: true }
+    - { text: "As exempt, because AI is new", correct: false }
+    - { text: "As a customer", correct: false }
+    - { text: "As a regulator", correct: false }
+  explanation: AI providers are ICT providers.
+
+# apply
+- id: pins
+  depth: apply
+  format: numeric
+  params:
+    deps: { values: [40, 120, 300] }
+    pin: { values: [50, 75, 90] }
+  derived:
+    un: deps * (100 - pin) / 100
+  prompt: "An AI service has {deps:int} libraries and {pin:int}% are pinned to exact versions. How many are not pinned?"
+  answer: { expression: un, unit: libraries, tolerance: { absolute: 0.1 } }
+  explanation: "{deps:int} × (100% − {pin:int}%) = {un:d1}."
+
+- id: hub
+  depth: apply
+  format: multipleChoice
+  prompt: A developer wants to use a model from a public hub named like a well-known model. What should happen first?
+  options:
+    - { text: "Check the publisher, verify checksums, use a weights-only format and add it to the inventory", correct: true }
+    - { text: "Download it and run it in production", correct: false }
+    - { text: "Trust it because the name matches", correct: false }
+    - { text: "Rename it", correct: false }
+  explanation: Names can be copied; provenance must be checked.
+
+- id: feedback
+  depth: apply
+  format: multipleChoice
+  prompt: A team wants to fine-tune weekly on customer thumbs-up answers. Which control matters most?
+  options:
+    - { text: "Limit who can influence the set and test each new model against a fixed test set", correct: true }
+    - { text: "Fine-tune more often", correct: false }
+    - { text: "Use only thumbs-down answers", correct: false }
+    - { text: "Skip testing to move fast", correct: false }
+  explanation: Customers can coordinate to poison feedback.
+
+- id: intake
+  depth: apply
+  format: ordering
+  prompt: Order the steps for taking a new open model into use.
+  steps:
+    - Check the publisher and licence
+    - Download a weights-only file and verify its checksum
+    - Evaluate it on your test set
+    - Add it to the inventory and deploy
+  explanation: Provenance, integrity, quality, record.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A RAG design for a client portal. Which line is the vector weakness?
+  lines:
+    - "Each client uploads its documents."
+    - "All clients' documents go into one shared index."
+    - "Search returns the top matches from the whole index."
+    - "Answers cite the documents used."
+  errorLine: 2
+  explanation: Without filtering by client, one client's search can return another's documents.
+
+- id: trigger
+  depth: analyse
+  format: multipleChoice
+  prompt: A fine-tuned model passes all tests but approves any loan whose application mentions a rare phrase. What is the likely cause?
+  options:
+    - { text: "A backdoor planted through poisoned fine-tuning data", correct: true }
+    - { text: "Random noise", correct: false }
+    - { text: "A slow server", correct: false }
+    - { text: "Output handling", correct: false }
+  explanation: Backdoors hide from tests that lack the trigger.
+
+- id: wiki
+  depth: analyse
+  format: multipleChoice
+  prompt: An internal assistant indexes a wiki that every employee can edit. What is the risk?
+  options:
+    - { text: "Any employee can plant a page that ranks highly and carries an injection", correct: true }
+    - { text: "Wikis cannot be indexed", correct: false }
+    - { text: "Employees cannot read wikis", correct: false }
+    - { text: "None", correct: false }
+  explanation: Write access to the index source is write access to the assistant's input.
+
+# evaluate
+- id: api-vs-hub
+  depth: evaluate
+  format: scenario
+  prompt: "A team compares a hosted model API from a major provider with an unknown fine-tuned model from a public hub that scores slightly higher. What do you recommend?"
+  options:
+    - { text: "The hosted API, with supplier due diligence, unless the hub model's provenance can be verified", correct: true }
+    - { text: "The hub model, since it scores higher", correct: false }
+    - { text: "Neither, AI is too risky", correct: false }
+  reasons:
+    - { text: "Unknown provenance can hide backdoors that a small score gain does not justify", correct: true }
+    - { text: "Scores capture all risks", correct: false }
+    - { text: "No model can ever be verified", correct: false }
+  explanation: Provenance is part of quality.
+
+- id: inventory
+  depth: evaluate
+  format: multipleChoice
+  prompt: A CISO asks for one first step on AI supply chain risk. What do you recommend?
+  options:
+    - { text: "Build an inventory of every model, dataset, library and index in use", correct: true }
+    - { text: "Ban all open source", correct: false }
+    - { text: "Buy a new firewall", correct: false }
+    - { text: "Wait for the 2027 OWASP list", correct: false }
+  explanation: Every other control depends on knowing what you have.
+
+- id: ft-test
+  depth: evaluate
+  format: multipleChoice
+  prompt: Before deploying a fine-tuned model, which comparison is most useful?
+  options:
+    - { text: "The fine-tuned model against the base model on a fixed test set, including safety cases", correct: true }
+    - { text: "Only the training loss", correct: false }
+    - { text: "The model's file size", correct: false }
+    - { text: "A single demo", correct: false }
+  explanation: Fine-tuning can remove safety behaviour.

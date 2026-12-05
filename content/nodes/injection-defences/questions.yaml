@@ -1,0 +1,207 @@
+# remember
+- id: three
+  depth: remember
+  format: multipleChoice
+  prompt: Which three things together make an injection most dangerous?
+  options:
+    - { text: "Private data, untrusted content and a way to send data out", correct: true }
+    - { text: "A large model, a long prompt and many users", correct: false }
+    - { text: "Encryption, logging and backups", correct: false }
+    - { text: "A chat window, a logo and a database", correct: false }
+  explanation: Remove any one and the worst case shrinks.
+
+- id: depth-def
+  depth: remember
+  format: multipleChoice
+  prompt: What does defence in depth mean here?
+  options:
+    - { text: "Several layers, each catching some of what the others miss", correct: true }
+    - { text: "One very strong filter", correct: false }
+    - { text: "A longer system prompt", correct: false }
+    - { text: "Using the deepest model available", correct: false }
+  explanation: No single layer is enough.
+
+- id: classifier
+  depth: remember
+  format: multipleChoice
+  prompt: Which defence did Anthropic name among its own prompt injection defences?
+  options:
+    - { text: "Classifiers that screen untrusted content", correct: true }
+    - { text: "Turning off all tools", correct: false }
+    - { text: "Banning PDF uploads", correct: false }
+    - { text: "Shorter context windows", correct: false }
+  explanation: Alongside training and red teaming.
+
+- id: exfil
+  depth: remember
+  format: multipleChoice
+  prompt: Which of these can act as a way to send data out?
+  options:
+    - { text: "Rendering an image from an external URL", correct: true }
+    - { text: "Reading a local file", correct: false }
+    - { text: "Counting tokens", correct: false }
+    - { text: "Showing a spinner", correct: false }
+  explanation: The URL itself can carry the data to the attacker's server.
+
+# understand
+- id: tags
+  depth: understand
+  format: multipleChoice
+  prompt: Why are tags around untrusted content not a security boundary?
+  options:
+    - { text: "The model can still be persuaded to follow text inside them", correct: true }
+    - { text: "Tags are not valid text", correct: false }
+    - { text: "Models cannot read tags", correct: false }
+    - { text: "Tags slow the model down", correct: false }
+  explanation: They help, but they are one layer.
+
+- id: split
+  depth: understand
+  format: multipleChoice
+  prompt: Why does returning structured fields from the reader model reduce risk?
+  options:
+    - { text: "A field that only accepts a number cannot carry instructions to the next step", correct: true }
+    - { text: "Structured output is always correct", correct: false }
+    - { text: "It makes the model faster", correct: false }
+    - { text: "It encrypts the data", correct: false }
+  explanation: The schema narrows what can pass through.
+
+- id: goal-shift
+  depth: understand
+  format: multipleChoice
+  prompt: What is the realistic goal of injection defence?
+  options:
+    - { text: "When the model is fooled, nothing serious happens", correct: true }
+    - { text: "The model is never fooled", correct: false }
+    - { text: "Attackers stop trying", correct: false }
+    - { text: "All external content is banned", correct: false }
+  explanation: Rates are low, not zero.
+
+- id: least-priv
+  depth: understand
+  format: multipleChoice
+  prompt: How does least privilege limit an injection?
+  options:
+    - { text: "A fooled model can only use the few tools and data it was given", correct: true }
+    - { text: "It stops the model reading the injection", correct: false }
+    - { text: "It makes the model refuse all tasks", correct: false }
+    - { text: "It hides the system prompt", correct: false }
+  explanation: The damage is capped by the permissions.
+
+# apply
+- id: layers
+  depth: apply
+  format: numeric
+  params:
+    a: { values: [10, 20, 30] }
+    b: { values: [50, 80, 90] }
+  derived:
+    p: a * (100 - b) / 100
+  prompt: "{a:int}% of injection attempts get past the model. An output check then blocks {b:int}% of those. What percent of attempts get through both? Answer in percent."
+  answer: { expression: p, unit: "%", tolerance: { absolute: 0.1 } }
+  explanation: "{a:int}% × (100% − {b:int}%) = {p:d1}%. Independent layers multiply."
+
+- id: remove-one
+  depth: apply
+  format: multipleChoice
+  prompt: A summariser reads public web pages and the user's private notes, and can post to Slack. Which change removes one of the three dangerous ingredients?
+  options:
+    - { text: "Remove the Slack posting tool and show summaries in the app only", correct: true }
+    - { text: "Use a newer model", correct: false }
+    - { text: "Add more examples to the prompt", correct: false }
+    - { text: "Summarise faster", correct: false }
+  explanation: Without a way out, stolen data has nowhere to go.
+
+- id: output-check
+  depth: apply
+  format: multipleChoice
+  prompt: An assistant drafts payment instructions from invoices. Which output check fits best?
+  options:
+    - { text: "The IBAN must match the supplier's record in the vendor master", correct: true }
+    - { text: "The draft must be polite", correct: false }
+    - { text: "The draft must be under 100 words", correct: false }
+    - { text: "The draft must use the company font", correct: false }
+  explanation: Check against a trusted source the attacker cannot edit.
+
+- id: layer-order
+  depth: apply
+  format: ordering
+  prompt: Order the layers as an incoming supplier email passes through a split-role design.
+  steps:
+    - A classifier screens the email
+    - The reader model extracts fields
+    - The fields are checked against a schema
+    - The payment step acts on the checked fields
+  explanation: Screen, extract, check, act.
+
+# analyse
+- id: weak-design
+  depth: analyse
+  format: spotTheError
+  prompt: An email agent's security design. Which line is the weak point?
+  lines:
+    - "The agent can read the user's inbox."
+    - "Incoming emails are wrapped in tags marked as untrusted."
+    - "The agent may send replies on its own, since the tags stop injections."
+    - "All tool calls are logged."
+  errorLine: 2
+  explanation: Tags are not a boundary; sending should need approval.
+
+- id: which-missing
+  depth: analyse
+  format: multipleChoice
+  prompt: An internal HR bot reads only internal policies, has no network access, and answers staff. Which ingredient of the dangerous combination is missing?
+  options:
+    - { text: "Untrusted content and a way to send data out", correct: true }
+    - { text: "Private data only", correct: false }
+    - { text: "None; all three are present", correct: false }
+    - { text: "The model", correct: false }
+  explanation: Internal policies are trusted and there is no way out.
+
+- id: multiply-limit
+  depth: analyse
+  format: multipleChoice
+  prompt: Why may two layers block less than their rates multiplied suggest?
+  options:
+    - { text: "The layers may fail on the same attacks, so they are not independent", correct: true }
+    - { text: "Multiplying percentages is never allowed", correct: false }
+    - { text: "Layers always block everything", correct: false }
+    - { text: "Attackers cannot retry", correct: false }
+  explanation: A clever attack can fool both a classifier and the model.
+
+# evaluate
+- id: launch
+  depth: evaluate
+  format: scenario
+  prompt: "A team wants an agent that reads customer complaint emails and can issue refunds up to 2,000 kr on its own. What do you recommend?"
+  options:
+    - { text: "Let the agent propose refunds as structured fields, with rules and a person approving", correct: true }
+    - { text: "Launch as designed with a strong system prompt", correct: false }
+    - { text: "Drop the project", correct: false }
+  reasons:
+    - { text: "Complaint emails are untrusted and refunds move money, so the actor must not see raw text alone", correct: true }
+    - { text: "System prompts reliably stop injection", correct: false }
+    - { text: "Any AI handling refunds is unlawful", correct: false }
+  explanation: Split roles and keep a check on money.
+
+- id: best-first
+  depth: evaluate
+  format: multipleChoice
+  prompt: With limited time, which single defence usually reduces the worst-case harm most?
+  options:
+    - { text: "Removing tools and data the task does not need", correct: true }
+    - { text: "Rewriting the system prompt", correct: false }
+    - { text: "Switching to a bigger model", correct: false }
+    - { text: "Adding a disclaimer in the chat", correct: false }
+  explanation: Least privilege caps the damage of every successful attack.
+
+- id: monitor-value
+  depth: evaluate
+  format: multipleChoice
+  prompt: Why keep monitoring even when other layers are strong?
+  options:
+    - { text: "Some attacks will get through, and you need to see them to respond", correct: true }
+    - { text: "Monitoring blocks attacks by itself", correct: false }
+    - { text: "Regulators require nothing else", correct: false }
+    - { text: "It makes the model more accurate", correct: false }
+  explanation: Detection is the layer for what prevention misses.

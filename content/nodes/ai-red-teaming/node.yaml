@@ -1,0 +1,5 @@
+title: "Red-teaming an AI system"
+area: ai-security
+prerequisites: [injection-defences, excessive-agency, output-handling]
+sources: [anthropic-prompt-injection-defenses, owasp-llm-top10-2025]
+validAsOf: 2026-12-05

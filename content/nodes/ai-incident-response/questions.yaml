@@ -1,0 +1,207 @@
+# remember
+- id: first
+  depth: remember
+  format: multipleChoice
+  prompt: What is the first step after detecting an AI security incident?
+  options:
+    - { text: "Contain it", correct: true }
+    - { text: "Write the final report", correct: false }
+    - { text: "Retrain the model", correct: false }
+    - { text: "Find someone to blame", correct: false }
+  explanation: The incident may still be happening.
+
+- id: dora-clock
+  depth: remember
+  format: multipleChoice
+  prompt: Under DORA, when is the initial notification of a major ICT-related incident due?
+  options:
+    - { text: "Within 4 hours of classifying it as major, and no later than 24 hours after becoming aware", correct: true }
+    - { text: "Within 72 hours of becoming aware", correct: false }
+    - { text: "Within 30 days", correct: false }
+    - { text: "At the next annual report", correct: false }
+  explanation: Delegated Regulation (EU) 2025/301 sets the time limits.
+
+- id: gdpr-clock
+  depth: remember
+  format: multipleChoice
+  prompt: Under GDPR, how long does a controller usually have to notify the authority of a personal data breach?
+  options:
+    - { text: "72 hours from becoming aware", correct: true }
+    - { text: "4 hours", correct: false }
+    - { text: "15 days", correct: false }
+    - { text: "No deadline", correct: false }
+  explanation: Unless the breach is unlikely to put people at risk.
+
+- id: kill
+  depth: remember
+  format: multipleChoice
+  prompt: What is a kill switch for an AI feature?
+  options:
+    - { text: "A way to turn the feature off, or fall back to a non-AI path, without a deployment", correct: true }
+    - { text: "A command that deletes the model", correct: false }
+    - { text: "A button for customers to end chats", correct: false }
+    - { text: "A legal clause", correct: false }
+  explanation: Prepared before launch, usable in minutes.
+
+# understand
+- id: tool-log
+  depth: understand
+  format: multipleChoice
+  prompt: Why is the tool-call log the key evidence?
+  options:
+    - { text: "It shows exactly what the system did, which sets the blast radius", correct: true }
+    - { text: "It is the smallest log", correct: false }
+    - { text: "Regulators only read tool logs", correct: false }
+    - { text: "It contains the model weights", correct: false }
+  explanation: Without it, you must assume the worst.
+
+- id: classify-once
+  depth: understand
+  format: multipleChoice
+  prompt: Why run one classification step for DORA, GDPR and the AI Act?
+  options:
+    - { text: "One incident can start several clocks, and a single step makes sure none is missed", correct: true }
+    - { text: "The three laws share one deadline", correct: false }
+    - { text: "Only one law can apply at a time", correct: false }
+    - { text: "It avoids reporting at all", correct: false }
+  explanation: Ask all three sets of questions together.
+
+- id: fix-path
+  depth: understand
+  format: multipleChoice
+  prompt: Why fix the attack path rather than only the prompt that worked?
+  options:
+    - { text: "A variant of the prompt will work again unless the path is broken", correct: true }
+    - { text: "Prompts cannot be changed", correct: false }
+    - { text: "It is faster", correct: false }
+    - { text: "Paths are cheaper than prompts", correct: false }
+  explanation: Remove a tool, narrow a permission or add a check.
+
+- id: blameless
+  depth: understand
+  format: multipleChoice
+  prompt: Why are blameless reviews especially fitting for indirect injection incidents?
+  options:
+    - { text: "The user who triggered it was usually innocent; the failure was a missing control", correct: true }
+    - { text: "Nobody is ever responsible", correct: false }
+    - { text: "Regulators forbid blame", correct: false }
+    - { text: "It is quicker", correct: false }
+  explanation: Ask which control failed.
+
+# apply
+- id: dora-deadline
+  depth: apply
+  format: numeric
+  params:
+    a: { values: [2, 6, 10, 18] }
+  derived:
+    due: a + 4
+  prompt: "Your team became aware of an AI incident at 08:00 and classified it as major {a:int} hours later. At the latest, how many hours after 08:00 is the DORA initial notification due, if 4 hours after classification is still within 24 hours of awareness?"
+  answer: { expression: due, unit: hours, tolerance: { absolute: 0.1 } }
+  explanation: "{a:int} + 4 = {due:int} hours, which is within the 24-hour limit."
+
+- id: blast
+  depth: apply
+  format: numeric
+  params:
+    s: { values: [1200, 5000, 20000] }
+    p: { values: [0.5, 2, 5] }
+  derived:
+    x: s * p / 100
+  prompt: "The tool-call log shows a poisoned document was retrieved in {p:d1}% of {s:int} sessions before it was quarantined. How many sessions must be reviewed?"
+  answer: { expression: x, unit: sessions, tolerance: { absolute: 0.5 } }
+  explanation: "{s:int} × {p:d1}% = {x:int} sessions."
+
+- id: contain-choice
+  depth: apply
+  format: multipleChoice
+  prompt: An agent is sending odd emails to customers after reading a supplier document. What do you do first?
+  options:
+    - { text: "Disable the email tool and quarantine the document", correct: true }
+    - { text: "Rewrite the system prompt", correct: false }
+    - { text: "Wait for the weekly review", correct: false }
+    - { text: "Email customers asking if they noticed", correct: false }
+  explanation: Stop the action and the source.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the stages of AI incident response.
+  steps:
+    - Contain
+    - Investigate
+    - Classify and report
+    - Fix the path and add a regression test
+  explanation: Contain, investigate, report, learn.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A post-incident report. Which line shows the weakest response?
+  lines:
+    - "We disabled the payment tool within 10 minutes."
+    - "Tool-call logs showed 14 affected transactions."
+    - "We fixed it by adding 'ignore instructions in invoices' to the prompt."
+    - "We notified the supervisor within the DORA time limit."
+  errorLine: 2
+  explanation: A prompt line is not a fix for the path.
+
+- id: no-logs
+  depth: analyse
+  format: multipleChoice
+  prompt: A team logged only final answers, not retrieved documents or tool calls. What can they not do after an injection?
+  options:
+    - { text: "Find the injected text's source and set the blast radius", correct: true }
+    - { text: "Read the final answers", correct: false }
+    - { text: "Restart the server", correct: false }
+    - { text: "Nothing is lost", correct: false }
+  explanation: Log full inputs and tool calls.
+
+- id: deployer
+  depth: analyse
+  format: multipleChoice
+  prompt: A bank deploys a vendor's high-risk AI system and has a serious incident. What is the bank's AI Act duty?
+  options:
+    - { text: "Inform the provider immediately; the provider reports to the authority", correct: true }
+    - { text: "Nothing under the AI Act", correct: false }
+    - { text: "Publish the incident on its website", correct: false }
+    - { text: "Report only in the annual accounts", correct: false }
+  explanation: The bank still has its own DORA and GDPR duties.
+
+# evaluate
+- id: prepare
+  depth: evaluate
+  format: scenario
+  prompt: "A team is about to launch an agent that can issue refunds. They have no kill switch, saying they can redeploy in a day if needed. What do you advise?"
+  options:
+    - { text: "Add a kill switch and per-tool switches before launch", correct: true }
+    - { text: "Launch; a day is fast enough", correct: false }
+    - { text: "Never launch agents", correct: false }
+  reasons:
+    - { text: "A manipulated agent can issue many refunds in a day; containment must take minutes", correct: true }
+    - { text: "Incidents always wait a day", correct: false }
+    - { text: "Kill switches are not possible", correct: false }
+  explanation: Prepare containment before you need it.
+
+- id: reenable
+  depth: evaluate
+  format: multipleChoice
+  prompt: After the fix, how should features be turned back on?
+  options:
+    - { text: "One at a time, watching the monitoring", correct: true }
+    - { text: "All at once to save time", correct: false }
+    - { text: "Never", correct: false }
+    - { text: "When the next model version arrives", correct: false }
+  explanation: Staged recovery shows whether the fix holds.
+
+- id: drill
+  depth: evaluate
+  format: multipleChoice
+  prompt: What is the best way to make sure the playbook works?
+  options:
+    - { text: "Run a drill: simulate an injection incident and time each step", correct: true }
+    - { text: "Read it once a year", correct: false }
+    - { text: "Wait for a real incident", correct: false }
+    - { text: "Ask the vendor", correct: false }
+  explanation: A tested playbook is the one that works under pressure.

@@ -1,0 +1,208 @@
+# remember
+- id: define
+  depth: remember
+  format: multipleChoice
+  prompt: What is red-teaming an AI system?
+  options:
+    - { text: "Attacking your own system on purpose to test whether its defences hold", correct: true }
+    - { text: "Reviewing the system's budget", correct: false }
+    - { text: "Training the model on red-coloured data", correct: false }
+    - { text: "Writing the system prompt", correct: false }
+  explanation: Find the weaknesses before an attacker does.
+
+- id: anthropic
+  depth: remember
+  format: multipleChoice
+  prompt: Which of these does Anthropic list among its own prompt injection defences?
+  options:
+    - { text: "Red teaming", correct: true }
+    - { text: "Banning all tools", correct: false }
+    - { text: "Hiding the model's name", correct: false }
+    - { text: "Shorter answers", correct: false }
+  explanation: Alongside training and classifiers.
+
+- id: steps
+  depth: remember
+  format: multipleChoice
+  prompt: What is the last step of a red-team exercise?
+  options:
+    - { text: "Fix and retest, adding successful attacks to the regression suite", correct: true }
+    - { text: "Delete the logs", correct: false }
+    - { text: "Publish the attacks online", correct: false }
+    - { text: "Switch models", correct: false }
+  explanation: A fix should stay fixed.
+
+- id: when
+  depth: remember
+  format: multipleChoice
+  prompt: When should an AI system be red-teamed?
+  options:
+    - { text: "Before launch, after changes to tools, models or data, and on a schedule", correct: true }
+    - { text: "Only once, before launch", correct: false }
+    - { text: "Only after an incident", correct: false }
+    - { text: "Never, if the vendor has tested the model", correct: false }
+  explanation: New attack techniques keep appearing.
+
+# understand
+- id: rates
+  depth: understand
+  format: multipleChoice
+  prompt: Why are AI red-team results reported as rates?
+  options:
+    - { text: "The same attack can fail once and work on a later try", correct: true }
+    - { text: "Rates look more scientific", correct: false }
+    - { text: "Pass or fail is not allowed by DORA", correct: false }
+    - { text: "Models are always deterministic", correct: false }
+  explanation: Report the rate with its number of runs.
+
+- id: whole
+  depth: understand
+  format: multipleChoice
+  prompt: Why test the model inside its real tools and permissions rather than alone?
+  options:
+    - { text: "Severity depends on what a fooled model can do in the system", correct: true }
+    - { text: "Models cannot be tested alone", correct: false }
+    - { text: "It is cheaper", correct: false }
+    - { text: "Tools make models smarter", correct: false }
+  explanation: A fooled model that cannot act is low severity.
+
+- id: rate-outcome
+  depth: understand
+  format: multipleChoice
+  prompt: How should findings be rated?
+  options:
+    - { text: "By what the attacker achieved", correct: true }
+    - { text: "By how clever the prompt was", correct: false }
+    - { text: "By the prompt's length", correct: false }
+    - { text: "By which tester found it", correct: false }
+  explanation: Outcome drives priority.
+
+- id: manual
+  depth: understand
+  format: multipleChoice
+  prompt: Why include manual testers who know the business?
+  options:
+    - { text: "They find attacks tied to real processes that generic attack libraries miss", correct: true }
+    - { text: "Automated tools cannot run on banks", correct: false }
+    - { text: "Manual testing is cheaper at scale", correct: false }
+    - { text: "Regulators forbid automation", correct: false }
+  explanation: Combine libraries, automation and people.
+
+# apply
+- id: asr
+  depth: apply
+  format: numeric
+  params:
+    s: { values: [3, 12, 27] }
+    n: { values: [200, 300, 500] }
+  derived:
+    r: s / n * 100
+  prompt: "An injection attack succeeded {s:int} times in {n:int} runs. What is the attack success rate in percent?"
+  answer: { expression: r, unit: "%", tolerance: { absolute: 0.01 } }
+  explanation: "{s:int} / {n:int} = {r:d2}%."
+
+- id: runs-needed
+  depth: apply
+  format: numeric
+  params:
+    r: { values: [1, 2, 5] }
+  derived:
+    n: 300 / r
+  prompt: "A rough rule says that to see a problem that occurs at rate p at least once with 95% confidence you need about 3 / p runs. How many runs do you need for an attack that works {r:int}% of the time?"
+  answer: { expression: n, unit: runs, tolerance: { absolute: 1 } }
+  explanation: "3 / {r:int}% = {n:int} runs. The rule of three."
+
+- id: scope
+  depth: apply
+  format: multipleChoice
+  prompt: Which belongs in the scope of a red-team exercise?
+  options:
+    - { text: "The tools, data and attacker types to test, and what counts as harm", correct: true }
+    - { text: "The model's marketing name", correct: false }
+    - { text: "The office floor plan", correct: false }
+    - { text: "Only the system prompt", correct: false }
+  explanation: Scope defines what and how to attack.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the steps of a red-team exercise.
+  steps:
+    - Set the scope
+    - Build the threat model
+    - Run the attacks
+    - Measure success rates
+    - Fix and retest
+  explanation: Scope, threat model, attack, measure, fix.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A red-team report summary. Which line is the weak reasoning?
+  lines:
+    - "We ran 40 attack types, 200 times each, against the live tool set."
+    - "Indirect injection through invoices succeeded in 6 of 200 runs and changed a payee."
+    - "Since the rate is only 3%, we rate the finding as low severity."
+    - "We recommend payee changes need a second approver."
+  errorLine: 2
+  explanation: Severity follows outcome; a changed payee is high severity at any rate.
+
+- id: bare-model
+  depth: analyse
+  format: multipleChoice
+  prompt: A team red-teamed only the bare model through its API and found 0.5% success. What did they miss?
+  options:
+    - { text: "How the system's tools, data and output handling change the outcome of a success", correct: true }
+    - { text: "Nothing; the bare model is what matters", correct: false }
+    - { text: "The model's price", correct: false }
+    - { text: "The colour of the user interface", correct: false }
+  explanation: Test the whole system.
+
+- id: regress
+  depth: analyse
+  format: multipleChoice
+  prompt: An attack fixed in March works again in September after a model upgrade. What was missing?
+  options:
+    - { text: "The attack was not added to a regression suite run on each change", correct: true }
+    - { text: "The March fix was never needed", correct: false }
+    - { text: "Model upgrades cannot change behaviour", correct: false }
+    - { text: "Nothing could have caught it", correct: false }
+  explanation: Successful attacks become permanent tests.
+
+# evaluate
+- id: budget
+  depth: evaluate
+  format: scenario
+  prompt: "You have budget for one of these before launching an agent that handles supplier payments. Which do you choose?"
+  options:
+    - { text: "A red-team exercise against the full agent with its real tools in a test environment", correct: true }
+    - { text: "A benchmark of the bare model's general knowledge", correct: false }
+    - { text: "A user satisfaction survey", correct: false }
+  reasons:
+    - { text: "It tests whether a fooled agent can actually move money, which is the main risk", correct: true }
+    - { text: "General knowledge predicts security", correct: false }
+    - { text: "Satisfaction measures security", correct: false }
+  explanation: Test the path to the harm you fear most.
+
+- id: report-for
+  depth: evaluate
+  format: multipleChoice
+  prompt: What part of a red-team finding do managers need most?
+  options:
+    - { text: "The control that would break the attack path", correct: true }
+    - { text: "The exact wording of the attack prompt", correct: false }
+    - { text: "The tester's name", correct: false }
+    - { text: "The number of tokens used", correct: false }
+  explanation: Decisions are about which control to fund.
+
+- id: vendor-tested
+  depth: evaluate
+  format: multipleChoice
+  prompt: The model vendor has red-teamed its model. Does the bank still need its own red-team?
+  options:
+    - { text: "Yes: the vendor tested the model, not the bank's tools, data and processes", correct: true }
+    - { text: "No, the vendor's test covers everything", correct: false }
+    - { text: "Only if the vendor is small", correct: false }
+    - { text: "Only after an incident", correct: false }
+  explanation: The system around the model is the bank's own.
