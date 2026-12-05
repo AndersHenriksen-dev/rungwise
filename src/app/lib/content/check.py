@@ -247,6 +247,12 @@ def _check_names(question: Question) -> list[str]:
     return problems
 
 
+def _shortest(value: float) -> str:
+    """The value at the finest format the app has, without trailing zeros."""
+    text = format_value(value, "d4")
+    return text.rstrip("0").rstrip(".") if "." in text else text
+
+
 def _hidden_decimals(question: Question, values: Mapping[str, float]) -> list[str]:
     """A bare `{name}` shows at most two decimals, so a value with more would read as a different number."""
     bare = {
@@ -257,9 +263,9 @@ def _hidden_decimals(question: Question, values: Mapping[str, float]) -> list[st
         if match.group(2) is None
     }
     return [
-        f"{{{name}}} shows {format_value(values[name], None)} for {values[name]}; give it a format such as d3"
+        f"{{{name}}} hides decimals of its value; give it a format such as d3"
         for name in sorted(bare)
-        if name in values and abs(values[name] - round(values[name], 2)) > 1e-9
+        if name in values and format_value(values[name], None) != _shortest(values[name])
     ]
 
 
