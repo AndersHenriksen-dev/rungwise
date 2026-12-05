@@ -70,14 +70,14 @@ export function useAreaPath(areaId: string): AreaPath | undefined {
   const { unlockAll } = usePreferences();
   const row = areas.find((candidate) => candidate.area === areaId);
   const sections = row?.sections ?? undefined;
+  const packTitle = row?.title ?? undefined;
   const installed = row !== undefined;
-  return useMemo(
-    () =>
-      installed
-        ? toAreaPath(planPath(graph, areaId, answers, new Date()), areaId, titles, unlockAll, sections)
-        : undefined,
-    [installed, areaId, graph, answers, titles, unlockAll, sections],
-  );
+  return useMemo(() => {
+    if (!installed) return undefined;
+    const path = toAreaPath(planPath(graph, areaId, answers, new Date()), areaId, titles, unlockAll, sections);
+    // The pack's own title wins: the catalogue lists only the areas the app knew about when it was built.
+    return packTitle ? { ...path, areaTitle: packTitle } : path;
+  }, [installed, areaId, graph, answers, titles, unlockAll, sections, packTitle]);
 }
 
 /** The main menu's topics: every catalogue area, with progress for the installed ones. */

@@ -51,4 +51,11 @@ describe("recapSource", () => {
       "Money maths · Percentages",
     );
   });
+
+  it("prefers the title the installed pack gives the area", () => {
+    const titles = new Map([["ai-security", "Securing AI systems"]]);
+    expect(recapSource({ id: "threats", title: "Threats", area: "ai-security" }, titles)).toBe(
+      "Securing AI systems · Threats",
+    );
+  });
 });
