@@ -119,10 +119,9 @@
   prompt: Order the steps for building a candidate list in one business unit.
   steps:
     - Pull volume, time and rework from process systems
-    - Interview staff and managers about their work
-    - Add demand signals from current AI usage
+    - Interview staff and managers about the high-volume work the data shows
     - Record each candidate in the standard fields with an owner
-  explanation: Data first gives interviews something concrete to probe.
+  explanation: Data first gives interviews something concrete to probe; records come once both are in.
 
 - id: risk-note
   depth: apply

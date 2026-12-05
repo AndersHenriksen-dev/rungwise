@@ -32,7 +32,7 @@ The project is not "AI credit officer". It is "document extraction plus memo dra
 
 ## Automate or augment
 
-Each task that fits can be handled two ways. Automation means the model does the task and a person checks the output or a sample of it. Augmentation means the model helps a person do the task: suggests, drafts, explains, critiques. Anthropic's Economic Index tracks this split in real usage. Its March 2026 report found that work through the API, where companies build models into their own systems, is far more directive than chat use, with customer service tasks common, while chat use leans toward collaboration such as learning and validation. Both patterns are real; they fit different tasks.
+Each task that fits can be handled two ways. Automation means the model does the task and a person checks the output or a sample of it. Augmentation means the model helps a person do the task: suggests, drafts, explains, critiques. Anthropic's Economic Index tracks this split in real usage. Its March 2026 report found that work through the API, where companies build models into their own systems, is more directive than chat use, with customer service tasks common, while chat use leans toward collaboration such as learning and validation. Both patterns are real; they fit different tasks.
 
 A rule of thumb: automate when the output can be checked cheaply and errors are cheap to fix; augment when the output needs judgement to check or errors are expensive.
 

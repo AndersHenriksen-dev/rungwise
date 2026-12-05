@@ -24,7 +24,7 @@
 - id: dora-all
   depth: remember
   format: multipleChoice
-  prompt: Which route avoids DORA third-party risk entirely?
+  prompt: For a bank under DORA, which route avoids ICT third-party risk entirely?
   options:
     - { text: "None; each relies on at least one outside ICT provider", correct: true }
     - { text: "Building on model APIs", correct: false }
@@ -158,13 +158,13 @@
 - id: modify-trap
   depth: analyse
   format: multipleChoice
-  prompt: A bank buys a high-risk underwriting tool, then retrains it substantially on its own data. What has changed?
+  prompt: A bank buys a high-risk underwriting tool, then retrains it on its own data in a way the vendor's conformity assessment did not foresee. What has changed?
   options:
     - { text: "The bank is now its provider, with full provider duties", correct: true }
     - { text: "Nothing; it bought the tool", correct: false }
     - { text: "The vendor becomes a deployer", correct: false }
     - { text: "The tool is no longer high-risk", correct: false }
-  explanation: Substantial modification moves the provider role.
+  explanation: A change not foreseen in the conformity assessment is a substantial modification, which moves the provider role.
 
 - id: hidden-cost
   depth: analyse

@@ -38,9 +38,9 @@ edges:
 
 ## Regulatory consequences
 
-The route changes your role under the law. Under the AI Act, a company that builds a high-risk system, or substantially modifies or changes the purpose of a bought one, becomes its provider, with the full set of provider duties. Buying a high-risk system and using it as instructed leaves the company a deployer, with lighter duties. For a credit scoring tool, that difference can be months of work.
+The route changes your role under the law. Under the AI Act, a company that builds a high-risk system becomes its provider, with the full set of provider duties. So does a company that puts its own name on a bought high-risk system, makes a substantial modification the original conformity assessment did not foresee, or changes a bought system's purpose so it becomes high-risk. Buying a high-risk system and using it as instructed leaves the company a deployer, with lighter duties. For a credit scoring tool, that difference can be months of work.
 
-Under DORA, every route that relies on an outside service is ICT third-party risk: configure and buy add a vendor contract with the required clauses, and build on APIs adds the model provider. Building on a self-hosted open model still relies on the cloud provider. No route avoids third-party management; they differ in how many parties and how much control.
+If you are a financial entity under DORA, every route that relies on an outside service is ICT third-party risk: configure and buy add a vendor contract with the required clauses, and build on APIs adds the model provider. Building on a self-hosted open model still relies on the cloud provider. No route avoids third-party management; they differ in how many parties and how much control. Companies outside DORA face the same vendor risks, without the prescribed contract clauses.
 
 ## Total cost, not price
 
@@ -50,7 +50,7 @@ Compare routes on total cost over three years, not the first invoice:
 - Buy: licence, integration, vendor management, exit cost.
 - Build: team time to build, run cost per case, yearly maintenance including model migrations, and the evaluation harness.
 
-Build often looks cheapest per case and most expensive overall for small volumes. It often wins at high volume, where per-seat licences add up and the company already has the platform foundations from earlier projects.
+Building has a low cost per case but high fixed costs, so at small volumes it is usually the most expensive route overall. It often wins at high volume, where per-seat licences add up and the company already has the platform foundations from earlier projects.
 
 ## Mixing routes
 
@@ -61,5 +61,5 @@ The routes combine. A company can configure its office suite's assistant for gen
 - Configure where your tools already do the job, buy where a good product exists, build where the work differentiates or needs control.
 - Score fit, differentiation, data, control, skills and time.
 - Building a high-risk system, or changing a bought one's purpose, makes you its AI Act provider.
-- Every route carries DORA third-party risk; they differ in parties and control.
+- For financial entities, every route carries DORA third-party risk; they differ in parties and control.
 - Compare three-year total cost, and revisit the choice as products improve.

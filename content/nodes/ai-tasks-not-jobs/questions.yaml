@@ -26,7 +26,7 @@
   format: multipleChoice
   prompt: In Anthropic's March 2026 Economic Index, how did API use differ from chat use?
   options:
-    - { text: "API workflows were far more directive, with customer service tasks common", correct: true }
+    - { text: "API workflows were more directive, with customer service tasks common", correct: true }
     - { text: "API use was mostly learning and validation", correct: false }
     - { text: "API use had no coding", correct: false }
     - { text: "There was no difference", correct: false }

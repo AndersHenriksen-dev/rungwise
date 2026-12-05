@@ -75,7 +75,7 @@
     - { text: "Agents use a more expensive price list", correct: false }
     - { text: "Agents cannot be cached", correct: false }
     - { text: "Agents always use the largest model", correct: false }
-  explanation: Input grows with the square of the turns.
+  explanation: Total input grows roughly with the square of the turns.
 
 - id: skills
   depth: understand
@@ -139,12 +139,10 @@
   format: ordering
   prompt: Order the steps for completing the cost side of a business case.
   steps:
-    - Estimate the build, including integration and the evaluation set
-    - Estimate run cost per case and multiply by volume
-    - Add yearly maintenance and any compliance work
-    - Estimate expected error cost under the planned review design
-    - Compute net value and payback
-  explanation: Net value needs every line first.
+    - Decide the review design for the system's outputs
+    - Estimate expected error cost under that review design
+    - Compute net value and payback once all cost lines are in
+  explanation: The uncaught error share depends on the review design, and net value needs every line.
 
 # analyse
 - id: case-gap
@@ -185,16 +183,16 @@
 - id: review-level
   depth: evaluate
   format: scenario
-  prompt: "Full review of every case catches nearly all errors but halves the time saving. Sampling 10% keeps most of the saving but lets 8% of errors through, each costing EUR 20. Which is better if errors are rare?"
+  prompt: "A system handles 100,000 cases a year with a 1% error rate. Full review catches every error but costs EUR 150,000 a year more in staff time than sampling 10% of cases. With sampling, 90% of errors go uncaught, at EUR 20 each. Which design is cheaper in total?"
   options:
-    - { text: "Sampling, if the expected error cost is below the time it saves", correct: true }
-    - { text: "Full review, always", correct: false }
-    - { text: "No review", correct: false }
+    - { text: "Sampling", correct: true }
+    - { text: "Full review", correct: false }
+    - { text: "They cost the same", correct: false }
   reasons:
-    - { text: "Compare the expected error cost with the value of the time saved", correct: true }
+    - { text: "Uncaught errors cost 100,000 × 1% × 90% × EUR 20 = EUR 18,000, far below the EUR 150,000 extra review cost", correct: true }
     - { text: "Any uncaught error is unacceptable", correct: false }
     - { text: "Reviews never catch errors", correct: false }
-  explanation: The right level is a priced trade-off, not a rule.
+  explanation: The right level is a priced trade-off. With EUR 2,000 per error, full review would win.
 
 - id: run-matters
   depth: evaluate

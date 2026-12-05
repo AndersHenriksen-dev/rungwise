@@ -29,7 +29,7 @@ edges:
 - Volume. Count the cases the tool can handle, not all cases. If 30% of documents are handwritten and the tool cannot read them, they stay manual.
 - Saving per case. Measure net time: the old time minus the new time including reviewing, correcting and handling the tool's failures. A draft that takes 2 minutes to generate and 6 to fix saves less than it seems.
 
-Published estimates show why net time matters. Anthropic's November 2025 study of Claude conversations estimated that AI sped up individual tasks by about 80%, but it states plainly that it cannot count the time people spend outside the conversation validating and refining the output, so the savings may be overstated. Treat any per-task figure from a demo or study as a ceiling, and measure your own net time in the pilot.
+Published estimates show why net time matters. Anthropic's November 2025 study of Claude conversations estimated that AI cut the time individual tasks took by about 80%, but it states plainly that it cannot count the time people spend outside the conversation validating and refining the output, so the savings may be overstated. Treat any per-task figure from a demo or study as a ceiling, and measure your own net time in the pilot.
 - Adoption. People keep old habits, distrust new tools, or find edge cases where the tool slows them down. Early adoption of 40% to 70% is common; plan for a ramp, not day-one 100%.
 - Capture. Freed minutes scattered across a day rarely become value on their own. They become value when the business reduces hiring, absorbs growth without new staff, cuts backlogs, or moves people to higher-value work. If none of that is planned, capture is close to zero.
 - Hourly cost. Use the fully loaded cost of the role, including overheads, not salary alone, and only for hours that are actually captured.
@@ -54,7 +54,7 @@ Write these as separate lines with their own evidence, rather than folding them 
 
 ## Ranges, not points
 
-Each factor is uncertain, so give a low, middle and high case. The product of four uncertain factors is very uncertain: if each could be 30% lower than planned, the total could be about 76% lower, since $0.7^{4} \approx 0.24$. That is why the pilot's job, later in this area, is to measure the factors, not just to show the tool works.
+Each factor is uncertain, so give a low, middle and high case. The hourly cost is usually known, but the product of the other four factors is very uncertain: if each could be 30% lower than planned, the total could be about 76% lower, since $0.7^{4} \approx 0.24$. That is why the pilot's job, later in this area, is to measure the factors, not just to show the tool works.
 
 ## Summary
 

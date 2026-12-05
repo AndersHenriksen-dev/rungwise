@@ -10,13 +10,15 @@ nodes:
   - { id: build, label: Build, kind: tool }
   - { id: run, label: Run, kind: llm }
   - { id: keep, label: Maintain, kind: tool }
+  - { id: comp, label: Compliance, kind: human }
   - { id: err, label: Expected errors, kind: gate }
   - { id: net, label: Net value, kind: end }
 edges:
   - { from: val, to: build }
   - { from: build, to: run }
   - { from: run, to: keep }
-  - { from: keep, to: err }
+  - { from: keep, to: comp }
+  - { from: comp, to: err }
   - { from: err, to: net }
 ```
 
@@ -50,7 +52,7 @@ for volume $N$, error rate $r$, the share $d$ of errors that are not caught befo
 
 ## Net value and payback
 
-Net annual value is gross value minus run, maintenance and expected error costs. The payback period is the build cost divided by net annual value. A project with EUR 300,000 gross value, EUR 20,000 run cost, EUR 60,000 maintenance and EUR 40,000 expected errors nets EUR 180,000 a year; with a EUR 270,000 build, it pays back in 1.5 years.
+Net annual value is gross value minus run, maintenance, any yearly compliance and expected error costs. The payback period is the build cost divided by net annual value. A project with EUR 300,000 gross value, EUR 20,000 run cost, EUR 60,000 maintenance and EUR 40,000 expected errors nets EUR 180,000 a year; with a EUR 270,000 build, it pays back in 1.5 years.
 
 ## Risks that are not costs
 

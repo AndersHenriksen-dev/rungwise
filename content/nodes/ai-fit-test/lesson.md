@@ -42,7 +42,7 @@ Examples and data matter for a reason that is easy to miss: without past cases w
 
 ## Gates that override the score
 
-Some answers end the discussion whatever the total:
+Some answers end the discussion whatever the total, so check them before scoring, as cheap exits:
 
 - The use would be a prohibited practice under the AI Act.
 - The output feeds a decision about people with no realistic way to give meaningful human review, where the GDPR's automated decision rules would bite.
