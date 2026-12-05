@@ -104,7 +104,7 @@ describe("CheckpointScreen", () => {
   });
 
   it("passes at 8 of 10, records one whole attempt and opens the next section", async () => {
-    await render(<CheckpointScreen />);
+    const view = await render(<CheckpointScreen />);
     await answer(8, 2);
     expect(screen.getByText("Checkpoint passed")).toBeOnTheScreen();
     const recorded = recordAnswerMock.mock.calls.map(([input]) => input as AnswerInput);
@@ -117,6 +117,9 @@ describe("CheckpointScreen", () => {
     expect(nextSection).toEqual(expect.objectContaining({ status: "open" }));
     await fireEvent.press(screen.getByRole("button", { name: /path/i }));
     expect(mockDismissTo).toHaveBeenCalledWith(`/area/${AREA}`);
+    // Leaving after the attempt is written adds nothing.
+    await view.unmount();
+    expect(recordAnswerMock).toHaveBeenCalledTimes(10);
   });
 
   it("fails at 7 of 10 and keeps the next section locked", async () => {
