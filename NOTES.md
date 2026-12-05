@@ -70,6 +70,9 @@ One line each: what I chose, and the reason. Include the options I chose against
 - On the phone, content comes from `manifest.json` in the public `content-packs` bucket, derived from the Supabase
   URL, so no extra setting is needed. Until a pack is published there the manifest request fails, the error is logged,
   and the installed content stays as it is.
+- Packs are published by CI (`content-publish` job on main) with `uv run content-publish`. It rebuilds each pack at
+  its published version and uploads a new version only when the SHA-256 differs, so versions move only on real
+  changes. The manifest goes up last, so it never lists a pack that is not there yet.
 - Hermes has no `crypto.getRandomValues`, so the app installs the one from expo-crypto before making UUIDv7 ids.
 - Questions are templates evaluated on the phone: params, derived values and an answer as small expressions. The
   app draws fresh numbers offline, and Python checks every template on hundreds of draws before it ships.

@@ -1,0 +1,5 @@
+# The public bucket the app reads packs from (supabase/migrations, the init migration).
+bucket: content-packs
+# A published pack never changes under its name, but the manifest does, so CDN copies must expire quickly.
+cache_seconds: 60
+timeout_seconds: 60
