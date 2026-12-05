@@ -114,6 +114,12 @@ function masteredDepths(answers: readonly EngineAnswer[], nodeId: string): Reado
   return (masteryByNode(own).get(nodeId) ?? NO_MASTERY).mastered;
 }
 
+/** The depths of one node I have mastered, live, so a finished sitting can say what it changed. */
+export function useMasteredDepths(nodeId: string): ReadonlySet<DepthLevel> {
+  const answers = useEngineAnswers();
+  return useMemo(() => masteredDepths(answers, nodeId), [answers, nodeId]);
+}
+
 /** A practice sitting on one node at its lowest unmastered depth, drawn once and then held. */
 export function usePracticeQuestions(nodeId: string): readonly Question[] {
   const rows = useQuestions(nodeId);

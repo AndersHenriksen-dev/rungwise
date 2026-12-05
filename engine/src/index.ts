@@ -40,6 +40,8 @@ export {
   planPath,
   prerequisitesMet,
   UNLOCK_DEPTH,
+  UNLOCK_STEPS,
+  unlockStepsDone,
 } from "./path";
 export { rankScore } from "./rank";
 export { type Detour, detourFor, RECOVERY_CORRECT, REPEATED_FAILURES, weakestPrerequisite } from "./routing";

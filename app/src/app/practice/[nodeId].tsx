@@ -6,7 +6,8 @@ import { Screen } from "@/components/screen";
 import { SessionSummary } from "@/components/session-summary";
 import { areaParam, pathHref } from "@/path/next-item";
 import { QuestionSession, type SessionResult } from "@/questions/question-session";
-import { useAnswerRecorder, useLesson, usePracticeQuestions } from "@/screen-data/hooks";
+import { useAnswerRecorder, useLesson, useMasteredDepths, usePracticeQuestions } from "@/screen-data/hooks";
+import { sittingMessage } from "@/screen-data/sitting-outcome";
 
 const PRACTICE = { kind: "practice" } as const;
 
@@ -18,9 +19,11 @@ export default function PracticeScreen() {
   const lesson = useLesson(nodeId);
   const questions = usePracticeQuestions(nodeId);
   const record = useAnswerRecorder(PRACTICE);
+  const mastered = useMasteredDepths(nodeId);
   const [result, setResult] = useState<SessionResult | null>(null);
 
-  if (questions.length === 0) {
+  const depth = questions[0]?.depth;
+  if (depth === undefined) {
     return (
       <Screen>
         <Text className="text-base text-muted">No questions for this rung yet.</Text>
@@ -40,7 +43,7 @@ export default function PracticeScreen() {
       ) : (
         <SessionSummary
           title="Sitting done"
-          message="Missed questions come back in your reviews."
+          message={sittingMessage(depth, mastered)}
           correct={result.correct}
           total={result.total}
           onDone={() => router.dismissTo(pathHref(areaId))}

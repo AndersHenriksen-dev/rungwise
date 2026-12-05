@@ -1,5 +1,5 @@
 import type { DepthLevel } from "@rungwise/schema";
-import { type Answer, groupByNode } from "./answer";
+import { type Answer, DEPTH_LEVELS, groupByNode } from "./answer";
 import { type Checkpoint, checkpointQuestionNodes, isCheckpointPassed, placeCheckpoints } from "./checkpoints";
 import { areaPath, type ConceptGraph } from "./graph";
 import { highestMasteredLevel, masteryByNode, NO_MASTERY, type NodeMastery, nextDepthToPractise } from "./mastery";
@@ -9,6 +9,17 @@ import { dueNodes, memoryByNode, type NodeMemory } from "./scheduling";
 
 /** The depth level every prerequisite must be mastered at before a node unlocks (SPEC section 3). */
 export const UNLOCK_DEPTH: DepthLevel = "apply";
+
+/** The depth levels a node is practised through, lowest first, before it unlocks what comes after it. */
+export const UNLOCK_STEPS: readonly DepthLevel[] = DEPTH_LEVELS.slice(0, DEPTH_LEVELS.indexOf(UNLOCK_DEPTH) + 1);
+
+/**
+ * How many unlock steps of a node are done, from 0 to `UNLOCK_STEPS.length`, so the path can show progress before the
+ * node unlocks anything. Mastering apply alone unlocks, so it counts as every step done.
+ */
+export function unlockStepsDone(mastered: ReadonlySet<DepthLevel>): number {
+  return mastered.has(UNLOCK_DEPTH) ? UNLOCK_STEPS.length : UNLOCK_STEPS.filter((depth) => mastered.has(depth)).length;
+}
 
 /** Everything the engine derives from the answer log. Rebuilt from the log, never stored as the source of truth. */
 export type LearnerState = {
@@ -26,6 +37,8 @@ export type PathItem =
       readonly status: "locked" | "open" | "mastered";
       /** Highest mastered depth level, 0 to 5. */
       readonly level: number;
+      /** Unlock steps done, 0 to 3: see `unlockStepsDone`. */
+      readonly steps: number;
     }
   | { readonly kind: "checkpoint"; readonly checkpointId: string; readonly status: "locked" | "open" | "passed" };
 
@@ -84,7 +97,13 @@ function pathItems(
         open.add(nodeId);
       }
       const status = !unlocked ? "locked" : mastered ? "mastered" : "open";
-      items.push({ kind: "node", nodeId, status, level: highestMasteredLevel(mastery) });
+      items.push({
+        kind: "node",
+        nodeId,
+        status,
+        level: highestMasteredLevel(mastery),
+        steps: unlockStepsDone(mastery.mastered),
+      });
     }
     const passed = isCheckpointPassed(state.answers, checkpoint.id);
     const status = passed ? "passed" : !blockedByCheckpoint && sectionMastered ? "open" : "locked";
