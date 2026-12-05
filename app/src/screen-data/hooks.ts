@@ -40,16 +40,25 @@ function localTimeZone(): string {
 function useGraph(): { graph: ConceptGraph; titles: Map<string, string> } {
   const nodes = useConceptNodes();
   const edges = useConceptEdges();
-  return useMemo(
-    () => ({
+  const areas = useAreas();
+  return useMemo(() => {
+    // The engine breaks ties in the order the nodes come, so they come in the order of the packs' routes: the path
+    // then follows the order the content was written in, and a named section's lessons stay together.
+    const position = new Map<string, number>();
+    for (const nodeId of areas.flatMap((row) => row.route)) {
+      if (!position.has(nodeId)) position.set(nodeId, position.size);
+    }
+    const ordered = [...nodes].sort(
+      (a, b) => (position.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (position.get(b.id) ?? Number.MAX_SAFE_INTEGER),
+    );
+    return {
       graph: buildGraph(
-        nodes.map((node) => ({ id: node.id, title: node.title, area: node.area })),
+        ordered.map((node) => ({ id: node.id, title: node.title, area: node.area })),
         edges,
       ),
       titles: new Map(nodes.map((node) => [node.id, node.title])),
-    }),
-    [nodes, edges],
-  );
+    };
+  }, [nodes, edges, areas]);
 }
 
 /** The path for one area, or `undefined` while its pack is not installed. */
@@ -58,10 +67,15 @@ export function useAreaPath(areaId: string): AreaPath | undefined {
   const answers = useEngineAnswers();
   const { graph, titles } = useGraph();
   const { unlockAll } = usePreferences();
-  const installed = areas.some((row) => row.area === areaId);
+  const row = areas.find((candidate) => candidate.area === areaId);
+  const sections = row?.sections ?? undefined;
+  const installed = row !== undefined;
   return useMemo(
-    () => (installed ? toAreaPath(planPath(graph, areaId, answers, new Date()), areaId, titles, unlockAll) : undefined),
-    [installed, areaId, graph, answers, titles, unlockAll],
+    () =>
+      installed
+        ? toAreaPath(planPath(graph, areaId, answers, new Date()), areaId, titles, unlockAll, sections)
+        : undefined,
+    [installed, areaId, graph, answers, titles, unlockAll, sections],
   );
 }
 
