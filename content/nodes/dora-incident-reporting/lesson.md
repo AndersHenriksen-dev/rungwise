@@ -57,7 +57,7 @@ Two features of AI incidents need care. First, silent failures: a model that giv
 
 ## Two clocks for high-risk AI
 
-For a high-risk system under the AI Act, a serious incident must also be reported to the market surveillance authority, within 15 days at the latest, or 2 days for widespread infringements. For banks, the market surveillance authority is usually the financial supervisor, and providers already subject to equivalent EU reporting duties report to the AI Act regime only incidents that infringe fundamental rights duties. In practice, one incident process should feed both, with a single classification step that asks both sets of questions.
+For a high-risk system under the AI Act, a serious incident must also be reported to the market surveillance authority, within 15 days at the latest, or 2 days for widespread infringements. That duty sits with the provider: a bank that only deploys the system must inform the provider immediately, and reports to the authority itself only if it cannot reach the provider. For banks, the market surveillance authority is usually the financial supervisor, and providers already subject to equivalent EU reporting duties report to the AI Act regime only incidents that infringe fundamental rights duties. In practice, one incident process should feed both, with a single classification step that asks both sets of questions.
 
 ## Summary
 

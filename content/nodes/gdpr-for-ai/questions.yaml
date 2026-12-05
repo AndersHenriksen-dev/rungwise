@@ -92,7 +92,7 @@
 - id: basis-pick
   depth: apply
   format: multipleChoice
-  prompt: Which lawful basis best fits checking a loan applicant's income with a model when they apply for a loan?
+  prompt: Which lawful basis best fits checking a loan applicant's income with a model, as a step toward the loan the applicant requested?
   options:
     - { text: "Necessary for a contract the person asked to enter", correct: true }
     - { text: "Consent", correct: false }

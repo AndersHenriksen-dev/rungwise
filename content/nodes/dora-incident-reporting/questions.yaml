@@ -203,7 +203,7 @@
   format: multipleChoice
   prompt: A bank plans to rely on the weekend rule for all AI incidents. What is the weakness?
   options:
-    - { text: "The extension is only for certain entities and deadlines; plans should assume the standard limits", correct: true }
+    - { text: "The move to noon on the next working day is only for certain entities; plans should assume the standard limits", correct: true }
     - { text: "Weekends are excluded from DORA entirely", correct: false }
     - { text: "There is no weekend rule at all", correct: false }
     - { text: "None", correct: false }

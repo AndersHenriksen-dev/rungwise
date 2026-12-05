@@ -108,7 +108,7 @@
     build: { min: 8, max: 20, step: 2 }
   derived:
     total: build + 14
-  prompt: "A DPIA shows high residual risk at the end of a {build}-week build, so the bank must consult the authority, which uses its full extension. In the worst case, how many weeks after the build started can processing begin?"
+  prompt: "A DPIA shows high residual risk at the end of a {build}-week build, so the bank must consult the authority, which uses its full extension and does not suspend the period. How many weeks after the build started can processing begin?"
   answer: { expression: total, unit: weeks, tolerance: { absolute: 0.1 } }
   explanation: "{build} weeks plus 8 and 6 weeks of consultation: {total:int} weeks."
 

@@ -42,13 +42,13 @@ edges:
 | ICT risk, register entry, critical-function contract, testing, incident reporting | DORA | Already applies |
 | Deployer duties: use per instructions, oversight, input data, logs, informing applicants | AI Act Article 26 | 2 December 2027 |
 | Fundamental rights impact assessment, notified to the authority | AI Act Article 27 | 2 December 2027 |
-| Right to explanation of the system's role | AI Act Article 86 | In practice 2 December 2027, with the high-risk rules |
+| Right to explanation of the system's role | AI Act Article 86 | In practice 2 December 2027, with the Annex III high-risk rules |
 
 The table makes a point that slides often miss: most of the work already applies today through the GDPR and DORA. The AI Act high-risk duties arrive later, but the evidence they need overlaps with what the bank should already have.
 
 ## Step 3: who asks
 
-- Finanstilsynet, the Danish financial supervisor, for DORA, and by default under AI Act Article 74(6) for high-risk systems used in direct connection with financial services, unless Denmark has allocated that role elsewhere. The Commission's list of AI Act market surveillance authorities names Digitaliseringsstyrelsen, the Agency for Digital Government, for Denmark, so the bank should confirm which authority covers its credit AI.
+- Finanstilsynet, the Danish financial supervisor, for DORA. AI Act Article 74(6) designates the financial supervisor as market surveillance authority for high-risk systems used by financial institutions in direct connection with their services, though a member state may designate another authority with coordination. The Commission's list of AI Act market surveillance authorities names Digitaliseringsstyrelsen, the Agency for Digital Government, for Denmark, so the bank should check the national allocation for its credit AI.
 - Datatilsynet, the Danish data protection authority, for the GDPR, including any prior consultation after the DPIA.
 - Applicants themselves, through access requests, complaints and the rights to explanation under both the GDPR and the AI Act.
 

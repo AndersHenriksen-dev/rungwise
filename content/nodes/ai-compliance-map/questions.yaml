@@ -166,7 +166,7 @@
   format: multipleChoice
   prompt: A compliance officer plans to send AI Act questions about the credit model to Datatilsynet. What is the problem?
   options:
-    - { text: "Datatilsynet covers the GDPR; AI Act supervision of the bank's credit AI sits with the market surveillance authority, by default the financial supervisor", correct: true }
+    - { text: "Datatilsynet covers the GDPR; AI Act supervision of the bank's credit AI sits with the market surveillance authority, which Article 74(6) points to the financial supervisor", correct: true }
     - { text: "None; Datatilsynet enforces all AI law", correct: false }
     - { text: "AI Act questions go to the vendor", correct: false }
     - { text: "The AI Office handles all bank AI", correct: false }
