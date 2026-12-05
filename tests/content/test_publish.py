@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import base64
 import io
+import json
 import urllib.error
 import urllib.request
 
@@ -63,32 +65,29 @@ def test_any_other_manifest_error_stops_the_run(monkeypatch: pytest.MonkeyPatch)
         publish._fetch_manifest("https://example.supabase.co", "key")
 
 
+def _jwt(role: str) -> str:
+    payload = base64.urlsafe_b64encode(json.dumps({"role": role}).encode()).decode().rstrip("=")
+    return f"eyJhbGciOiJIUzI1NiJ9.{payload}.sig"
+
+
 def test_a_one_line_key_loses_its_bom_and_crlf() -> None:
-    assert publish.secret_key("﻿sb_secret_abc\r\n") == "sb_secret_abc"
+    assert publish.secret_key("\ufeffsb_secret_abc\r\n") == "sb_secret_abc"
 
 
-def test_the_secret_key_is_picked_from_every_key_the_cli_lists() -> None:
-    raw = '[\n  {"api_key": "sb_publishable_x"},\n  {"api_key": "sb_secret_y-1"}\n]'
-    assert publish.secret_key(raw) == "sb_secret_y-1"
+def test_the_service_role_key_is_picked_from_every_key_the_cli_lists() -> None:
+    raw = "\n".join([_jwt("anon"), _jwt("service_role"), "sb_publishable_x", "sb_secret_y"])
+    assert publish.secret_key(raw) == _jwt("service_role")
 
 
-def test_several_lines_without_one_secret_key_stop_without_showing_the_value() -> None:
-    with pytest.raises(ValueError, match="holds 0 sb_secret_ keys") as error:
-        publish.secret_key("eyJanon\neyJservice")
-    assert "eyJ" not in str(error.value)
-
-
-def test_a_one_line_list_of_keys_still_yields_the_secret_key() -> None:
+def test_without_a_service_role_key_the_secret_key_is_picked() -> None:
     assert publish.secret_key('[{"api_key":"sb_publishable_x"},{"api_key":"sb_secret_z"}]') == "sb_secret_z"
 
 
-def test_a_legacy_service_role_key_is_used_as_it_is() -> None:
-    assert publish.secret_key("eyJhbGciOi.payload.sig\n") == "eyJhbGciOi.payload.sig"
+def test_a_one_line_service_role_key_is_used_as_it_is() -> None:
+    assert publish.secret_key(_jwt("service_role") + "\r\n") == _jwt("service_role")
 
 
-def test_a_secret_key_goes_on_the_apikey_header_only() -> None:
-    assert publish.auth_headers("sb_secret_x") == {"apikey": "sb_secret_x"}
-
-
-def test_a_legacy_service_role_key_also_goes_on_authorization() -> None:
-    assert publish.auth_headers("eyJ.a.b") == {"Authorization": "Bearer eyJ.a.b", "apikey": "eyJ.a.b"}
+def test_several_lines_without_a_usable_key_stop_without_showing_the_value() -> None:
+    with pytest.raises(ValueError, match="0 service role keys and 0 sb_secret_ keys") as error:
+        publish.secret_key(_jwt("anon") + "\nsb_publishable_x")
+    assert "sb_publishable_x" not in str(error.value)
