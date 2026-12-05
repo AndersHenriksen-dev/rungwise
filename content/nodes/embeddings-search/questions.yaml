@@ -1,0 +1,210 @@
+# remember
+- id: emb-def
+  depth: remember
+  format: multipleChoice
+  prompt: What is an embedding?
+  options:
+    - { text: "A list of numbers representing a text's meaning, so similar texts lie close together", correct: true }
+    - { text: "A compressed copy of the text", correct: false }
+    - { text: "A keyword index", correct: false }
+    - { text: "A summary written by a model", correct: false }
+  explanation: Vectors make meaning comparable.
+
+- id: cosine
+  depth: remember
+  format: multipleChoice
+  prompt: What is the usual measure of closeness between two embeddings?
+  options:
+    - { text: "Cosine similarity", correct: true }
+    - { text: "Word count difference", correct: false }
+    - { text: "Edit distance", correct: false }
+    - { text: "File size", correct: false }
+  explanation: The cosine of the angle between the vectors.
+
+- id: same-model
+  depth: remember
+  format: multipleChoice
+  prompt: Which model must embed the question?
+  options:
+    - { text: "The same embedding model used for the chunks", correct: true }
+    - { text: "Any embedding model", correct: false }
+    - { text: "The answer model", correct: false }
+    - { text: "None; questions are not embedded", correct: false }
+  explanation: Vectors from different models cannot be compared.
+
+- id: ann
+  depth: remember
+  format: multipleChoice
+  prompt: Why do vector databases use approximate nearest-neighbour indexes?
+  options:
+    - { text: "Exact comparison with millions of chunks is too slow", correct: true }
+    - { text: "Exact search is impossible", correct: false }
+    - { text: "Approximate results are always better", correct: false }
+    - { text: "To save the embedding model", correct: false }
+  explanation: They trade a little recall for much speed.
+
+# understand
+- id: semantic
+  depth: understand
+  format: multipleChoice
+  prompt: Why can embedding search find "Prepayment of loans" for "can I pay off my mortgage early?"
+  options:
+    - { text: "The texts mean similar things, so their vectors are close, despite no shared keywords", correct: true }
+    - { text: "Both contain the word mortgage", correct: false }
+    - { text: "The search guesses", correct: false }
+    - { text: "Headings are always returned", correct: false }
+  explanation: Meaning, not words.
+
+- id: dot
+  depth: understand
+  format: multipleChoice
+  prompt: When does cosine similarity equal the dot product?
+  options:
+    - { text: "When both vectors have length 1", correct: true }
+    - { text: "Always", correct: false }
+    - { text: "Never", correct: false }
+    - { text: "When the vectors have 2 dimensions", correct: false }
+  explanation: The denominator becomes 1.
+
+- id: reembed
+  depth: understand
+  format: multipleChoice
+  prompt: Why does changing the embedding model mean re-embedding every chunk?
+  options:
+    - { text: "Vectors from different models live in different spaces and cannot be compared", correct: true }
+    - { text: "Old vectors expire", correct: false }
+    - { text: "Licences require it", correct: false }
+    - { text: "Chunks change when models change", correct: false }
+  explanation: Plan for the cost of a switch.
+
+- id: weak
+  depth: understand
+  format: multipleChoice
+  prompt: Where are embeddings weak?
+  options:
+    - { text: "Exact identifiers such as product codes and error codes", correct: true }
+    - { text: "Paraphrased questions", correct: false }
+    - { text: "Synonyms", correct: false }
+    - { text: "Questions in natural language", correct: false }
+  explanation: Keyword search is strong there.
+
+# apply
+- id: calc-dot
+  depth: apply
+  format: numeric
+  params:
+    a1: { values: [0.6, 0.8] }
+    b1: { values: [0.6, 0.8] }
+  derived:
+    a2: sqrt(1 - a1 ** 2)
+    b2: sqrt(1 - b1 ** 2)
+    c: a1 * b1 + a2 * b2
+  prompt: "Two unit-length vectors are ({a1}, {a2:d1}) and ({b1}, {b2:d1}). What is their cosine similarity? Give two decimals."
+  answer: { expression: c, tolerance: { absolute: 0.006 } }
+  explanation: "For unit vectors, cosine is the dot product: {a1} × {b1} + {a2:d1} × {b2:d1} = {c:d2}."
+
+- id: storage
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [100000, 1000000, 5000000] }
+    d: { values: [768, 1024, 1536] }
+  derived:
+    gb: n * d * 4 / 1000000000
+  prompt: "{n:int} chunks are embedded as vectors of {d} numbers, each stored in 4 bytes. How many gigabytes do the vectors take? Give two decimals."
+  answer: { expression: gb, unit: GB, tolerance: { absolute: 0.006 } }
+  explanation: "{n:int} × {d} × 4 ÷ 10⁹ = {gb:d2} GB."
+
+- id: languages
+  depth: apply
+  format: multipleChoice
+  prompt: Staff ask in Danish, and many policies are in English. What must the embedding model handle?
+  options:
+    - { text: "Danish and English, with questions in one finding documents in the other", correct: true }
+    - { text: "English only", correct: false }
+    - { text: "Danish only", correct: false }
+    - { text: "Nothing special", correct: false }
+  explanation: Test cross-language retrieval on your eval set.
+
+- id: rank
+  depth: apply
+  format: multipleChoice
+  prompt: "Question vector similarities: chunk A 0.82, chunk B 0.61, chunk C 0.77, chunk D 0.45. Which two are the top 2?"
+  options:
+    - { text: "A and C", correct: true }
+    - { text: "A and B", correct: false }
+    - { text: "B and D", correct: false }
+    - { text: "C and D", correct: false }
+  explanation: Highest similarity first.
+
+# analyse
+- id: plan-flaw
+  depth: analyse
+  format: spotTheError
+  prompt: A plan to upgrade a RAG system's embedding model. Which line will break search?
+  lines:
+    - "Evaluate the new model on our eval set against the old one."
+    - "Embed new questions with the new model from Monday."
+    - "Keep the existing chunk vectors from the old model to save cost."
+    - "Monitor retrieval recall for two weeks after the switch."
+  errorLine: 2
+  explanation: Old and new vectors cannot be compared.
+
+- id: code-miss
+  depth: analyse
+  format: multipleChoice
+  prompt: Questions mentioning product code "KF-2041" retrieve chunks about similar products instead. What is the likely cause?
+  options:
+    - { text: "Embeddings capture meaning, not exact strings, so the code is not matched", correct: true }
+    - { text: "The code is not in the documents", correct: false }
+    - { text: "Chunks are too small", correct: false }
+    - { text: "The answer model is weak", correct: false }
+  explanation: Add keyword search.
+
+- id: model-diff
+  depth: analyse
+  format: multipleChoice
+  prompt: Two embedding models score 78% and 89% recall on your eval set. A public leaderboard ranks the first higher. Which do you trust?
+  options:
+    - { text: "Your eval set, since it tests your documents and questions", correct: true }
+    - { text: "The leaderboard", correct: false }
+    - { text: "Neither", correct: false }
+    - { text: "The cheaper one regardless", correct: false }
+  explanation: Test on your own data.
+
+# evaluate
+- id: choose
+  depth: evaluate
+  format: scenario
+  prompt: "A bank must keep customer documents within its own environment. Two embedding models are similar in quality; one is only available as an external API. What do you choose?"
+  options:
+    - { text: "The model that can run within the bank's environment", correct: true }
+    - { text: "The external API", correct: false }
+    - { text: "No embeddings at all", correct: false }
+  reasons:
+    - { text: "Hosting and data rules are part of the choice, not only quality", correct: true }
+    - { text: "External APIs never send data out", correct: false }
+    - { text: "Embeddings are not allowed in banks", correct: false }
+  explanation: Cost and hosting belong in the choice.
+
+- id: approx
+  depth: evaluate
+  format: multipleChoice
+  prompt: An approximate index returns results in 20 ms with 97% of exact recall; exact search takes 900 ms. For a chat assistant, what is reasonable?
+  options:
+    - { text: "Use the approximate index and measure end-to-end answer quality", correct: true }
+    - { text: "Always use exact search", correct: false }
+    - { text: "Never measure", correct: false }
+    - { text: "Drop vector search", correct: false }
+  explanation: The speed and recall trade-off is tunable.
+
+- id: alone
+  depth: evaluate
+  format: multipleChoice
+  prompt: Is embedding search alone enough for a bank's product and policy assistant?
+  options:
+    - { text: "Often not; exact codes and names call for keyword search alongside it", correct: true }
+    - { text: "Yes, always", correct: false }
+    - { text: "No; embeddings never work", correct: false }
+    - { text: "Only for English", correct: false }
+  explanation: The next lesson covers hybrid search.

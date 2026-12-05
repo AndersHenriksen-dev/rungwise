@@ -1,0 +1,5 @@
+title: "Contextual retrieval: putting context back into chunks"
+area: ai-retrieval
+prerequisites: [chunking, hybrid-search]
+sources: [anthropic-contextual-retrieval]
+validAsOf: 2026-12-05

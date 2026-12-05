@@ -1,0 +1,208 @@
+# remember
+- id: method
+  depth: remember
+  format: multipleChoice
+  prompt: What does contextual retrieval add to each chunk?
+  options:
+    - { text: "A short model-written context, about 50 to 100 tokens, prepended before indexing", correct: true }
+    - { text: "The whole document", correct: false }
+    - { text: "A summary replacing the chunk", correct: false }
+    - { text: "A random ID", correct: false }
+  explanation: The context is used for both embeddings and BM25.
+
+- id: reduction
+  depth: remember
+  format: multipleChoice
+  prompt: By how much did contextual embeddings plus contextual BM25 cut top-20 retrieval failures in Anthropic's tests?
+  options:
+    - { text: "49%", correct: true }
+    - { text: "5%", correct: false }
+    - { text: "90%", correct: false }
+    - { text: "100%", correct: false }
+  explanation: 35% with embeddings alone, 67% with reranking added.
+
+- id: topk
+  depth: remember
+  format: multipleChoice
+  prompt: How many chunks passed to the model worked best in Anthropic's tests, among 5, 10 and 20?
+  options:
+    - { text: "20", correct: true }
+    - { text: "5", correct: false }
+    - { text: "10", correct: false }
+    - { text: "1", correct: false }
+  explanation: More candidates gave the model more chance of the right one.
+
+- id: cost
+  depth: remember
+  format: multipleChoice
+  prompt: What one-time cost did Anthropic estimate for generating contexts with prompt caching?
+  options:
+    - { text: "About USD 1.02 per million document tokens", correct: true }
+    - { text: "About USD 1,000 per document", correct: false }
+    - { text: "Nothing at all", correct: false }
+    - { text: "About USD 100 per chunk", correct: false }
+  explanation: Under their stated chunk and document size assumptions.
+
+# understand
+- id: why-works
+  depth: understand
+  format: multipleChoice
+  prompt: Why does a prepended context help retrieval?
+  options:
+    - { text: "It restores facts such as company and period that the chunk lost when cut from its document", correct: true }
+    - { text: "It makes chunks shorter", correct: false }
+    - { text: "It changes the question", correct: false }
+    - { text: "It removes the need for embeddings", correct: false }
+  explanation: The chunk becomes findable by its real subject.
+
+- id: caching
+  depth: understand
+  format: multipleChoice
+  prompt: Why does prompt caching make contextual retrieval affordable?
+  options:
+    - { text: "Each document is loaded once and reused for all its chunks' context calls", correct: true }
+    - { text: "It makes chunks smaller", correct: false }
+    - { text: "It skips the model calls", correct: false }
+    - { text: "It removes BM25", correct: false }
+  explanation: Every call needs the whole document.
+
+- id: when
+  depth: understand
+  format: multipleChoice
+  prompt: Where does contextual retrieval help most?
+  options:
+    - { text: "Many similar documents whose chunks depend on titles and headings", correct: true }
+    - { text: "Short self-contained FAQ entries", correct: false }
+    - { text: "Single-page documents", correct: false }
+    - { text: "Image archives", correct: false }
+  explanation: Quarterly filings are the classic case.
+
+- id: recurring
+  depth: understand
+  format: multipleChoice
+  prompt: When does the context-generation cost recur?
+  options:
+    - { text: "When documents change and must be re-indexed", correct: true }
+    - { text: "On every question", correct: false }
+    - { text: "Every day regardless", correct: false }
+    - { text: "Never", correct: false }
+  explanation: It is an indexing cost, not a query cost.
+
+# apply
+- id: index-cost
+  depth: apply
+  format: numeric
+  params:
+    m: { values: [50, 200, 1000] }
+  derived:
+    c: m * 1.02
+  prompt: "Using Anthropic's estimate of USD 1.02 per million document tokens, what does generating contexts for {m} million document tokens cost, in USD?"
+  answer: { expression: c, unit: USD, tolerance: { absolute: 0.01 } }
+  explanation: "{m} × 1.02 = USD {c:d2}."
+
+- id: fail-count
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [1000, 5000, 20000] }
+  derived:
+    a: n * 0.057
+    b: n * 0.029
+    d: a - b
+  prompt: "Across {n:int} test questions, top-20 retrieval fails 5.7% of the time with standard embeddings and 2.9% with contextual embeddings and BM25. How many fewer failures is that?"
+  answer: { expression: d, unit: questions, tolerance: { absolute: 0.6 } }
+  explanation: "{a:int} − {b:int} = {d:int} fewer failures."
+
+- id: rewrite
+  depth: apply
+  format: multipleChoice
+  prompt: "A chunk reads: 'The limit is 80% of the property value.' Which context makes it most findable?"
+  options:
+    - { text: "This chunk is from the 2026 retail lending policy, section 4.2, on loan-to-value limits for holiday homes.", correct: true }
+    - { text: "This is a chunk.", correct: false }
+    - { text: "Important information follows.", correct: false }
+    - { text: "Page 12.", correct: false }
+  explanation: Name the document, section and subject.
+
+- id: steps
+  depth: apply
+  format: ordering
+  prompt: Order the steps of contextual retrieval at indexing time.
+  steps:
+    - Split the document into chunks
+    - For each chunk, a model writes a short context using the whole document
+    - Prepend the context to the chunk
+    - Embed and BM25-index the combined text
+  explanation: Chunk, contextualise, prepend, index.
+
+# analyse
+- id: plan-flaw
+  depth: analyse
+  format: spotTheError
+  prompt: A plan to add contextual retrieval. Which line is the weak point?
+  lines:
+    - "Generate 50 to 100 tokens of context per chunk from the whole document."
+    - "Use prompt caching so each document is loaded once."
+    - "Apply the context to the embeddings but leave the BM25 index on bare chunks."
+    - "Measure top-20 recall on our eval set before and after."
+  errorLine: 2
+  explanation: Anthropic's larger gain came from using the context in both.
+
+- id: faq
+  depth: analyse
+  format: multipleChoice
+  prompt: A team adds contextual retrieval to a set of 300 short FAQ answers and sees no gain. Why?
+  options:
+    - { text: "FAQ answers are already self-contained, so there was little context to restore", correct: true }
+    - { text: "The method never works", correct: false }
+    - { text: "FAQs cannot be embedded", correct: false }
+    - { text: "The cost was too low", correct: false }
+  explanation: Use it where chunks depend on their document.
+
+- id: report
+  depth: analyse
+  format: multipleChoice
+  prompt: A vendor quotes "67% fewer retrieval failures" for its product. What should you ask?
+  options:
+    - { text: "Under what setup and metric, and what it does on your own eval set", correct: true }
+    - { text: "Nothing; 67% is proven", correct: false }
+    - { text: "Whether it uses a larger model", correct: false }
+    - { text: "Whether the number is rounded", correct: false }
+  explanation: Anthropic's 67% included reranking and was measured on their datasets.
+
+# evaluate
+- id: adopt
+  depth: evaluate
+  format: scenario
+  prompt: "A policy assistant indexes 400 million tokens of quarterly reports and policies, and many failures involve chunks that lack the company or period. Should you add contextual retrieval?"
+  options:
+    - { text: "Yes, test it on the eval set; the one-time cost is about USD 410", correct: true }
+    - { text: "No, it is too expensive", correct: false }
+    - { text: "No, switch to a larger answer model instead", correct: false }
+  reasons:
+    - { text: "The failures match what it fixes, and the cost is small next to the benefit", correct: true }
+    - { text: "Context generation costs thousands per document", correct: false }
+    - { text: "Answer models fix retrieval", correct: false }
+  explanation: "400 × 1.02 ≈ USD 408."
+
+- id: stack
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which retrieval stack had the lowest failure rate in Anthropic's tests?
+  options:
+    - { text: "Contextual embeddings, contextual BM25 and reranking", correct: true }
+    - { text: "Standard embeddings only", correct: false }
+    - { text: "Contextual embeddings only", correct: false }
+    - { text: "BM25 only", correct: false }
+  explanation: 1.9% failure, a 67% reduction.
+
+- id: verify
+  depth: evaluate
+  format: multipleChoice
+  prompt: What is the right way to decide whether contextual retrieval helps your system?
+  options:
+    - { text: "Compare recall on your eval set before and after", correct: true }
+    - { text: "Trust the published numbers", correct: false }
+    - { text: "Ask users after launch", correct: false }
+    - { text: "Check whether costs rise", correct: false }
+  explanation: Measure on your own data.

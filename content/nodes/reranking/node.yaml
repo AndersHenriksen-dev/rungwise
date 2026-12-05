@@ -1,0 +1,5 @@
+title: "Reranking the candidates"
+area: ai-retrieval
+prerequisites: [hybrid-search]
+sources: [anthropic-contextual-retrieval]
+validAsOf: 2026-12-05
