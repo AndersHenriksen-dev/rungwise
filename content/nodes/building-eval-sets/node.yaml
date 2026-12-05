@@ -1,0 +1,5 @@
+title: "Building an eval set"
+area: ai-evaluation
+prerequisites: [why-evals]
+sources: [anthropic-agent-evals]
+validAsOf: 2026-12-05

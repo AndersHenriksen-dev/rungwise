@@ -97,3 +97,19 @@
     - ai-governance
     - ai-adoption-and-change
     - measuring-ai-return
+- id: ai-evaluation
+  title: Evaluating AI systems
+  route:
+    - why-evals
+    - building-eval-sets
+    - code-graders
+    - model-graders
+    - human-grading
+    - classification-metrics
+    - eval-error-bars
+    - comparing-systems
+    - eval-non-determinism
+    - evaluating-agents
+    - regression-suites
+    - online-evaluation
+    - eval-plan

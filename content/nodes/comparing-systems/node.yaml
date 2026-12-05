@@ -1,0 +1,5 @@
+title: "Comparing two systems fairly"
+area: ai-evaluation
+prerequisites: [eval-error-bars]
+sources: [anthropic-eval-statistics]
+validAsOf: 2026-12-05
