@@ -79,15 +79,12 @@ def test_the_service_role_key_is_picked_from_every_key_the_cli_lists() -> None:
     assert publish.secret_key(raw) == _jwt("service_role")
 
 
-def test_without_a_service_role_key_the_secret_key_is_picked() -> None:
-    assert publish.secret_key('[{"api_key":"sb_publishable_x"},{"api_key":"sb_secret_z"}]') == "sb_secret_z"
-
-
 def test_a_one_line_service_role_key_is_used_as_it_is() -> None:
     assert publish.secret_key(_jwt("service_role") + "\r\n") == _jwt("service_role")
 
 
 def test_several_lines_without_a_usable_key_stop_without_showing_the_value() -> None:
-    with pytest.raises(ValueError, match="0 service role keys and 0 sb_secret_ keys") as error:
-        publish.secret_key(_jwt("anon") + "\nsb_publishable_x")
-    assert "sb_publishable_x" not in str(error.value)
+    with pytest.raises(ValueError, match="holds 0 service role keys") as error:
+        publish.secret_key(_jwt("anon") + "\nsb_secret_x")
+    assert "sb_secret_x" not in str(error.value)
+    assert _jwt("anon") not in str(error.value)

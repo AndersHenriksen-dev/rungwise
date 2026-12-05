@@ -142,7 +142,7 @@ def _jwt_role(token: str) -> str | None:
     try:
         payload = token.split(".")[1]
         claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
-    except (IndexError, ValueError):
+    except (IndexError, ValueError, RecursionError):
         return None
     role = claims.get("role") if isinstance(claims, dict) else None
     return role if isinstance(role, str) else None
@@ -151,31 +151,27 @@ def _jwt_role(token: str) -> str | None:
 def secret_key(raw: str) -> str:
     """The key to write to Storage with, from a `SUPABASE_SECRET_KEY` value that may hold every key the CLI lists.
 
-    Storage verifies the Authorization header as a JWT, so a legacy service role JWT is preferred wherever it appears;
-    a `sb_secret_` key is not a JWT and Storage rejects it.
+    Storage verifies the Authorization header as a JWT, so it takes the legacy service role JWT: a `sb_secret_` key is
+    not a JWT and Storage rejects it.
 
     Args:
         raw: The environment value as set, possibly piped from a Windows shell with a byte order mark and CRLF.
 
     Returns:
-        The service role JWT in the value, else its single `sb_secret_` key, else the value itself when it is one line.
+        The one service role JWT in the value, else the value itself when it is one line.
 
     Raises:
-        ValueError: When the value has several lines and none of those keys, or several secret keys. The message never
-            contains the value.
+        ValueError: When the value has several lines and not exactly one service role JWT. The message never contains
+            the value.
     """
     key = raw.strip().lstrip("\ufeff").strip()
     tokens: list[str] = re.findall(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+", key)
     service_roles = {token for token in tokens if _jwt_role(token) == "service_role"}
     if len(service_roles) == 1:
         return service_roles.pop()
-    found: set[str] = set(re.findall(r"sb_secret_[A-Za-z0-9_-]+", key))
-    if len(found) == 1 and not service_roles:
-        return found.pop()
-    if found or service_roles or "\n" in key or "\r" in key:
+    if service_roles or "\n" in key or "\r" in key:
         raise ValueError(
-            f"SUPABASE_SECRET_KEY holds {len(service_roles)} service role keys and {len(found)} sb_secret_ keys;"
-            " set it to the service role key"
+            f"SUPABASE_SECRET_KEY holds {len(service_roles)} service role keys; set it to the one service role key"
         )
     return key
 
