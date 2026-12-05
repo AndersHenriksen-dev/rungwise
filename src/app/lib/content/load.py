@@ -14,6 +14,7 @@ from typing import Annotated
 import yaml
 from pydantic import Field, TypeAdapter
 
+from app.lib.schema.content_pack_schema import Topic
 from app.lib.schema.lesson_schema import Lesson
 from app.lib.schema.question_schema import (
     MultipleChoiceQuestion,
@@ -42,10 +43,11 @@ class NodeFile(Strict):
 
 
 class AreaFile(Strict):
-    """One entry of `areas.yaml`: an area and its route through the graph, in path order."""
+    """One entry of `areas.yaml`: an area, the topic the app files it under, and its route in path order."""
 
     id: str
     title: str
+    topic: Topic
     route: list[str]
 
 

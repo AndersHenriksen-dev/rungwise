@@ -79,7 +79,7 @@ export function useTopics(): TopicView[] {
         );
         const nodeIds = lessons.map((item) => item.nodeId);
         const masteredIds = lessons.filter((item) => item.status === "mastered").map((item) => item.nodeId);
-        return [row.area, { nodeIds, masteredIds }] as const;
+        return [row.area, { nodeIds, masteredIds, title: row.title, topic: row.topic }] as const;
       }),
     );
     return topicViews(progress);

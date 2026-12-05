@@ -70,6 +70,9 @@ One line each: what I chose, and the reason. Include the options I chose against
 - On the phone, content comes from `manifest.json` in the public `content-packs` bucket, derived from the Supabase
   URL, so no extra setting is needed. Until a pack is published there the manifest request fails, the error is logged,
   and the installed content stays as it is.
+- Packs are published by CI (`content-publish` job on main) with `uv run content-publish`. It rebuilds each pack at
+  its published version and uploads a new version only when the SHA-256 differs, so versions move only on real
+  changes. The manifest goes up last, so it never lists a pack that is not there yet.
 - Hermes has no `crypto.getRandomValues`, so the app installs the one from expo-crypto before making UUIDv7 ids.
 - Questions are templates evaluated on the phone: params, derived values and an answer as small expressions. The
   app draws fresh numbers offline, and Python checks every template on hundreds of draws before it ships.
@@ -193,6 +196,10 @@ One line each: what I chose, and the reason. Include the options I chose against
 - Re-reading a lesson from a recap opens it in a modal over the run, so the run stays mounted and the question,
   including a chosen answer, is where I left it.
 - The Progress tab is a draft: one row of dots per installed area, filled per mastered lesson.
+- Each area in `content/areas.yaml` names its topic (finance or ai), and its pack carries the topic and title. The app
+  files an installed area the catalogue does not list under that topic, so a new area needs no app change. The
+  catalogue still places the maths foundation under both topics and lists areas that are coming soon. An app older
+  than this change refuses packs with the new fields, so the app update goes out before the packs are republished.
 
 ## Data I do not trust
 

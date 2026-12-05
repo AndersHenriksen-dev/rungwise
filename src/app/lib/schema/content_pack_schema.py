@@ -3,11 +3,21 @@
 from __future__ import annotations
 
 from datetime import date
+from enum import Enum
 from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import concept_edge_schema, concept_node_schema, lesson_schema, question_schema, source_schema
+
+
+class Topic(Enum):
+    """
+    The topic the area belongs under in the app: finance or ai.
+    """
+
+    finance = "finance"
+    ai = "ai"
 
 
 class ContentPack(BaseModel):
@@ -21,6 +31,14 @@ class ContentPack(BaseModel):
     area: Annotated[str, Field(min_length=1)]
     """
     The area this pack covers, for example personal-finance-dk.
+    """
+    title: Annotated[str | None, Field(min_length=1)] = None
+    """
+    The area's display name, for example Personal finance (Denmark).
+    """
+    topic: Topic | None = None
+    """
+    The topic the area belongs under in the app: finance or ai.
     """
     version: Annotated[int, Field(ge=1)]
     """

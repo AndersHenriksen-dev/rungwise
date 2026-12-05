@@ -15,16 +15,21 @@ function summary(id: string, title: string, text: string, progress: AreaProgress
 
 /**
  * The picker's topics, each with its areas: installed ones first in catalogue order, then the ones coming soon. An
- * installed area the catalogue does not list (the web demo's sample pack) goes under the first topic.
+ * installed area the catalogue does not list goes under the topic its pack names, with the pack's title, so a new area
+ * needs no change here; one whose pack names no known topic (the web demo's sample pack) goes under the first topic.
  *
  * @param progress The lessons per installed area, and which are mastered; an area missing here is not installed.
  */
 export function topicViews(progress: ReadonlyMap<string, AreaProgress>): TopicView[] {
   const listed = new Set(TOPICS.flatMap((topic) => topic.areas.map((area) => area.id)));
-  const unlisted = [...progress.keys()].filter((id) => !listed.has(id));
-  return TOPICS.map((topic, index) => {
+  const topicIds = new Set(TOPICS.map((topic) => topic.id));
+  const unlisted = [...progress.entries()].filter(([id]) => !listed.has(id));
+  const topicOf = (own: AreaProgress) => (own.topic != null && topicIds.has(own.topic) ? own.topic : TOPICS[0]?.id);
+  return TOPICS.map((topic) => {
     const areas = topic.areas.map((area) => summary(area.id, area.title, area.summary, progress.get(area.id)));
-    const extra = index === 0 ? unlisted.map((id) => summary(id, areaTitle(id), "", progress.get(id))) : [];
+    const extra = unlisted
+      .filter(([, own]) => topicOf(own) === topic.id)
+      .map(([id, own]) => summary(id, own.title ?? areaTitle(id), "", own));
     const all = [...areas, ...extra];
     const installed = all.flatMap((area) => {
       const own = progress.get(area.id);

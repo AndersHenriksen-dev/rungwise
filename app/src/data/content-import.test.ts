@@ -8,6 +8,8 @@ const NOW = "2026-12-04T08:00:00.000Z";
 function pack(version: number, nodeIds: readonly string[]): PackToImport {
   return {
     area: "personal-finance-dk",
+    title: "Personal finance (Denmark)",
+    topic: "finance",
     version,
     validAsOf: "2026-12-01",
     route: [...nodeIds],
@@ -58,6 +60,8 @@ describe("importPack", () => {
         version: 2,
         validAsOf: "2026-12-01",
         route: ["percent", "inflation"],
+        title: "Personal finance (Denmark)",
+        topic: "finance",
         importedAt: NOW,
       },
     ]);

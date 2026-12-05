@@ -1,7 +1,9 @@
-# Each area is a route through the shared graph, in the order the path shows it.
+# Each area is a route through the shared graph, in the order the path shows it, filed under a topic in the app:
+# finance or ai.
 # A route must list every prerequisite of a node before the node itself.
 - id: maths-foundation
   title: Maths foundation
+  topic: finance
   route:
     - percentages-and-growth-factors
     - exponents-and-roots
@@ -10,6 +12,7 @@
     - average-returns
 - id: personal-finance-dk
   title: Personal finance (Denmark)
+  topic: finance
   route:
     - percentages-and-growth-factors
     - exponents-and-roots
@@ -38,6 +41,7 @@
     - costs-and-fees
 - id: agent-patterns
   title: Agent and workflow patterns
+  topic: ai
   route:
     - tokens-and-cost-model
     - reasoning-and-effort
@@ -62,6 +66,7 @@
     - agent-cost-estimate
 - id: ai-regulation
   title: AI regulation and compliance
+  topic: ai
   route:
     - ai-act-scope-and-roles
     - ai-act-risk-tiers
@@ -83,6 +88,7 @@
     - ai-compliance-map
 - id: ai-adoption
   title: Bringing AI into a company
+  topic: ai
   route:
     - ai-tasks-not-jobs
     - finding-ai-candidates
@@ -99,6 +105,7 @@
     - measuring-ai-return
 - id: ai-evaluation
   title: Evaluating AI systems
+  topic: ai
   route:
     - why-evals
     - building-eval-sets
@@ -115,6 +122,7 @@
     - eval-plan
 - id: ai-automation-choices
   title: Choosing the tool and redesigning the process
+  topic: ai
   route:
     - automation-spectrum
     - rules-scripts-rpa

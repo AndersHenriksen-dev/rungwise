@@ -4,6 +4,8 @@ import { z } from "zod";
 export const contentPackSchema = z
   .object({
     area: z.string().min(1).describe("The area this pack covers, for example personal-finance-dk."),
+    title: z.string().min(1).describe("The area's display name, for example Personal finance (Denmark).").optional(),
+    topic: z.enum(["finance", "ai"]).describe("The topic the area belongs under in the app: finance or ai.").optional(),
     version: z.number().int().gte(1).describe("Pack version; a higher number replaces a lower one."),
     validAsOf: z.string().date().describe("The oldest validAsOf of any lesson in the pack, as YYYY-MM-DD."),
     route: z

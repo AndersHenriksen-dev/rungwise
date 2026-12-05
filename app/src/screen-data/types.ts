@@ -138,7 +138,13 @@ export type Stats = {
 };
 
 /** The lessons on an installed area's path, and which of them are mastered, by node id. */
-export type AreaProgress = { readonly nodeIds: readonly string[]; readonly masteredIds: readonly string[] };
+export type AreaProgress = {
+  readonly nodeIds: readonly string[];
+  readonly masteredIds: readonly string[];
+  /** The title and topic the area's pack gives, which place an area the catalogue does not list yet. */
+  readonly title?: string | null;
+  readonly topic?: string | null;
+};
 
 /** One area on the picker. `available` is false until its content pack is installed. */
 export type AreaSummary = {

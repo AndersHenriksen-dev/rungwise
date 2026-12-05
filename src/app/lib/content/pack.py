@@ -37,6 +37,8 @@ def build_pack(content: Content, area_id: str, version: int) -> ContentPack:
     cited |= {source for node in nodes for question in node.questions for source in question.sources or []}
     return ContentPack(
         area=area.id,
+        title=area.title,
+        topic=area.topic,
         version=version,
         validAsOf=min(node.meta.validAsOf for node in nodes),
         route=list(area.route),
@@ -46,6 +48,11 @@ def build_pack(content: Content, area_id: str, version: int) -> ContentPack:
         questions=[question for node in nodes for question in node.questions],
         sources=[source for source in content.sources if source.id in cited],
     )
+
+
+def pack_json(pack: ContentPack) -> str:
+    """The pack as the JSON text that is written and published, so its SHA-256 is stable for the same content."""
+    return pack.model_dump_json(by_alias=True, exclude_none=True, indent=2)
 
 
 def main() -> int:
@@ -59,6 +66,6 @@ def main() -> int:
     pack = build_pack(content, area_id, version)
     target = outputs_dir() / CONFIG.packs_subdir / f"{area_id}-v{version}.json"
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(pack.model_dump_json(by_alias=True, exclude_none=True, indent=2), encoding="utf-8")
+    target.write_text(pack_json(pack), encoding="utf-8")
     print(f"wrote {target.relative_to(REPO_ROOT)}: {len(pack.nodes)} nodes, {len(pack.questions)} questions")
     return 0
