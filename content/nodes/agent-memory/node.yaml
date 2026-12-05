@@ -1,0 +1,5 @@
+title: Memory across sessions
+area: agent-patterns
+prerequisites: [context-engineering]
+sources: [anthropic-memory-tool, anthropic-context-engineering]
+validAsOf: 2026-12-04
