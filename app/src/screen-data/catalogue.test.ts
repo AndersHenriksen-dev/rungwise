@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { parse } from "yaml";
 import { areaTitle, MATHS_FOUNDATION, TOPICS } from "./catalogue";
 
 describe("catalogue", () => {
@@ -9,6 +12,12 @@ describe("catalogue", () => {
   it("gives each area one id across topics", () => {
     const ids = TOPICS.flatMap((topic) => topic.areas.filter((area) => area !== MATHS_FOUNDATION).map((a) => a.id));
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("lists every area in content/areas.yaml, so none lands under the wrong topic", () => {
+    const areas = parse(readFileSync(join(__dirname, "../../../content/areas.yaml"), "utf8")) as { id: string }[];
+    const listed = new Set(TOPICS.flatMap((topic) => topic.areas.map((area) => area.id)));
+    expect(areas.map((area) => area.id).filter((id) => !listed.has(id))).toEqual([]);
   });
 });
 

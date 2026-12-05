@@ -54,6 +54,16 @@ export const TOPICS: readonly Topic[] = [
         title: "Bringing AI into a company",
         summary: "Finding, picking, piloting and scaling AI work",
       },
+      {
+        id: "ai-automation-choices",
+        title: "Choosing the tool and redesigning the process",
+        summary: "Rules, RPA, ML or LLMs, and rebuilding the work around them",
+      },
+      {
+        id: "ai-evaluation",
+        title: "Evaluating AI systems",
+        summary: "Eval sets, graders, metrics and regression suites",
+      },
     ],
   },
 ];
