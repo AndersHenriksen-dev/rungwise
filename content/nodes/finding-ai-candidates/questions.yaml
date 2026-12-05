@@ -1,0 +1,207 @@
+# remember
+- id: three-sources
+  depth: remember
+  format: multipleChoice
+  prompt: Which three sources together give the best pipeline of AI candidates?
+  options:
+    - { text: "Process data, interviews with staff, and current AI usage", correct: true }
+    - { text: "Vendor demos, conference talks and press releases", correct: false }
+    - { text: "Board ideas, consultants and competitors", correct: false }
+    - { text: "Only the IT department's backlog", correct: false }
+  explanation: Each finds candidates the others miss.
+
+- id: nist-functions
+  depth: remember
+  format: multipleChoice
+  prompt: What are the four functions of NIST's AI Risk Management Framework?
+  options:
+    - { text: "Govern, Map, Measure, Manage", correct: true }
+    - { text: "Plan, Do, Check, Act", correct: false }
+    - { text: "Identify, Protect, Detect, Respond", correct: false }
+    - { text: "Build, Test, Deploy, Monitor", correct: false }
+  explanation: Map establishes context, including the people affected.
+
+- id: nist-voluntary
+  depth: remember
+  format: multipleChoice
+  prompt: What is the legal status of the NIST AI RMF?
+  options:
+    - { text: "Voluntary guidance", correct: true }
+    - { text: "Binding EU law", correct: false }
+    - { text: "A certification standard", correct: false }
+    - { text: "A US federal statute", correct: false }
+  explanation: It was first released in January 2023.
+
+- id: owner-field
+  depth: remember
+  format: multipleChoice
+  prompt: Which field on a candidate record separates a candidate from an idea?
+  options:
+    - { text: "A named business owner who wants it", correct: true }
+    - { text: "The model to be used", correct: false }
+    - { text: "The vendor's name", correct: false }
+    - { text: "The project code name", correct: false }
+  explanation: Without an owner, nobody will capture the value.
+
+# understand
+- id: interview-q
+  depth: understand
+  format: multipleChoice
+  prompt: Why ask staff "what did you copy between systems in the last hour?" instead of "where could AI help?"
+  options:
+    - { text: "Concrete questions about work reveal real tasks; AI questions invite guesses about technology", correct: true }
+    - { text: "Staff do not know what AI is", correct: false }
+    - { text: "AI questions are not allowed", correct: false }
+    - { text: "Copying is the only AI task", correct: false }
+  explanation: Describe work first; match technology later.
+
+- id: waits
+  depth: understand
+  format: multipleChoice
+  prompt: Process data shows a step with short handling time but a 3-day wait before it. What does it suggest?
+  options:
+    - { text: "A workflow or capacity problem that AI on the task alone will not fix", correct: true }
+    - { text: "A perfect AI candidate", correct: false }
+    - { text: "Bad data", correct: false }
+    - { text: "Nothing", correct: false }
+  explanation: Waiting time is a workflow issue.
+
+- id: shadow
+  depth: understand
+  format: multipleChoice
+  prompt: What does widespread shadow use of chat tools for one task tell a company?
+  options:
+    - { text: "There is real demand, and the task may deserve a properly built, governed workflow", correct: true }
+    - { text: "Staff should be disciplined, and nothing more", correct: false }
+    - { text: "The task cannot use AI", correct: false }
+    - { text: "Usage data is unreliable", correct: false }
+  explanation: Shadow use is a demand signal and a risk at once.
+
+- id: early-map
+  depth: understand
+  format: multipleChoice
+  prompt: Why note at the list stage whether a task affects decisions about people?
+  options:
+    - { text: "Regulated uses, such as credit scoring, need a different path, better known before the pilot", correct: true }
+    - { text: "To exclude all such tasks", correct: false }
+    - { text: "Because NIST requires a list", correct: false }
+    - { text: "To set the model price", correct: false }
+  explanation: A light Map step avoids late surprises.
+
+# apply
+- id: weekly-hours
+  depth: apply
+  format: numeric
+  params:
+    v: { min: 500, max: 3000, step: 100 }
+    t: { values: [6, 8, 12, 15] }
+    r: { values: [0.03, 0.06, 0.1] }
+  derived:
+    hours: v * t * (1 + r) / 60
+  prompt: "A task runs {v:int} times a week at {t} minutes each, and {r:pct} of cases are redone in full. How many hours a week does it take today? Give one decimal."
+  answer: { expression: hours, unit: hours, tolerance: { absolute: 0.06 } }
+  explanation: "{v:int} × {t} × (1 + {r}) ÷ 60 = {hours:d1} hours."
+
+- id: best-signal
+  depth: apply
+  format: multipleChoice
+  prompt: Which combination in process data marks the strongest AI candidate?
+  options:
+    - { text: "High volume, long handling time, unstructured inputs", correct: true }
+    - { text: "Low volume, short handling time, structured inputs", correct: false }
+    - { text: "Long waits between steps only", correct: false }
+    - { text: "A step done once a year", correct: false }
+  explanation: Structured inputs often suit plain code better.
+
+- id: record-order
+  depth: apply
+  format: ordering
+  prompt: Order the steps for building a candidate list in one business unit.
+  steps:
+    - Pull volume, time and rework from process systems
+    - Interview staff and managers about the high-volume work the data shows
+    - Record each candidate in the standard fields with an owner
+  explanation: Data first gives interviews something concrete to probe; records come once both are in.
+
+- id: risk-note
+  depth: apply
+  format: multipleChoice
+  prompt: A candidate is "draft responses to customer complaints". What should its record note for risk?
+  options:
+    - { text: "Customers affected, regulatory complaint rules, and that staff check before sending", correct: true }
+    - { text: "Nothing until the pilot", correct: false }
+    - { text: "Only the model's price", correct: false }
+    - { text: "That it is high-risk under the AI Act", correct: false }
+  explanation: Complaint drafting is not an Annex III use, but it is regulated work.
+
+# analyse
+- id: list-error
+  depth: analyse
+  format: spotTheError
+  prompt: Four candidate records. Which one is not yet a candidate?
+  lines:
+    - "Payslip extraction; 1,800 a week; owner: head of mortgage operations."
+    - "Email triage; 9,000 a week; owner: head of customer service."
+    - "AI strategy chatbot for the board; volume unknown; owner: none."
+    - "Policy wording search; 400 a week; owner: head of underwriting."
+  errorLine: 2
+  explanation: No volume and no owner make it an idea.
+
+- id: novelty
+  depth: analyse
+  format: multipleChoice
+  prompt: A company's AI list came from a hackathon, and the top three ideas each serve under 20 cases a month. What went wrong?
+  options:
+    - { text: "Ideas were chosen for novelty without volume data", correct: true }
+    - { text: "Hackathons are banned", correct: false }
+    - { text: "The ideas were too large", correct: false }
+    - { text: "Nothing", correct: false }
+  explanation: Process data would have shown where volume is.
+
+- id: rework
+  depth: analyse
+  format: multipleChoice
+  prompt: A step has 18% rework because staff misread scanned forms. What kind of AI help fits?
+  options:
+    - { text: "Extraction with confidence flags, so uncertain fields get a human look", correct: true }
+    - { text: "A chatbot for customers", correct: false }
+    - { text: "A forecast of rework", correct: false }
+    - { text: "None", correct: false }
+  explanation: Rework marks an error-prone step where AI can check or assist.
+
+# evaluate
+- id: survey-only
+  depth: evaluate
+  format: multipleChoice
+  prompt: A company plans to find AI candidates only by emailing a survey asking "where could AI help you?". What is the main weakness?
+  options:
+    - { text: "It invites technology guesses and misses volume data and observed work", correct: true }
+    - { text: "Surveys are too expensive", correct: false }
+    - { text: "Staff are not allowed to answer", correct: false }
+    - { text: "None", correct: false }
+  explanation: Combine data, interviews and usage.
+
+- id: usage-privacy
+  depth: evaluate
+  format: scenario
+  prompt: "The company wants to mine its approved assistant's logs to find popular tasks. How should it do it?"
+  options:
+    - { text: "Aggregated, privacy-safe task categories, with staff informed", correct: true }
+    - { text: "Read individual prompts by name", correct: false }
+    - { text: "Not at all", correct: false }
+  reasons:
+    - { text: "Task-level counts give the signal without exposing individuals' content", correct: true }
+    - { text: "Prompts are not personal data", correct: false }
+    - { text: "Logs cannot show tasks", correct: false }
+  explanation: The GDPR applies to staff data too.
+
+- id: long-list
+  depth: evaluate
+  format: multipleChoice
+  prompt: Why is a long candidate list better than a short one at this stage?
+  options:
+    - { text: "Later steps can discard most candidates for good reasons, leaving the strongest", correct: true }
+    - { text: "More projects always mean more value", correct: false }
+    - { text: "Every candidate will be built", correct: false }
+    - { text: "Long lists impress boards", correct: false }
+  explanation: Selection needs something to select from.

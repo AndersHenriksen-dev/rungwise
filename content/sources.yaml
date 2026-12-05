@@ -323,3 +323,21 @@
   url: https://digital-strategy.ec.europa.eu/en/policies/market-surveillance-authorities-under-ai-act
   licence: Commission content, reuse allowed with acknowledgement (Commission Decision 2011/833/EU); facts only
   accessedOn: 2026-12-05
+- id: nist-ai-rmf
+  title: AI Risk Management Framework (AI RMF 1.0) and Generative AI Profile (NIST AI 600-1)
+  publisher: National Institute of Standards and Technology (NIST)
+  url: https://www.nist.gov/itl/ai-risk-management-framework
+  licence: US government work, not subject to copyright in the US; facts only
+  accessedOn: 2026-12-05
+- id: anthropic-economic-index-2026-03
+  title: "Anthropic Economic Index report, March 2026"
+  publisher: Anthropic
+  url: https://www.anthropic.com/research/economic-index-march-2026-report
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: anthropic-productivity-gains
+  title: Estimating AI productivity gains from Claude conversations
+  publisher: Anthropic
+  url: https://www.anthropic.com/research/estimating-productivity-gains
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05

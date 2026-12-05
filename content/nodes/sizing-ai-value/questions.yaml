@@ -1,0 +1,214 @@
+# remember
+- id: equation
+  depth: remember
+  format: multipleChoice
+  prompt: Which expression gives the annual value of a time-saving AI project?
+  options:
+    - { text: "Volume × net hours saved per case × adoption × capture × hourly cost", correct: true }
+    - { text: "Volume × demo time saved × hourly cost", correct: false }
+    - { text: "Licence cost × number of users", correct: false }
+    - { text: "Hours saved ÷ adoption", correct: false }
+  explanation: Each factor needs evidence.
+
+- id: capture-def
+  depth: remember
+  format: multipleChoice
+  prompt: What is the capture rate?
+  options:
+    - { text: "The share of freed time that turns into value, such as avoided hiring or cleared backlogs", correct: true }
+    - { text: "The share of cases the model can read", correct: false }
+    - { text: "The share of staff using the tool", correct: false }
+    - { text: "The model's accuracy", correct: false }
+  explanation: Without a plan for freed time, capture is near zero.
+
+- id: study-limit
+  depth: remember
+  format: multipleChoice
+  prompt: Anthropic's November 2025 study estimated about 80% task time savings. Which limitation did it state?
+  options:
+    - { text: "It cannot count time spent outside the conversation validating and refining outputs", correct: true }
+    - { text: "It only covered coding tasks", correct: false }
+    - { text: "It measured savings with a stopwatch in an office", correct: false }
+    - { text: "It counted only tasks under one minute", correct: false }
+  explanation: Treat per-task figures as a ceiling.
+
+- id: hourly
+  depth: remember
+  format: multipleChoice
+  prompt: Which hourly cost belongs in the value equation?
+  options:
+    - { text: "The fully loaded cost of the role, applied only to captured hours", correct: true }
+    - { text: "The base salary of the most senior person", correct: false }
+    - { text: "The model's price per hour", correct: false }
+    - { text: "The national minimum wage", correct: false }
+  explanation: Overheads count; uncaptured hours do not.
+
+# understand
+- id: net-time
+  depth: understand
+  format: multipleChoice
+  prompt: A draft takes 2 minutes to generate and 6 minutes to fix, against 10 minutes by hand. What is the net saving per case?
+  options:
+    - { text: "2 minutes", correct: true }
+    - { text: "8 minutes", correct: false }
+    - { text: "10 minutes", correct: false }
+    - { text: "4 minutes", correct: false }
+  explanation: 10 − (2 + 6) = 2.
+
+- id: no-capture
+  depth: understand
+  format: multipleChoice
+  prompt: Why can a tool that saves every agent 20 minutes a day create almost no value?
+  options:
+    - { text: "Scattered minutes do not change hiring, backlogs or work mix unless the business plans for it", correct: true }
+    - { text: "20 minutes is too little to measure", correct: false }
+    - { text: "Agents will not use it", correct: false }
+    - { text: "The model costs more than 20 minutes", correct: false }
+  explanation: Capture is a management decision, not a model property.
+
+- id: ranges
+  depth: understand
+  format: multipleChoice
+  prompt: Why give low, middle and high cases rather than one value?
+  options:
+    - { text: "Four uncertain factors multiply into a wide range", correct: true }
+    - { text: "Boards prefer three numbers", correct: false }
+    - { text: "The middle case is always right", correct: false }
+    - { text: "It is required by law", correct: false }
+  explanation: Each 30% shortfall compounds.
+
+- id: separate-lines
+  depth: understand
+  format: multipleChoice
+  prompt: Why keep quality and revenue gains as separate lines from time savings?
+  options:
+    - { text: "They need their own evidence and are the easiest to inflate", correct: true }
+    - { text: "They cannot be valued", correct: false }
+    - { text: "They always exceed time savings", correct: false }
+    - { text: "Accounting rules forbid adding them", correct: false }
+  explanation: Separate lines can be tested separately in the pilot.
+
+# apply
+- id: value-calc
+  depth: apply
+  format: numeric
+  params:
+    n: { min: 20000, max: 120000, step: 10000 }
+    m: { values: [4, 6, 8, 10] }
+    a: { values: [0.5, 0.6, 0.7, 0.8] }
+    c: { values: [0.3, 0.5, 0.7] }
+    w: { values: [45, 60, 75] }
+  derived:
+    v: n * m / 60 * a * c * w
+  prompt: "A tool can handle {n:int} cases a year, saving {m} minutes net per case. Adoption is {a:pct}, capture {c:pct}, and the fully loaded cost EUR {w} an hour. What is the annual value in EUR?"
+  answer: { expression: v, unit: EUR, tolerance: { relative: 0.001 } }
+  explanation: "{n:int} × {m} ÷ 60 × {a} × {c} × {w} = EUR {v:int}."
+
+- id: compound
+  depth: apply
+  format: numeric
+  params:
+    k: { values: [2, 3, 4, 5] }
+    s: { values: [0.1, 0.2, 0.3] }
+  derived:
+    left: (1 - s) ** k * 100
+  prompt: "A value estimate multiplies {k} factors. If each comes in {s:pct} below plan, what percent of the planned value remains? Give one decimal."
+  answer: { expression: left, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "(1 − {s})^{k} = {left:d1}%."
+
+- id: sizing-steps
+  depth: apply
+  format: ordering
+  prompt: Order the steps for sizing a time-saving project.
+  steps:
+    - Count the cases the tool can actually handle
+    - Measure net time saved per case, including checks
+    - Set a realistic adoption ramp
+    - Agree with the business how freed time will be captured
+    - Multiply by the fully loaded hourly cost, as low, middle and high cases
+  explanation: Each step narrows the demo number to a defensible one.
+
+- id: error-value
+  depth: apply
+  format: numeric
+  params:
+    e: { min: 200, max: 2000, step: 100 }
+    r: { values: [0.2, 0.3, 0.5] }
+    cost: { values: [80, 150, 400] }
+  derived:
+    v: e * r * cost
+  prompt: "A process makes {e:int} costly errors a year at EUR {cost} each. An AI check is expected to prevent {r:pct} of them. What is the annual quality value in EUR?"
+  answer: { expression: v, unit: EUR, tolerance: { relative: 0.001 } }
+  explanation: "{e:int} × {r} × {cost} = EUR {v:int}."
+
+# analyse
+- id: case-error
+  depth: analyse
+  format: spotTheError
+  prompt: A business case for an email drafting tool. Which line inflates the value most?
+  lines:
+    - "Volume: 400,000 emails a year, of which the tool handles 70%."
+    - "Net saving: 3 minutes per email after review, from a two-week trial."
+    - "Adoption and capture: 100% from day one."
+    - "Hourly cost: EUR 55 fully loaded."
+  errorLine: 2
+  explanation: Adoption ramps up, and capture needs a plan; 100% of both on day one is not credible.
+
+- id: naive-ratio
+  depth: analyse
+  format: multipleChoice
+  prompt: The naive estimate is EUR 1.08 million and the careful one EUR 257,000. What explains most of the gap?
+  options:
+    - { text: "Coverage, net saving, adoption and capture each cut the number, and they multiply", correct: true }
+    - { text: "An arithmetic error", correct: false }
+    - { text: "The hourly cost changed", correct: false }
+    - { text: "The model got worse", correct: false }
+  explanation: Four modest cuts multiply into a large one.
+
+- id: speed-claim
+  depth: analyse
+  format: multipleChoice
+  prompt: A case claims value from cutting loan decision time from 5 days to 2. When is that real value?
+  options:
+    - { text: "When faster decisions change an outcome, such as fewer applicants abandoning", correct: true }
+    - { text: "Always; speed is value", correct: false }
+    - { text: "Never", correct: false }
+    - { text: "Only if staff work fewer hours", correct: false }
+  explanation: Speed is worth what it changes.
+
+# evaluate
+- id: vendor-number
+  depth: evaluate
+  format: multipleChoice
+  prompt: A vendor's case study claims 80% time savings. How should it enter your business case?
+  options:
+    - { text: "As a ceiling, replaced by net time measured in your own pilot", correct: true }
+    - { text: "As the middle case", correct: false }
+    - { text: "As a floor", correct: false }
+    - { text: "Ignored completely", correct: false }
+  explanation: Studies rarely count validation time.
+
+- id: capture-plan
+  depth: evaluate
+  format: scenario
+  prompt: "A team expects to free 4,000 hours a year but has no plan for the time. Should the business case count it?"
+  options:
+    - { text: "Only once a capture plan exists", correct: true }
+    - { text: "Yes, at full value", correct: false }
+    - { text: "Yes, at half value by default", correct: false }
+  reasons:
+    - { text: "Freed hours become value only when hiring, backlog or work mix change", correct: true }
+    - { text: "All saved time is value by definition", correct: false }
+    - { text: "Business cases should ignore time", correct: false }
+  explanation: Make the capture decision part of the approval.
+
+- id: best-case
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which business case is most credible?
+  options:
+    - { text: "Ranges from measured factors, separate quality lines, and a named capture plan", correct: true }
+    - { text: "One large number from a vendor benchmark", correct: false }
+    - { text: "A list of benefits with no numbers", correct: false }
+    - { text: "A number chosen to clear the hurdle rate", correct: false }
+  explanation: Credibility comes from evidence per factor.
