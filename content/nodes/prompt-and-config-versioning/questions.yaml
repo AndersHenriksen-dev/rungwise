@@ -1,0 +1,207 @@
+# remember
+- id: is-code
+  depth: remember
+  format: multipleChoice
+  prompt: Why does this lesson say a prompt is code?
+  options:
+    - { text: "Changing it can change thousands of answers, like a code change", correct: true }
+    - { text: "Prompts are written in Python", correct: false }
+    - { text: "Prompts are compiled", correct: false }
+    - { text: "Prompts are secret", correct: false }
+  explanation: It deserves the same controls.
+
+- id: bundle
+  depth: remember
+  format: multipleChoice
+  prompt: Which belongs in the versioned configuration bundle?
+  options:
+    - { text: "Tool definitions, since the model reads them like a prompt", correct: true }
+    - { text: "The office address", correct: false }
+    - { text: "The team's holiday plan", correct: false }
+    - { text: "The provider's invoice", correct: false }
+  explanation: Model, prompts, tools, retrieval, request settings and guardrails.
+
+- id: promote
+  depth: remember
+  format: multipleChoice
+  prompt: What does "promote, do not edit" mean?
+  options:
+    - { text: "The same version moves from test to production; nobody edits production directly", correct: true }
+    - { text: "Market the prompt", correct: false }
+    - { text: "Only managers may edit prompts", correct: false }
+    - { text: "Prompts are never changed", correct: false }
+  explanation: Production runs only reviewed versions.
+
+- id: trace
+  depth: remember
+  format: multipleChoice
+  prompt: Where should the configuration version be recorded?
+  options:
+    - { text: "On every trace, with each request", correct: true }
+    - { text: "Only in a monthly report", correct: false }
+    - { text: "Nowhere", correct: false }
+    - { text: "In the model's weights", correct: false }
+  explanation: It answers "what changed?" in a minute.
+
+# understand
+- id: console
+  depth: understand
+  format: multipleChoice
+  prompt: What is the risk of editing prompts directly in a provider's web console?
+  options:
+    - { text: "Changes have no review, no evaluation gate and no record", correct: true }
+    - { text: "Consoles are slow", correct: false }
+    - { text: "Consoles change the model", correct: false }
+    - { text: "There is no risk", correct: false }
+  explanation: Untracked changes cannot be traced or rolled back.
+
+- id: gate
+  depth: understand
+  format: multipleChoice
+  prompt: Why gate prompt changes on the regression suite?
+  options:
+    - { text: "A change that fixes one case can break others", correct: true }
+    - { text: "It makes prompts shorter", correct: false }
+    - { text: "Reviewers cannot read prompts", correct: false }
+    - { text: "Regression suites are cheap to skip", correct: false }
+  explanation: The suite catches side effects.
+
+- id: retrieval
+  depth: understand
+  format: multipleChoice
+  prompt: Why are retrieval settings part of the bundle?
+  options:
+    - { text: "Changing the index or the number of chunks changes what the model sees and answers", correct: true }
+    - { text: "They are not; retrieval never affects answers", correct: false }
+    - { text: "They set the price", correct: false }
+    - { text: "They are required by law", correct: false }
+  explanation: Anything that changes answers is configuration.
+
+- id: audit
+  depth: understand
+  format: multipleChoice
+  prompt: What does versioning give auditors and supervisors?
+  options:
+    - { text: "Who changed the behaviour, when, why and on what evidence", correct: true }
+    - { text: "The model's weights", correct: false }
+    - { text: "Customer passwords", correct: false }
+    - { text: "Nothing useful", correct: false }
+  explanation: A record of controlled change.
+
+# apply
+- id: answers
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [5000, 20000, 80000] }
+    p: { values: [2, 5, 10] }
+  derived:
+    x: n * p / 100
+  prompt: "A feature answers {n:int} questions a day. A one-sentence prompt change alters {p:int}% of answers. How many answers a day change?"
+  answer: { expression: x, unit: answers, tolerance: { absolute: 0.5 } }
+  explanation: "{n:int} × {p:int}% = {x:int}."
+
+- id: find
+  depth: apply
+  format: multipleChoice
+  prompt: Quality dropped at 14:00. Traces show version 41 went live at 13:55. What do you do first?
+  options:
+    - { text: "Roll back to version 40, then investigate version 41", correct: true }
+    - { text: "Edit production directly to fix it", correct: false }
+    - { text: "Wait a week to see if it recovers", correct: false }
+    - { text: "Switch models", correct: false }
+  explanation: Restore service, then find the cause.
+
+- id: change-type
+  depth: apply
+  format: multipleChoice
+  prompt: A developer changes a tool's description to make the model call it more often. How should this be handled?
+  options:
+    - { text: "As a configuration change: review, regression suite, new version", correct: true }
+    - { text: "As a trivial text edit with no review", correct: false }
+    - { text: "It does not affect behaviour", correct: false }
+    - { text: "Only the model provider can change it", correct: false }
+  explanation: Tool descriptions steer the model.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the steps of a prompt change.
+  steps:
+    - Edit the prompt in a branch
+    - Run the regression suite
+    - Review the diff and the results
+    - Release as a new version in stages
+  explanation: Same path as code.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A team's change process. Which line breaks it?
+  lines:
+    - "Prompts live in the repository next to the code."
+    - "Every change needs a review and a passing regression suite."
+    - "For urgent fixes, the on-call engineer may edit the production prompt in the console."
+    - "Each request logs the configuration version."
+  errorLine: 2
+  explanation: Urgent fixes should be fast releases or rollbacks, not untracked edits.
+
+- id: argue
+  depth: analyse
+  format: multipleChoice
+  prompt: A team spends three days arguing whether anything changed before a quality drop. What was missing?
+  options:
+    - { text: "A configuration version recorded on every trace", correct: true }
+    - { text: "A larger model", correct: false }
+    - { text: "More meetings", correct: false }
+    - { text: "A faster network", correct: false }
+  explanation: Versions turn the argument into a lookup.
+
+- id: partial
+  depth: analyse
+  format: multipleChoice
+  prompt: A team versions its prompts but not its guardrail thresholds. A threshold change blocks valid answers. What does this show?
+  options:
+    - { text: "Every setting that changes answers belongs in the versioned bundle", correct: true }
+    - { text: "Guardrails should be removed", correct: false }
+    - { text: "Prompts do not need versioning", correct: false }
+    - { text: "Nothing", correct: false }
+  explanation: Version the whole bundle.
+
+# evaluate
+- id: process
+  depth: evaluate
+  format: scenario
+  prompt: "Product managers want to edit prompts themselves in a console to move faster. Engineering wants all changes in code review. What do you propose?"
+  options:
+    - { text: "Product managers edit prompt files in a simple review flow, with the regression suite as an automatic gate", correct: true }
+    - { text: "Let anyone edit production prompts in the console", correct: false }
+    - { text: "Only engineers may touch prompts, with a two-week queue", correct: false }
+  reasons:
+    - { text: "It keeps speed and ownership while every change is reviewed, tested and versioned", correct: true }
+    - { text: "Speed matters more than control in production", correct: false }
+    - { text: "Product managers cannot write prompts", correct: false }
+  explanation: Control without a bottleneck.
+
+- id: emergency
+  depth: evaluate
+  format: multipleChoice
+  prompt: What is the best emergency response to a bad prompt in production?
+  options:
+    - { text: "Roll back to the last good version, which takes minutes", correct: true }
+    - { text: "Edit production live until it looks right", correct: false }
+    - { text: "Turn off logging", correct: false }
+    - { text: "Wait for the next release", correct: false }
+  explanation: Rollback is faster and safer than live edits.
+
+- id: worth
+  depth: evaluate
+  format: multipleChoice
+  prompt: Is versioning worth it for a small internal assistant with 20 users?
+  options:
+    - { text: "A light version is: prompts in a repository with a version on each log line", correct: true }
+    - { text: "No, never", correct: false }
+    - { text: "Only with a full approval board", correct: false }
+    - { text: "Only for customer-facing tools, never internal ones", correct: false }
+  explanation: The cost is small, and it scales as the tool grows.

@@ -1,0 +1,208 @@
+# remember
+- id: three
+  depth: remember
+  format: multipleChoice
+  prompt: In which three measures does the Claude API set its rate limits?
+  options:
+    - { text: "Requests, input tokens and output tokens per minute", correct: true }
+    - { text: "Users, sessions and days", correct: false }
+    - { text: "Characters, words and pages", correct: false }
+    - { text: "Servers, regions and zones", correct: false }
+  explanation: RPM, ITPM and OTPM, per model.
+
+- id: code
+  depth: remember
+  format: multipleChoice
+  prompt: Which HTTP status does exceeding a rate limit return?
+  options:
+    - { text: "429", correct: true }
+    - { text: "404", correct: false }
+    - { text: "200", correct: false }
+    - { text: "301", correct: false }
+  explanation: rate_limit_error.
+
+- id: bucket
+  depth: remember
+  format: multipleChoice
+  prompt: Which algorithm does the Claude API use for rate limiting?
+  options:
+    - { text: "Token bucket, refilling continuously", correct: true }
+    - { text: "A reset at the top of each minute", correct: false }
+    - { text: "First come, first served with no limit", correct: false }
+    - { text: "A daily quota only", correct: false }
+  explanation: Bursts can fail even under the minute's total.
+
+- id: cache
+  depth: remember
+  format: multipleChoice
+  prompt: Do input tokens read from the prompt cache count toward the ITPM limit?
+  options:
+    - { text: "No", correct: true }
+    - { text: "Yes, at double weight", correct: false }
+    - { text: "Yes, fully", correct: false }
+    - { text: "Only on weekends", correct: false }
+  explanation: Uncached tokens count; cache reads do not.
+
+# understand
+- id: burst
+  depth: understand
+  format: multipleChoice
+  prompt: Why can a burst of requests fail even when the minute's total is under the limit?
+  options:
+    - { text: "The limit may be enforced over shorter intervals, such as 1 a second for 60 a minute", correct: true }
+    - { text: "Bursts are always blocked", correct: false }
+    - { text: "The limit resets every hour", correct: false }
+    - { text: "Bursts use more tokens", correct: false }
+  explanation: Smooth traffic instead of bursting.
+
+- id: ramp
+  depth: understand
+  format: multipleChoice
+  prompt: Why should a bulk job start slowly?
+  options:
+    - { text: "Ramp limits return 429 after a sharp increase, even under the rate limit", correct: true }
+    - { text: "Slow starts are cheaper per token", correct: false }
+    - { text: "The model warms up", correct: false }
+    - { text: "It does not matter", correct: false }
+  explanation: The allowed level rises gradually with your recent usage.
+
+- id: spend-429
+  depth: understand
+  format: multipleChoice
+  prompt: Why must code tell a spend-cap 429 apart from a rate-limit 429?
+  options:
+    - { text: "Retrying a spent cap fails until access resumes, so retries only waste time", correct: true }
+    - { text: "They are identical", correct: false }
+    - { text: "Spend caps return 200", correct: false }
+    - { text: "Rate limits never return 429", correct: false }
+  explanation: The spend-cap 429 has no retry-after header.
+
+- id: workspace
+  depth: understand
+  format: multipleChoice
+  prompt: What do workspace limits protect against?
+  options:
+    - { text: "One team or feature using up the organisation's whole capacity", correct: true }
+    - { text: "Prompt injection", correct: false }
+    - { text: "Model retirement", correct: false }
+    - { text: "Slow networks", correct: false }
+  explanation: A batch job should not starve the customer feature.
+
+# apply
+- id: effective
+  depth: apply
+  format: numeric
+  params:
+    l: { values: [400000, 2000000, 5000000] }
+    h: { values: [50, 80, 90] }
+  derived:
+    e: l / (1 - h / 100)
+  prompt: "Your ITPM limit is {l:int} and {h:int}% of input tokens are read from the cache. About how many total input tokens a minute can you process?"
+  answer: { expression: e, unit: tokens, tolerance: { relative: 0.01 } }
+  explanation: "Only uncached tokens count, so {l:int} / (1 − {h:int}%) = {e:int}."
+
+- id: peak
+  depth: apply
+  format: numeric
+  params:
+    r: { values: [300, 800, 1500] }
+    t: { values: [1500, 3000, 6000] }
+  derived:
+    p: r * t
+  prompt: "At peak, a feature sends {r:int} requests a minute with {t:int} uncached input tokens each. How many input tokens a minute does it need?"
+  answer: { expression: p, unit: tokens, tolerance: { absolute: 1 } }
+  explanation: "{r:int} × {t:int} = {p:int}. Compare with the ITPM limit, with headroom."
+
+- id: fix
+  depth: apply
+  format: multipleChoice
+  prompt: A nightly job to summarise 50,000 documents keeps hitting rate limits and slowing the daytime chat. What helps most?
+  options:
+    - { text: "Move it to the batch API and give it its own workspace limits", correct: true }
+    - { text: "Send all 50,000 requests at once", correct: false }
+    - { text: "Retry immediately on every 429", correct: false }
+    - { text: "Switch off the chat at night", correct: false }
+  explanation: Batch has its own limits; workspaces isolate capacity.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the steps of capacity planning before launch.
+  steps:
+    - Estimate peak requests a minute
+    - Multiply by input and output tokens per request
+    - Compare each figure with the limits and keep headroom
+    - Request a higher tier if needed, well before launch
+  explanation: Demand, tokens, compare, request.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A launch plan. Which line is the risk?
+  lines:
+    - "Expected peak is 1,200 requests a minute."
+    - "We measured capacity against average traffic of 300 a minute."
+    - "Repeated instructions are cached."
+    - "The batch job has its own workspace limit."
+  errorLine: 1
+  explanation: Limits must fit peak demand, not average.
+
+- id: cache-why
+  depth: analyse
+  format: multipleChoice
+  prompt: A team at its ITPM limit sends the same 20,000-token policy text in every request. What is the best fix?
+  options:
+    - { text: "Cache the policy text so reads stop counting toward ITPM", correct: true }
+    - { text: "Ask for shorter answers", correct: false }
+    - { text: "Send more requests", correct: false }
+    - { text: "Raise max_tokens", correct: false }
+  explanation: Cache reads do not count toward ITPM.
+
+- id: retry-loop
+  depth: analyse
+  format: multipleChoice
+  prompt: Every request fails with 429 and no retry-after header, and retries fail for hours. What is likely happening?
+  options:
+    - { text: "The monthly spend cap has been reached", correct: true }
+    - { text: "A short burst", correct: false }
+    - { text: "A ramp limit for one minute", correct: false }
+    - { text: "A network glitch", correct: false }
+  explanation: Retries cannot fix a spent cap.
+
+# evaluate
+- id: launch
+  depth: evaluate
+  format: scenario
+  prompt: "A bank plans to enable an AI assistant for all 400,000 app users at 09:00 on Monday. Expected peak load is three times its current tier's limits. What do you advise?"
+  options:
+    - { text: "Request higher limits weeks ahead, cache shared content, and roll out to users in stages", correct: true }
+    - { text: "Launch to everyone at 09:00 and handle errors as they come", correct: false }
+    - { text: "Cancel the launch", correct: false }
+  reasons:
+    - { text: "A big-bang launch over the limits will fail many users and may trip ramp limits", correct: true }
+    - { text: "Limits rise instantly on demand", correct: false }
+    - { text: "Rate limits never apply to banks", correct: false }
+  explanation: Plan capacity and ramp gradually.
+
+- id: headroom
+  depth: evaluate
+  format: multipleChoice
+  prompt: Why keep headroom, such as running below 70% of each limit at expected peak?
+  options:
+    - { text: "Peaks are uncertain and bursts are enforced over short intervals", correct: true }
+    - { text: "Providers charge more above 70%", correct: false }
+    - { text: "Models get worse above 70%", correct: false }
+    - { text: "It is a legal rule", correct: false }
+  explanation: Forecasts miss, and bursts hit short-interval limits.
+
+- id: priority
+  depth: evaluate
+  format: multipleChoice
+  prompt: Two features share one organisation's limits. Which should get protected capacity first?
+  options:
+    - { text: "The customer-facing feature, with a workspace limit on the internal batch work", correct: true }
+    - { text: "Whichever was built first", correct: false }
+    - { text: "The internal batch work", correct: false }
+    - { text: "Neither; share freely", correct: false }
+  explanation: Protect what customers feel.

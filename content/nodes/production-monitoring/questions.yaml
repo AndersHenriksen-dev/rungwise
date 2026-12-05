@@ -1,0 +1,208 @@
+# remember
+- id: golden
+  depth: remember
+  format: multipleChoice
+  prompt: Which are the four golden signals in Google's SRE book?
+  options:
+    - { text: "Latency, traffic, errors and saturation", correct: true }
+    - { text: "Cost, users, revenue and growth", correct: false }
+    - { text: "CPU, memory, disk and network", correct: false }
+    - { text: "Quality, safety, tone and length", correct: false }
+  explanation: Watch them for any user-facing system.
+
+- id: saturation
+  depth: remember
+  format: multipleChoice
+  prompt: What does saturation mean for an AI feature?
+  options:
+    - { text: "How close you are to rate limits, spend limits and worker capacity", correct: true }
+    - { text: "How many colours the interface uses", correct: false }
+    - { text: "How full the training data is", correct: false }
+    - { text: "How happy users are", correct: false }
+  explanation: Near the limits, failures start.
+
+- id: page-rule
+  depth: remember
+  format: multipleChoice
+  prompt: When should an alert page a person, according to the SRE book's advice?
+  options:
+    - { text: "Only for problems that are real, urgent and need a human", correct: true }
+    - { text: "For every log line", correct: false }
+    - { text: "Once a day regardless", correct: false }
+    - { text: "Never", correct: false }
+  explanation: Too many alerts get ignored.
+
+- id: ai-signal
+  depth: remember
+  format: multipleChoice
+  prompt: Which is an AI-specific signal to monitor?
+  options:
+    - { text: "Share of answers cut off by the token limit", correct: true }
+    - { text: "Office temperature", correct: false }
+    - { text: "Number of meetings", correct: false }
+    - { text: "Disk brand", correct: false }
+  explanation: Finish reasons show truncation.
+
+# understand
+- id: errors
+  depth: understand
+  format: multipleChoice
+  prompt: Why should wrong answers count as errors for an AI feature?
+  options:
+    - { text: "A call can succeed technically and still fail the user", correct: true }
+    - { text: "To make the numbers look worse", correct: false }
+    - { text: "Providers bill for wrong answers", correct: false }
+    - { text: "They are easy to count", correct: false }
+  explanation: Success codes do not measure correctness.
+
+- id: symptoms
+  depth: understand
+  format: multipleChoice
+  prompt: Why alert on symptoms users feel rather than every internal cause?
+  options:
+    - { text: "Symptoms show real impact, and cause alerts multiply into noise", correct: true }
+    - { text: "Causes cannot be measured", correct: false }
+    - { text: "Symptoms are cheaper to store", correct: false }
+    - { text: "Users prefer it", correct: false }
+  explanation: Investigate causes after the page.
+
+- id: mix
+  depth: understand
+  format: multipleChoice
+  prompt: Why monitor the input mix?
+  options:
+    - { text: "A shift means the model meets cases it was not tested on", correct: true }
+    - { text: "It sets the price", correct: false }
+    - { text: "It speeds up answers", correct: false }
+    - { text: "It is required for billing", correct: false }
+  explanation: New topics or languages can lower quality.
+
+- id: runbook
+  depth: understand
+  format: multipleChoice
+  prompt: Why link each alert to a runbook?
+  options:
+    - { text: "The on-call person knows what to check and which switches to use", correct: true }
+    - { text: "Runbooks silence alerts", correct: false }
+    - { text: "It is a formality", correct: false }
+    - { text: "It replaces monitoring", correct: false }
+  explanation: Fast, consistent responses.
+
+# apply
+- id: rate
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [12000, 40000, 90000] }
+    f: { values: [60, 240, 900] }
+  derived:
+    r: f / n * 100
+  prompt: "In the last hour, {f:int} of {n:int} answers were flagged by output checks. What is the flag rate in percent?"
+  answer: { expression: r, unit: "%", tolerance: { absolute: 0.01 } }
+  explanation: "{f:int} / {n:int} = {r:d2}%. Compare with the usual level."
+
+- id: saturation-n
+  depth: apply
+  format: numeric
+  params:
+    u: { values: [600000, 1400000, 1800000] }
+    l: { values: [2000000] }
+  derived:
+    s: u / l * 100
+  prompt: "Peak uncached input is {u:int} tokens a minute against an ITPM limit of {l:int}. What is saturation in percent?"
+  answer: { expression: s, unit: "%", tolerance: { absolute: 0.1 } }
+  explanation: "{u:int} / {l:int} = {s:d1}%."
+
+- id: which-page
+  depth: apply
+  format: multipleChoice
+  prompt: Which alert should page the on-call person at night?
+  options:
+    - { text: "Errors for the customer assistant above 5% for 10 minutes", correct: true }
+    - { text: "One slow request", correct: false }
+    - { text: "Weekly quality sample is due", correct: false }
+    - { text: "A new model was announced", correct: false }
+  explanation: Real, urgent and needs a human.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the path from signal to action.
+  steps:
+    - A signal is measured
+    - An alert rule fires
+    - The on-call person is paged
+    - The runbook guides the response
+  explanation: Signal, rule, person, runbook.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A monitoring plan for a customer assistant. Which line is the gap?
+  lines:
+    - "Dashboards show latency, traffic, errors and saturation."
+    - "Errors count only failed API calls."
+    - "Fallback rate and cost per task are tracked per feature."
+    - "Each alert links to a runbook."
+  errorLine: 1
+  explanation: Wrong answers must count as errors too.
+
+- id: noise
+  depth: analyse
+  format: multipleChoice
+  prompt: On-call staff get 120 alerts a week and ignore most. What is the fix?
+  options:
+    - { text: "Cut alerts to real, urgent, actionable symptoms and move the rest to dashboards", correct: true }
+    - { text: "Add more alerts", correct: false }
+    - { text: "Hire more on-call staff", correct: false }
+    - { text: "Turn off all alerts", correct: false }
+  explanation: Noise trains people to ignore alerts.
+
+- id: green-wrong
+  depth: analyse
+  format: multipleChoice
+  prompt: Latency, traffic, errors and saturation are all normal, but complaints double. Which signal should you look at next?
+  options:
+    - { text: "Quality samples and the input mix", correct: true }
+    - { text: "Server CPU", correct: false }
+    - { text: "The provider's share price", correct: false }
+    - { text: "Office attendance", correct: false }
+  explanation: The golden signals miss wrong answers and drift.
+
+# evaluate
+- id: setup
+  depth: evaluate
+  format: scenario
+  prompt: "A team launching its first AI feature has budget for monitoring work for two weeks. What should they build?"
+  options:
+    - { text: "Golden signals plus fallback rate, cost per task and a weekly quality sample, with a few actionable alerts and runbooks", correct: true }
+    - { text: "A dashboard with every metric the tools can produce", correct: false }
+    - { text: "Only a monthly cost report", correct: false }
+  reasons:
+    - { text: "It covers availability, cost and quality with alerts that lead to action", correct: true }
+    - { text: "More charts always mean better monitoring", correct: false }
+    - { text: "Cost is the only risk", correct: false }
+  explanation: Few signals, well chosen, tied to action.
+
+- id: quality-alert
+  depth: evaluate
+  format: multipleChoice
+  prompt: Should a weekly quality sample page someone at night when it drops?
+  options:
+    - { text: "No: it goes to a review, while fast proxies such as complaint spikes can trigger an earlier sample", correct: true }
+    - { text: "Yes, always", correct: false }
+    - { text: "Quality should not be monitored", correct: false }
+    - { text: "Only on weekends", correct: false }
+  explanation: Slow signals drive reviews, not pages.
+
+- id: budget-link
+  depth: evaluate
+  format: multipleChoice
+  prompt: Why connect quality drops to the error budget?
+  options:
+    - { text: "A slow drop in quality then counts against releases just like an outage", correct: true }
+    - { text: "To hide outages", correct: false }
+    - { text: "Budgets only measure cost", correct: false }
+    - { text: "It is not useful", correct: false }
+  explanation: Quality is part of reliability for AI.

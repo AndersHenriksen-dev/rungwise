@@ -1,0 +1,5 @@
+title: "Service levels and error budgets for AI"
+area: ai-production
+prerequisites: [production-readiness]
+sources: [google-sre-embracing-risk]
+validAsOf: 2026-12-05
