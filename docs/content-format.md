@@ -164,7 +164,8 @@ and fails on:
 - question counts per depth level that differ from the spec (4, 4, 4, 3, 3);
 - a choice list without exactly one correct entry, or an `errorLine` outside `lines`;
 - a template that fails on any of a few hundred draws: an unknown name, an unknown placeholder or format, a division by
-  zero, a non-finite value, or two options that render the same text;
+  zero, a non-finite value, two options that render the same text, or a bare `{name}` whose value has more than 2
+  decimals (it would show rounded, so give it a format such as `d3`);
 - a Danish fact without a source checked within the last year;
 - a visual block that is not valid YAML, does not match the schema, or has a flow edge to an unknown node
   (`app.lib.content.visuals.check_visuals`).

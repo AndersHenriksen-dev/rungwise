@@ -1,0 +1,207 @@
+# remember
+- id: rpa-def
+  depth: remember
+  format: multipleChoice
+  prompt: What is RPA?
+  options:
+    - { text: "Software robots that click and type in application screens", correct: true }
+    - { text: "A type of language model", correct: false }
+    - { text: "A statistical method for risk", correct: false }
+    - { text: "A database standard", correct: false }
+  explanation: Robotic process automation drives screens like a person would.
+
+- id: deterministic
+  depth: remember
+  format: multipleChoice
+  prompt: Which tools are deterministic?
+  options:
+    - { text: "Scripts, rules engines and RPA", correct: true }
+    - { text: "Language models and agents", correct: false }
+    - { text: "Classic ML models trained on noisy labels and deep learning", correct: false }
+    - { text: "All of them", correct: false }
+  explanation: Same input, same output, readable logic.
+
+- id: llm-family
+  depth: remember
+  format: multipleChoice
+  prompt: Language models are a kind of what?
+  options:
+    - { text: "Deep learning", correct: true }
+    - { text: "Rules engine", correct: false }
+    - { text: "RPA", correct: false }
+    - { text: "Scripting", correct: false }
+  explanation: Large neural networks pre-trained on text.
+
+- id: simplest
+  depth: remember
+  format: multipleChoice
+  prompt: What does Anthropic's guidance on building agents advise about complexity?
+  options:
+    - { text: "Find the simplest solution that works and add complexity only when it clearly helps", correct: true }
+    - { text: "Always start with an agent", correct: false }
+    - { text: "Use the largest model available", correct: false }
+    - { text: "Avoid language models", correct: false }
+  explanation: Simpler systems are cheaper and easier to control.
+
+# understand
+- id: training
+  depth: understand
+  format: multipleChoice
+  prompt: What is the practical difference between classic ML and a language model for a new task?
+  options:
+    - { text: "Classic ML needs a model trained on your labelled data; a language model can often start from instructions", correct: true }
+    - { text: "Classic ML needs no data", correct: false }
+    - { text: "Language models cannot read text", correct: false }
+    - { text: "There is no difference", correct: false }
+  explanation: That changes how fast and cheaply you can start.
+
+- id: tradeoff
+  depth: understand
+  format: multipleChoice
+  prompt: What does moving from rules toward agents buy, and what does it cost?
+  options:
+    - { text: "It buys flexibility with messy inputs and costs predictability and explainability", correct: true }
+    - { text: "It buys predictability and costs flexibility", correct: false }
+    - { text: "It buys speed at no cost", correct: false }
+    - { text: "Nothing changes", correct: false }
+  explanation: Each step right handles more and promises less.
+
+- id: rpa-weak
+  depth: understand
+  format: multipleChoice
+  prompt: Why does RPA break easily?
+  options:
+    - { text: "It depends on screen layouts, which change", correct: true }
+    - { text: "It is statistical", correct: false }
+    - { text: "It needs training data", correct: false }
+    - { text: "It cannot run at night", correct: false }
+  explanation: A moved button can stop a robot.
+
+- id: agent-vary
+  depth: understand
+  format: multipleChoice
+  prompt: What do agents add to a language model's variability?
+  options:
+    - { text: "The path itself varies, since they choose their own steps", correct: true }
+    - { text: "Nothing", correct: false }
+    - { text: "They make outputs deterministic", correct: false }
+    - { text: "They remove the need for evals", correct: false }
+  explanation: Both output and path vary.
+
+# apply
+- id: pick-legacy
+  depth: apply
+  format: multipleChoice
+  prompt: A mainframe screen must be read every night and the values copied into a modern system. There is no API. Which tool fits first?
+  options:
+    - { text: "RPA", correct: true }
+    - { text: "An agent", correct: false }
+    - { text: "Classic ML", correct: false }
+    - { text: "A language model", correct: false }
+  explanation: Legacy screens without an API are RPA's home ground.
+
+- id: pick-tabular
+  depth: apply
+  format: multipleChoice
+  prompt: A bank wants to predict which card customers will default, from 40 numeric account features and years of labelled history. Which tool fits best?
+  options:
+    - { text: "Classic ML", correct: true }
+    - { text: "A language model reading the numbers", correct: false }
+    - { text: "RPA", correct: false }
+    - { text: "A script", correct: false }
+  explanation: Structured data with labels suits classic ML.
+
+- id: pick-text
+  depth: apply
+  format: multipleChoice
+  prompt: Customers write free-text complaints in five languages; each must be sorted into 12 categories. There are no labelled examples yet. Which tool fits first?
+  options:
+    - { text: "A language model with instructions and a few examples", correct: true }
+    - { text: "A rules engine with keyword lists", correct: false }
+    - { text: "RPA", correct: false }
+    - { text: "A script", correct: false }
+  explanation: Messy text with no labels suits a language model.
+
+- id: cost-gap
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [100000, 500000, 1000000] }
+    l: { values: [0.002, 0.005, 0.01] }
+  derived:
+    c: n * l
+  prompt: "A check could be a rule costing almost nothing per case, or a language model call at EUR {l:d3} per case. At {n:int} cases a year, what does the model add in EUR?"
+  answer: { expression: c, unit: EUR, tolerance: { relative: 0.001 } }
+  explanation: "{n:int} × {l:d3} = EUR {c:int}, before the cost of its errors."
+
+# analyse
+- id: proposal-error
+  depth: analyse
+  format: spotTheError
+  prompt: A proposal for checking that IBANs on payment forms are valid. Which line is the weak point?
+  lines:
+    - "IBANs arrive in a fixed field on a web form."
+    - "Validity is defined by the IBAN checksum and country length."
+    - "An agent will reason about each IBAN and decide if it looks valid."
+    - "Invalid IBANs are returned to the customer with a message."
+  errorLine: 2
+  explanation: A fixed rule with a checksum is a script's job.
+
+- id: rules-fail
+  depth: analyse
+  format: multipleChoice
+  prompt: A keyword rules engine sorts complaints, but 30% land in 'other'. What does this suggest?
+  options:
+    - { text: "Inputs are too varied for rules; a model may handle them better", correct: true }
+    - { text: "Customers write badly", correct: false }
+    - { text: "Add more categories", correct: false }
+    - { text: "The rules engine is broken", correct: false }
+  explanation: Messy text defeats rules that did not foresee it.
+
+- id: explain
+  depth: analyse
+  format: multipleChoice
+  prompt: A credit decision must be explainable to each customer and auditable. Which part of the range is most at home here?
+  options:
+    - { text: "Rules or interpretable models toward the deterministic end", correct: true }
+    - { text: "An autonomous agent", correct: false }
+    - { text: "A language model with no logging", correct: false }
+    - { text: "RPA", correct: false }
+  explanation: Explainability falls as you move right.
+
+# evaluate
+- id: hype
+  depth: evaluate
+  format: scenario
+  prompt: "A team proposes an agent to move files nightly from one folder to another and rename them by date. What do you advise?"
+  options:
+    - { text: "Use a script", correct: true }
+    - { text: "Approve the agent", correct: false }
+    - { text: "Use classic ML", correct: false }
+  reasons:
+    - { text: "The task is fixed and foreseen, so deterministic code is cheaper and more reliable", correct: true }
+    - { text: "Agents are always best", correct: false }
+    - { text: "File names need prediction", correct: false }
+  explanation: Simplest tool that works.
+
+- id: combine
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which design for processing supplier invoices is likely strongest?
+  options:
+    - { text: "A script fetches them, a model reads them, rules check totals, a person handles exceptions", correct: true }
+    - { text: "An agent does everything end to end", correct: false }
+    - { text: "Rules read the scanned images", correct: false }
+    - { text: "People do everything", correct: false }
+  explanation: Real processes combine tools.
+
+- id: lead-role
+  depth: evaluate
+  format: multipleChoice
+  prompt: Why should an AI lead know tools beyond language models?
+  options:
+    - { text: "The cheapest reliable tool for many jobs is not a language model, and good systems combine several", correct: true }
+    - { text: "To avoid using AI", correct: false }
+    - { text: "Regulators require it", correct: false }
+    - { text: "Language models are being retired", correct: false }
+  explanation: Judgement about the whole range is the job.

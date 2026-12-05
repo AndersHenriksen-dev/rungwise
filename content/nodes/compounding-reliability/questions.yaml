@@ -18,9 +18,9 @@
     n: { min: 5, max: 60, step: 5 }
   derived:
     s: p ** n * 100
-  prompt: "Each of {n} independent steps succeeds with probability {p}. What percent of runs succeed? Give one decimal."
+  prompt: "Each of {n} independent steps succeeds with probability {p:d3}. What percent of runs succeed? Give one decimal."
   answer: { expression: s, unit: "%", tolerance: { absolute: 0.06 } }
-  explanation: "{p}^{n} = {s:d1}%."
+  explanation: "{p:d3}^{n} = {s:d1}%."
 
 - id: approx
   depth: remember
@@ -143,9 +143,9 @@
   derived:
     f: n * (1 - p)
     approx: exp(-f) * 100
-  prompt: "A run has {n} steps, each succeeding with probability {p}. Using the approximation e^(−expected failures), estimate run success in percent. Give one decimal."
+  prompt: "A run has {n} steps, each succeeding with probability {p:d3}. Using the approximation e^(−expected failures), estimate run success in percent. Give one decimal."
   answer: { expression: approx, unit: "%", tolerance: { absolute: 0.06 } }
-  explanation: "Expected failures: {n} × (1 − {p}) = {f:d2}. e^(−{f:d2}) = {approx:d1}%."
+  explanation: "Expected failures: {n} × (1 − {p:d3}) = {f:d2}. e^(−{f:d2}) = {approx:d1}%."
 
 # analyse
 - id: where-to-check

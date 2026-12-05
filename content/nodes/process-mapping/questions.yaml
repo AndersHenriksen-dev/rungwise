@@ -1,0 +1,209 @@
+# remember
+- id: how-map
+  depth: remember
+  format: multipleChoice
+  prompt: How should a process be mapped?
+  options:
+    - { text: "By following real cases with the people who do the work", correct: true }
+    - { text: "From the written procedure alone", correct: false }
+    - { text: "From the organisation chart", correct: false }
+    - { text: "By asking the vendor", correct: false }
+  explanation: The real process includes workarounds the manual misses.
+
+- id: flow-eff
+  depth: remember
+  format: multipleChoice
+  prompt: What is flow efficiency?
+  options:
+    - { text: "Work time divided by elapsed time", correct: true }
+    - { text: "Cases per employee", correct: false }
+    - { text: "Cost per case", correct: false }
+    - { text: "Error rate per step", correct: false }
+  explanation: It is often a few percent.
+
+- id: record
+  depth: remember
+  format: multipleChoice
+  prompt: Which should be recorded for each step?
+  options:
+    - { text: "Work time, waiting time, inputs, outputs and rework rate", correct: true }
+    - { text: "Only who does it", correct: false }
+    - { text: "Only the system used", correct: false }
+    - { text: "Only the cost", correct: false }
+  explanation: Waiting and rework are usually the big levers.
+
+- id: baseline
+  depth: remember
+  format: multipleChoice
+  prompt: What are the mapping numbers used for afterwards?
+  options:
+    - { text: "The baseline for the business case and for measuring the redesign", correct: true }
+    - { text: "Staff appraisals", correct: false }
+    - { text: "Nothing", correct: false }
+    - { text: "Vendor selection only", correct: false }
+  explanation: Without a baseline, results cannot be measured.
+
+# understand
+- id: speedup
+  depth: understand
+  format: multipleChoice
+  prompt: Why does speeding up a work step often barely change elapsed time?
+  options:
+    - { text: "Most elapsed time is waiting, not work", correct: true }
+    - { text: "AI is slow", correct: false }
+    - { text: "Work steps cannot be sped up", correct: false }
+    - { text: "Elapsed time is not measurable", correct: false }
+  explanation: Remove waits and handoffs to change elapsed time.
+
+- id: handoffs
+  depth: understand
+  format: multipleChoice
+  prompt: What does each handoff add to a process?
+  options:
+    - { text: "A queue and a chance to lose context", correct: true }
+    - { text: "Quality", correct: false }
+    - { text: "Speed", correct: false }
+    - { text: "Nothing", correct: false }
+  explanation: Fewer handoffs, shorter process.
+
+- id: rework
+  depth: understand
+  format: multipleChoice
+  prompt: Why is the rework rate often the biggest lever?
+  options:
+    - { text: "Each loop adds a full round of waiting and work", correct: true }
+    - { text: "Rework is free", correct: false }
+    - { text: "It is easy to measure only", correct: false }
+    - { text: "Regulators require it", correct: false }
+  explanation: Getting it right first time cuts loops.
+
+- id: manual
+  depth: understand
+  format: multipleChoice
+  prompt: Why is the written procedure only a starting point?
+  options:
+    - { text: "Real work includes workarounds, side spreadsheets and emails it never mentions", correct: true }
+    - { text: "Procedures are always wrong", correct: false }
+    - { text: "Procedures are secret", correct: false }
+    - { text: "It is too long to read", correct: false }
+  explanation: Map what happens.
+
+# apply
+- id: calc-flow
+  depth: apply
+  format: numeric
+  params:
+    w: { values: [2, 3, 4] }
+    d: { values: [5, 10, 15] }
+  derived:
+    f: w / (d * 8) * 100
+  prompt: "A case takes {w} hours of work and {d} working days of 8 hours from start to end. What is the flow efficiency in percent? Give one decimal."
+  answer: { expression: f, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "{w} ÷ ({d} × 8) = {f:d1}%."
+
+- id: rework-cost
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [1000, 2000, 4000] }
+    r: { values: [0.2, 0.3, 0.4] }
+    d: { values: [3, 4, 5] }
+  derived:
+    t: n * r * d
+  prompt: "{n:int} applications a month; {r:pct} are sent back for missing documents, and each loop adds {d} days. How many case-days of delay does rework add each month?"
+  answer: { expression: t, unit: case-days, tolerance: { absolute: 0.1 } }
+  explanation: "{n:int} × {r} × {d} = {t:int} case-days."
+
+- id: find-waste
+  depth: apply
+  format: multipleChoice
+  prompt: The same customer address is typed into the CRM, the loan system and a spreadsheet. What kind of waste is this?
+  options:
+    - { text: "Information captured more than once", correct: true }
+    - { text: "A rework loop", correct: false }
+    - { text: "An outdated check", correct: false }
+    - { text: "A handoff", correct: false }
+  explanation: Capture it once, at the source.
+
+- id: map-steps
+  depth: apply
+  format: ordering
+  prompt: Order the steps for mapping a process.
+  steps:
+    - Read the written procedure as a starting point
+    - Walk real cases start to end with the people who do the work
+    - Record work, waits and rework for each step from those cases
+    - Summarise volumes, times and rates as a baseline
+  explanation: From paper, to reality, to numbers.
+
+# analyse
+- id: map-flaw
+  depth: analyse
+  format: spotTheError
+  prompt: A plan to map the claims process. Which line is the weak point?
+  lines:
+    - "Shadow four handlers for two days each on real claims."
+    - "Record waiting time before each step as well as work time."
+    - "Skip the odd cases, since they are rare and complicate the map."
+    - "Count claims sent back for more information, by reason."
+  errorLine: 2
+  explanation: Odd cases often hold the workarounds and the risk.
+
+- id: wrong-target
+  depth: analyse
+  format: multipleChoice
+  prompt: A team plans AI to cut a 30-minute review step to 5 minutes. The case takes 15 days end to end, mostly waiting for sign-off. What will customers notice?
+  options:
+    - { text: "Very little, since the wait dominates", correct: true }
+    - { text: "A 6-fold faster process", correct: false }
+    - { text: "A slower process", correct: false }
+    - { text: "Fewer errors automatically", correct: false }
+  explanation: Map before choosing the target.
+
+- id: old-check
+  depth: analyse
+  format: multipleChoice
+  prompt: Every payment over EUR 1,000 needs a manager's sign-off, a limit set in 1998. Mapping shows it rejects 0.1% of payments. What does this suggest?
+  options:
+    - { text: "The check may be outdated; review its limit or replace it with an automated control", correct: true }
+    - { text: "Add a second sign-off", correct: false }
+    - { text: "Use AI to speed up the manager", correct: false }
+    - { text: "Nothing", correct: false }
+  explanation: Some checks exist because of an older process.
+
+# evaluate
+- id: where-first
+  depth: evaluate
+  format: scenario
+  prompt: "Mapping shows: 40% of applications are sent back for missing documents, each adding 5 days. Where do you aim first?"
+  options:
+    - { text: "Get documents complete at submission, such as checking them as they are uploaded", correct: true }
+    - { text: "Speed up the document check step with AI", correct: false }
+    - { text: "Hire more checkers", correct: false }
+  reasons:
+    - { text: "Removing the rework loop cuts elapsed time far more than speeding a step", correct: true }
+    - { text: "Faster checking removes the loop", correct: false }
+    - { text: "More staff remove the waiting for documents", correct: false }
+  explanation: The biggest lever is usually the loop.
+
+- id: skip-map
+  depth: evaluate
+  format: multipleChoice
+  prompt: A sponsor wants to skip mapping and go straight to building an AI tool. What is the strongest argument against?
+  options:
+    - { text: "Without the map, you may speed up a step that barely affects outcomes and have no baseline", correct: true }
+    - { text: "Mapping is required by law", correct: false }
+    - { text: "AI tools cannot be built without maps", correct: false }
+    - { text: "Mapping is cheaper than building", correct: false }
+  explanation: The map points to the real lever.
+
+- id: who-map
+  depth: evaluate
+  format: multipleChoice
+  prompt: Who should be involved in mapping?
+  options:
+    - { text: "The people who do the work, with someone who can measure and challenge", correct: true }
+    - { text: "Only senior managers", correct: false }
+    - { text: "Only the IT team", correct: false }
+    - { text: "Only the vendor", correct: false }
+  explanation: The doers know the real process.

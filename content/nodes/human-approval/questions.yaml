@@ -101,9 +101,9 @@
     loss: { values: [500, 5000, 20000, 100000] }
   derived:
     el: p * loss
-  prompt: "An action goes wrong with probability {p}, and a wrong one costs {loss:kr}. What is the expected loss per action, in kroner? Give two decimals."
+  prompt: "An action goes wrong with probability {p:d3}, and a wrong one costs {loss:kr}. What is the expected loss per action, in kroner? Give two decimals."
   answer: { expression: el, unit: kr, tolerance: { absolute: 0.006 } }
-  explanation: "{p} × {loss:int} = {el:d2} kr. Compare it with the cost of a review."
+  explanation: "{p:d3} × {loss:int} = {el:d2} kr. Compare it with the cost of a review."
 
 - id: review-cost
   depth: apply
