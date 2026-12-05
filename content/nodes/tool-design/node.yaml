@@ -1,0 +1,5 @@
+title: Designing tools for agents
+area: agent-patterns
+prerequisites: [structured-output, agent-loop]
+sources: [anthropic-writing-tools-for-agents, anthropic-building-effective-agents, anthropic-define-tools]
+validAsOf: 2026-12-04

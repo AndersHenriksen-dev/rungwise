@@ -1,0 +1,5 @@
+title: Orchestrator and workers
+area: agent-patterns
+prerequisites: [parallelisation, agent-loop]
+sources: [anthropic-building-effective-agents, anthropic-multi-agent-research]
+validAsOf: 2026-12-04

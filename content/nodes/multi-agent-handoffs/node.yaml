@@ -1,0 +1,5 @@
+title: Subagents and multi-agent handoffs
+area: agent-patterns
+prerequisites: [context-engineering, orchestrator-workers]
+sources: [anthropic-agent-sdk-subagents, anthropic-multi-agent-research, anthropic-context-engineering]
+validAsOf: 2026-12-04

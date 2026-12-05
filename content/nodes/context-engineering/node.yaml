@@ -1,0 +1,5 @@
+title: "Context engineering: compaction, notes and just-in-time retrieval"
+area: agent-patterns
+prerequisites: [reasoning-and-effort, agent-loop]
+sources: [anthropic-context-engineering, anthropic-compaction, anthropic-context-windows]
+validAsOf: 2026-12-04

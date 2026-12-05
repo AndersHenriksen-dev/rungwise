@@ -173,3 +173,63 @@
   url: https://www.anthropic.com/engineering/building-effective-agents
   licence: No reuse licence stated; ideas only, no text copied
   accessedOn: 2026-12-04
+- id: anthropic-agent-sdk-loop
+  title: How the agent loop works (Claude Agent SDK)
+  publisher: Anthropic (Claude Code docs)
+  url: https://code.claude.com/docs/en/agent-sdk/agent-loop
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-agent-sdk-permissions
+  title: Configure permissions (Claude Agent SDK)
+  publisher: Anthropic (Claude Code docs)
+  url: https://code.claude.com/docs/en/agent-sdk/permissions
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-writing-tools-for-agents
+  title: Writing effective tools for agents, with agents
+  publisher: Anthropic (engineering blog)
+  url: https://www.anthropic.com/engineering/writing-tools-for-agents
+  licence: No reuse licence stated; ideas only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-context-engineering
+  title: Effective context engineering for AI agents
+  publisher: Anthropic (engineering blog)
+  url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
+  licence: No reuse licence stated; ideas only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-multi-agent-research
+  title: How we built our multi-agent research system
+  publisher: Anthropic (engineering blog)
+  url: https://www.anthropic.com/engineering/multi-agent-research-system
+  licence: No reuse licence stated; ideas only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-compaction
+  title: Compaction
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/build-with-claude/compaction
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-memory-tool
+  title: Memory tool
+  publisher: Anthropic (Claude Platform docs)
+  url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: mcp-spec-2026-07-28
+  title: Model Context Protocol specification, version 2026-07-28
+  publisher: Model Context Protocol project
+  url: https://modelcontextprotocol.io/specification/2026-07-28
+  licence: Not checked; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: mcp-release-2026-07-28
+  title: MCP 2026-07-28 release post
+  publisher: Model Context Protocol blog
+  url: https://blog.modelcontextprotocol.io/posts/2026-07-28/
+  licence: Not checked; facts only, no text copied
+  accessedOn: 2026-12-04
+- id: anthropic-agent-sdk-subagents
+  title: Subagents in the SDK
+  publisher: Anthropic (Claude Code docs)
+  url: https://code.claude.com/docs/en/agent-sdk/subagents
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-04

@@ -1,0 +1,5 @@
+title: "MCP: tools, resources and prompts over a protocol"
+area: agent-patterns
+prerequisites: [tool-design]
+sources: [mcp-spec-2026-07-28, mcp-release-2026-07-28, anthropic-writing-tools-for-agents]
+validAsOf: 2026-12-04
