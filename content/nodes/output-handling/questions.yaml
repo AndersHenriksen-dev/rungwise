@@ -150,7 +150,7 @@
 - id: which-attack
   depth: analyse
   format: multipleChoice
-  prompt: A model asked to read "report.txt" asks for "../../etc/passwd" and the tool opens it. Which attack is this?
+  prompt: A model asked to read "report.txt" asks instead for a file two folders up, outside the allowed folder, that holds the server's user accounts. The tool opens it. Which attack is this?
   options:
     - { text: "Path traversal", correct: true }
     - { text: "Cross-site scripting", correct: false }
