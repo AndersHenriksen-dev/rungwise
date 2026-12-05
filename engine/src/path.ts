@@ -7,19 +7,16 @@ import { rankScore } from "./rank";
 import { type Detour, detourFor } from "./routing";
 import { dueNodes, memoryByNode, type NodeMemory } from "./scheduling";
 
-/** The depth level every prerequisite must be mastered at before a node unlocks (SPEC section 3). */
-export const UNLOCK_DEPTH: DepthLevel = "apply";
-
-/** The depth levels a node is practised through, lowest first, before it unlocks what comes after it. */
-export const UNLOCK_STEPS: readonly DepthLevel[] = DEPTH_LEVELS.slice(0, DEPTH_LEVELS.indexOf(UNLOCK_DEPTH) + 1);
-
 /**
- * How many unlock steps of a node are done, from 0 to `UNLOCK_STEPS.length`, so the path can show progress before the
- * node unlocks anything. Mastering apply alone unlocks, so it counts as every step done.
+ * Say whether a node is passed: one depth level mastered, which one passed sitting does (3 of 4 right). A passed node
+ * unlocks the nodes that depend on it; later sittings deepen it (SPEC section 3).
  */
-export function unlockStepsDone(mastered: ReadonlySet<DepthLevel>): number {
-  return mastered.has(UNLOCK_DEPTH) ? UNLOCK_STEPS.length : UNLOCK_STEPS.filter((depth) => mastered.has(depth)).length;
+export function isNodePassed(mastered: ReadonlySet<DepthLevel>): boolean {
+  return mastered.size > 0;
 }
+
+/** A detour practises the prerequisite at most up to this level, the one that proves it can be used. */
+const DETOUR_DEPTH_CAP: DepthLevel = "apply";
 
 /** Everything the engine derives from the answer log. Rebuilt from the log, never stored as the source of truth. */
 export type LearnerState = {
@@ -37,8 +34,6 @@ export type PathItem =
       readonly status: "locked" | "open" | "mastered";
       /** Highest mastered depth level, 0 to 5. */
       readonly level: number;
-      /** Unlock steps done, 0 to 3: see `unlockStepsDone`. */
-      readonly steps: number;
     }
   | { readonly kind: "checkpoint"; readonly checkpointId: string; readonly status: "locked" | "open" | "passed" };
 
@@ -72,9 +67,9 @@ function masteryOf(state: LearnerState, nodeId: string): NodeMastery {
   return state.mastery.get(nodeId) ?? NO_MASTERY;
 }
 
-/** Say whether a node's own prerequisites are all mastered at apply. Checkpoints are checked by `planPath`. */
+/** Say whether a node's own prerequisites are all passed. Checkpoints are checked by `planPath`. */
 export function prerequisitesMet(graph: ConceptGraph, nodeId: string, state: LearnerState): boolean {
-  return (graph.prerequisites.get(nodeId) ?? []).every((id) => masteryOf(state, id).mastered.has(UNLOCK_DEPTH));
+  return (graph.prerequisites.get(nodeId) ?? []).every((id) => isNodePassed(masteryOf(state, id).mastered));
 }
 
 /** Lay out the path: nodes and checkpoints in order, each with its status. */
@@ -90,20 +85,14 @@ function pathItems(
     let sectionMastered = true;
     for (const nodeId of checkpoint.sectionNodeIds) {
       const mastery = masteryOf(state, nodeId);
-      const mastered = mastery.mastered.has(UNLOCK_DEPTH);
+      const mastered = isNodePassed(mastery.mastered);
       const unlocked = !blockedByCheckpoint && prerequisitesMet(graph, nodeId, state);
       sectionMastered &&= mastered;
       if (unlocked) {
         open.add(nodeId);
       }
       const status = !unlocked ? "locked" : mastered ? "mastered" : "open";
-      items.push({
-        kind: "node",
-        nodeId,
-        status,
-        level: highestMasteredLevel(mastery),
-        steps: unlockStepsDone(mastery.mastered),
-      });
+      items.push({ kind: "node", nodeId, status, level: highestMasteredLevel(mastery) });
     }
     const passed = isCheckpointPassed(state.answers, checkpoint.id);
     const status = passed ? "passed" : !blockedByCheckpoint && sectionMastered ? "open" : "locked";
@@ -127,7 +116,7 @@ function firstDetour(graph: ConceptGraph, open: ReadonlySet<string>, state: Lear
 /** On a detour, practise the lowest unmastered level up to apply, or apply itself when those are all mastered. */
 function detourDepth(mastery: NodeMastery): DepthLevel {
   const next = nextDepthToPractise(mastery);
-  return next && next !== "analyse" && next !== "evaluate" ? next : UNLOCK_DEPTH;
+  return next && DEPTH_LEVELS.indexOf(next) <= DEPTH_LEVELS.indexOf(DETOUR_DEPTH_CAP) ? next : DETOUR_DEPTH_CAP;
 }
 
 function chooseNext(
@@ -150,7 +139,7 @@ function chooseNext(
     const questionNodeIds = checkpointQuestionNodes(checkpoint, state.memories, now);
     return { kind: "checkpoint", checkpointId: checkpoint.id, questionNodeIds };
   }
-  // Climb first: the earliest open node not yet mastered at apply. Then deepen mastered nodes to analyse and evaluate.
+  // Climb first: the earliest open node not yet passed. Then deepen passed nodes level by level.
   for (const item of layout.items) {
     if (item.kind === "node" && item.status === "open") {
       const depth = nextDepthToPractise(masteryOf(state, item.nodeId));
@@ -170,9 +159,9 @@ function chooseNext(
 
 /**
  * Plan the main screen for one area: the path with each node's and checkpoint's status, the next best step, the due
- * reviews and the rank. A node opens when its prerequisites are mastered at apply and every checkpoint before it is
+ * reviews and the rank. A node opens when its prerequisites are passed and every checkpoint before it is
  * passed. The next step is, in order: a detour to a weak prerequisite after repeated failure, an open checkpoint, the
- * earliest open node not yet mastered at apply, then deepening open nodes to analyse and evaluate.
+ * earliest open node not yet passed, then deepening open nodes to the next level.
  */
 export function planPath(graph: ConceptGraph, area: string, answers: readonly Answer[], now: Date): PathPlan {
   const state = learnerState(answers);

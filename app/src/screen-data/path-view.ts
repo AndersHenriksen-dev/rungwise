@@ -55,7 +55,6 @@ export function toAreaPath(
         title: checkpoints.get(item.checkpointId) ?? "Checkpoint",
         status,
         level: 0,
-        steps: 0,
         due: false,
       };
     }
@@ -66,7 +65,6 @@ export function toAreaPath(
       title: titleOf(item.nodeId),
       status,
       level: item.level,
-      steps: item.steps,
       due: due.has(item.nodeId),
     };
   });

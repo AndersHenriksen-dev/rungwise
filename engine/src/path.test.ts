@@ -1,6 +1,6 @@
 import type { Answer } from "./answer";
 import { buildGraph } from "./graph";
-import { planPath, unlockStepsDone } from "./path";
+import { isNodePassed, planPath } from "./path";
 import { answer, edge, masterUpTo, node, T0 } from "./test-support";
 
 // A chain of 7 nodes in one area: two sections (4 and 3 nodes) with a checkpoint after each.
@@ -79,13 +79,17 @@ describe("planPath", () => {
     expect(plan([...all, ...checkpoints]).next).toEqual({ kind: "lesson", nodeId: "n1", depth: "analyse" });
   });
 
-  it("counts a passed sitting as an unlock step before the node unlocks anything", () => {
-    const stepsOf = (answers: readonly Answer[]) =>
-      plan(answers).items.find((item) => item.kind === "node" && item.nodeId === "n1");
-    expect(stepsOf([])).toMatchObject({ steps: 0, status: "open" });
-    expect(stepsOf(masterUpTo("n1", "remember"))).toMatchObject({ steps: 1, status: "open" });
-    expect(stepsOf(masterUpTo("n1", "understand"))).toMatchObject({ steps: 2, status: "open" });
-    expect(stepsOf(masterUpTo("n1", "apply"))).toMatchObject({ steps: 3, status: "mastered" });
+  it("opens the next node after one passed sitting, and climbs before it deepens", () => {
+    const oneSitting = [true, true, true, false].map((correct, index) => answer("n1", "remember", correct, index));
+    expect(statusOf(oneSitting, "n1")).toBe("mastered");
+    expect(statusOf(oneSitting, "n2")).toBe("open");
+    expect(plan(oneSitting).next).toEqual({ kind: "lesson", nodeId: "n2", depth: "remember" });
+  });
+
+  it("keeps the next node locked after a failed sitting", () => {
+    const failed = [true, true, false, false].map((correct, index) => answer("n1", "remember", correct, index));
+    expect(statusOf(failed, "n2")).toBe("locked");
+    expect(plan(failed).next).toEqual({ kind: "lesson", nodeId: "n1", depth: "remember" });
   });
 
   it("reports due reviews and the rank", () => {
@@ -95,12 +99,9 @@ describe("planPath", () => {
   });
 });
 
-describe("unlockStepsDone", () => {
-  it("counts mastered steps up to apply and ignores deeper levels", () => {
-    expect(unlockStepsDone(new Set(["remember", "analyse"]))).toBe(1);
-  });
-
-  it("counts apply alone as every step done, since apply alone unlocks", () => {
-    expect(unlockStepsDone(new Set(["apply"]))).toBe(3);
+describe("isNodePassed", () => {
+  it("passes a node with any mastered level, so a node without remember questions is not stuck", () => {
+    expect(isNodePassed(new Set(["understand"]))).toBe(true);
+    expect(isNodePassed(new Set())).toBe(false);
   });
 });

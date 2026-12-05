@@ -200,10 +200,9 @@ One line each: what I chose, and the reason. Include the options I chose against
   files an installed area the catalogue does not list under that topic, so a new area needs no app change. The
   catalogue still places the maths foundation under both topics and lists areas that are coming soon. An app older
   than this change refuses packs with the new fields, so the app update goes out before the packs are republished.
-- A rung opens the next one when apply is mastered, and a sitting practises one depth at a time, so it takes 3 passed
-  sittings (remember, understand, apply). The rung shows `1/3` and `2/3`, the next card says `Step 2 of 3`, and the
-  sitting summary says how many sittings are left, because without them the first two sittings looked like nothing
-  happened.
+- One passed sitting (3 of 4 right) opens the next rung: a node counts as passed once any depth level is mastered, so
+  a node without remember questions is not stuck. I chose this over mastering apply first, which took 3 sittings per
+  rung and made finishing a node look like nothing happened. Later sittings deepen a rung, shown as `2/5` on it.
 
 ## Data I do not trust
 
