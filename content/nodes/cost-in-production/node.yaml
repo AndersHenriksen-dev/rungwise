@@ -1,0 +1,5 @@
+title: "Cost control in production"
+area: ai-production
+prerequisites: [rate-limits]
+sources: [anthropic-batch-processing, anthropic-rate-limits, anthropic-pricing]
+validAsOf: 2026-12-05

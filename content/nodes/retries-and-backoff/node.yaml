@@ -1,0 +1,5 @@
+title: "Retries, backoff and idempotency"
+area: ai-production
+prerequisites: [rate-limits]
+sources: [anthropic-api-errors, aws-backoff-jitter]
+validAsOf: 2026-12-05

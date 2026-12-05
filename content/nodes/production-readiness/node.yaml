@@ -1,0 +1,5 @@
+title: "What changes when AI goes live"
+area: ai-production
+prerequisites: []
+sources: [google-sre-embracing-risk, anthropic-model-deprecations, anthropic-api-errors]
+validAsOf: 2026-12-05

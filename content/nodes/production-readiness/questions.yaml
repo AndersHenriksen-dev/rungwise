@@ -1,0 +1,207 @@
+# remember
+- id: notice
+  depth: remember
+  format: multipleChoice
+  prompt: How much notice does Anthropic give before retiring a publicly released model?
+  options:
+    - { text: "At least 60 days", correct: true }
+    - { text: "At least 7 days", correct: false }
+    - { text: "At least 2 years", correct: false }
+    - { text: "None", correct: false }
+  explanation: Retirement follows the provider's schedule, not yours.
+
+- id: overloaded
+  depth: remember
+  format: multipleChoice
+  prompt: Which HTTP status does the Claude API return when it is overloaded across all users?
+  options:
+    - { text: "529", correct: true }
+    - { text: "404", correct: false }
+    - { text: "401", correct: false }
+    - { text: "200", correct: false }
+  explanation: 429 is a rate limit, 500 an internal error, 529 overload.
+
+- id: three-outcomes
+  depth: remember
+  format: multipleChoice
+  prompt: Which three outcomes should every model call be designed for?
+  options:
+    - { text: "A good answer, an unusable answer, and an error or timeout", correct: true }
+    - { text: "Fast, medium and slow", correct: false }
+    - { text: "Cheap, normal and expensive", correct: false }
+    - { text: "Short, medium and long", correct: false }
+  explanation: The last two need a fallback path.
+
+- id: checklist
+  depth: remember
+  format: multipleChoice
+  prompt: Which item belongs on the readiness checklist?
+  options:
+    - { text: "Model and prompt versions are pinned, with a plan for the next retirement", correct: true }
+    - { text: "The feature has a launch video", correct: false }
+    - { text: "The model is the largest available", correct: false }
+    - { text: "The prompt is under 100 words", correct: false }
+  explanation: Versions must be explicit.
+
+# understand
+- id: dependency
+  depth: understand
+  format: multipleChoice
+  prompt: Why is the model provider a different kind of dependency from your own database?
+  options:
+    - { text: "You do not control its capacity, limits, outages or retirement schedule", correct: true }
+    - { text: "It is always slower", correct: false }
+    - { text: "It never fails", correct: false }
+    - { text: "It stores your data permanently", correct: false }
+  explanation: Design around what you cannot control.
+
+- id: silent
+  depth: understand
+  format: multipleChoice
+  prompt: Why can quality problems in an AI service go unnoticed?
+  options:
+    - { text: "Output varies and can drift while every call still returns a 200 success", correct: true }
+    - { text: "AI services have no logs", correct: false }
+    - { text: "Users never complain", correct: false }
+    - { text: "Quality cannot change", correct: false }
+  explanation: A successful call is not a correct answer.
+
+- id: not-bugs
+  depth: understand
+  format: multipleChoice
+  prompt: Why should 429 and 529 errors be planned for rather than treated as bugs?
+  options:
+    - { text: "They come from limits and load at the provider and will happen at scale", correct: true }
+    - { text: "They only happen in testing", correct: false }
+    - { text: "They mean your code is wrong", correct: false }
+    - { text: "They can be switched off", correct: false }
+  explanation: Plan the user's experience when they occur.
+
+- id: cost-shape
+  depth: understand
+  format: multipleChoice
+  prompt: How does the cost shape of an AI service differ from a normal one?
+  options:
+    - { text: "It is per call and per token, so it moves with usage and can spike", correct: true }
+    - { text: "It is fixed per month", correct: false }
+    - { text: "It falls as usage grows", correct: false }
+    - { text: "It is free after launch", correct: false }
+  explanation: Cost needs monitoring like uptime.
+
+# apply
+- id: notice-days
+  depth: apply
+  format: numeric
+  params:
+    t: { values: [3, 5, 8] }
+    r: { values: [2, 3] }
+  derived:
+    left: 60 - t * 7 - r * 7
+  prompt: "A retirement notice gives 60 days. Testing the replacement takes {t:int} weeks and a staged rollout takes {r:int} weeks. How many days of slack remain if you start the day the notice arrives?"
+  answer: { expression: left, unit: days, tolerance: { absolute: 0.1 } }
+  explanation: "60 − {t:int} × 7 − {r:int} × 7 = {left:int} days."
+
+- id: fallback-msg
+  depth: apply
+  format: multipleChoice
+  prompt: A loan FAQ assistant's model call times out. What is a good designed outcome?
+  options:
+    - { text: "Show the relevant FAQ links and offer to contact an adviser", correct: true }
+    - { text: "Show the raw error code", correct: false }
+    - { text: "Keep the spinner forever", correct: false }
+    - { text: "Return an empty answer", correct: false }
+  explanation: The user should still be able to move forward.
+
+- id: which-row
+  depth: apply
+  format: multipleChoice
+  prompt: A model your feature uses is deprecated with a retirement date. Which difference from normal services is this?
+  options:
+    - { text: "Parts are retired on the provider's schedule", correct: true }
+    - { text: "Latency grows with output", correct: false }
+    - { text: "Cost is per call", correct: false }
+    - { text: "Output varies", correct: false }
+  explanation: Plan migrations ahead.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order these readiness steps as a team would usually tackle them.
+  steps:
+    - Agree service levels for availability, latency and quality
+    - Design failure paths and fallbacks
+    - Add tracing and cost monitoring
+    - Roll out gradually with an on-call owner
+  explanation: Targets first, then design, observability and release.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A team's go-live plan. Which line is the gap?
+  lines:
+    - "Availability target is 99.5% a month."
+    - "We log model, prompt version, tokens and latency per request."
+    - "If the model call fails, the page shows an error and the user tries later."
+    - "A named engineer is on call with a runbook."
+  errorLine: 2
+  explanation: Failure needs a designed fallback, not a dead end.
+
+- id: blame
+  depth: analyse
+  format: multipleChoice
+  prompt: An outage at the provider took a bank's AI feature down for 2 hours. What does this show?
+  options:
+    - { text: "The design lacked a fallback for a dependency it does not control", correct: true }
+    - { text: "Providers should never fail", correct: false }
+    - { text: "AI should not be used", correct: false }
+    - { text: "Nothing could be done", correct: false }
+  explanation: The outage was outside the bank's control; the impact was not.
+
+- id: green
+  depth: analyse
+  format: multipleChoice
+  prompt: Dashboards show 100% successful calls, yet complaints about wrong answers rise. What is missing?
+  options:
+    - { text: "Monitoring of answer quality, not just call success", correct: true }
+    - { text: "More servers", correct: false }
+    - { text: "A faster model", correct: false }
+    - { text: "Nothing, the dashboard is right", correct: false }
+  explanation: Success codes do not measure correctness.
+
+# evaluate
+- id: launch
+  depth: evaluate
+  format: scenario
+  prompt: "A product owner wants to launch an AI feature next week. It passed its pilot, but there is no tracing, no fallback and no on-call owner. What do you advise?"
+  options:
+    - { text: "Delay a short time to add the missing readiness items, or launch to a small group only", correct: true }
+    - { text: "Launch to all customers next week", correct: false }
+    - { text: "Cancel the feature", correct: false }
+  reasons:
+    - { text: "Without them, the first failure will be invisible, unhandled and unowned", correct: true }
+    - { text: "A passed pilot proves production readiness", correct: false }
+    - { text: "Pilots never predict production", correct: false }
+  explanation: The pilot answered whether it works, not whether it can be run.
+
+- id: biggest
+  depth: evaluate
+  format: multipleChoice
+  prompt: For a customer-facing feature, which readiness item matters most if you can only do one first?
+  options:
+    - { text: "A failure path the customer can use when the model call fails", correct: true }
+    - { text: "A detailed cost dashboard", correct: false }
+    - { text: "A prompt style guide", correct: false }
+    - { text: "A model comparison report", correct: false }
+  explanation: Customers meet failures directly.
+
+- id: sre
+  depth: evaluate
+  format: multipleChoice
+  prompt: Is classic site reliability engineering still relevant to AI features?
+  options:
+    - { text: "Yes, and it needs additions for quality, cost and model retirement", correct: true }
+    - { text: "No, AI replaces it", correct: false }
+    - { text: "Only for databases", correct: false }
+    - { text: "Only for websites without AI", correct: false }
+  explanation: The old discipline plus new signals.

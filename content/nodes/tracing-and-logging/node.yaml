@@ -1,0 +1,5 @@
+title: "Tracing and logging AI calls"
+area: ai-production
+prerequisites: [production-readiness]
+sources: [otel-genai-semconv, anthropic-api-errors]
+validAsOf: 2026-12-05

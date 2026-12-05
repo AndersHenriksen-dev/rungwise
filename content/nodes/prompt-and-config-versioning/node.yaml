@@ -1,0 +1,5 @@
+title: "Versioning prompts and configuration"
+area: ai-production
+prerequisites: [model-lifecycle]
+sources: [anthropic-model-deprecations, otel-genai-semconv]
+validAsOf: 2026-12-05

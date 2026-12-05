@@ -1,0 +1,5 @@
+title: "Working within rate limits"
+area: ai-production
+prerequisites: [production-readiness]
+sources: [anthropic-rate-limits]
+validAsOf: 2026-12-05
