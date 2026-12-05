@@ -1,0 +1,5 @@
+title: "Evaluating agents: outcomes and transcripts"
+area: ai-evaluation
+prerequisites: [eval-non-determinism, model-graders]
+sources: [anthropic-agent-evals]
+validAsOf: 2026-12-05

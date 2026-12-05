@@ -1,0 +1,212 @@
+# remember
+- id: random
+  depth: remember
+  format: multipleChoice
+  prompt: Which production sample gives an honest quality rate?
+  options:
+    - { text: "A random sample of live interactions", correct: true }
+    - { text: "Only cases customers complained about", correct: false }
+    - { text: "Cases chosen by the team", correct: false }
+    - { text: "The first 10 cases each day", correct: false }
+  explanation: Keep complaint cases separate.
+
+- id: signals
+  depth: remember
+  format: multipleChoice
+  prompt: Which is a user signal of quality?
+  options:
+    - { text: "How often staff override or edit the output", correct: true }
+    - { text: "The model's version number", correct: false }
+    - { text: "The size of the prompt", correct: false }
+    - { text: "The provider's uptime", correct: false }
+  explanation: Overrides, escalations, repeats and feedback are signals.
+
+- id: no-peek
+  depth: remember
+  format: multipleChoice
+  prompt: What should you not do during an A/B test?
+  options:
+    - { text: "Stop early because one side looks ahead", correct: true }
+    - { text: "Randomise the split", correct: false }
+    - { text: "Fix the metric in advance", correct: false }
+    - { text: "Size it with a power analysis", correct: false }
+  explanation: Early stopping makes noise look like a win.
+
+- id: loop
+  depth: remember
+  format: multipleChoice
+  prompt: What should happen to an understood production failure?
+  options:
+    - { text: "It becomes an eval task", correct: true }
+    - { text: "It is ignored if rare", correct: false }
+    - { text: "It is deleted from logs", correct: false }
+    - { text: "It is sent to the vendor only", correct: false }
+  explanation: The eval set moves toward what customers really send.
+
+# understand
+- id: offline-gap
+  depth: understand
+  format: multipleChoice
+  prompt: Why are offline evals not enough on their own?
+  options:
+    - { text: "Production brings new products, phrasing and inputs the fixed set does not contain", correct: true }
+    - { text: "Offline evals are always wrong", correct: false }
+    - { text: "Production uses a different model", correct: false }
+    - { text: "Offline evals cannot use graders", correct: false }
+  explanation: Online evaluation finds what the set missed.
+
+- id: feedback-bias
+  depth: understand
+  format: multipleChoice
+  prompt: Why is thumbs-up feedback a poor quality score on its own?
+  options:
+    - { text: "Few users give it, and unhappy ones more often, so it is biased", correct: true }
+    - { text: "It is too expensive", correct: false }
+    - { text: "Users always click thumbs up", correct: false }
+    - { text: "It cannot be stored", correct: false }
+  explanation: Use it to find cases and trends.
+
+- id: drift
+  depth: understand
+  format: multipleChoice
+  prompt: Why watch the mix of inputs, not only the pass rate?
+  options:
+    - { text: "If the mix shifts, the offline eval set may stop representing production", correct: true }
+    - { text: "The mix decides the model price", correct: false }
+    - { text: "Pass rates cannot change", correct: false }
+    - { text: "Regulators require it", correct: false }
+  explanation: New kinds of cases need new eval tasks.
+
+- id: ab-when
+  depth: understand
+  format: multipleChoice
+  prompt: When is an A/B test worth its cost?
+  options:
+    - { text: "For changes offline evals cannot judge, such as tone or effect on customer behaviour", correct: true }
+    - { text: "For every prompt change instead of offline evals", correct: false }
+    - { text: "Before any offline testing", correct: false }
+    - { text: "Never", correct: false }
+  explanation: Offline first, then A/B for what only users can show.
+
+# apply
+- id: sample-size
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [20000, 50000, 100000] }
+    s: { values: [0.005, 0.01, 0.02] }
+  derived:
+    k: n * s
+  prompt: "The system handles {n:int} interactions a week. You grade a random {s:pct1} sample. How many interactions are graded each week?"
+  answer: { expression: k, unit: interactions, tolerance: { absolute: 0.1 } }
+  explanation: "{n:int} × {s} = {k:int}."
+
+- id: override-trend
+  depth: apply
+  format: numeric
+  params:
+    a: { values: [400, 500, 600] }
+    b: { values: [700, 800, 900] }
+    n: { values: [10000, 12000] }
+  derived:
+    d: (b - a) / n * 100
+  prompt: "Last month staff overrode {a} of {n:int} outputs; this month {b} of {n:int}. By how many percentage points did the override rate rise? Give two decimals."
+  answer: { expression: d, unit: points, tolerance: { absolute: 0.006 } }
+  explanation: "({b} − {a}) ÷ {n:int} = {d:d2} points. Grade a sample to find out why."
+
+- id: ab-design
+  depth: apply
+  format: ordering
+  prompt: Order the steps of an A/B test.
+  steps:
+    - Pass offline evals with both versions
+    - Fix the metric and the sample size
+    - Split cases at random between the versions
+    - Run to the planned size, then compare
+  explanation: No early stopping.
+
+- id: complaint-mix
+  depth: apply
+  format: scenario
+  prompt: "You have 200 complaint cases and a random sample of 300 live cases, all graded. How should you report quality?"
+  options:
+    - { text: "Rate from the random sample; complaint cases reported separately as failure analysis", correct: true }
+    - { text: "Rate from all 500 combined", correct: false }
+    - { text: "Rate from the complaint cases only", correct: false }
+  reasons:
+    - { text: "Mixing in complaint cases skews the rate downward", correct: true }
+    - { text: "More cases always give a better rate", correct: false }
+    - { text: "Complaints represent typical use", correct: false }
+  explanation: Keep the honest rate honest.
+
+# analyse
+- id: monitor-flaw
+  depth: analyse
+  format: spotTheError
+  prompt: A production monitoring plan. Which line is the weak point?
+  lines:
+    - "Grade a random 1% sample weekly with the calibrated judge."
+    - "Experts review 50 of those each month."
+    - "Quality score is the share of thumbs-up among feedback given."
+    - "Alert when the input mix shifts beyond normal variation."
+  errorLine: 2
+  explanation: Feedback is biased; the graded sample is the quality score.
+
+- id: early-stop
+  depth: analyse
+  format: multipleChoice
+  prompt: An A/B test planned for 4 weeks shows B ahead after 3 days, and the team stops it. What is wrong?
+  options:
+    - { text: "Stopping when a result looks good inflates false wins", correct: true }
+    - { text: "Nothing; B is better", correct: false }
+    - { text: "Three days is too long", correct: false }
+    - { text: "A/B tests should never end", correct: false }
+  explanation: Run to the planned size.
+
+- id: seasonal
+  depth: analyse
+  format: multipleChoice
+  prompt: Pass rate drops 6 points in December while the model and prompt are unchanged. Input mix shows many more travel insurance claims. What is the likely cause?
+  options:
+    - { text: "Input drift toward a segment the system handles worse", correct: true }
+    - { text: "The model changed itself", correct: false }
+    - { text: "The grader broke", correct: false }
+    - { text: "Noise", correct: false }
+  explanation: Add the new kind of case to the eval set.
+
+# evaluate
+- id: tone-change
+  depth: evaluate
+  format: scenario
+  prompt: "A new prompt makes replies warmer. Offline evals show equal correctness. Should you A/B test it?"
+  options:
+    - { text: "Yes, measuring repeat contacts or resolution, since offline evals cannot judge effect on customers", correct: true }
+    - { text: "No, ship it now", correct: false }
+    - { text: "No, warmth never matters", correct: false }
+  reasons:
+    - { text: "Tone's effect shows only in real customer behaviour", correct: true }
+    - { text: "Offline evals measure customer behaviour", correct: false }
+    - { text: "A/B tests replace correctness checks", correct: false }
+  explanation: A/B for what only users can show.
+
+- id: best-monitor
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which monitoring setup is strongest?
+  options:
+    - { text: "Graded random sample, user signals as trends, drift alerts, and failures fed into evals", correct: true }
+    - { text: "Feedback buttons only", correct: false }
+    - { text: "Offline evals before launch only", correct: false }
+    - { text: "Reading complaints when they arrive", correct: false }
+  explanation: Each part covers a different gap.
+
+- id: ab-regulated
+  depth: evaluate
+  format: multipleChoice
+  prompt: An A/B test on a credit decision letter. What must be true before any customer sees version B?
+  options:
+    - { text: "Both versions meet the regulatory requirements for the letter", correct: true }
+    - { text: "Version B is cheaper", correct: false }
+    - { text: "Version B is longer", correct: false }
+    - { text: "Nothing; it is only a test", correct: false }
+  explanation: Testing on customers is still serving customers.

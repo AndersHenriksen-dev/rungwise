@@ -1,0 +1,5 @@
+title: "Grading with a model: LLM as judge"
+area: ai-evaluation
+prerequisites: [code-graders]
+sources: [anthropic-agent-evals, zheng-llm-judge]
+validAsOf: 2026-12-05

@@ -1,0 +1,213 @@
+# remember
+- id: outcome-first
+  depth: remember
+  format: multipleChoice
+  prompt: What does Anthropic's agent eval guide advise grading?
+  options:
+    - { text: "What the agent produced, not the exact steps it took", correct: true }
+    - { text: "The exact sequence of tool calls", correct: false }
+    - { text: "The length of the transcript", correct: false }
+    - { text: "The agent's final message only", correct: false }
+  explanation: Step-sequence checks are brittle.
+
+- id: transcripts
+  depth: remember
+  format: multipleChoice
+  prompt: According to the guide, how do you know whether your graders work?
+  options:
+    - { text: "Read the transcripts and grades from many trials", correct: true }
+    - { text: "Check the pass rate is above 90%", correct: false }
+    - { text: "Ask the agent", correct: false }
+    - { text: "Run the eval once", correct: false }
+  explanation: Transcripts show eval failures as well as agent failures.
+
+- id: isolate
+  depth: remember
+  format: multipleChoice
+  prompt: Why reset the test environment between trials?
+  options:
+    - { text: "So one trial's changes cannot make another pass or fail", correct: true }
+    - { text: "To save storage", correct: false }
+    - { text: "Agents require it to start", correct: false }
+    - { text: "To speed up the model", correct: false }
+  explanation: Shared state makes trials unfair.
+
+- id: track
+  depth: remember
+  format: multipleChoice
+  prompt: What should be tracked next to an agent's pass rate?
+  options:
+    - { text: "Cost per task, tool calls and time", correct: true }
+    - { text: "The number of words in its final message", correct: false }
+    - { text: "The model's release date", correct: false }
+    - { text: "Nothing else", correct: false }
+  explanation: Equal pass rates can hide ten times the cost.
+
+# understand
+- id: brittle
+  depth: understand
+  format: multipleChoice
+  prompt: Why are strict checks on the step sequence brittle?
+  options:
+    - { text: "Many valid paths exist, so they fail correct solutions", correct: true }
+    - { text: "They are too lenient", correct: false }
+    - { text: "Transcripts cannot be read by code", correct: false }
+    - { text: "Agents never repeat steps", correct: false }
+  explanation: Grade the outcome instead.
+
+- id: side-effects
+  depth: understand
+  format: multipleChoice
+  prompt: Why check that nothing else changed?
+  options:
+    - { text: "An agent can complete the task and also damage unrelated records", correct: true }
+    - { text: "It makes the eval faster", correct: false }
+    - { text: "Other records never change", correct: false }
+    - { text: "It is required by the model provider", correct: false }
+  explanation: Unintended changes are failures.
+
+- id: hard-constraint
+  depth: understand
+  format: multipleChoice
+  prompt: Why grade a required sanctions check as a hard constraint on the transcript?
+  options:
+    - { text: "A correct outcome reached by skipping a required check is still a fail", correct: true }
+    - { text: "Sanctions checks change the outcome", correct: false }
+    - { text: "It is a style preference", correct: false }
+    - { text: "Outcome checks cannot see records", correct: false }
+  explanation: Some path rules are requirements, not style.
+
+- id: partial
+  depth: understand
+  format: multipleChoice
+  prompt: What does partial credit on multi-part agent tasks reveal?
+  options:
+    - { text: "Which parts the agent gets right and which it gets wrong", correct: true }
+    - { text: "Only whether the task passed", correct: false }
+    - { text: "The cost per task", correct: false }
+    - { text: "Which model is used", correct: false }
+  explanation: Report it with the share fully completed.
+
+# apply
+- id: cost-compare
+  depth: apply
+  format: numeric
+  params:
+    a: { values: [0.4, 0.6, 0.8] }
+    b: { values: [3, 4, 6] }
+    n: { values: [10000, 50000] }
+  derived:
+    d: (b - a) * n
+  prompt: "Agents A and B both pass 85% of tasks. A costs EUR {a} per task, B costs EUR {b}. How much more does B cost per year at {n:int} tasks, in EUR?"
+  answer: { expression: d, unit: EUR, tolerance: { relative: 0.001 } }
+  explanation: "({b} − {a}) × {n:int} = EUR {d:int}."
+
+- id: partial-calc
+  depth: apply
+  format: numeric
+  params:
+    g: { values: [0.9, 0.95] }
+    c: { values: [0.7, 0.8] }
+    f: { values: [0.6, 0.75] }
+  derived:
+    s: (g + c + f) / 3 * 100
+  prompt: "An agent task has three equally weighted parts: gather data, calculate, file the report. Pass rates per part are {g:pct}, {c:pct} and {f:pct}. What is the average partial score in percent? Give one decimal."
+  answer: { expression: s, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "({g} + {c} + {f}) ÷ 3 = {s:d1}%."
+
+- id: grade-design
+  depth: apply
+  format: scenario
+  prompt: "An agent must update a customer's address. How should the eval grade it?"
+  options:
+    - { text: "Check the stored address, check no other fields or customers changed, and check no forbidden actions in the transcript", correct: true }
+    - { text: "Check that it called tools in a fixed order", correct: false }
+    - { text: "Check that its last message says 'done'", correct: false }
+  reasons:
+    - { text: "Outcome plus side-effect and constraint checks capture what matters", correct: true }
+    - { text: "Only one path is valid", correct: false }
+    - { text: "Agents report accurately", correct: false }
+  explanation: Outcome, side effects, constraints.
+
+- id: env-steps
+  depth: apply
+  format: ordering
+  prompt: Order the steps of one agent trial in an eval.
+  steps:
+    - Reset the test environment to known starting data
+    - Run the agent on the task
+    - Check the outcome state and the hard constraints
+    - Afterwards, record cost, tool calls and the transcript for review
+  explanation: Reset, run, grade, record.
+
+# analyse
+- id: grader-flaw
+  depth: analyse
+  format: spotTheError
+  prompt: A grader for an invoice-filing agent. Which line will fail valid solutions?
+  lines:
+    - "Pass if the invoice record exists with the right amount and supplier."
+    - "Fail if any other invoice record changed."
+    - "Fail unless the agent searched suppliers before opening the invoice."
+    - "Fail if a payment was released without approval."
+  errorLine: 2
+  explanation: Order of lookups is style, not a requirement.
+
+- id: shared-state
+  depth: analyse
+  format: multipleChoice
+  prompt: Pass rates fall from 80% to 40% when trials run in parallel against one test database. What is the likely cause?
+  options:
+    - { text: "Trials interfere through shared state; isolate them", correct: true }
+    - { text: "The model is worse in parallel", correct: false }
+    - { text: "The grader is random", correct: false }
+    - { text: "Parallel runs are always slower", correct: false }
+  explanation: Reset and isolate each trial.
+
+- id: transcript-finding
+  depth: analyse
+  format: multipleChoice
+  prompt: Reading failed transcripts, you find the agent was asked to 'file by month end' with no date given. What kind of failure is this?
+  options:
+    - { text: "An eval failure: the task is ambiguous", correct: true }
+    - { text: "An agent failure", correct: false }
+    - { text: "A grader success", correct: false }
+    - { text: "A model bug", correct: false }
+  explanation: Fix the task before blaming the agent.
+
+# evaluate
+- id: two-agents
+  depth: evaluate
+  format: scenario
+  prompt: "Agent A passes 88% at EUR 0.50 a task. Agent B passes 90% at EUR 4.00, on 200 tasks. Which do you pick for 100,000 tasks a year?"
+  options:
+    - { text: "A, unless a paired test shows B's 2 points are real and worth EUR 350,000 a year", correct: true }
+    - { text: "B, because it scores higher", correct: false }
+    - { text: "Neither", correct: false }
+  reasons:
+    - { text: "2 points on 200 tasks may be noise, and the cost gap is large", correct: true }
+    - { text: "Higher scores always justify cost", correct: false }
+    - { text: "Cost does not matter in evals", correct: false }
+  explanation: Weigh quality, certainty and cost together.
+
+- id: best-eval
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which agent eval design is strongest?
+  options:
+    - { text: "Reset test environments, outcome and side-effect checks, hard constraints, partial credit and transcript review", correct: true }
+    - { text: "A fixed expected tool sequence per task", correct: false }
+    - { text: "The agent's self-report of success", correct: false }
+    - { text: "One shared environment for speed", correct: false }
+  explanation: Each part covers a different failure.
+
+- id: trust-score
+  depth: evaluate
+  format: multipleChoice
+  prompt: An agent scores 42% on a new eval. What should happen before anyone acts on the number?
+  options:
+    - { text: "Read a sample of failed transcripts to check the tasks and graders", correct: true }
+    - { text: "Replace the agent", correct: false }
+    - { text: "Report the number to leadership", correct: false }
+    - { text: "Lower the pass bar", correct: false }
+  explanation: Anthropic's example went from 42% to 95% after fixing the eval.

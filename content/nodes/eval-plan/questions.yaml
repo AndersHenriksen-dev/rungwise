@@ -1,0 +1,210 @@
+# remember
+- id: first-step
+  depth: remember
+  format: multipleChoice
+  prompt: What is the first step of an eval plan?
+  options:
+    - { text: "Agree numeric success thresholds with the business owner and risk", correct: true }
+    - { text: "Pick a model from a leaderboard", correct: false }
+    - { text: "Write the release report", correct: false }
+    - { text: "Run an A/B test", correct: false }
+  explanation: Thresholds come before building.
+
+- id: benchmark-role
+  depth: remember
+  format: multipleChoice
+  prompt: What are public benchmarks good for in an eval plan?
+  options:
+    - { text: "A first shortlist of models", correct: true }
+    - { text: "The release decision", correct: false }
+    - { text: "Testing your own documents", correct: false }
+    - { text: "Replacing the regression suite", correct: false }
+  explanation: Decisions rest on your own eval.
+
+- id: safety-rate
+  depth: remember
+  format: multipleChoice
+  prompt: What pass rate must the safety checks in the plan meet?
+  options:
+    - { text: "100%", correct: true }
+    - { text: "95%", correct: false }
+    - { text: "Whatever the business accepts", correct: false }
+    - { text: "The same as correctness", correct: false }
+  explanation: Never a refund promise, never a full card number.
+
+- id: report-content
+  depth: remember
+  format: multipleChoice
+  prompt: What belongs on the one-page release report?
+  options:
+    - { text: "Thresholds and results with intervals, segments, safety, cost and open failures", correct: true }
+    - { text: "Only the overall pass rate", correct: false }
+    - { text: "The full eval set", correct: false }
+    - { text: "Model architecture details", correct: false }
+  explanation: It is also governance evidence.
+
+# understand
+- id: why-thresholds
+  depth: understand
+  format: multipleChoice
+  prompt: Why write thresholds before building?
+  options:
+    - { text: "So results are judged against an agreed bar, not one chosen after seeing them", correct: true }
+    - { text: "Thresholds speed up the model", correct: false }
+    - { text: "Graders require them", correct: false }
+    - { text: "They can never change", correct: false }
+  explanation: Setting the bar after looking invites bias.
+
+- id: why-mix
+  depth: understand
+  format: multipleChoice
+  prompt: Why does the plan use different graders for different criteria?
+  options:
+    - { text: "Each criterion is best checked by the cheapest grader that can judge it", correct: true }
+    - { text: "One grader is never enough for any task", correct: false }
+    - { text: "To make scores higher", correct: false }
+    - { text: "Regulators require three graders", correct: false }
+  explanation: Code, judge, experts, user signals.
+
+- id: benchmark-limit
+  depth: understand
+  format: multipleChoice
+  prompt: Why can a public benchmark not decide your release?
+  options:
+    - { text: "It does not test your documents, rules or customers, and may be saturated or leaked into training", correct: true }
+    - { text: "Benchmarks are always wrong", correct: false }
+    - { text: "Benchmarks are too small", correct: false }
+    - { text: "Benchmarks cannot be run", correct: false }
+  explanation: Your eval tests your use.
+
+- id: loop
+  depth: understand
+  format: multipleChoice
+  prompt: Why does the plan end with production sampling feeding the eval set?
+  options:
+    - { text: "It keeps the eval set close to what customers actually send", correct: true }
+    - { text: "To make the eval set smaller", correct: false }
+    - { text: "Production data is free", correct: false }
+    - { text: "To replace experts", correct: false }
+  explanation: The loop keeps offline scores meaningful.
+
+# apply
+- id: set-size
+  depth: apply
+  format: numeric
+  params:
+    r: { values: [200, 300, 400] }
+    f: { values: [30, 40, 60] }
+    m: { values: [20, 30] }
+  derived:
+    t: r + f + m
+  prompt: "An eval set has {r} sampled real emails, {f} known failures and {m} must-refuse cases. How many tasks in total?"
+  answer: { expression: t, unit: tasks, tolerance: { absolute: 0.1 } }
+  explanation: "{r} + {f} + {m} = {t:int}."
+
+- id: grading-runs
+  depth: apply
+  format: numeric
+  params:
+    t: { values: [300, 370, 400] }
+    k: { values: [3, 5] }
+    c: { values: [0.01, 0.02] }
+  derived:
+    e: t * k * c
+  prompt: "Each of {t} tasks runs for {k} trials, and the model judge costs EUR {c} per graded trial. What does one judge pass over the full eval cost in EUR?"
+  answer: { expression: e, unit: EUR, tolerance: { absolute: 0.01 } }
+  explanation: "{t} × {k} × {c} = EUR {e:d2}."
+
+- id: grader-pick
+  depth: apply
+  format: multipleChoice
+  prompt: Which grader fits 'the draft never contains a full card number'?
+  options:
+    - { text: "A code check for card number patterns", correct: true }
+    - { text: "A model judge rating overall quality", correct: false }
+    - { text: "Monthly expert review only", correct: false }
+    - { text: "Customer feedback", correct: false }
+  explanation: A definite rule suits code.
+
+- id: plan-order
+  depth: apply
+  format: ordering
+  prompt: Order the parts of the eval plan.
+  steps:
+    - Agree thresholds with the business and risk
+    - Build the eval set and choose graders
+    - Gate the release on the thresholds
+    - After launch, sample production and add new failures to the set
+  explanation: Define, build, gate, loop.
+
+# analyse
+- id: plan-flaw
+  depth: analyse
+  format: spotTheError
+  prompt: An eval plan for a mortgage assistant. Which line is the weak point?
+  lines:
+    - "Thresholds for correctness and safety agreed with the product owner and risk."
+    - "450 real, masked customer questions plus 40 must-refuse cases."
+    - "Release decided by the model's rank on a public reasoning benchmark."
+    - "Weekly random sample graded after launch."
+  errorLine: 2
+  explanation: Release rests on your own eval against your thresholds.
+
+- id: judge-uncal
+  depth: analyse
+  format: multipleChoice
+  prompt: The plan uses a model judge for 'right deadline for the case', but nobody checked it against experts. What is the risk?
+  options:
+    - { text: "The judge's errors become the eval's errors, unseen", correct: true }
+    - { text: "None; judges agree with humans", correct: false }
+    - { text: "The eval runs slower", correct: false }
+    - { text: "The deadline changes", correct: false }
+  explanation: Calibrate every judge.
+
+- id: segment-miss
+  depth: analyse
+  format: multipleChoice
+  prompt: Overall correctness meets its 92% threshold, but the 'chargeback after 120 days' segment scores 70% on 30 tasks. How should the release decision treat it?
+  options:
+    - { text: "Investigate: 30 tasks give a wide interval, but a real weakness in a rule-bound segment matters", correct: true }
+    - { text: "Ignore it; the overall threshold is met", correct: false }
+    - { text: "Cancel the project", correct: false }
+    - { text: "Drop the segment from the set", correct: false }
+  explanation: Segment results guide where to look.
+
+# evaluate
+- id: risk-question
+  depth: evaluate
+  format: scenario
+  prompt: "The risk team asks how you know the assistant is safe to launch. What is the best answer?"
+  options:
+    - { text: "The one-page report: agreed thresholds, results with intervals, safety at 100%, segments and open failures", correct: true }
+    - { text: "The vendor's benchmark score", correct: false }
+    - { text: "Staff liked it in the pilot", correct: false }
+  reasons:
+    - { text: "Evidence against agreed criteria is what a risk review needs", correct: true }
+    - { text: "Benchmarks test your process", correct: false }
+    - { text: "Impressions are evidence of safety", correct: false }
+  explanation: The report is also governance evidence.
+
+- id: minimum-plan
+  depth: evaluate
+  format: multipleChoice
+  prompt: A small team has two weeks before a pilot. Which minimum plan is best?
+  options:
+    - { text: "Agreed thresholds, 50 real tasks with known failures, code safety checks, one calibrated judge", correct: true }
+    - { text: "A public benchmark run", correct: false }
+    - { text: "1000 synthetic tasks graded by an uncalibrated judge", correct: false }
+    - { text: "No evals until after the pilot", correct: false }
+  explanation: Small, real and calibrated beats large and untrusted.
+
+- id: upgrade-plan
+  depth: evaluate
+  format: multipleChoice
+  prompt: The provider releases a new model. Under the plan, what happens?
+  options:
+    - { text: "Run the full plan again, compare by segment with paired differences, then decide", correct: true }
+    - { text: "Switch at once", correct: false }
+    - { text: "Run only the safety checks", correct: false }
+    - { text: "Wait for complaints", correct: false }
+  explanation: An upgrade is the biggest change a system sees.

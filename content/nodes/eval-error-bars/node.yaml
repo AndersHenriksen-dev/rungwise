@@ -1,0 +1,5 @@
+title: "Error bars on eval scores"
+area: ai-evaluation
+prerequisites: [classification-metrics]
+sources: [anthropic-eval-statistics]
+validAsOf: 2026-12-05

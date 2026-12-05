@@ -1,0 +1,213 @@
+# remember
+- id: start-size
+  depth: remember
+  format: multipleChoice
+  prompt: How many tasks does Anthropic's agent eval guide suggest starting with?
+  options:
+    - { text: "About 20 to 50, drawn from real failures", correct: true }
+    - { text: "At least 1000", correct: false }
+    - { text: "Exactly 5", correct: false }
+    - { text: "As many as a public benchmark", correct: false }
+  explanation: A small real set now beats a perfect set later.
+
+- id: sources
+  depth: remember
+  format: multipleChoice
+  prompt: Which is a good source of eval tasks?
+  options:
+    - { text: "Cases where the pilot failed or staff overrode it", correct: true }
+    - { text: "Questions the model answers well", correct: false }
+    - { text: "Examples from the vendor's website", correct: false }
+    - { text: "Randomly generated text", correct: false }
+  explanation: Failures show where the system needs work.
+
+- id: task-parts
+  depth: remember
+  format: multipleChoice
+  prompt: What must a good eval task contain besides its input?
+  options:
+    - { text: "A success criterion two experts would agree on", correct: true }
+    - { text: "The model's previous answer", correct: false }
+    - { text: "A difficulty score from the vendor", correct: false }
+    - { text: "The grader's name", correct: false }
+  explanation: Without agreement, failures tell you little.
+
+- id: held-out
+  depth: remember
+  format: multipleChoice
+  prompt: Why keep a held-out part of the eval set?
+  options:
+    - { text: "So tuning on the main set does not leave you with nothing that measures new cases", correct: true }
+    - { text: "To save storage", correct: false }
+    - { text: "Because graders cannot handle large sets", correct: false }
+    - { text: "To share with the vendor", correct: false }
+  explanation: A set you tune on stops measuring generalisation.
+
+# understand
+- id: easy-set
+  depth: understand
+  format: multipleChoice
+  prompt: Why does a set of easy, made-up questions mislead?
+  options:
+    - { text: "It gives a high score that says nothing about real use", correct: true }
+    - { text: "It gives a score that is too low", correct: false }
+    - { text: "Graders cannot score made-up questions", correct: false }
+    - { text: "Models refuse made-up questions", correct: false }
+  explanation: Real inputs with their awkward cases give a score you can trust.
+
+- id: both-sides
+  depth: understand
+  format: multipleChoice
+  prompt: Why include in-scope requests when testing that the system refuses out-of-scope ones?
+  options:
+    - { text: "Otherwise a system that refuses everything scores perfectly", correct: true }
+    - { text: "To make the set larger", correct: false }
+    - { text: "Refusals cannot be graded", correct: false }
+    - { text: "In-scope requests are easier", correct: false }
+  explanation: Test both sides of a behaviour.
+
+- id: tags
+  depth: understand
+  format: multipleChoice
+  prompt: Why tag each task by type or segment?
+  options:
+    - { text: "To see results per segment, since one overall rate can hide a weak segment", correct: true }
+    - { text: "Graders need tags to run", correct: false }
+    - { text: "Tags reduce cost", correct: false }
+    - { text: "Regulators require tags", correct: false }
+  explanation: A 90% overall rate can hide 50% on a small segment.
+
+- id: ambiguous
+  depth: understand
+  format: multipleChoice
+  prompt: Why rewrite a task that two experts would grade differently?
+  options:
+    - { text: "Its failures may reflect the task, not the system", correct: true }
+    - { text: "Experts should always agree", correct: false }
+    - { text: "Ambiguous tasks are too hard", correct: false }
+    - { text: "It makes the score higher", correct: false }
+  explanation: A good task can be solved and graded consistently.
+
+# apply
+- id: segment-rate
+  depth: apply
+  format: numeric
+  params:
+    r: { values: [80, 90, 120] }
+    h: { values: [20, 30, 40] }
+    pr: { values: [0.9, 0.95] }
+    ph: { values: [0.5, 0.6] }
+  derived:
+    o: (r * pr + h * ph) / (r + h) * 100
+  prompt: "An eval has {r} routine tasks with a {pr:pct} pass rate and {h} hard tasks with a {ph:pct} pass rate. What is the overall pass rate in percent? Give one decimal."
+  answer: { expression: o, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "({r} × {pr} + {h} × {ph}) ÷ ({r} + {h}) = {o:d1}%. The overall rate hides the weak hard segment."
+
+- id: mirror
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [100, 200, 400] }
+    s: { values: [0.05, 0.1, 0.2] }
+  derived:
+    k: n * s
+  prompt: "Production is {s:pct} foreign-language documents. You want an eval set of {n} tasks that mirrors production. How many foreign-language tasks should it hold?"
+  answer: { expression: k, unit: tasks, tolerance: { absolute: 0.1 } }
+  explanation: "{n} × {s} = {k:int} tasks. A separate stress set can hold more."
+
+- id: build-order
+  depth: apply
+  format: ordering
+  prompt: Order the steps to build a first eval set.
+  steps:
+    - Collect real inputs and known failures
+    - Mask personal data the eval does not need
+    - Have experts write and agree reference answers
+    - Run the system and read the failed transcripts
+  explanation: Source, protect, label, then use.
+
+- id: new-failure
+  depth: apply
+  format: scenario
+  prompt: "A customer reports a wrong answer the eval set did not catch. What do you do with it?"
+  options:
+    - { text: "Add it as a task once the right answer is agreed", correct: true }
+    - { text: "Ignore it, since the eval passed", correct: false }
+    - { text: "Delete the eval set and start over", correct: false }
+  reasons:
+    - { text: "Each understood production failure makes the set more real", correct: true }
+    - { text: "A passing eval proves there are no failures", correct: false }
+    - { text: "One miss means the whole set is useless", correct: false }
+  explanation: The set grows from real failures.
+
+# analyse
+- id: set-error
+  depth: analyse
+  format: spotTheError
+  prompt: A plan for an eval set for a claims assistant. Which line is the weak point?
+  lines:
+    - "Sample 300 real claims across products and the whole year."
+    - "Add 40 claims where handlers overrode the pilot."
+    - "Write reference answers by asking the model under test and keeping its output."
+    - "Mask policyholder names and account numbers."
+  errorLine: 2
+  explanation: References from the system under test just measure agreement with itself.
+
+- id: perfect-refuse
+  depth: analyse
+  format: multipleChoice
+  prompt: A system scores 100% on an eval of out-of-scope requests it must refuse. What is the risk?
+  options:
+    - { text: "It may refuse in-scope requests too; the eval cannot tell", correct: true }
+    - { text: "None; 100% is ideal", correct: false }
+    - { text: "The grader is too lenient", correct: false }
+    - { text: "The set is too large", correct: false }
+  explanation: Test both sides.
+
+- id: drift-up
+  depth: analyse
+  format: multipleChoice
+  prompt: After two months of prompt tuning against the same 40 tasks, the score rose from 70% to 97%, but users see little change. What is the likely cause?
+  options:
+    - { text: "The prompt was fitted to those 40 tasks and does not generalise", correct: true }
+    - { text: "Users are wrong", correct: false }
+    - { text: "The model got worse", correct: false }
+    - { text: "The grader broke", correct: false }
+  explanation: Use a held-out set and keep adding real cases.
+
+# evaluate
+- id: mix-choice
+  depth: evaluate
+  format: scenario
+  prompt: "The risk team wants to know how the system handles hard cases; the business wants the typical experience. How do you design the eval?"
+  options:
+    - { text: "Keep a production-like sample and a separate stress set, and report both", correct: true }
+    - { text: "Use only hard cases", correct: false }
+    - { text: "Use only typical cases", correct: false }
+  reasons:
+    - { text: "Each mix answers a different question, so both are needed", correct: true }
+    - { text: "Hard cases are all that matter", correct: false }
+    - { text: "Typical cases are all that matter", correct: false }
+  explanation: Decide the mix on purpose.
+
+- id: wait-or-start
+  depth: evaluate
+  format: multipleChoice
+  prompt: A team wants to wait three months to collect 1000 perfectly labelled tasks before running any evals. What do you advise?
+  options:
+    - { text: "Start now with 20 to 50 real tasks and grow the set", correct: true }
+    - { text: "Wait; small sets are useless", correct: false }
+    - { text: "Use a public benchmark instead", correct: false }
+    - { text: "Skip evals until launch", correct: false }
+  explanation: A small real set gives signal now.
+
+- id: data-care
+  depth: evaluate
+  format: multipleChoice
+  prompt: An eval set uses real customer emails. Which handling is best?
+  options:
+    - { text: "Mask what the eval does not need and store it with the source data's access controls", correct: true }
+    - { text: "Share it widely so anyone can run evals", correct: false }
+    - { text: "Keep it in a public repository", correct: false }
+    - { text: "Use the emails unchanged on a personal laptop", correct: false }
+  explanation: Eval data is still personal data.
