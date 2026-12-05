@@ -1,0 +1,5 @@
+title: "Jailbreaks and misuse of customer-facing AI"
+area: ai-security
+prerequisites: [prompt-injection]
+sources: [owasp-llm-top10-2025, anthropic-prompt-injection-defenses]
+validAsOf: 2026-12-05

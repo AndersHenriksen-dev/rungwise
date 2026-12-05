@@ -1,0 +1,210 @@
+# remember
+- id: define
+  depth: remember
+  format: multipleChoice
+  prompt: What is unbounded consumption?
+  options:
+    - { text: "Attacks or faults that run up cost or exhaust capacity through model usage", correct: true }
+    - { text: "A model that eats too much training data", correct: false }
+    - { text: "Unlimited storage of chat logs", correct: false }
+    - { text: "A pricing plan", correct: false }
+  explanation: It targets your bill and capacity, not your data.
+
+- id: rise
+  depth: remember
+  format: multipleChoice
+  prompt: How did unbounded consumption move in the 2026 OWASP list?
+  options:
+    - { text: "It rose 4 places from tenth", correct: true }
+    - { text: "It fell to tenth", correct: false }
+    - { text: "It was removed", correct: false }
+    - { text: "It stayed tenth", correct: false }
+  explanation: Looping agents made runaway costs more common.
+
+- id: wallet
+  depth: remember
+  format: multipleChoice
+  prompt: What is denial of wallet?
+  options:
+    - { text: "Running up the victim's token bill with many or long requests", correct: true }
+    - { text: "Stealing a customer's wallet app", correct: false }
+    - { text: "Blocking card payments", correct: false }
+    - { text: "Refusing to pay a vendor", correct: false }
+  explanation: The goal is cost, not access.
+
+- id: extraction
+  depth: remember
+  format: multipleChoice
+  prompt: What is model extraction?
+  options:
+    - { text: "Using many queries to copy a model's behaviour into another model", correct: true }
+    - { text: "Downloading a model legally", correct: false }
+    - { text: "Deleting a model", correct: false }
+    - { text: "Compressing a model", correct: false }
+  explanation: It abuses access at volume.
+
+# understand
+- id: bugs
+  depth: understand
+  format: multipleChoice
+  prompt: Why do consumption controls protect against your own bugs too?
+  options:
+    - { text: "An agent stuck retrying a tool costs as much as an attacker would", correct: true }
+    - { text: "Bugs never cost money", correct: false }
+    - { text: "Attackers write your code", correct: false }
+    - { text: "Limits fix bugs", correct: false }
+  explanation: A step budget stops both.
+
+- id: anon
+  depth: understand
+  format: multipleChoice
+  prompt: Why is anonymous access to an expensive endpoint risky?
+  options:
+    - { text: "Nothing ties usage to an account you can limit or block", correct: true }
+    - { text: "Anonymous users type longer prompts", correct: false }
+    - { text: "It is always illegal", correct: false }
+    - { text: "Models refuse anonymous users", correct: false }
+  explanation: Limits need an identity to attach to.
+
+- id: provider-cap
+  depth: understand
+  format: multipleChoice
+  prompt: What role does a provider's monthly spend cap play?
+  options:
+    - { text: "A last line of defence when other limits fail", correct: true }
+    - { text: "The only control needed", correct: false }
+    - { text: "A discount", correct: false }
+    - { text: "A security certificate", correct: false }
+  explanation: It stops the worst case but may also stop service.
+
+- id: stuffing
+  depth: understand
+  format: multipleChoice
+  prompt: Why does a maximum input size help?
+  options:
+    - { text: "It stops huge uploads from pushing every call to the maximum context and cost", correct: true }
+    - { text: "It makes answers more accurate", correct: false }
+    - { text: "It hides data", correct: false }
+    - { text: "It speeds up the network", correct: false }
+  explanation: Cost grows with input tokens.
+
+# apply
+- id: hourly
+  depth: apply
+  format: numeric
+  params:
+    c: { values: [500, 1000, 3000] }
+    p: { values: [0.05, 0.2, 0.5] }
+  derived:
+    d: c * p * 24
+  prompt: "An anonymous endpoint allows {c:int} calls an hour at {p:d2} kr per call. What can one script cost in 24 hours? Answer in kr."
+  answer: { expression: d, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{c:int} × {p:d2} kr × 24 = {d:kr}."
+
+- id: per-call
+  depth: apply
+  format: numeric
+  params:
+    tin: { values: [2000, 10000, 50000] }
+    pin: { values: [0.02, 0.03] }
+    tout: { values: [500, 1000] }
+    pout: { values: [0.1, 0.15] }
+  derived:
+    c: tin / 1000 * pin + tout / 1000 * pout
+  prompt: "A call uses {tin:int} input tokens at {pin:d2} kr per 1,000 and {tout:int} output tokens at {pout:d2} kr per 1,000. What does the call cost in kr?"
+  answer: { expression: c, unit: kr, tolerance: { absolute: 0.001 } }
+  explanation: "{tin:int}/1,000 × {pin:d2} + {tout:int}/1,000 × {pout:d2} = {c:d3} kr."
+
+- id: budget
+  depth: apply
+  format: multipleChoice
+  prompt: An agent sometimes loops for hundreds of steps on a failing tool. Which control fits best?
+  options:
+    - { text: "A maximum number of steps and a kr budget per run", correct: true }
+    - { text: "A longer system prompt", correct: false }
+    - { text: "A faster model", correct: false }
+    - { text: "More tools", correct: false }
+  explanation: Per-run limits stop runaway loops.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the limits from the narrowest scope to the widest.
+  steps:
+    - Limits on request size and output tokens
+    - Step and budget limits on the agent run
+    - Limits per user and key at the gateway
+    - The provider's monthly spend cap
+  explanation: One request, one run, one user, then the whole account.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A launch plan for a public document Q&A tool. Which line is the consumption risk?
+  lines:
+    - "Users sign in with their bank login."
+    - "Uploads of any size are accepted and sent in full to the model."
+    - "Each user may ask 50 questions a day."
+    - "Cost per feature is reported daily."
+  errorLine: 1
+  explanation: Unlimited input size pushes every call to the maximum cost.
+
+- id: spike
+  depth: analyse
+  format: multipleChoice
+  prompt: Cost for one feature jumped from 300 kr to 9,000 kr overnight with the same number of users. What is the most likely cause to check first?
+  options:
+    - { text: "A runaway agent loop or one account sending very large or many requests", correct: true }
+    - { text: "A price cut by the provider", correct: false }
+    - { text: "Fewer users", correct: false }
+    - { text: "A new logo", correct: false }
+  explanation: Cost per user and per run show where it came from.
+
+- id: extraction-sign
+  depth: analyse
+  format: multipleChoice
+  prompt: One API key sends 200,000 varied, systematic queries in a week to a scoring model. What could this be?
+  options:
+    - { text: "An attempt to extract the model's behaviour", correct: true }
+    - { text: "Normal use", correct: false }
+    - { text: "Prompt injection", correct: false }
+    - { text: "Output handling", correct: false }
+  explanation: Systematic volume is a sign of extraction.
+
+# evaluate
+- id: launch
+  depth: evaluate
+  format: scenario
+  prompt: "Marketing wants a free public AI tool on the bank's website, with no sign-in, to attract new customers. What do you recommend?"
+  options:
+    - { text: "Strict per-IP and global limits, small input and output caps, and a daily spend alert", correct: true }
+    - { text: "Launch with no limits to maximise reach", correct: false }
+    - { text: "Require a full customer onboarding first", correct: false }
+  reasons:
+    - { text: "Without sign-in, tight limits and alerts are what bound the worst-case cost", correct: true }
+    - { text: "Public tools are never abused", correct: false }
+    - { text: "Onboarding is the only control that exists", correct: false }
+  explanation: Make the worst case a number you accept.
+
+- id: cap-tradeoff
+  depth: evaluate
+  format: multipleChoice
+  prompt: A spend cap stops a critical customer service bot on the 25th of the month. What lesson follows?
+  options:
+    - { text: "Use per-user and per-feature limits with alerts, so one source cannot use the whole budget", correct: true }
+    - { text: "Remove all caps", correct: false }
+    - { text: "Raise the cap tenfold and stop monitoring", correct: false }
+    - { text: "Turn the bot off permanently", correct: false }
+  explanation: The account cap is a backstop, not the main control.
+
+- id: worst-case
+  depth: evaluate
+  format: multipleChoice
+  prompt: What should be agreed before launching any AI endpoint?
+  options:
+    - { text: "The worst realistic daily cost and the limits that keep it acceptable", correct: true }
+    - { text: "Only the average cost", correct: false }
+    - { text: "Nothing, costs are small", correct: false }
+    - { text: "The model's name", correct: false }
+  explanation: Averages hide the attack case.

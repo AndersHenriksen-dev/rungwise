@@ -1,0 +1,5 @@
+title: "Sensitive data disclosure and hidden context"
+area: ai-security
+prerequisites: [ai-threat-landscape]
+sources: [owasp-llm-top10-2025, helpnet-owasp-2026, eu-gdpr]
+validAsOf: 2026-12-05

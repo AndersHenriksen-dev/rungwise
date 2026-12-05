@@ -1,0 +1,5 @@
+title: "Prompt injection, direct and indirect"
+area: ai-security
+prerequisites: [ai-threat-landscape]
+sources: [owasp-llm-top10-2025, anthropic-prompt-injection-defenses]
+validAsOf: 2026-12-05
