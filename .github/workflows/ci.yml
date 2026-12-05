@@ -159,11 +159,11 @@ jobs:
     name: Publish content packs
     # Every push to main, so a merged lesson reaches the phone app without a manual step. The script checks the
     # content first and uploads only the areas whose pack changed, so a push without content changes uploads nothing.
-    # It waits for the Python checks, and still runs when they were skipped because no Python changed.
+    # It waits for the Python checks, and also runs when they were skipped because no Python changed.
     needs: [changes, checks]
     if: >-
       !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-      && needs.changes.result == 'success' && needs.checks.result != 'failure'
+      && needs.changes.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.checks.result)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
