@@ -143,6 +143,7 @@ jobs:
        (github.event_name == 'push' && needs.changes.outputs.app == 'true'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    concurrency: web-deploy # a manual run and a push must not deploy at the same time
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -155,8 +156,9 @@ jobs:
       - working-directory: app
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        # eas-cli is pinned because it runs with EXPO_TOKEN in its environment; bump it by hand.
         # --dev-domain only counts on the first deploy, where it names the URL: rungwise.expo.app.
-        run: pnpm dlx eas-cli@latest deploy --prod --non-interactive --dev-domain rungwise
+        run: pnpm dlx eas-cli@28.1.1 deploy --prod --non-interactive --dev-domain rungwise
 
   content-publish:
     name: Publish content packs
