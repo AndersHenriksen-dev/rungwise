@@ -155,6 +155,37 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: pnpm dlx eas-cli@latest deploy --prod
 
+  content-publish:
+    name: Publish content packs
+    # Every push to main, so a merged lesson reaches the phone app without a manual step. The script checks the
+    # content first and uploads only the areas whose pack changed, so a push without content changes uploads nothing.
+    # It waits for the Python checks, and also runs when they were skipped because no Python changed.
+    needs: [changes, checks]
+    if: >-
+      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && needs.changes.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.checks.result)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    concurrency: content-publish # two pushes in a row must not race on the manifest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: uv sync --locked
+      - env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SECRET_KEY" ]; then
+            echo "::warning::SUPABASE_URL or SUPABASE_SECRET_KEY is not set, so no packs were published"
+            exit 0
+          fi
+          uv run content-publish
+
   secrets:
     name: Secret scan
     runs-on: ubuntu-24.04
