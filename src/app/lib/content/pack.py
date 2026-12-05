@@ -64,6 +64,6 @@ def main() -> int:
     pack = build_pack(content, area_id, version)
     target = outputs_dir() / CONFIG.packs_subdir / f"{area_id}-v{version}.json"
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(pack_json(pack), encoding="utf-8")
+    target.write_text(pack_json(pack), encoding="utf-8", newline="\n")  # the published SHA-256 must match on every OS
     print(f"wrote {target.relative_to(REPO_ROOT)}: {len(pack.nodes)} nodes, {len(pack.questions)} questions")
     return 0
