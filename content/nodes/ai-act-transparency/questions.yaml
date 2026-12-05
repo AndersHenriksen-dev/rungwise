@@ -127,14 +127,14 @@
 
 - id: assign-duties
   depth: apply
-  format: ordering
-  prompt: Order the checks for Article 50 on a new customer-facing system.
-  steps:
-    - Does it interact directly with people? Then design in disclosure
-    - Does it generate synthetic content? Then mark outputs machine-readably
-    - Does it recognise emotions or categorise people biometrically? Then inform those exposed
-    - Will its output be published as a deepfake or public-interest text? Then label it
-  explanation: Provider duties first, then deployer duties for specific uses.
+  format: multipleChoice
+  prompt: A bank deploys a vendor's voice assistant that also detects stress in callers' voices. Which Article 50 duty is the bank's own, as deployer?
+  options:
+    - { text: "Informing callers about the emotion recognition", correct: true }
+    - { text: "Designing the assistant to say it is an AI", correct: false }
+    - { text: "Marking generated audio in machine-readable form", correct: false }
+    - { text: "None; all Article 50 duties are the vendor's", correct: false }
+  explanation: Disclosure design and marking are provider duties; emotion recognition notices are the deployer's.
 
 # analyse
 - id: legacy-mark
@@ -143,8 +143,8 @@
   prompt: A generative image vendor's compliance notes, written in January 2027. Which line is a problem?
   lines:
     - "Our system was placed on the EU market in 2025."
-    - "New outputs carry a provenance record and an embedded watermark."
-    - "Machine-readable marking is planned for mid-2027."
+    - "New outputs carry a visible AI-generated label in the app."
+    - "Machine-readable marking of outputs is planned for mid-2027."
     - "We follow the code of practice on marking generated content."
   errorLine: 2
   explanation: Generative systems placed before 2 August 2026 had to comply with Article 50(2) by 2 December 2026.

@@ -97,9 +97,8 @@
     - Build the system with risk management and data governance
     - Write the technical documentation
     - Complete the conformity assessment
-    - Draw up the declaration of conformity and affix the CE marking
-    - Register the system
-  explanation: Article 16 requires the assessment before market placement, then declaration, marking and registration.
+    - Draw up the declaration, affix the CE marking and register, all before market placement
+  explanation: The file is what the conformity assessment checks, and the declaration rests on the assessment.
 
 - id: severity
   depth: apply

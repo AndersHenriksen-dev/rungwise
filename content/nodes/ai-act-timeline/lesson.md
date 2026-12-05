@@ -14,6 +14,8 @@ The AI Act entered into force on 1 August 2024, but it switches on in phases. Th
 | 2 Aug 2028 | High-risk rules for Annex I systems, the safety components of regulated products |
 | 2 Aug 2030 | High-risk systems already used by public authorities must comply |
 
+Two narrower dates are left out of the table: components of the EU's large-scale IT systems, such as border databases, have until 31 December 2030, and Articles 102 to 110, which amend other EU laws, apply from 27 July 2026.
+
 ```visual
 type: flow
 caption: "The Omnibus moved the high-risk dates; everything before August 2026 already applies."

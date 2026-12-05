@@ -110,7 +110,7 @@
     share: ft / orig * 100
   prompt: "An open model was trained with {orig} × 10^24 FLOP. A bank fine-tunes it with {ft} × 10^24 FLOP. What percent of the original training compute is that? Give one decimal."
   answer: { expression: share, unit: "%", tolerance: { absolute: 0.06 } }
-  explanation: "{ft} ÷ {orig} = {share:d1}%. Above 33.3%, the guidelines treat the bank as a new model provider."
+  explanation: "{ft} ÷ {orig} × 100 = {share:d1}%. Above 33.3%, the guidelines treat the bank as a new model provider."
 
 - id: role-table
   depth: apply

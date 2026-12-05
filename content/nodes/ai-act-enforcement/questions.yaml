@@ -96,7 +96,7 @@
     t: { values: [80, 200, 400, 600, 2500, 9000] }
   derived:
     fine: max(15, t * 0.03)
-  prompt: "A deployer that is not an SME, with worldwide turnover of EUR {t:int} million, breaches its Article 26 duties. What is the maximum fine in EUR million? Give one decimal."
+  prompt: "A large deployer, above the SME and small mid-cap thresholds, with worldwide turnover of EUR {t:int} million, breaches its Article 26 duties. What is the maximum fine in EUR million? Give one decimal."
   answer: { expression: fine, unit: EUR million, tolerance: { absolute: 0.05 } }
   explanation: "The higher of EUR 15 million and 3% of {t:int} million: {fine:d1} million."
 
@@ -107,7 +107,7 @@
     t: { values: [100, 500, 750, 1200, 3000] }
   derived:
     fine: max(7.5, t * 0.01)
-  prompt: "A provider that is not an SME, with worldwide turnover of EUR {t:int} million, gives misleading information to an authority's request. What is the maximum fine in EUR million? Give one decimal."
+  prompt: "A large provider, above the SME and small mid-cap thresholds, with worldwide turnover of EUR {t:int} million, gives misleading information to an authority's request. What is the maximum fine in EUR million? Give one decimal."
   answer: { expression: fine, unit: EUR million, tolerance: { absolute: 0.05 } }
   explanation: "The higher of EUR 7.5 million and 1% of {t:int} million: {fine:d1} million."
 
