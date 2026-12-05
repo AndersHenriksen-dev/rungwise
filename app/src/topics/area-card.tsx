@@ -5,7 +5,7 @@ import type { AreaSummary } from "@/screen-data/types";
 
 function label(area: AreaSummary): string {
   if (!area.available) return `${area.title}, coming soon`;
-  return `${area.title}, ${area.mastered} of ${area.total} lessons mastered`;
+  return `${area.title}, ${area.mastered} of ${area.total} lessons done`;
 }
 
 /** One area on the picker. An installed area opens its path; one without content is shown, dimmed, as coming soon. */

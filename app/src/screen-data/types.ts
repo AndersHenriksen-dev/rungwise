@@ -19,8 +19,6 @@ export type PathItem = {
   readonly status: RungStatus;
   /** Highest mastered depth level, 0 to 5. Always 0 for a checkpoint. */
   readonly level: number;
-  /** Unlock steps done, 0 to 3 (remember, understand, apply). Always 0 for a checkpoint. */
-  readonly steps: number;
   /** Due for a spaced review today. */
   readonly due: boolean;
 };

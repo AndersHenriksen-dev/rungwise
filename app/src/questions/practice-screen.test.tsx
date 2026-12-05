@@ -42,7 +42,7 @@ describe("PracticeScreen", () => {
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
   });
 
-  it("says how many steps are left before the next rung opens", async () => {
+  it("says the next rung is open after a passed sitting", async () => {
     // Recorded answers land in the log the screen reads, as they do in SQLite.
     recordAnswerMock.mockImplementation((input: AnswerInput) => {
       dataState.engineAnswers = [...dataState.engineAnswers, { ...input, answeredAt: new Date() }];
@@ -54,7 +54,7 @@ describe("PracticeScreen", () => {
         await fireEvent.press(screen.getByRole("button", { name: "Check" }));
         await fireEvent.press(screen.getByRole("button", { name: "Continue" }));
       }
-      expect(screen.getByText("Step 1 of 3 done. 2 more sittings open the next rung.")).toBeOnTheScreen();
+      expect(screen.getByText("Rung passed. The next one on the path is open.")).toBeOnTheScreen();
     } finally {
       recordAnswerMock.mockReset();
       dataState.engineAnswers = [];

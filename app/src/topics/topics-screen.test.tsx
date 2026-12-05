@@ -18,7 +18,7 @@ describe("TopicScreen", () => {
 
   it("opens an installed area's path", async () => {
     await render(<TopicScreen />);
-    await fireEvent.press(screen.getByRole("button", { name: /^Money maths, 0 of 8 lessons mastered/ }));
+    await fireEvent.press(screen.getByRole("button", { name: /^Money maths, 0 of 8 lessons done/ }));
     expect(mockPush).toHaveBeenCalledWith("/area/sample-maths");
   });
 

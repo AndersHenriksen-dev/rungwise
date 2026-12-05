@@ -10,7 +10,7 @@ function areaCounts(topic: TopicView): string {
 }
 
 function label(topic: TopicView, current: boolean): string {
-  const progress = topic.available ? `${topic.mastered} of ${topic.total} lessons mastered` : "coming soon";
+  const progress = topic.available ? `${topic.mastered} of ${topic.total} lessons done` : "coming soon";
   return `${topic.title}${current ? ", current topic" : ""}, ${progress}, ${areaCounts(topic)}`;
 }
 

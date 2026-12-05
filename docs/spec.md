@@ -53,7 +53,7 @@ English throughout. Danish terms are kept as they are and explained on first use
 
 - **Spaced repetition:** FSRS through `ts-fsrs`, target retention 90%. Start from default parameters; re-fit them to my own review log after about 1,000 reviews.
 - **Mastery:** tracked per node and per depth level. A level is mastered when 3 of my last 4 answers at that level are correct.
-- **Unlocking:** a node unlocks when every prerequisite is mastered at "apply".
+- **Unlocking:** a node unlocks when every prerequisite is passed: one depth level mastered, which one passed sitting does. Later sittings take a node a level deeper.
 - **Checkpoints:** one every 5 to 6 nodes on the path. 10 interleaved questions from earlier nodes; 8 correct to pass. Passing is required to move on.
 - **Ranks:** a score equal to the sum, over all nodes, of the highest mastered depth level (1 to 5), counting a node only while its predicted retrievability is at or above the target. Forgetting lowers the rank. No XP.
 - **Failure routing:** repeated failure at a node sends me back to the prerequisite with the weakest mastery.
