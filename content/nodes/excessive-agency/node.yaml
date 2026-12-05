@@ -1,0 +1,5 @@
+title: "Excessive agency and least privilege"
+area: ai-security
+prerequisites: [injection-defences]
+sources: [owasp-llm-top10-2025, helpnet-owasp-2026, anthropic-agent-sdk-permissions]
+validAsOf: 2026-12-05

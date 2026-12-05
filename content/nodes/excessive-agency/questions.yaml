@@ -1,0 +1,207 @@
+# remember
+- id: define
+  depth: remember
+  format: multipleChoice
+  prompt: What is excessive agency?
+  options:
+    - { text: "An AI system that can do more than its task needs, so a bad output becomes a harmful action", correct: true }
+    - { text: "A model that answers too slowly", correct: false }
+    - { text: "Too many users on one system", correct: false }
+    - { text: "A model that refuses too often", correct: false }
+  explanation: The fix is least privilege.
+
+- id: causes
+  depth: remember
+  format: multipleChoice
+  prompt: Which are OWASP's three root causes of excessive agency?
+  options:
+    - { text: "Excessive functionality, permissions and autonomy", correct: true }
+    - { text: "Excessive cost, latency and tokens", correct: false }
+    - { text: "Excessive training, data and parameters", correct: false }
+    - { text: "Excessive users, sessions and logs", correct: false }
+  explanation: Each cause has its own fix.
+
+- id: rank2026
+  depth: remember
+  format: multipleChoice
+  prompt: From which 2025 rank did excessive agency rise to third in 2026?
+  options:
+    - { text: "Sixth", correct: true }
+    - { text: "Tenth", correct: false }
+    - { text: "Second", correct: false }
+    - { text: "Fourth", correct: false }
+  explanation: It was LLM06 in 2025.
+
+- id: narrow
+  depth: remember
+  format: multipleChoice
+  prompt: Which tool is the narrower, safer choice for an agent that looks up invoices?
+  options:
+    - { text: "A tool that gets one invoice by its number", correct: true }
+    - { text: "A tool that runs any SQL query", correct: false }
+    - { text: "A tool that runs any shell command", correct: false }
+    - { text: "A tool that sends any web request", correct: false }
+  explanation: A general tool gives every action the account can take.
+
+# understand
+- id: prompt-vs-code
+  depth: understand
+  format: multipleChoice
+  prompt: Why is a refund limit in the tool's code stronger than the same limit in the prompt?
+  options:
+    - { text: "The code enforces it even when the model is fooled; the prompt only asks", correct: true }
+    - { text: "Code runs faster", correct: false }
+    - { text: "Prompts cannot contain numbers", correct: false }
+    - { text: "There is no difference", correct: false }
+  explanation: A prompt is a request; code is a control.
+
+- id: as-user
+  depth: understand
+  format: multipleChoice
+  prompt: Why should a customer-facing agent act with the customer's own rights?
+  options:
+    - { text: "A manipulated conversation can then reach only that customer's data", correct: true }
+    - { text: "It makes the agent friendlier", correct: false }
+    - { text: "Service accounts are illegal", correct: false }
+    - { text: "It lowers token costs", correct: false }
+  explanation: A shared account turns one attack into an attack on everyone.
+
+- id: together
+  depth: understand
+  format: multipleChoice
+  prompt: Why are the three causes most dangerous together?
+  options:
+    - { text: "A broad tool with a broad account and no oversight lets a small mistake spread far", correct: true }
+    - { text: "They cancel each other out", correct: false }
+    - { text: "Only one can exist at a time", correct: false }
+    - { text: "They make the model slower", correct: false }
+  explanation: Each one widens the blast radius.
+
+- id: blast
+  depth: understand
+  format: multipleChoice
+  prompt: What does a tool's blast radius describe?
+  options:
+    - { text: "The most harm it could do if called with the worst possible arguments", correct: true }
+    - { text: "How many tokens it uses", correct: false }
+    - { text: "How often it is called", correct: false }
+    - { text: "Its response time", correct: false }
+  explanation: Rank tools by it to place controls.
+
+# apply
+- id: worst-case
+  depth: apply
+  format: numeric
+  params:
+    lim: { values: [500, 2000, 5000] }
+    n: { values: [20, 50, 100] }
+  derived:
+    w: lim * n
+  prompt: "A refund tool allows up to {lim:kr} per call, enforced in code, and a daily cap of {n:int} calls. What is the worst-case daily loss if the agent is fully manipulated? Answer in kr."
+  answer: { expression: w, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{lim:kr} × {n:int} = {w:kr}. Code limits make the worst case countable."
+
+- id: fix-perm
+  depth: apply
+  format: multipleChoice
+  prompt: A reporting agent connects with a database account that can write and delete. What is the fix?
+  options:
+    - { text: "A read-only account scoped to the tables the reports need", correct: true }
+    - { text: "Tell the agent in its prompt not to write", correct: false }
+    - { text: "Log the writes", correct: false }
+    - { text: "Use a bigger model", correct: false }
+  explanation: Excessive permissions are fixed with narrower permissions.
+
+- id: fix-func
+  depth: apply
+  format: multipleChoice
+  prompt: A meeting summariser has a mail plugin that can read, send and delete. Which cause is this, and what is the fix?
+  options:
+    - { text: "Excessive functionality; use a plugin that can only read", correct: true }
+    - { text: "Excessive autonomy; add more logs", correct: false }
+    - { text: "Unbounded consumption; add a rate limit", correct: false }
+    - { text: "None; it is fine", correct: false }
+  explanation: The task needs reading only.
+
+- id: review-order
+  depth: apply
+  format: ordering
+  prompt: Order the steps of an excessive agency review for a new agent.
+  steps:
+    - List every tool and the account it runs as
+    - Remove tools the task does not need
+    - Rank the rest by worst-case blast radius
+    - Add code limits and approval to the largest
+  explanation: Inventory, trim, rank, control.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A design for a customer service agent. Which line creates excessive agency?
+  lines:
+    - "The agent looks up the customer's own orders."
+    - "It uses one service account that can read all customers' data."
+    - "Refunds above 500 kr go to a person."
+    - "Every tool call is logged."
+  errorLine: 1
+  explanation: It should act with the customer's own rights.
+
+- id: which-cause
+  depth: analyse
+  format: multipleChoice
+  prompt: An agent may close dormant accounts and does so with no one checking. Which cause does this show most?
+  options:
+    - { text: "Excessive autonomy", correct: true }
+    - { text: "Excessive functionality", correct: false }
+    - { text: "Supply chain", correct: false }
+    - { text: "Misinformation", correct: false }
+  explanation: A high-impact, irreversible action has no approval.
+
+- id: general-tool
+  depth: analyse
+  format: multipleChoice
+  prompt: A team argues that a general tool that runs any SQL query is fine because the prompt says "only use SELECT". What is the flaw?
+  options:
+    - { text: "The account can still run any statement; the prompt is not a control", correct: true }
+    - { text: "SELECT is unsafe", correct: false }
+    - { text: "Prompts cannot mention SQL", correct: false }
+    - { text: "There is no flaw", correct: false }
+  explanation: Use a read-only account or a narrow tool.
+
+# evaluate
+- id: launch
+  depth: evaluate
+  format: scenario
+  prompt: "A treasury team wants an agent that moves cash between the bank's own accounts to optimise interest, with no per-transfer limit, because 'they are all our accounts'. What do you advise?"
+  options:
+    - { text: "Add per-transfer and daily limits in code, and approval above a threshold", correct: true }
+    - { text: "Launch as designed", correct: false }
+    - { text: "Let the agent set its own limits", correct: false }
+  reasons:
+    - { text: "Internal transfers still have a large blast radius if the agent errs or is manipulated", correct: true }
+    - { text: "Internal accounts cannot be harmed", correct: false }
+    - { text: "Models choose limits better than people", correct: false }
+  explanation: Limits make the worst case countable.
+
+- id: priority
+  depth: evaluate
+  format: multipleChoice
+  prompt: An agent has 12 tools. Where should approval effort go first?
+  options:
+    - { text: "The tools with the largest worst-case blast radius", correct: true }
+    - { text: "The most frequently called tools", correct: false }
+    - { text: "The newest tools", correct: false }
+    - { text: "Spread evenly across all 12", correct: false }
+  explanation: Controls follow consequence.
+
+- id: tradeoff
+  depth: evaluate
+  format: multipleChoice
+  prompt: A product owner says narrow tools make the agent less flexible. How do you respond?
+  options:
+    - { text: "True, and that is the point: add tools when a task needs them, not before", correct: true }
+    - { text: "Agree and switch to a general shell tool", correct: false }
+    - { text: "Flexibility never matters", correct: false }
+    - { text: "Narrow tools are always more flexible", correct: false }
+  explanation: Least privilege trades some flexibility for a smaller blast radius.

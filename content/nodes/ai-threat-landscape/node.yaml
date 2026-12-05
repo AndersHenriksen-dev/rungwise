@@ -1,0 +1,5 @@
+title: "What is different about securing AI systems"
+area: ai-security
+prerequisites: []
+sources: [owasp-llm-top10-2025, owasp-llm-top10-2026, helpnet-owasp-2026]
+validAsOf: 2026-12-05

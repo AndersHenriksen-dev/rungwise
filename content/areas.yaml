@@ -149,3 +149,19 @@
     - rag-failure-modes
     - rag-data-governance
     - rag-or-alternatives
+- id: ai-security
+  title: Securing AI systems
+  topic: ai
+  route:
+    - ai-threat-landscape
+    - prompt-injection
+    - injection-defences
+    - excessive-agency
+    - sensitive-data-disclosure
+    - output-handling
+    - jailbreaks-and-misuse
+    - ai-supply-chain
+    - unbounded-consumption
+    - ai-red-teaming
+    - ai-security-rules
+    - ai-incident-response

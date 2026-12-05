@@ -1,0 +1,207 @@
+# remember
+- id: art15
+  depth: remember
+  format: multipleChoice
+  prompt: Which three qualities does AI Act Article 15 require of high-risk AI systems?
+  options:
+    - { text: "Accuracy, robustness and cybersecurity", correct: true }
+    - { text: "Speed, cost and scale", correct: false }
+    - { text: "Fairness, privacy and openness", correct: false }
+    - { text: "Explainability, portability and price", correct: false }
+  explanation: For their whole life, not just at launch.
+
+- id: date
+  depth: remember
+  format: multipleChoice
+  prompt: From when does the high-risk regime, including Article 15, apply to Annex III systems such as credit scoring?
+  options:
+    - { text: "2 December 2027", correct: true }
+    - { text: "2 August 2024", correct: false }
+    - { text: "1 January 2026", correct: false }
+    - { text: "It already applied in 2025", correct: false }
+  explanation: As amended by the Omnibus.
+
+- id: named
+  depth: remember
+  format: multipleChoice
+  prompt: Which attack does Article 15 name explicitly?
+  options:
+    - { text: "Data poisoning", correct: true }
+    - { text: "Phishing", correct: false }
+    - { text: "Ransomware", correct: false }
+    - { text: "Card skimming", correct: false }
+  explanation: Also model poisoning, adversarial examples, confidentiality attacks and model flaws.
+
+- id: art55
+  depth: remember
+  format: multipleChoice
+  prompt: Who carries the Article 55 duty of adversarial testing for a general-purpose model with systemic risk?
+  options:
+    - { text: "The model provider", correct: true }
+    - { text: "Every bank that uses the model", correct: false }
+    - { text: "The national supervisor", correct: false }
+    - { text: "The end customer", correct: false }
+  explanation: The bank's duties come from its own role and from DORA.
+
+# understand
+- id: dora-ai
+  depth: understand
+  format: multipleChoice
+  prompt: Why does DORA apply to AI systems even though it does not mention AI?
+  options:
+    - { text: "AI systems are ICT, and DORA covers the ICT behind financial entities' functions", correct: true }
+    - { text: "It was amended to cover AI", correct: false }
+    - { text: "It does not apply to AI", correct: false }
+    - { text: "Only for chatbots", correct: false }
+  explanation: AI is ICT like any other.
+
+- id: declared
+  depth: understand
+  format: multipleChoice
+  prompt: Why must accuracy levels go into the instructions for use?
+  options:
+    - { text: "So deployers know what performance to expect and can spot when it drops", correct: true }
+    - { text: "For marketing", correct: false }
+    - { text: "To set the price", correct: false }
+    - { text: "To hide errors", correct: false }
+  explanation: Declared metrics are a baseline.
+
+- id: feedback
+  depth: understand
+  format: multipleChoice
+  prompt: What does Article 15 require of systems that keep learning after deployment?
+  options:
+    - { text: "Reduce the risk of biased outputs feeding back into future learning", correct: true }
+    - { text: "Stop learning after one month", correct: false }
+    - { text: "Publish their weights", correct: false }
+    - { text: "Nothing extra", correct: false }
+  explanation: Feedback loops can amplify bias.
+
+- id: one-set
+  depth: understand
+  format: multipleChoice
+  prompt: Why build one control set mapped to both laws?
+  options:
+    - { text: "The same threat model, tests and incident process serve as evidence for both", correct: true }
+    - { text: "The laws are identical", correct: false }
+    - { text: "Only one law applies at a time", correct: false }
+    - { text: "Supervisors forbid two projects", correct: false }
+  explanation: Less duplicate work, consistent evidence.
+
+# apply
+- id: share
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [20, 40, 80] }
+    c: { values: [4, 6, 10] }
+  derived:
+    r: c / n * 100
+  prompt: "A bank runs {n:int} AI systems, and {c:int} of them support critical or important functions, so DORA requires testing them at least yearly. What percent of its AI systems is that?"
+  answer: { expression: r, unit: "%", tolerance: { absolute: 0.1 } }
+  explanation: "{c:int} / {n:int} = {r:d1}%."
+
+- id: map
+  depth: apply
+  format: multipleChoice
+  prompt: An attacker hides instructions in a loan application to make the scoring assistant misread it. Which Article 15 category is closest?
+  options:
+    - { text: "Adversarial examples or model evasion", correct: true }
+    - { text: "Data poisoning", correct: false }
+    - { text: "Model poisoning", correct: false }
+    - { text: "Confidentiality attack", correct: false }
+  explanation: An input designed to make the model err.
+
+- id: inventory
+  depth: apply
+  format: multipleChoice
+  prompt: Under DORA, what should the ICT asset inventory include for an AI assistant supporting an important function?
+  options:
+    - { text: "The models, data sources and dependencies it uses", correct: true }
+    - { text: "Only the server it runs on", correct: false }
+    - { text: "Nothing, AI is excluded", correct: false }
+    - { text: "Only the vendor's name", correct: false }
+  explanation: AI parts are ICT assets.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the steps for building one AI security control set for both laws.
+  steps:
+    - List the AI systems and their roles under each law
+    - Threat-model each system against the OWASP list
+    - Put controls in place and test them
+    - Map the evidence to Article 15 and DORA duties
+  explanation: Inventory, threat model, controls, mapping.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A bank's compliance memo on its AI assistant. Which line is wrong?
+  lines:
+    - "The assistant supports an important function, so it is in the ICT asset inventory."
+    - "Its model provider is recorded as an ICT third-party provider."
+    - "DORA does not apply because the assistant uses AI."
+    - "Prompt injection tests are part of the resilience testing programme."
+  errorLine: 2
+  explanation: AI systems are ICT under DORA.
+
+- id: provider-duty
+  depth: analyse
+  format: multipleChoice
+  prompt: A bank uses a systemic-risk general-purpose model and believes Article 55 testing is its duty. What is the correct view?
+  options:
+    - { text: "Article 55 falls on the provider; the bank still tests its own system under DORA", correct: true }
+    - { text: "The bank must repeat all of the provider's tests", correct: false }
+    - { text: "No one needs to test", correct: false }
+    - { text: "Only the supervisor tests", correct: false }
+  explanation: Duties follow roles.
+
+- id: confidentiality
+  depth: analyse
+  format: multipleChoice
+  prompt: An attacker extracts the hidden context of a scoring system, revealing its rules. Which Article 15 category fits?
+  options:
+    - { text: "Confidentiality attack", correct: true }
+    - { text: "Data poisoning", correct: false }
+    - { text: "Model flaw", correct: false }
+    - { text: "Robustness failure", correct: false }
+  explanation: It targets what should stay secret.
+
+# evaluate
+- id: approach
+  depth: evaluate
+  format: scenario
+  prompt: "The compliance team proposes separate AI Act and DORA security projects for the bank's credit scoring system, each with its own threat model. What do you recommend?"
+  options:
+    - { text: "One threat model and control set, mapped to both laws", correct: true }
+    - { text: "Two separate projects as proposed", correct: false }
+    - { text: "Wait until 2027 for both", correct: false }
+  reasons:
+    - { text: "The controls overlap heavily, and one set gives consistent evidence at lower cost", correct: true }
+    - { text: "The laws have nothing in common", correct: false }
+    - { text: "DORA does not apply until 2027", correct: false }
+  explanation: DORA already applies; the AI Act duties come later.
+
+- id: start-now
+  depth: evaluate
+  format: multipleChoice
+  prompt: Annex III duties start in December 2027. Should a bank wait before building AI security controls?
+  options:
+    - { text: "No: DORA already applies, and the controls take time to build", correct: true }
+    - { text: "Yes, nothing applies before 2027", correct: false }
+    - { text: "Yes, until harmonised standards are final", correct: false }
+    - { text: "Only for chatbots", correct: false }
+  explanation: DORA has applied since January 2025.
+
+- id: evidence
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which evidence would best show a supervisor that an AI system is secure?
+  options:
+    - { text: "Threat model, red-team results with rates, inventory entries and incident records", correct: true }
+    - { text: "The vendor's brochure", correct: false }
+    - { text: "A statement that the model is new", correct: false }
+    - { text: "The number of users", correct: false }
+  explanation: Evidence from this area's controls.

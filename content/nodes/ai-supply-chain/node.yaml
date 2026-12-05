@@ -1,0 +1,5 @@
+title: "Supply chain, poisoning and vector weaknesses"
+area: ai-security
+prerequisites: [ai-threat-landscape]
+sources: [owasp-llm-top10-2025, helpnet-owasp-2026]
+validAsOf: 2026-12-05

@@ -383,3 +383,27 @@
   url: https://arxiv.org/abs/2005.11401
   licence: arXiv non-exclusive licence; facts only, no text copied
   accessedOn: 2026-12-05
+- id: owasp-llm-top10-2025
+  title: OWASP Top 10 for LLM Applications 2025
+  publisher: OWASP GenAI Security Project
+  url: https://genai.owasp.org/llm-top-10/
+  licence: CC BY-SA 4.0; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: owasp-llm-top10-2026
+  title: OWASP GenAI Security Project unveils 2026 Top 10 for LLM Applications
+  publisher: OWASP GenAI Security Project
+  url: https://genai.owasp.org/announcement/owasp-genai-security-project-unveils-2026-top-10-for-llm-applications-new-agent-control-standard-and-sponsors-as-community-tops-30000-members/
+  licence: CC BY-SA 4.0; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: helpnet-owasp-2026
+  title: "OWASP 2026 LLM Top 10: The model will be fooled"
+  publisher: Help Net Security
+  url: https://www.helpnetsecurity.com/2026/08/06/owasp-2026-llm-top-10-released/
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
+- id: anthropic-prompt-injection-defenses
+  title: Mitigating the risk of prompt injections in browser use
+  publisher: Anthropic
+  url: https://www.anthropic.com/research/prompt-injection-defenses
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-05
