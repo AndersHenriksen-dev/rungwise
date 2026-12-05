@@ -43,7 +43,7 @@ export default function PracticeScreen() {
       ) : (
         <SessionSummary
           title="Sitting done"
-          message={sittingMessage(depth, mastered)}
+          message={sittingMessage(depth, mastered, result.correct)}
           correct={result.correct}
           total={result.total}
           onDone={() => router.dismissTo(pathHref(areaId))}
