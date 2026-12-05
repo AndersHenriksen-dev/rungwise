@@ -1,0 +1,208 @@
+# remember
+- id: ev
+  depth: remember
+  format: multipleChoice
+  prompt: Which expression gives a project's risk-adjusted value here?
+  options:
+    - { text: "Probability of success × net value − build cost", correct: true }
+    - { text: "Net value − build cost", correct: false }
+    - { text: "Net value × build cost", correct: false }
+    - { text: "Probability of success ÷ build cost", correct: false }
+  explanation: The build cost is spent whether or not the project succeeds.
+
+- id: quadrants
+  depth: remember
+  format: multipleChoice
+  prompt: What should happen to a high-value, low-feasibility candidate?
+  options:
+    - { text: "Plan it as a bet, often after foundations are in place", correct: true }
+    - { text: "Do it first", correct: false }
+    - { text: "Treat it as a quick win", correct: false }
+    - { text: "Drop it", correct: false }
+  explanation: Do first is high value and high feasibility.
+
+- id: mix
+  depth: remember
+  format: multipleChoice
+  prompt: Which three kinds of project make a good first-year portfolio?
+  options:
+    - { text: "Flagships, quick wins and foundations", correct: true }
+    - { text: "Only moonshots", correct: false }
+    - { text: "Only quick wins", correct: false }
+    - { text: "Research, marketing and hiring", correct: false }
+  explanation: Each plays a different role.
+
+- id: govern
+  depth: remember
+  format: multipleChoice
+  prompt: Which NIST AI RMF function covers risk tolerance and decision rights?
+  options:
+    - { text: "Govern", correct: true }
+    - { text: "Map", correct: false }
+    - { text: "Measure", correct: false }
+    - { text: "Manage", correct: false }
+  explanation: A portfolio process with clear decision rights is Govern in practice.
+
+# understand
+- id: foundations
+  depth: understand
+  format: multipleChoice
+  prompt: Why fund foundations, such as an evaluation harness, that have no business case of their own?
+  options:
+    - { text: "They raise the success rate and lower the build cost of later projects", correct: true }
+    - { text: "They are legally required", correct: false }
+    - { text: "They generate revenue directly", correct: false }
+    - { text: "They replace business cases", correct: false }
+  explanation: Their value shows up in every project after them.
+
+- id: weights
+  depth: understand
+  format: multipleChoice
+  prompt: Why agree the weights before scoring candidates?
+  options:
+    - { text: "The weights decide the answer, and setting them after invites tuning toward a favourite", correct: true }
+    - { text: "Weights cannot change", correct: false }
+    - { text: "Scoring is faster", correct: false }
+    - { text: "It is a NIST rule", correct: false }
+  explanation: Agree the rules before the game.
+
+- id: gates-outside
+  depth: understand
+  format: multipleChoice
+  prompt: Why do hard gates sit outside the weighted score?
+  options:
+    - { text: "No amount of value can make a prohibited use or unlawful data acceptable", correct: true }
+    - { text: "Gates are too hard to score", correct: false }
+    - { text: "Gates have zero weight", correct: false }
+    - { text: "Gates only apply to vendors", correct: false }
+  explanation: A score can rank; it cannot excuse.
+
+- id: kill
+  depth: understand
+  format: multipleChoice
+  prompt: What does a portfolio where no project has ever been stopped suggest?
+  options:
+    - { text: "It is very lucky or not measuring against stop criteria", correct: true }
+    - { text: "Perfect selection", correct: false }
+    - { text: "Too few projects", correct: false }
+    - { text: "Good governance", correct: false }
+  explanation: Stopping is how capacity moves to better candidates.
+
+# apply
+- id: ev-calc
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [0.3, 0.5, 0.6, 0.8] }
+    nv: { values: [400000, 800000, 1500000] }
+    b: { values: [100000, 250000, 350000] }
+  derived:
+    ev: p * nv - b
+  prompt: "A project has a {p:pct} chance of success, net value of EUR {nv:int} over three years if it works, and a build cost of EUR {b:int}. What is its risk-adjusted value in EUR? A negative answer means it destroys value in expectation."
+  answer: { expression: ev, unit: EUR, tolerance: { relative: 0.001 } }
+  explanation: "{p} × {nv:int} − {b:int} = EUR {ev:int}."
+
+- id: compare
+  depth: apply
+  format: multipleChoice
+  prompt: Project A is worth EUR 1 million at 30% success; project B EUR 500,000 at 80%. Both cost the same to build. Which has the higher expected value?
+  options:
+    - { text: "B, at EUR 400,000 against EUR 300,000 before build cost", correct: true }
+    - { text: "A, since it is worth more", correct: false }
+    - { text: "They are equal", correct: false }
+    - { text: "It cannot be compared", correct: false }
+  explanation: Weight by the chance of success.
+
+- id: p-factors
+  depth: apply
+  format: multipleChoice
+  prompt: Which factor should lower your estimate of a project's success probability?
+  options:
+    - { text: "A new integration with a legacy system nobody has touched", correct: true }
+    - { text: "A committed business owner", correct: false }
+    - { text: "Clean labelled history", correct: false }
+    - { text: "A team that built something similar", correct: false }
+  explanation: The others raise it.
+
+- id: portfolio-steps
+  depth: apply
+  format: ordering
+  prompt: Order the steps for choosing a first-year AI portfolio.
+  steps:
+    - Remove candidates that fail a hard gate
+    - Estimate risk-adjusted value and feasibility for the rest
+    - Select a mix of flagships, quick wins and foundations
+    - Set stop criteria for each selected project
+  explanation: Gates, then estimates, then the mix, then the rules for stopping.
+
+# analyse
+- id: portfolio-error
+  depth: analyse
+  format: spotTheError
+  prompt: A first-year AI portfolio. Which line is the weakest choice?
+  lines:
+    - "Flagship: mortgage document extraction, high value, good data."
+    - "Quick wins: a governed assistant for drafting and search."
+    - "Foundation: a shared evaluation harness and logging."
+    - "Second flagship: an autonomous credit decision agent, no data yet, regulated, owner unclear."
+  errorLine: 3
+  explanation: Low feasibility, high regulation and no owner make it a bet for later, not a flagship.
+
+- id: quick-only
+  depth: analyse
+  format: multipleChoice
+  prompt: A company's portfolio is 25 quick wins and no flagship. What will likely happen?
+  options:
+    - { text: "Broad use but no project that proves AI pays, so funding stalls", correct: true }
+    - { text: "Maximum value", correct: false }
+    - { text: "Lower risk and higher value", correct: false }
+    - { text: "Faster regulation", correct: false }
+  explanation: Quick wins teach; flagships pay.
+
+- id: reuse
+  depth: analyse
+  format: multipleChoice
+  prompt: Two candidates have similar value. One reuses the document service built last quarter. Why prefer it?
+  options:
+    - { text: "Reuse raises its success odds and lowers its cost", correct: true }
+    - { text: "Reuse is always required", correct: false }
+    - { text: "New builds are prohibited", correct: false }
+    - { text: "It is more exciting", correct: false }
+  explanation: Sequencing for reuse compounds.
+
+# evaluate
+- id: favourite
+  depth: evaluate
+  format: scenario
+  prompt: "A senior executive's favourite project scores low on feasibility and has no capture plan. How should the portfolio treat it?"
+  options:
+    - { text: "Plan it as a bet with stop criteria, after a feasibility check and a capture plan", correct: true }
+    - { text: "Make it the flagship", correct: false }
+    - { text: "Reject it with no discussion", correct: false }
+  reasons:
+    - { text: "The same rules apply to every candidate, and bets need explicit stop criteria", correct: true }
+    - { text: "Executive projects skip review", correct: false }
+    - { text: "Low feasibility projects are illegal", correct: false }
+  explanation: Consistent rules make the portfolio credible.
+
+- id: precision
+  depth: evaluate
+  format: multipleChoice
+  prompt: Candidate X scores 7.83 and Y scores 7.79 on a weighted scale. What is the best reading?
+  options:
+    - { text: "They are effectively tied; decide on other factors such as reuse or owner", correct: true }
+    - { text: "X is clearly better", correct: false }
+    - { text: "Y is clearly better", correct: false }
+    - { text: "Rescore until one wins clearly", correct: false }
+  explanation: Scores carry far less precision than their decimals.
+
+- id: stop-rule
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which stop criterion is best to set at approval?
+  options:
+    - { text: "Accuracy below 90% on the evaluation set after six weeks means stop or rethink", correct: true }
+    - { text: "Stop if the team loses interest", correct: false }
+    - { text: "Never stop once started", correct: false }
+    - { text: "Stop when the budget runs out", correct: false }
+  explanation: Measurable, dated and agreed in advance.

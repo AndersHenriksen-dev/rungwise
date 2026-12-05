@@ -81,3 +81,13 @@
     - dora-ai-vendors
     - dora-resilience-testing
     - ai-compliance-map
+- id: ai-adoption
+  title: Bringing AI into a company
+  route:
+    - ai-tasks-not-jobs
+    - finding-ai-candidates
+    - ai-fit-test
+    - sizing-ai-value
+    - ai-cost-and-risk
+    - prioritising-ai-portfolio
+    - build-buy-configure
