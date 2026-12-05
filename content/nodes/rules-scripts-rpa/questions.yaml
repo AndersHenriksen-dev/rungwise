@@ -1,0 +1,211 @@
+# remember
+- id: rules-data
+  depth: remember
+  format: multipleChoice
+  prompt: What distinguishes a rules engine from rules written in code?
+  options:
+    - { text: "Rules are kept as data that analysts can read and change without a release", correct: true }
+    - { text: "Rules are learned from examples", correct: false }
+    - { text: "Rules run only at night", correct: false }
+    - { text: "Rules engines cannot be audited", correct: false }
+  explanation: Every decision traces to a rule.
+
+- id: rpa-value
+  depth: remember
+  format: multipleChoice
+  prompt: What is RPA's main advantage?
+  options:
+    - { text: "It needs no change to the systems it operates", correct: true }
+    - { text: "It understands documents", correct: false }
+    - { text: "It never breaks", correct: false }
+    - { text: "It redesigns the process", correct: false }
+  explanation: That is why it suits legacy systems.
+
+- id: default
+  depth: remember
+  format: multipleChoice
+  prompt: Where both systems have APIs and the logic can be written down, what is the default tool?
+  options:
+    - { text: "A script or integration", correct: true }
+    - { text: "RPA", correct: false }
+    - { text: "An agent", correct: false }
+    - { text: "Classic ML", correct: false }
+  explanation: Cheap, fast and fails loudly.
+
+- id: bridge
+  depth: remember
+  format: multipleChoice
+  prompt: How is RPA best seen?
+  options:
+    - { text: "As a bridge while a proper integration is built", correct: true }
+    - { text: "As the permanent target architecture", correct: false }
+    - { text: "As a form of AI that learns", correct: false }
+    - { text: "As obsolete", correct: false }
+  explanation: Useful now, costly to maintain at scale.
+
+# understand
+- id: rpa-freeze
+  depth: understand
+  format: multipleChoice
+  prompt: Why does RPA tend to freeze the current process?
+  options:
+    - { text: "It copies the steps people take today, including ones that should not exist", correct: true }
+    - { text: "It locks the database", correct: false }
+    - { text: "It prevents staff from working", correct: false }
+    - { text: "It cannot be changed once built", correct: false }
+  explanation: Automating a bad step keeps the bad step.
+
+- id: sprawl
+  depth: understand
+  format: multipleChoice
+  prompt: When do rules engines break down?
+  options:
+    - { text: "When rules multiply into thousands of overlaps and still miss unforeseen cases", correct: true }
+    - { text: "When rules change", correct: false }
+    - { text: "When decisions must be audited", correct: false }
+    - { text: "When inputs are structured", correct: false }
+  explanation: Sprawl makes changes unsafe.
+
+- id: fail-loud
+  depth: understand
+  format: multipleChoice
+  prompt: Why is failing loudly an advantage of scripts?
+  options:
+    - { text: "Unexpected inputs stop the run instead of producing a plausible wrong result", correct: true }
+    - { text: "Loud failures are cheaper", correct: false }
+    - { text: "Scripts never fail", correct: false }
+    - { text: "Users like error messages", correct: false }
+  explanation: Silent errors are the expensive ones.
+
+- id: guard
+  depth: understand
+  format: multipleChoice
+  prompt: Why place deterministic checks around a model?
+  options:
+    - { text: "Rules catch outputs that break hard limits before anything is executed", correct: true }
+    - { text: "Rules make the model smarter", correct: false }
+    - { text: "To remove the need for evals", correct: false }
+    - { text: "To make it slower", correct: false }
+  explanation: One of the cheapest safety layers.
+
+# apply
+- id: robots
+  depth: apply
+  format: numeric
+  params:
+    r: { values: [50, 120, 200] }
+    b: { values: [0.05, 0.1, 0.15] }
+    h: { values: [2, 4] }
+  derived:
+    t: r * b * h
+  prompt: "A company runs {r} RPA robots. Each month, {b:pct} of them break after screen changes, and each fix takes {h} hours. How many hours a month go to fixing robots?"
+  answer: { expression: t, unit: hours, tolerance: { absolute: 0.1 } }
+  explanation: "{r} × {b} × {h} = {t:d1} hours."
+
+- id: aml-rule
+  depth: apply
+  format: multipleChoice
+  prompt: '"Hold any transfer over EUR 10,000 to a country on list B for review." Which tool should implement this?'
+  options:
+    - { text: "A rules engine", correct: true }
+    - { text: "A language model", correct: false }
+    - { text: "RPA", correct: false }
+    - { text: "Classic ML", correct: false }
+  explanation: Structured inputs, listable condition, audit need.
+
+- id: model-then-rule
+  depth: apply
+  format: ordering
+  prompt: Order a pipeline for handling emailed change-of-address requests.
+  steps:
+    - A script collects the emails from the shared mailbox
+    - A language model extracts the customer and the new address
+    - Rules check the address format and that the customer exists
+    - A script updates the customer record and logs the change
+  explanation: Script, model, rules, script.
+
+- id: legacy
+  depth: apply
+  format: scenario
+  prompt: "A core system has no API, and a replacement is due in 18 months. A team needs data from it daily. What do you advise?"
+  options:
+    - { text: "RPA now, planned for removal when the new system's API arrives", correct: true }
+    - { text: "Wait 18 months", correct: false }
+    - { text: "Build an agent to use the screens", correct: false }
+  reasons:
+    - { text: "RPA bridges legacy systems; its maintenance cost argues against making it permanent", correct: true }
+    - { text: "Nothing can be done without an API", correct: false }
+    - { text: "Agents are more reliable than RPA on screens", correct: false }
+  explanation: Use the bridge, and plan to take it down.
+
+# analyse
+- id: design-flaw
+  depth: analyse
+  format: spotTheError
+  prompt: A plan for nightly transaction loading. Which line is the weak point?
+  lines:
+    - "Both the card system and the ledger have documented APIs."
+    - "An RPA robot copies each transaction from the card screen to the ledger screen."
+    - "Mismatched totals stop the run and alert the team."
+    - "Every run is logged with counts and totals."
+  errorLine: 1
+  explanation: With APIs available, integrate directly.
+
+- id: rule-growth
+  depth: analyse
+  format: multipleChoice
+  prompt: A fraud rule set has grown to 3,000 rules, changes take weeks to test, and new fraud patterns still slip through. What does this suggest?
+  options:
+    - { text: "Rules have sprawled; a model scoring risk, with rules for hard limits, may fit better", correct: true }
+    - { text: "Add more rules", correct: false }
+    - { text: "Remove all rules", correct: false }
+    - { text: "Fraud cannot be detected", correct: false }
+  explanation: Sprawl is the sign rules have reached their limit.
+
+- id: rpa-outage
+  depth: analyse
+  format: multipleChoice
+  prompt: After a vendor updated a web portal's layout, 40 robots failed overnight. What is the underlying weakness?
+  options:
+    - { text: "RPA depends on screen layouts it does not control", correct: true }
+    - { text: "The robots were trained badly", correct: false }
+    - { text: "The portal was down", correct: false }
+    - { text: "Too few robots", correct: false }
+  explanation: The fragility is built in.
+
+# evaluate
+- id: replace-rules
+  depth: evaluate
+  format: scenario
+  prompt: "A vendor proposes replacing a small, stable, audited rules engine for account opening with a language model. What do you advise?"
+  options:
+    - { text: "Keep the rules engine", correct: true }
+    - { text: "Replace it", correct: false }
+    - { text: "Run both and let the model overrule", correct: false }
+  reasons:
+    - { text: "Stable, structured, auditable decisions are where rules beat models", correct: true }
+    - { text: "Models are always better than rules", correct: false }
+    - { text: "Audits do not apply to account opening", correct: false }
+  explanation: Do not replace what works with something less predictable.
+
+- id: best-combo
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which use of a language model alongside rules is best?
+  options:
+    - { text: "The model turns free text into fields, and rules make the decision", correct: true }
+    - { text: "The model decides, and rules are removed", correct: false }
+    - { text: "Rules read free text, and the model is unused", correct: false }
+    - { text: "The model rewrites the rules nightly", correct: false }
+  explanation: Each tool on the part it is good at.
+
+- id: rpa-strategy
+  depth: evaluate
+  format: multipleChoice
+  prompt: A company has 600 RPA robots and growing maintenance cost. What is the best strategy?
+  options:
+    - { text: "Replace robots with integrations where APIs exist, and redesign processes they merely copy", correct: true }
+    - { text: "Add more robots", correct: false }
+    - { text: "Replace every robot with an agent", correct: false }
+    - { text: "Freeze all screens", correct: false }
+  explanation: RPA is a bridge, not a destination.
