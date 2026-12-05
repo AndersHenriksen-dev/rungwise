@@ -111,7 +111,7 @@
     u: f / b * 100
   prompt: "The month's error budget is {b:int} failed requests. An outage caused {f:int} failures. What percent of the budget is used?"
   answer: { expression: u, unit: "%", tolerance: { absolute: 0.1 } }
-  explanation: "{f:int} / {b:int} = {u:d1}%."
+  explanation: "{f:int} / {b:int} × 100 = {u:d1}%."
 
 - id: pick-sli
   depth: apply

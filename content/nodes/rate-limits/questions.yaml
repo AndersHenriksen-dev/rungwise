@@ -41,7 +41,7 @@
     - { text: "Yes, at double weight", correct: false }
     - { text: "Yes, fully", correct: false }
     - { text: "Only on weekends", correct: false }
-  explanation: Cache writes and uncached tokens count; cache reads do not.
+  explanation: Uncached tokens count; cache reads do not.
 
 # understand
 - id: burst
@@ -64,7 +64,7 @@
     - { text: "Slow starts are cheaper per token", correct: false }
     - { text: "The model warms up", correct: false }
     - { text: "It does not matter", correct: false }
-  explanation: The allowed level rises one step a minute above the recent peak.
+  explanation: The allowed level rises gradually with your recent usage.
 
 - id: spend-429
   depth: understand
@@ -98,7 +98,7 @@
   derived:
     e: l / (1 - h / 100)
   prompt: "Your ITPM limit is {l:int} and {h:int}% of input tokens are read from the cache. About how many total input tokens a minute can you process?"
-  answer: { expression: e, unit: tokens, tolerance: { absolute: 1 } }
+  answer: { expression: e, unit: tokens, tolerance: { relative: 0.01 } }
   explanation: "Only uncached tokens count, so {l:int} / (1 − {h:int}%) = {e:int}."
 
 - id: peak

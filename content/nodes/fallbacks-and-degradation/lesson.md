@@ -12,7 +12,7 @@ Design fallbacks as a ladder, from closest to the full experience down to the sa
 | No model | Search results from the FAQ, or a cached answer to a common question |
 | A person | "We could not answer right now; here is how to reach us" |
 
-Each step down loses some quality, but the user can still move forward. Two cautions. First, a fallback model must be evaluated on your test set too; a smaller model may be worse at exactly the cases that matter. Second, rate limits often apply per model, and on the Claude API different model classes have separate limits, so a fallback model may have capacity when the main one does not.
+Each step down loses some quality, but the user can still move forward. Build the bottom steps first: a no-model path and a route to a person always work and need no new model to evaluate. A second provider is worth it only for critical features, because it doubles the integration and evaluation work. Two cautions. First, a fallback model must be evaluated on your test set too; a smaller model may be worse at exactly the cases that matter. Second, rate limits often apply per model, and on the Claude API different model classes have separate limits, so a fallback model may have capacity when the main one does not.
 
 ## Circuit breakers
 

@@ -10,7 +10,7 @@ The adoption area's lesson on moving from pilot to production covers the busines
 | Cost | Mostly fixed servers | Per call, per token, and can spike with usage or bugs |
 | Lifespan of parts | Libraries you upgrade when you choose | Models are retired on the provider's schedule; Anthropic gives at least 60 days' notice for public models |
 
-Each row becomes a lesson in this area: rate limits, retries and fallbacks for the dependency; tracing and monitoring for the output; latency and streaming; cost control; and model and prompt versioning for the lifespan.
+The 60 days go faster than they sound: testing a replacement and rolling it out in stages can take several weeks. Each row becomes a lesson in this area: rate limits, retries and fallbacks for the dependency; tracing and monitoring for the output; latency and streaming; cost control; and model and prompt versioning for the lifespan.
 
 ## The first principle: plan for failure
 

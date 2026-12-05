@@ -13,7 +13,7 @@ Limits are set for the whole organisation, and you can set lower limits per work
 
 - **Token bucket:** capacity refills continuously up to the limit, rather than resetting at the top of each minute. A limit of 60 requests a minute may be enforced as 1 a second, so a burst can fail even if the minute's total is under the limit.
 - **Cache-aware input limits:** tokens read from the prompt cache do not count toward ITPM. With an 80% cache hit rate, a 2,000,000 ITPM limit lets you process about 10,000,000 input tokens a minute. Caching is a throughput tool as well as a cost tool.
-- **Ramp limits:** a sharp increase in usage can return 429 even under the rate limit. Your allowed level rises by a step above your recent peak each minute. Bulk jobs should start slowly and spread their requests evenly.
+- **Ramp limits:** a sharp increase in usage can return 429 even under the rate limit. The allowed level rises gradually with your recent successful usage. Bulk jobs should start slowly and spread their requests evenly.
 - **Spend cap reached:** this also returns 429, but with no retry-after header, and retrying fails until the next month or a higher tier. Code must tell this apart from a normal rate limit.
 
 ## Planning capacity

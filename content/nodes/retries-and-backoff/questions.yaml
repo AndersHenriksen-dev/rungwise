@@ -174,9 +174,9 @@
 - id: framework
   depth: evaluate
   format: scenario
-  prompt: "Your agent framework retries model calls 3 times, the SDK retries 2 times, and your gateway retries 3 times. What do you recommend?"
+  prompt: "Your agent framework retries model calls 3 times, then calls the SDK, which retries 2 times, and the SDK calls the provider through a gateway that retries 3 times. What do you recommend?"
   options:
-    - { text: "Keep retries at one layer, usually the SDK, and switch them off elsewhere", correct: true }
+    - { text: "Keep retries at one layer, the one closest to the provider, and switch them off elsewhere", correct: true }
     - { text: "Keep all three for safety", correct: false }
     - { text: "Add a fourth layer of retries", correct: false }
   reasons:

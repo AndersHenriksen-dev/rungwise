@@ -37,6 +37,8 @@ edges:
   - { from: ver, to: prod }
 ```
 
+Even a small internal tool benefits from a light version of this: prompts in a repository and a version on each log line cost little and grow with the tool.
+
 ## Why it pays off
 
 When answers go wrong, the first question is "what changed?". With versions in every trace, the answer takes a minute: quality dropped at 14:00, version 41 went live at 13:55, roll back to 40. Without versions, the team argues for days about whether anything changed at all. Versioning also gives auditors and supervisors what they ask for: who changed the system's behaviour, when, why, and on what evidence.

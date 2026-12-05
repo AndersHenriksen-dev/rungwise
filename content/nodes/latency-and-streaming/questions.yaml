@@ -99,7 +99,7 @@
   derived:
     x: t + o / v
   prompt: "Time to first token is {t:d1} seconds, the answer is {o:int} tokens and generation runs at {v:int} tokens a second. About how many seconds does the full answer take?"
-  answer: { expression: x, unit: seconds, tolerance: { absolute: 0.05 } }
+  answer: { expression: x, unit: seconds, tolerance: { absolute: 0.1 } }
   explanation: "{t:d1} + {o:int} / {v:int} = {x:d2} seconds."
 
 - id: conc
@@ -131,9 +131,9 @@
   prompt: Order what a user sees in a streamed answer.
   steps:
     - The request is sent
-    - The first token arrives
-    - Text appears as it is generated
-    - The answer completes
+    - The first words appear on screen
+    - The rest of the text follows as it is generated
+    - The answer is complete
   explanation: Streaming shows text from the first token.
 
 # analyse

@@ -93,7 +93,7 @@
   depth: apply
   format: numeric
   params:
-    t: { values: [3, 5, 8] }
+    t: { values: [2, 3, 4] }
     r: { values: [2, 3] }
   derived:
     left: 60 - t * 7 - r * 7
@@ -126,7 +126,7 @@
 - id: order
   depth: apply
   format: ordering
-  prompt: Order these readiness steps as a team would usually tackle them.
+  prompt: Order these readiness steps in the order the lesson's checklist lists them.
   steps:
     - Agree service levels for availability, latency and quality
     - Design failure paths and fallbacks

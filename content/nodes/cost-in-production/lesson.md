@@ -12,8 +12,8 @@ Record tokens and cost on every trace with the feature, the configuration versio
 
 | Lever | What it saves | Trade-off |
 |---|---|---|
-| Batch processing | Anthropic's Message Batches API charges 50% of standard prices | Results within 24 hours; most batches finish in under 1 hour |
-| Prompt caching | Repeated prompt content read from cache at a fraction of the input price; discounts stack with batch | Cache entries expire after a few minutes without use |
+| Batch processing | Anthropic's Message Batches API charges 50% of standard prices | Results within 24 hours, and a batch not done by then expires; most finish in under 1 hour |
+| Prompt caching | Repeated prompt content read from cache at a fraction of the input price; discounts stack with batch, though cache hits in batches are best effort | Cache entries expire after about 5 minutes without use by default |
 | Shorter outputs | Output tokens cost more than input tokens | Answers must still be complete |
 | Smaller model for easy cases | Routing sends simple requests to a cheaper model | Needs a router and evaluation of both paths |
 | Trim context | Fewer retrieved chunks, shorter history | Can lower answer quality if cut too far |

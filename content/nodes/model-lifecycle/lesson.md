@@ -44,7 +44,7 @@ edges:
 
 ## Plan the calendar
 
-With 60 days of notice and several features to move, the time is shorter than it looks. A team that evaluates each new model when it launches, rather than when the old one is deprecated, is never in a hurry.
+With 60 days of notice and several features to move, the time is shorter than it looks. Fewer different models also means fewer migrations to plan. A team that evaluates each new model when it launches, rather than when the old one is deprecated, is never in a hurry.
 
 ## Summary
 
