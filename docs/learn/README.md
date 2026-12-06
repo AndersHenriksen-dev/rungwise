@@ -28,3 +28,4 @@ A page is written in the same pull request that introduces the tool, and updated
 | [eas-build-and-update.md](eas-build-and-update.md) | EAS Build and EAS Update |
 | [eas-hosting.md](eas-hosting.md) | EAS Hosting, for the web demo |
 | [playwright-web-walk.md](playwright-web-walk.md) | Playwright, for the automated walk through the web app |
+| [expo-audio-and-haptics.md](expo-audio-and-haptics.md) | expo-audio and expo-haptics, for the rung-done moment |
