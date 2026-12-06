@@ -246,6 +246,12 @@ One line each: what I chose, and the reason. Include the options I chose against
 - `expo-audio` is native, and the runtime version follows the app version, so an over the air update reaches builds
   without it. The code checks for the module before loading it: the colours, tap and bounce ship over the air, and the
   sound starts after the next `pnpm build:phone`.
+- The logo is an R whose stem is a ladder: two green done rungs and a yellow current rung, the colours the path uses.
+  `pnpm icons` draws it once in `qa/src/icons.ts` and writes the SVG masters in `app/assets/brand/` and every PNG
+  `app.json` names, so no icon file is edited by hand. Playwright renders them because `qa/` already has it.
+- The app icon and Android background are the dark ground (`#1b1a17`), so the mark looks the same on every launcher.
+  The splash follows the phone's mode: ink mark on `#f6f4ef`, cream mark on `#141310`. Icons and splash are native,
+  so they arrive with the next `pnpm build:phone`, not over the air.
 
 ## Data I do not trust
 
