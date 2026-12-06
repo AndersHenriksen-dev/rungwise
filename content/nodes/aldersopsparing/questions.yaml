@@ -200,7 +200,7 @@
 - id: judge-near-retirement
   depth: evaluate
   format: scenario
-  prompt: "A 62-year-old, 5 years from folkepensionsalder, has 400,000 kr in a custody account and expects a high tax rate on pension income. Should they consider moving money into an aldersopsparing?"
+  prompt: "A 63-year-old, 5 years from folkepensionsalder, has 400,000 kr in a custody account and expects a high tax rate on pension income. Should they consider moving money into an aldersopsparing?"
   options:
     - { text: "Yes, within the 64,200 kr yearly limit", correct: true }
     - { text: "No, it is only for young people", correct: false }
