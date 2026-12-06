@@ -23,3 +23,16 @@ export function sittingMessage(depth: DepthLevel, masteredBefore: ReadonlySet<De
   }
   return `Rung deepened to level ${DEPTH_LEVELS.indexOf(depth) + 1} of ${DEPTH_LEVELS.length}.`;
 }
+
+/**
+ * The banner over a passed sitting: the first pass clears the rung, a later one takes it a level deeper. Undefined for
+ * a sitting that did not pass, which gets no banner.
+ */
+export function sittingBanner(
+  depth: DepthLevel,
+  masteredBefore: ReadonlySet<DepthLevel>,
+  correct: number,
+): "Rung cleared!" | "Level up!" | undefined {
+  if (correct < MASTERY_REQUIRED_CORRECT) return undefined;
+  return [...masteredBefore].some((level) => level !== depth) ? "Level up!" : "Rung cleared!";
+}

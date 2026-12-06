@@ -1,9 +1,11 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Disclaimer } from "@/components/disclaimer";
 import { Pill } from "@/components/pill";
 import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
+import { takeCleared } from "@/path/just-cleared";
 import { Ladder } from "@/path/ladder";
 import { NextCard } from "@/path/next-card";
 import { itemHref } from "@/path/next-item";
@@ -14,6 +16,13 @@ export default function PathScreen() {
   const areaId = routeParam(useLocalSearchParams().areaId) ?? "";
   const path = useAreaPath(areaId);
   const stats = useStats();
+  // The path stays mounted under a sitting, so the rung just cleared is picked up each time the path comes into view.
+  const [cleared, setCleared] = useState<string | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      setCleared(takeCleared());
+    }, []),
+  );
 
   if (path === undefined) {
     return (
@@ -57,7 +66,7 @@ export default function PathScreen() {
       <Text className="mt-1 text-sm text-muted">
         Rung {position} of {path.items.length}. {path.reviewsDue} {path.reviewsDue === 1 ? "review" : "reviews"} due.
       </Text>
-      <Ladder items={path.items} onOpen={(item) => router.push(itemHref(item, areaId))} />
+      <Ladder items={path.items} cleared={cleared} onOpen={(item) => router.push(itemHref(item, areaId))} />
       <NextCard next={path.next} areaId={areaId} onStart={(href) => router.push(href)} />
       <Disclaimer />
     </Screen>
