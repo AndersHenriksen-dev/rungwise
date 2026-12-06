@@ -252,6 +252,9 @@ One line each: what I chose, and the reason. Include the options I chose against
 - The app icon and Android background are the dark ground (`#1b1a17`), so the mark looks the same on every launcher.
   The splash follows the phone's mode: ink mark on `#f6f4ef`, cream mark on `#141310`. Icons and splash are native,
   so they arrive with the next `pnpm build:phone`, not over the air.
+- Phone builds and over the air updates also run from GitHub Actions (`phone.yml`, started by hand), so they need
+  neither the laptop nor a local Expo login. A build waits for Expo and skips a commit that already has a build, since
+  the free plan has 15 Android builds a month.
 
 ## Data I do not trust
 

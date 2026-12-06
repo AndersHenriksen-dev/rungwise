@@ -83,6 +83,10 @@ pnpm build:phone
 The first time it asks whether to generate a new Android keystore: answer **yes**. Expo stores it, and every later
 build must be signed with the same key, or Android refuses to install it over the old one.
 
+Without the laptop: on GitHub, open Actions, **Phone**, **Run workflow**, pick `main` and `build`. It uses the
+`EXPO_TOKEN` secret, skips the build when that commit already has one (from the laptop or an earlier run), waits for the
+build and puts the build page link in the run summary. The run fails when the build fails.
+
 The free queue usually takes 10 to 30 minutes. The terminal prints a link to the build page; the laptop can be closed
 once the build has started. The build link installs for anyone who has it, so I keep it to myself.
 
@@ -106,7 +110,7 @@ Expo Go can stay installed; the two do not interfere.
 | What changed | What to do | Reaches the phone |
 |---|---|---|
 | New lessons or content packs | Publish the pack to Supabase as usual | Next time the app checks for content, no action on the phone |
-| App code (TypeScript, styles, images) | `pnpm update:phone` from `app/` | Downloaded on the next launch, applied on the launch after |
+| App code (TypeScript, styles, images) | `pnpm update:phone` from `app/`, or run the **Phone** workflow with `update` | Downloaded on the next launch, applied on the launch after |
 | A new native library, an Expo SDK upgrade, or a native setting in `app.json` (icon, package name, plugins) | Bump `version` in `app.json`, then `pnpm build:phone` and install the new APK | After installing |
 
 An over the air update only reaches builds with the same runtime version, which here is the app `version` in `app.json`

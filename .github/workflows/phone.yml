@@ -1,0 +1,101 @@
+name: Phone
+
+# Builds the Android preview APK or publishes an over the air update, started by hand from the Actions tab, so neither
+# needs the laptop. Both use the EXPO_TOKEN secret the web deploy already uses, and the `preview` EAS environment
+# variables (see docs/phone-build.md). A build is only needed for a native change; app code goes out as an update.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: build makes a new APK to install; update sends app code to installed builds
+        type: choice
+        options: [build, update]
+        default: build
+      message:
+        description: Update message (empty for the commit header). Ignored for a build.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency: phone-${{ inputs.action }} # two builds or two updates at once would only waste the free quota
+
+env:
+  # eas-cli is pinned because it runs with EXPO_TOKEN in its environment; bump it by hand, with the one in ci.yml.
+  EAS: pnpm dlx eas-cli@28.1.1
+
+jobs:
+  build:
+    name: Build the Android preview APK
+    if: inputs.action == 'build'
+    runs-on: ubuntu-24.04
+    # The free queue can take 30 minutes before the build starts, and Expo stops a build after 45.
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        working-directory: .
+      - name: Skip if this commit is already built or building
+        id: existing
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        # A build started from the laptop on the same commit counts too, so a click does not spend a second build.
+        run: |
+          $EAS build:list --platform android --build-profile preview --git-commit-hash "$GITHUB_SHA" \
+            --limit 10 --json --non-interactive > "$RUNNER_TEMP/recent.json"
+          url=$(jq -r '
+            [.[] | select(.status | IN("NEW", "IN_QUEUE", "IN_PROGRESS", "FINISHED"))] | first
+            | if . then "https://expo.dev/accounts/\(.app.ownerAccount.name)/projects/\(.app.slug)/builds/\(.id)" else "" end
+          ' "$RUNNER_TEMP/recent.json")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          if [ -n "$url" ]; then
+            echo "::notice::Commit $GITHUB_SHA already has a build: $url"
+            echo "Commit already built or building: $url" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Build
+        if: steps.existing.outputs.url == ''
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        # Waits for the build so the run fails when the build fails. The build page link is in the log as soon as the
+        # build starts, and in the summary once it ends.
+        run: |
+          status=0
+          $EAS build --platform android --profile preview --non-interactive --json > "$RUNNER_TEMP/build.json" || status=$?
+          jq -r '.[0] | "Build \(.status): https://expo.dev/accounts/\(.app.ownerAccount.name)/projects/\(.app.slug)/builds/\(.id)"' \
+            "$RUNNER_TEMP/build.json" | tee -a "$GITHUB_STEP_SUMMARY" || true
+          exit "$status"
+
+  update:
+    name: Publish an over the air update
+    if: inputs.action == 'update'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        working-directory: .
+      - name: Update
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          message="${MESSAGE:-$(git log -1 --format=%s)}"
+          $EAS update --channel preview --environment preview --message "$message" --non-interactive \
+            | tee -a "$GITHUB_STEP_SUMMARY"
