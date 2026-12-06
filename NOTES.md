@@ -258,6 +258,12 @@ One line each: what I chose, and the reason. Include the options I chose against
 - Phone builds and over the air updates also run from GitHub Actions (`phone.yml`, started by hand), so they need
   neither the laptop nor a local Expo login. A build waits for Expo and skips a commit that already has a build, since
   the free plan has 15 Android builds a month.
+- A fresh install opens on a front page (the ladder R logo, Get started, and Create account and Log in greyed out with a
+  "coming soon" note), then two intro pages on rungs, checkpoints, sittings and reviews. It shows once: a
+  `rungwise.welcomed` key in localStorage, kept apart from the settings so clearing one never resets the other.
+- The account buttons open when the welcome screen is given account handlers, not through a separate flag, so there is
+  no switch that can be on while the screens behind it are missing. All of it is JavaScript, so it ships over the air.
+- All welcome and intro wording sits in `app/src/onboarding/copy.ts`, so it can change without touching layout.
 
 ## Data I do not trust
 
