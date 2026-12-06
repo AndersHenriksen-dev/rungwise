@@ -19,6 +19,7 @@ pnpm check                   # Biome lint and format check; `pnpm fix` applies t
 pnpm typecheck && pnpm test  # tsc and Jest across app/, engine/ and schema/
 pnpm --filter @rungwise/app start            # the Expo dev server
 pnpm --filter @rungwise/schema generate      # regenerate Zod schemas after a JSON Schema change
+pnpm qa:walk                 # walk the web app with every pack loaded; report in outputs/qa/report.md
 ```
 
 ## Index of `.claude/` and related files
@@ -123,6 +124,7 @@ NOTES.md              goal, assumptions, decisions, data I do not trust, next da
 app/                  Expo app (Expo Router): routes in src/app/, components in src/components/
 engine/               pure TypeScript learning logic: FSRS, mastery, unlocking, ranks. No React, no I/O
 schema/               JSON Schema (src/json/) and the Zod schemas generated from it (src/generated/)
+qa/                   the automated walk through the web build with every content pack (pnpm qa:walk)
 ```
 
 The Python package is still the template's `src/app/`. It becomes `src/factory/` when the content factory starts

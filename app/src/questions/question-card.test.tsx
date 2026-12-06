@@ -55,6 +55,19 @@ describe("QuestionCard", () => {
     expect(onAnswered).toHaveBeenCalledWith({ format: "numeric", value: 11025 }, true);
   });
 
+  it("takes a negative number with the sign key", async () => {
+    const base = sample("numeric");
+    if (base.format !== "numeric") throw new Error("sample is not a numeric question");
+    const question: Question = { ...base, expected: -1500, tolerance: { absolute: 1 } };
+    const onAnswered = await renderCard(question);
+    await press("Change sign");
+    for (const digit of ["1", "5", "0", "0"]) await press(digit);
+    expect(screen.getByLabelText("Your answer: -1,500 kr")).toBeOnTheScreen();
+    await press("Check");
+    await press("Continue");
+    expect(onAnswered).toHaveBeenCalledWith({ format: "numeric", value: -1500 }, true);
+  });
+
   it("grades steps tapped in order", async () => {
     const question = sample("ordering");
     if (question.format !== "ordering") throw new Error("sample is not an ordering question");
