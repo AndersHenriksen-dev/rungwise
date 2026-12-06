@@ -10,6 +10,7 @@
       "app/**",
       "engine/**",
       "schema/**",
+      "qa/**",
       "*.json",
       "!**/node_modules",
       "!**/.expo",
@@ -70,6 +71,16 @@
         "rules": {
           "suspicious": {
             "noUnknownAtRules": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["qa/**"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "useDomNodeTextContent": "off"
           }
         }
       }

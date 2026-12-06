@@ -101,7 +101,11 @@ export function pickRecap(
   return picked;
 }
 
-/** "Area · Node", the line that tells me where a recap question comes from. */
-export function recapSource(node: RecapNode | undefined): string {
-  return node === undefined ? "" : `${areaTitle(node.area)} · ${node.title}`;
+/**
+ * "Area · Node", the line that tells me where a recap question comes from.
+ *
+ * @param packTitles Area id to the title its installed pack gives, which wins over the catalogue's.
+ */
+export function recapSource(node: RecapNode | undefined, packTitles: ReadonlyMap<string, string> = new Map()): string {
+  return node === undefined ? "" : `${packTitles.get(node.area) ?? areaTitle(node.area)} · ${node.title}`;
 }

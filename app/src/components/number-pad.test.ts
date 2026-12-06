@@ -22,4 +22,22 @@ describe("applyKey", () => {
     const full = "9".repeat(MAX_ENTRY_LENGTH);
     expect(applyKey(full, "1")).toBe(full);
   });
+
+  it("adds and removes a leading minus with the sign key", () => {
+    expect(applyKey("12", "sign")).toBe("-12");
+    expect(applyKey("-12", "sign")).toBe("12");
+    expect(applyKey("", "sign")).toBe("-");
+  });
+
+  it("types digits after the minus as it would without it", () => {
+    expect(applyKey("-", "5")).toBe("-5");
+    expect(applyKey("-0", "7")).toBe("-7");
+    expect(applyKey("-", ".")).toBe("-0.");
+    expect(applyKey("-12", "delete")).toBe("-1");
+  });
+
+  it("does not count the minus towards the maximum length", () => {
+    const full = `-${"9".repeat(MAX_ENTRY_LENGTH - 1)}`;
+    expect(applyKey(full, "1")).toBe(`${full}1`);
+  });
 });

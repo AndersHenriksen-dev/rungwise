@@ -33,7 +33,7 @@ if [[ -z $BASE || $BASE == "$EMPTY_SHA" ]] || ! git cat-file -e "$BASE^{commit}"
 fi
 
 changed=$(git diff --name-only "$BASE" "$HEAD")
-WORKSPACE='^(app/|engine/|schema/|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig\.base\.json|biome\.json|\.nvmrc|\.github/)'
+WORKSPACE='^(app/|engine/|schema/|qa/|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|tsconfig\.base\.json|biome\.json|\.nvmrc|\.github/)'
 
 if grep -qE "$WORKSPACE" <<<"$changed"; then emit ts true; else emit ts false; fi
 if grep -qE '^(schema/|src/app/lib/schema/|uv\.lock)' <<<"$changed"; then emit schema true; else emit schema false; fi

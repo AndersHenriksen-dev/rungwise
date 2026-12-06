@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import io
+import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
 
 import pytest
 
+from app.lib.content import web
 from app.lib.content.load import load_content
-from app.lib.content.publish import Manifest, plan_packs, sha256_hex
+from app.lib.content.publish import Manifest, PackFile, plan_packs, sha256_hex
 from app.lib.content.web import fetch_live_manifest, write_web_content
 from app.lib.shared.settings import REPO_ROOT
 
@@ -45,3 +47,15 @@ def test_a_body_that_is_not_a_manifest_stops_the_export(monkeypatch: pytest.Monk
     monkeypatch.setattr(urllib.request, "urlopen", lambda *_args, **_kwargs: io.BytesIO(b"<html>not found</html>"))
     with pytest.raises(RuntimeError, match="reading"):
         fetch_live_manifest("https://demo.test/content/manifest.json", 5)
+
+
+def test_fresh_numbers_every_pack_one_without_reading_the_live_manifest(monkeypatch: pytest.MonkeyPatch) -> None:
+    def no_network(url: str, timeout_seconds: int) -> Manifest:
+        raise AssertionError("read the live manifest")
+
+    written: list[PackFile] = []
+    monkeypatch.setattr(web, "fetch_live_manifest", no_network)
+    monkeypatch.setattr(web, "write_web_content", lambda files, out_dir, base: written.extend(files))
+    monkeypatch.setattr(sys, "argv", ["content-web", "--fresh"])
+    assert web.main() == 0
+    assert written and all(f.version == 1 for f in written)

@@ -1,8 +1,9 @@
 import { useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { ABOVE_TABS, Screen } from "@/components/screen";
 import { SessionSummary } from "@/components/session-summary";
+import { useAreas } from "@/data";
 import { LessonPeek } from "@/lesson/lesson-peek";
 import { QuestionSession, type SessionResult } from "@/questions/question-session";
 import { useAnswerRecorder, useNodeIndex, useRecapQuestions, useRecapScopes, useTopics } from "@/screen-data/hooks";
@@ -13,6 +14,11 @@ import { readLastTopic, saveLastTopic } from "@/topics/last-topic";
 function RecapRun({ scope, onDone }: { scope: RecapScope; onDone: () => void }) {
   const questions = useRecapQuestions(scope.studiedNodeIds);
   const nodeIndex = useNodeIndex();
+  const areas = useAreas();
+  const packTitles = useMemo(
+    () => new Map(areas.flatMap((row) => (row.title ? [[row.area, row.title] as const] : []))),
+    [areas],
+  );
   const record = useAnswerRecorder();
   const [result, setResult] = useState<SessionResult | null>(null);
   const [peekNodeId, setPeekNodeId] = useState<string | null>(null);
@@ -35,7 +41,7 @@ function RecapRun({ scope, onDone }: { scope: RecapScope; onDone: () => void }) 
       <QuestionSession
         questions={questions}
         topic={scope.title}
-        topicOf={(question) => recapSource(nodeIndex.get(question.nodeId))}
+        topicOf={(question) => recapSource(nodeIndex.get(question.nodeId), packTitles)}
         onReread={(question) => setPeekNodeId(question.nodeId)}
         onAnswer={record}
         onFinish={setResult}

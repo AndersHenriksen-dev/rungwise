@@ -18,3 +18,11 @@ export function supabaseSettings(): SupabaseSettings | undefined {
   if (!url || !publishableKey) return undefined;
   return { url, publishableKey };
 }
+
+/**
+ * Whether this is a QA build for the automated web walk (`EXPO_PUBLIC_QA=true`): each question then carries its answer
+ * key in a hidden element, and the demo starts with no sample answers. Never set for a build anyone learns from.
+ */
+export function isQaBuild(): boolean {
+  return process.env.EXPO_PUBLIC_QA === "true";
+}
