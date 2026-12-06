@@ -227,6 +227,16 @@ One line each: what I chose, and the reason. Include the options I chose against
   packs the demo ships without the network, and a fresh browser starts every path at rung 1.
 - The number pad has a sign key (±) beside the display: 14 numeric questions in 12 nodes can draw a negative answer (a
   loss, a negative real rate, a negative expected value), which the pad could not type before.
+- Every Supabase request has a 30 s deadline and every pack download 60 s (`app/src/data/timed-fetch.ts`). React
+  Native's Android networking has no timeout at all, so a request that stalled in a tunnel never settled, and the sync
+  scheduler, which runs one sync at a time, waited on it until the app was killed.
+- On start, the content update and sync run side by side, so a slow pack download on a weak signal does not hold back
+  pushing the answers I gave offline.
+- While the app is open and answers wait to be pushed, sync is retried every 60 s, so signal coming back mid-commute is
+  used without leaving the screen. A timer, not a network listener: it needs no native module, so it ships over the
+  air, and it costs one indexed read a minute.
+- A fresh install that has never been online says lessons download the first time it has signal, instead of showing
+  every area as "coming soon".
 
 ## Data I do not trust
 
