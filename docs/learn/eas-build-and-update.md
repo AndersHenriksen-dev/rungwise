@@ -22,6 +22,8 @@ A build profile in `eas.json` names how to build; a channel names which stream o
   `appVersionSource: remote` with `autoIncrement` lets EAS count the Android `versionCode` up on every build.
 - `app/app.json` sets `runtimeVersion` to the `appVersion` policy, so the runtime version is the app `version`.
 - `pnpm build:phone` and `pnpm update:phone` in `app/` wrap the two commands.
+- `.github/workflows/phone.yml` runs either command from the Actions tab (**Run workflow**, `build` or `update`)
+  with the `EXPO_TOKEN` secret, so neither needs the laptop. eas-cli is pinned there, as in the web deploy.
 - [docs/phone-build.md](../phone-build.md) is the step by step guide.
 
 ## Commands I will use most
