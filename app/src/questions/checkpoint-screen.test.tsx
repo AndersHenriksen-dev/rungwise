@@ -1,5 +1,5 @@
 import { type Answer, areaPath, buildGraph, isCheckpointPassed, placeCheckpoints, planPath } from "@rungwise/engine";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { useState } from "react";
 import { Pressable, Text } from "react-native";
 import CheckpointScreen from "@/app/checkpoint/[id]";
@@ -116,7 +116,8 @@ describe("CheckpointScreen", () => {
     const nextSection = plan.items.find((item) => item.kind === "node" && !FIRST.sectionNodeIds.includes(item.nodeId));
     expect(nextSection).toEqual(expect.objectContaining({ status: "open" }));
     await fireEvent.press(screen.getByRole("button", { name: /path/i }));
-    expect(mockDismissTo).toHaveBeenCalledWith(`/area/${AREA}`);
+    // A pass leaves after its short bounce.
+    await waitFor(() => expect(mockDismissTo).toHaveBeenCalledWith(`/area/${AREA}`));
     // Leaving after the attempt is written adds nothing.
     await view.unmount();
     expect(recordAnswerMock).toHaveBeenCalledTimes(10);
