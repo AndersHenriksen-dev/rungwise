@@ -34,7 +34,7 @@ export default function ProgressScreen() {
       <Text accessibilityRole="header" className="text-xl font-bold text-ink">
         Progress
       </Text>
-      <Text className="mt-1 text-sm text-muted">Draft. One dot per lesson, filled once done.</Text>
+      <Text className="mt-1 text-sm text-muted">One dot per lesson, filled once done.</Text>
       <ScrollView className="mt-4 flex-1" contentContainerClassName="gap-3 pb-4">
         {topics.map((topic) => (
           <View key={topic.id} className="gap-3 rounded-xl border border-line bg-surface p-4">

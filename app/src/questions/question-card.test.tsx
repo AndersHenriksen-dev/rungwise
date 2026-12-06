@@ -78,6 +78,24 @@ describe("QuestionCard", () => {
     expect(onAnswered).toHaveBeenCalledWith({ format: "ordering", order: question.steps }, true);
   });
 
+  it("shows the right order after a wrong one", async () => {
+    const question = sample("ordering");
+    if (question.format !== "ordering") throw new Error("sample is not an ordering question");
+    await renderCard(question);
+    for (const step of [...question.steps].reverse()) await press(step);
+    await press("Check");
+    expect(screen.getByText(`Right order: ${question.steps.join(", ")}`)).toBeTruthy();
+  });
+
+  it("shows no right order after a right one", async () => {
+    const question = sample("ordering");
+    if (question.format !== "ordering") throw new Error("sample is not an ordering question");
+    await renderCard(question);
+    for (const step of question.steps) await press(step);
+    await press("Check");
+    expect(screen.queryByText(/^Right order:/)).toBeNull();
+  });
+
   it("takes a placed step back when it is tapped again", async () => {
     const question = sample("ordering");
     if (question.format !== "ordering") throw new Error("sample is not an ordering question");

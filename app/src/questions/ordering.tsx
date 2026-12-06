@@ -7,7 +7,8 @@ import { shuffleStable } from "./shuffle";
 
 /**
  * Ordering without dragging: tap the steps in the order they happen. A placed step can be tapped again to take it
- * back. Dragging is hard to do with one thumb on a moving train.
+ * back. Dragging is hard to do with one thumb on a moving train. A wrong order is followed by the right one, since
+ * the marks alone only say which places were wrong.
  */
 export function Ordering({ question, checked, onDraft }: FormatProps<OrderingQuestion>) {
   const pool = useMemo(() => shuffleStable(question.steps, question.id), [question]);
@@ -33,6 +34,12 @@ export function Ordering({ question, checked, onDraft }: FormatProps<OrderingQue
           />
         );
       })}
+      {checked && placed.some((step, index) => question.steps[index] !== step) ? (
+        <Text className="mt-1 text-sm text-ink">
+          <Text className="font-bold">Right order: </Text>
+          {question.steps.join(", ")}
+        </Text>
+      ) : null}
       {placed.length < pool.length ? (
         <Text className="mt-1 text-sm text-muted">Tap the step that comes next</Text>
       ) : null}

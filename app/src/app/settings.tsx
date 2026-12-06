@@ -91,7 +91,8 @@ export default function SettingsScreen() {
               accessibilityLabel="Unlock all lessons"
               value={unlockAll}
               onValueChange={(value) => updatePreferences({ unlockAll: value })}
-              trackColor={{ true: theme.colors.accent }}
+              trackColor={{ false: theme.colors.line, true: theme.colors.accent }}
+              thumbColor={theme.colors.ink}
             />
           </View>
         </Card>

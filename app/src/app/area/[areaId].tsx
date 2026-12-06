@@ -41,9 +41,6 @@ export default function PathScreen() {
         >
           <Text className="text-xl font-bold text-ink">‹</Text>
         </Pressable>
-        <Text accessibilityRole="header" numberOfLines={1} className="flex-1 text-xl font-bold text-ink">
-          {path.areaTitle}
-        </Text>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Stats: ${stats.streakDays} day streak, rank ${stats.rank}`}
@@ -54,6 +51,9 @@ export default function PathScreen() {
           <Pill label={`Rank ${stats.rank}`} />
         </Pressable>
       </View>
+      <Text accessibilityRole="header" className="mt-3 text-2xl font-bold text-ink">
+        {path.areaTitle}
+      </Text>
       <Text className="mt-1 text-sm text-muted">
         Rung {position} of {path.items.length}. {path.reviewsDue} {path.reviewsDue === 1 ? "review" : "reviews"} due.
       </Text>
