@@ -2,6 +2,12 @@ import type { AppDatabase } from "./database";
 import { type SyncRemote, type SyncResult, syncOnce } from "./sync";
 
 /**
+ * How often to try again while answers wait to be pushed and the app is open. Sync already runs after every answer and
+ * when the app comes to the front; this covers signal coming back while I sit on the same screen.
+ */
+export const SYNC_RETRY_MS = 60_000;
+
+/**
  * Run sync in the background without ever running two at once. A request that arrives while a run is going waits for
  * it and then runs once more, so an answer given mid-sync is still pushed promptly.
  */
@@ -41,3 +47,18 @@ export function createSyncScheduler(db: AppDatabase, remote: SyncRemote, onError
 
 /** The scheduler `createSyncScheduler` returns. */
 export type SyncScheduler = ReturnType<typeof createSyncScheduler>;
+
+/**
+ * Call `retry` every `intervalMs` while `hasPending` says there is something to send. Cheap when nothing is pending: one
+ * indexed read a minute. Returns a function that stops the timer.
+ */
+export function retryWhilePending(
+  hasPending: () => boolean,
+  retry: () => Promise<void>,
+  intervalMs: number = SYNC_RETRY_MS,
+): () => void {
+  const timer = setInterval(() => {
+    if (hasPending()) void retry();
+  }, intervalMs);
+  return () => clearInterval(timer);
+}

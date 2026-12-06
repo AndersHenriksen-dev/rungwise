@@ -127,3 +127,8 @@ export function toEngineAnswer(event: AnswerEvent): Answer {
   };
   return event.checkpointId === undefined ? answer : { ...answer, checkpointId: event.checkpointId };
 }
+
+/** Whether any answer written on this device still waits for the server, so a retry has something to send. */
+export function hasUnsyncedAnswers(db: AppDatabase): boolean {
+  return unsyncedAnswers(db, 1).length > 0;
+}
