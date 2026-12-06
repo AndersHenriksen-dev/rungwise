@@ -1,14 +1,27 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Text, View } from "react-native";
+import { useTheme } from "@/theme/theme";
 import { Button } from "./button";
-import { celebrate, prepareCelebration } from "./celebrate";
+import { celebrate, impact, nudge, prepareCelebration } from "./celebrate";
+import { Confetti } from "./confetti";
 
-/** How long the bounce plays before the path opens, in ms: long enough to feel, short enough not to wait on. */
-const LEAVE_DELAY_MS = 420;
-/** How far the card grows at the top of the bounce, as a scale factor. */
-const BOUNCE_SCALE = 1.06;
-/** How far the card jumps up at the top of the bounce, in dp. */
-const BOUNCE_LIFT = 12;
+/** How long the press holds the squashed card before the burst, in ms: the hitstop that gives the press its weight. */
+const HITSTOP_MS = 90;
+/** How long the squash into the press takes, in ms. */
+const SQUASH_MS = 70;
+/** How small the card gets at the bottom of the squash, as a scale factor. */
+const SQUASH_SCALE = 0.92;
+/** How long the confetti flies, in ms. */
+const BURST_MS = 1100;
+/** How long after the press the path opens, in ms: the burst has peaked and is falling by then. */
+const LEAVE_DELAY_MS = 1050;
+/** With reduce motion, there is nothing to watch, so the path opens almost at once. */
+const QUIET_LEAVE_DELAY_MS = 300;
+/** How far the screen shakes at its first swing, in dp; each later swing is smaller. */
+const SHAKE_DP = 9;
+/** The shake's swings, as shares of SHAKE_DP: a quick, decaying wobble. */
+const SHAKE_SWINGS = [1, -0.85, 0.6, -0.4, 0.2, 0] as const;
+const SHAKE_SWING_MS = 38;
 
 /** Whether the phone asks for less motion, read once and kept up to date. */
 function useReduceMotion(): boolean {
@@ -30,13 +43,17 @@ function useReduceMotion(): boolean {
 }
 
 /**
- * The card's pop on arrival and its jump on the done press, both on the native driver so they stay smooth. With
- * reduce motion on, the card simply appears and does not jump; the tap and chime still play.
+ * The whole moment, on the native driver: the card pops in with a small burst on arrival, and the done press squashes
+ * it, holds it for a beat, then lets go with a punch, a screen shake and a big confetti burst. With reduce motion on,
+ * nothing moves; the taps and chime still play.
  */
-function useBounce(celebrating: boolean) {
+function useJuice(celebrating: boolean) {
   const reduceMotion = useReduceMotion();
   const appear = useRef(new Animated.Value(celebrating ? 0 : 1)).current;
-  const jump = useRef(new Animated.Value(0)).current;
+  const punch = useRef(new Animated.Value(1)).current;
+  const shake = useRef(new Animated.Value(0)).current;
+  const arrivalBurst = useRef(new Animated.Value(0)).current;
+  const pressBurst = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (!celebrating) return;
     prepareCelebration();
@@ -45,31 +62,65 @@ function useBounce(celebrating: boolean) {
       appear.setValue(1);
       return;
     }
-    Animated.spring(appear, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true }).start();
-  }, [celebrating, reduceMotion, appear]);
-  const play = () => {
-    if (reduceMotion) return;
-    Animated.sequence([
-      Animated.timing(jump, { toValue: 1, duration: 110, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-      // A loose spring overshoots past rest, which is what makes it read as a bounce rather than a nudge.
-      Animated.spring(jump, { toValue: 0, friction: 3, tension: 160, useNativeDriver: true }),
+    nudge();
+    Animated.parallel([
+      Animated.spring(appear, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true }),
+      Animated.timing(arrivalBurst, { toValue: 1, duration: BURST_MS, easing: Easing.linear, useNativeDriver: true }),
     ]).start();
+  }, [celebrating, reduceMotion, appear, arrivalBurst]);
+
+  /** Plays the press; calls `release` when the hitstop ends, so the sound and buzz land with the burst. */
+  const play = (release: () => void) => {
+    if (reduceMotion) {
+      release();
+      return;
+    }
+    Animated.sequence([
+      Animated.timing(punch, {
+        toValue: SQUASH_SCALE,
+        duration: SQUASH_MS,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }),
+      Animated.delay(HITSTOP_MS),
+    ]).start(() => {
+      release();
+      pressBurst.setValue(0);
+      Animated.parallel([
+        // A loose spring from the squash overshoots well past rest, which reads as a punch.
+        Animated.spring(punch, { toValue: 1, velocity: 3, friction: 3, tension: 180, useNativeDriver: true }),
+        Animated.sequence(
+          SHAKE_SWINGS.map((swing) =>
+            Animated.timing(shake, {
+              toValue: swing,
+              duration: SHAKE_SWING_MS,
+              easing: Easing.linear,
+              useNativeDriver: true,
+            }),
+          ),
+        ),
+        Animated.timing(pressBurst, { toValue: 1, duration: BURST_MS, easing: Easing.linear, useNativeDriver: true }),
+      ]).start();
+    });
   };
-  const style = {
+
+  const cardStyle = {
     opacity: appear,
+    transform: [{ scale: appear.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }, { scale: punch }],
+  };
+  const screenStyle = {
     transform: [
-      { scale: appear.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) },
-      { scale: jump.interpolate({ inputRange: [0, 1], outputRange: [1, BOUNCE_SCALE] }) },
-      { translateY: jump.interpolate({ inputRange: [0, 1], outputRange: [0, -BOUNCE_LIFT] }) },
+      { translateX: shake.interpolate({ inputRange: [-1, 1], outputRange: [-SHAKE_DP, SHAKE_DP] }) },
+      { translateY: shake.interpolate({ inputRange: [-1, 0, 1], outputRange: [SHAKE_DP / 3, 0, SHAKE_DP / 3] }) },
     ],
   };
-  return { style, play };
+  return { cardStyle, screenStyle, play, arrivalBurst, pressBurst, quiet: reduceMotion };
 }
 
 /**
  * The end of a session: how it went in one number and one sentence, and the way back to the path. With `celebrate`,
- * for a passed sitting or checkpoint, the card pops in, and the done press gives a tap, a chime and a bounce before
- * the path opens.
+ * for a passed sitting or checkpoint, the card pops in with a burst of confetti, and the done press squashes the card,
+ * holds it, then releases a punch, a screen shake, a big burst, a buzz and a chime before the path opens.
  */
 export function SessionSummary({
   title,
@@ -88,7 +139,9 @@ export function SessionSummary({
   celebrate?: boolean;
   onDone: () => void;
 }) {
-  const bounce = useBounce(celebrating);
+  const juice = useJuice(celebrating);
+  const { colors } = useTheme();
+  const confettiColors = useMemo(() => [colors.accent, colors.correct], [colors.accent, colors.correct]);
   const leaving = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -100,28 +153,39 @@ export function SessionSummary({
     if (!celebrating) return onDone();
     // A second press during the bounce would leave twice.
     if (leaving.current !== null) return;
-    celebrate();
-    bounce.play();
-    leaving.current = setTimeout(() => {
-      // Cleared after leaving, so the button works again if the path did not open.
-      leaving.current = null;
-      onDone();
-    }, LEAVE_DELAY_MS);
+    impact();
+    juice.play(celebrate);
+    leaving.current = setTimeout(
+      () => {
+        // Cleared after leaving, so the button works again if the path did not open.
+        leaving.current = null;
+        onDone();
+      },
+      juice.quiet ? QUIET_LEAVE_DELAY_MS : LEAVE_DELAY_MS,
+    );
   };
   return (
-    <View className="flex-1 justify-end gap-4">
-      <Animated.View style={bounce.style}>
-        <View className="gap-2 rounded-xl bg-ink p-5">
-          <Text accessibilityRole="header" className="text-2xl font-bold text-inverse">
-            {title}
-          </Text>
-          <Text className="text-4xl font-bold text-accent">
-            {correct} / {total}
-          </Text>
-          <Text className="text-base text-inverse opacity-80">{message}</Text>
-        </View>
-      </Animated.View>
-      <Button label={doneLabel} variant={celebrating ? "correct" : "primary"} onPress={finish} />
-    </View>
+    <Animated.View style={[{ flex: 1 }, juice.screenStyle]}>
+      <View className="flex-1 justify-end gap-4">
+        <Animated.View style={juice.cardStyle}>
+          <View className="gap-2 rounded-xl bg-ink p-5">
+            <Text accessibilityRole="header" className="text-2xl font-bold text-inverse">
+              {title}
+            </Text>
+            <Text className="text-4xl font-bold text-accent">
+              {correct} / {total}
+            </Text>
+            <Text className="text-base text-inverse opacity-80">{message}</Text>
+          </View>
+          {celebrating && !juice.quiet ? (
+            <>
+              <Confetti progress={juice.arrivalBurst} colors={confettiColors} ringColor={colors.accent} small />
+              <Confetti progress={juice.pressBurst} colors={confettiColors} ringColor={colors.correct} />
+            </>
+          ) : null}
+        </Animated.View>
+        <Button label={doneLabel} variant={celebrating ? "correct" : "primary"} onPress={finish} />
+      </View>
+    </Animated.View>
   );
 }

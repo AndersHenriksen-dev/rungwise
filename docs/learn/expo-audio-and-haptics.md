@@ -25,8 +25,10 @@ selection (a tiny tick). An audio player is made once from a bundled asset and r
   on silent or vibrate).
 - The config plugin in `app/app.json` turns off the microphone and background playback, so the only permission it adds
   is `MODIFY_AUDIO_SETTINGS`.
-- `SessionSummary` calls it when the done button is pressed after a pass, plays a bounce with React Native's `Animated`
-  on the native driver, and opens the path 420 ms later.
+- `SessionSummary` runs the moment in three beats. Press: a heavy impact tap with the card squashing. Hitstop: the
+  card holds still for 90 ms, which is what makes the press feel heavy. Release: a success notification buzz and the
+  chime, timed to the confetti burst (`app/src/components/confetti.tsx`) and the screen shake. Reduce motion keeps the
+  taps and chime and drops the movement.
 - The chime is made, not downloaded, so there is no licence to track: two bell tones a fifth apart (E6 at 0 ms, B6 at
   90 ms), each a sine with two quieter overtones, a 4 ms attack and an exponential decay, 0.55 s, 22,050 Hz, mono,
   16 bit, peak at 70% of full scale. About 24 KB.
