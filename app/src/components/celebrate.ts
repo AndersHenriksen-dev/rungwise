@@ -53,8 +53,27 @@ export function playChime(): void {
   loadChime()?.play(volume / 100);
 }
 
-/** The feel of finishing a rung: a firm tap and a short rising chime. Never throws; a missing piece is skipped. */
+/** Runs one haptic, swallowing any failure: a phone without a motor, or a test without the module, just stays still. */
+function buzz(run: () => Promise<void>): void {
+  try {
+    void run().catch(() => undefined);
+  } catch {
+    // Nothing to do: the haptic is a nicety.
+  }
+}
+
+/** The press itself: a heavy tap that lands with the card's squash, before the burst. Never throws. */
+export function impact(): void {
+  buzz(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy));
+}
+
+/** A light tap, for the card arriving after a pass. Never throws. */
+export function nudge(): void {
+  buzz(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
+}
+
+/** The release after the hitstop: the success buzz and the chime, with the confetti. Never throws. */
 export function celebrate(): void {
-  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
+  buzz(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
   playChime();
 }

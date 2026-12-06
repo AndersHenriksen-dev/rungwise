@@ -246,6 +246,13 @@ One line each: what I chose, and the reason. Include the options I chose against
 - `expo-audio` is native, and the runtime version follows the app version, so an over the air update reaches builds
   without it. The code checks for the module before loading it: the colours, tap and bounce ship over the air, and the
   sound starts after the next `pnpm build:phone`.
+- The done press after a pass is staged like a game hit: a heavy tap and a squash of the card to 92%, a 90 ms hitstop,
+  then the success buzz and chime with a spring punch, a 6-swing screen shake (9 dp, decaying) and a 40 piece confetti
+  burst with a shockwave ring. The path opens 1,050 ms after the press, while the confetti is still falling. The card
+  arriving after a pass gets a light tap and a 20 piece burst.
+- All of it uses React Native's `Animated` on the native driver, with every confetti piece reading one shared progress
+  value, so it needs no new native module and ships over the air. Reduce motion turns off every movement and keeps the
+  taps and chime.
 - Settings has a Sound switch (on by default) and a Volume slider from 0 to 100 (default 60, the old fixed level). The
   slider is the plain-view one the lesson visuals use, moved to `components/`, so it needs no native module and ships
   over the air. It saves when the finger lifts and then plays the chime at the new level.
