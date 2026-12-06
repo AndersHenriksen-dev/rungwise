@@ -2,7 +2,8 @@ import { formatValue } from "@rungwise/engine";
 import type { Visual } from "@rungwise/schema";
 import { useState } from "react";
 import Svg, { Line, Rect, Text as SvgText } from "react-native-svg";
-import { Slider, useVisualColors, VisualFrame } from "./visual-frame";
+import { Slider } from "@/components/slider";
+import { useVisualColors, VisualFrame } from "./visual-frame";
 import { discountSteps } from "./visual-maths";
 
 type DiscountVisual = Extract<Visual, { type: "discount" }>;

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { ScrollLockContext } from "@/components/scroll-lock";
 import { LessonVisual } from "./lesson-visual";
-import { ScrollLockContext } from "./scroll-lock";
 
 describe("LessonVisual", () => {
   it("says what a loss and its recovery come to, in the example's kroner", async () => {
