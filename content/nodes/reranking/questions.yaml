@@ -184,7 +184,7 @@
     - { text: "No, reranking never helps", correct: false }
     - { text: "No, use fewer chunks", correct: false }
   reasons:
-    - { text: "Without a latency limit, reranking's main cost hardly matters, and it moved results most in Anthropic's tests", correct: true }
+    - { text: "Without a latency limit, reranking's main cost hardly matters, and it cut failures from 2.9% to 1.9% in Anthropic's tests", correct: true }
     - { text: "Rerankers only work in chat", correct: false }
     - { text: "Fewer chunks raise recall", correct: false }
   explanation: The trade-off favours reranking here.

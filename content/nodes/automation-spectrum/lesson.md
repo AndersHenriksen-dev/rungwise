@@ -32,7 +32,7 @@ edges:
   - { from: l, to: a }
 ```
 
-Scripts, rules and RPA are deterministic: the same input gives the same output, and the logic can be read line by line. Models are statistical: they are right at some rate, and their errors must be measured and managed. Agents add another layer: they choose their own steps, so even the path varies.
+Scripts, rules and RPA are deterministic: the same input gives the same output, and the logic can be read line by line. Models are statistical: their logic is learned from data rather than written down, they are right at some rate, and their errors must be measured and managed. A trained classic model gives the same score for the same input, but its logic is learned weights, not rules a person wrote, and a language model's output can vary even for the same input. Agents add another layer: they choose their own steps, so even the path varies.
 
 Each step to the right handles messier inputs and less defined tasks, and costs predictability, explainability and often money per case. Anthropic's guidance on building agents makes the same point for AI systems: find the simplest solution that works, and add complexity only when it clearly improves results.
 

@@ -17,7 +17,7 @@
   options:
     - { text: "Scripts, rules engines and RPA", correct: true }
     - { text: "Language models and agents", correct: false }
-    - { text: "Classic ML models trained on noisy labels and deep learning", correct: false }
+    - { text: "Agents, RPA and rules engines", correct: false }
     - { text: "All of them", correct: false }
   explanation: Same input, same output, readable logic.
 

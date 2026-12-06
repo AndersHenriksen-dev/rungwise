@@ -58,7 +58,7 @@ stop after one round, so the loop costs 1.56 times a single attempt, not 3.
 Real loops are kinder and harsher than this model. Kinder, because feedback raises $q$ in later rounds. Harsher,
 because the evaluator errs: it rejects some good drafts, which costs a round, and accepts some bad ones, which ends the
 loop with a failure that looks like a success. With an evaluator that accepts a bad draft 10% of the time, roughly 1 in
-10 of your failures now arrives stamped "passed".
+10 of the bad drafts it judges ends the loop stamped "passed".
 
 ## Stopping
 
