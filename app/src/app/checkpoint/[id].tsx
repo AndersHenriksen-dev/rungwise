@@ -57,6 +57,7 @@ export default function CheckpointScreen() {
           }
           correct={result.correct}
           total={result.total}
+          celebrate={passed}
           onDone={() => router.dismissTo(pathHref(areaId))}
         />
       )}

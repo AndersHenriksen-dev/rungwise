@@ -1,3 +1,4 @@
+import { MASTERY_REQUIRED_CORRECT } from "@rungwise/engine";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
@@ -44,6 +45,7 @@ export default function PracticeScreen() {
           message={sittingMessage(depth, mastered, result.correct)}
           correct={result.correct}
           total={result.total}
+          celebrate={result.correct >= MASTERY_REQUIRED_CORRECT}
           onDone={() => router.dismissTo(pathHref(areaId))}
         />
       )}

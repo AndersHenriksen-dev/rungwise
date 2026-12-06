@@ -1,16 +1,18 @@
 import { Pressable, Text } from "react-native";
 
-type ButtonVariant = "primary" | "accent" | "quiet";
+type ButtonVariant = "primary" | "accent" | "correct" | "quiet";
 
 const CONTAINER: Record<ButtonVariant, string> = {
   primary: "bg-ink",
   accent: "bg-accent",
+  correct: "bg-correct",
   quiet: "border border-line bg-surface",
 };
 
 const LABEL: Record<ButtonVariant, string> = {
   primary: "text-inverse",
   accent: "text-on-accent",
+  correct: "text-inverse",
   quiet: "text-ink",
 };
 

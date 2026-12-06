@@ -237,6 +237,15 @@ One line each: what I chose, and the reason. Include the options I chose against
   air, and it costs one indexed read a minute.
 - A fresh install that has never been online says lessons download the first time it has signal, instead of showing
   every area as "coming soon".
+- Done rungs are green (the `correct` tokens) with a tick, the current rung keeps the accent, and open and locked rungs
+  keep the neutral look. Green already means "right" in the app, and it stays green whatever primary hue I pick.
+- Passing a sitting (3 of 4) or a checkpoint turns the done button green; pressing it gives a medium haptic tap, a 0.55 s
+  chime and a bounce of the score card, then opens the path 420 ms later. A failed sitting leaves at once, with nothing.
+- The chime is synthesised (two bell tones a fifth apart), so it has no licence to track. It mixes with other audio and
+  stays silent when the phone is on silent.
+- `expo-audio` is native, and the runtime version follows the app version, so an over the air update reaches builds
+  without it. The code checks for the module before loading it: the colours, tap and bounce ship over the air, and the
+  sound starts after the next `pnpm build:phone`.
 
 ## Data I do not trust
 
