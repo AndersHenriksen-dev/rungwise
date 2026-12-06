@@ -21,13 +21,19 @@ function loadChime(): Chime | null {
   try {
     // Required here, not imported at the top, because importing expo-audio throws when its native module is missing.
     const audio: typeof import("expo-audio") = require("expo-audio");
-    // A short cue mixes with a podcast instead of pausing it, and stays quiet when the phone is on silent.
-    void audio.setAudioModeAsync({ interruptionMode: "mixWithOthers", playsInSilentMode: false });
+    // A short cue mixes with a podcast instead of pausing it, and stays quiet when the phone is on silent. The mode is
+    // app wide; nothing else plays sound today, so setting it once here is enough.
+    void audio
+      .setAudioModeAsync({ interruptionMode: "mixWithOthers", playsInSilentMode: false })
+      .catch(() => undefined);
     const player = audio.createAudioPlayer(RUNG_DONE_SOUND);
     player.volume = CHIME_VOLUME;
     chime = {
       play: () => {
-        void player.seekTo(0).then(() => player.play());
+        void player
+          .seekTo(0)
+          .then(() => player.play())
+          .catch(() => undefined);
       },
     };
   } catch {

@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { Animated, Easing, Text, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, Animated, Easing, Text, View } from "react-native";
 import { Button } from "./button";
 import { celebrate, prepareCelebration } from "./celebrate";
 
@@ -10,21 +10,51 @@ const BOUNCE_SCALE = 1.06;
 /** How far the card jumps up at the top of the bounce, in dp. */
 const BOUNCE_LIFT = 12;
 
-/** The card's pop on arrival and its jump on the done press, both on the native driver so they stay smooth. */
+/** Whether the phone asks for less motion, read once and kept up to date. */
+function useReduceMotion(): boolean {
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .then((value) => {
+        if (live) setReduce(value);
+      })
+      .catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduce);
+    return () => {
+      live = false;
+      subscription.remove();
+    };
+  }, []);
+  return reduce;
+}
+
+/**
+ * The card's pop on arrival and its jump on the done press, both on the native driver so they stay smooth. With
+ * reduce motion on, the card simply appears and does not jump; the tap and chime still play.
+ */
 function useBounce(celebrating: boolean) {
+  const reduceMotion = useReduceMotion();
   const appear = useRef(new Animated.Value(celebrating ? 0 : 1)).current;
   const jump = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (!celebrating) return;
     prepareCelebration();
+    if (reduceMotion) {
+      appear.stopAnimation();
+      appear.setValue(1);
+      return;
+    }
     Animated.spring(appear, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true }).start();
-  }, [celebrating, appear]);
-  const play = () =>
+  }, [celebrating, reduceMotion, appear]);
+  const play = () => {
+    if (reduceMotion) return;
     Animated.sequence([
       Animated.timing(jump, { toValue: 1, duration: 110, easing: Easing.out(Easing.quad), useNativeDriver: true }),
       // A loose spring overshoots past rest, which is what makes it read as a bounce rather than a nudge.
       Animated.spring(jump, { toValue: 0, friction: 3, tension: 160, useNativeDriver: true }),
     ]).start();
+  };
   const style = {
     opacity: appear,
     transform: [
@@ -72,7 +102,11 @@ export function SessionSummary({
     if (leaving.current !== null) return;
     celebrate();
     bounce.play();
-    leaving.current = setTimeout(onDone, LEAVE_DELAY_MS);
+    leaving.current = setTimeout(() => {
+      // Cleared after leaving, so the button works again if the path did not open.
+      leaving.current = null;
+      onDone();
+    }, LEAVE_DELAY_MS);
   };
   return (
     <View className="flex-1 justify-end gap-4">
