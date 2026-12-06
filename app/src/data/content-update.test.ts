@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { createHash } from "node:crypto";
-import type { PackToImport } from "./content-import";
+import { installedPackVersion, type PackToImport } from "./content-import";
 import { httpContentSource, type ManifestEntry, updateContent } from "./content-update";
 import { createTestDatabase } from "./test-database";
 
@@ -79,5 +79,17 @@ describe("updateContent over HTTP", () => {
       "https://example.test/content/a-v1.json": wrong,
     };
     await expect(updateContent(db, source(files), NOW)).rejects.toThrow("holds a v2");
+  });
+
+  it("keeps the installed packs when the app starts with no signal", async () => {
+    const db = createTestDatabase();
+    const a1 = JSON.stringify(pack("a", 1));
+    const files = {
+      "https://example.test/content/manifest.json": JSON.stringify({ packs: [await entry("a", 1, a1)] }),
+      "https://example.test/content/a-v1.json": a1,
+    };
+    await updateContent(db, source(files), NOW);
+    await expect(updateContent(db, source({}), NOW)).rejects.toThrow("404");
+    expect(installedPackVersion(db, "a")).toBe(1);
   });
 });
