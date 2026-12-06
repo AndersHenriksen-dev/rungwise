@@ -1,5 +1,5 @@
 import { updatePreferences } from "@/settings/preferences";
-import { playChime } from "./celebrate";
+import { playChime, prepareCelebration } from "./celebrate";
 
 const mockPlayer = { volume: 1, seekTo: jest.fn(() => Promise.resolve()), play: jest.fn() };
 
@@ -12,6 +12,8 @@ jest.mock("expo-audio", () => ({
 
 describe("playChime", () => {
   beforeEach(() => {
+    // Loaded first, so a silent test cannot pass just because the chime failed to load.
+    prepareCelebration();
     mockPlayer.seekTo.mockClear();
   });
 
@@ -26,6 +28,9 @@ describe("playChime", () => {
     updatePreferences({ soundOn: false, volume: 80 });
     playChime();
     expect(mockPlayer.seekTo).not.toHaveBeenCalled();
+    updatePreferences({ soundOn: true });
+    playChime();
+    expect(mockPlayer.seekTo).toHaveBeenCalledTimes(1);
   });
 
   it("stays silent at volume 0", () => {

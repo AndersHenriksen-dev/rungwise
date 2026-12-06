@@ -34,8 +34,12 @@ export function Slider({
 }) {
   const [width, setWidth] = useState(0);
   const trackLeft = useRef(0);
+  // The finger's latest value lives in a ref, since the redraw that onChange starts may not have happened by release.
+  // While dragging, a redraw that still carries an older value must not overwrite it.
   const latest = useRef(value);
-  latest.current = value;
+  const startValue = useRef(value);
+  const dragging = useRef(false);
+  if (!dragging.current) latest.current = value;
   const lockScroll = useScrollLock();
   const clamp = (next: number) => Math.min(max, Math.max(min, Math.round((next - min) / step) * step + min));
   // The thumb's centre travels THUMB / 2 in from each end, so the finger and the thumb stay together.
@@ -45,9 +49,11 @@ export function Slider({
     latest.current = next;
     onChange(next);
   };
-  const release = () => {
+  // A cancelled touch (another view or the system took it) and a tap that changed nothing commit nothing.
+  const end = (committed: boolean) => {
+    dragging.current = false;
     lockScroll(false);
-    onCommit?.(latest.current);
+    if (committed && latest.current !== startValue.current) onCommit?.(latest.current);
   };
   // A slider that unmounts mid-drag gets no release, so it hands scrolling back here.
   useEffect(() => () => lockScroll(false), [lockScroll]);
@@ -55,6 +61,8 @@ export function Slider({
   // before the scroll lock below reaches it.
   const grant = (event: GestureResponderEvent): boolean => {
     lockScroll(true);
+    dragging.current = true;
+    startValue.current = value;
     trackLeft.current = event.nativeEvent.pageX - event.nativeEvent.locationX;
     move(fromPage(event.nativeEvent.pageX));
     return true;
@@ -72,8 +80,10 @@ export function Slider({
         accessibilityActions={disabled ? [] : [{ name: "increment" }, { name: "decrement" }]}
         onAccessibilityAction={(event) => {
           if (disabled) return;
-          move(clamp(value + (event.nativeEvent.actionName === "increment" ? step : -step)));
-          onCommit?.(latest.current);
+          const next = clamp(value + (event.nativeEvent.actionName === "increment" ? step : -step));
+          if (next === value) return;
+          move(next);
+          onCommit?.(next);
         }}
         className="h-12 flex-1 justify-center"
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
@@ -82,8 +92,8 @@ export function Slider({
         onResponderTerminationRequest={() => false}
         onResponderGrant={grant}
         onResponderMove={(event) => move(fromPage(event.nativeEvent.pageX))}
-        onResponderRelease={release}
-        onResponderTerminate={release}
+        onResponderRelease={() => end(true)}
+        onResponderTerminate={() => end(false)}
       >
         <View pointerEvents="none" className="h-2 rounded-full bg-sunken" />
         <View
