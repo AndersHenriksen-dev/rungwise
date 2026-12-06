@@ -26,6 +26,13 @@ const SHAKE_SWINGS = [1, -0.9, 0.75, -0.6, 0.45, -0.3, 0.15, 0] as const;
 const SHAKE_SWING_MS = 34;
 /** How big the score grows on the release, as a scale factor. */
 const SCORE_POP = 1.5;
+/** How dark the screen gets during the squash and hitstop (0 to 1): the dip makes the flash after it hit harder. */
+const DIM_PEAK = 0.35;
+/** How long the light rays behind the card turn and fade, in ms, and how far they turn, in degrees. */
+const RAYS_MS = 1500;
+const RAYS_TURN_DEG = 40;
+/** How long the release keeps its layers mounted, in ms: until the last firework has fallen. */
+const RELEASE_MS = 1900;
 
 /** Whether the phone asks for less motion, read once and kept up to date. */
 export function useReduceMotion(): boolean {
@@ -55,9 +62,10 @@ function timing(value: Animated.Value, toValue: number, duration: number, easing
 /**
  * Every moving part of the rung-done moment, on the native driver. On arrival the card pops in with a small burst. The
  * done press squashes the card and holds it (the hitstop), then releases everything at once: a white flash, a zoom
- * punch and a hard shake of the screen, the card springing back past rest, the score popping, a slammed-in banner and
- * two waves of confetti. With reduce motion on, nothing moves and nothing flashes; the taps and sounds still play.
- * Nothing plays after the screen has gone.
+ * punch and a hard shake of the screen, light rays turning behind the card, the card springing back past rest, the
+ * score popping, a slammed-in banner, two different waves of confetti and a fireworks show above. The screen dims
+ * during the hitstop, so the flash after it lands harder. With reduce motion on, nothing moves and nothing flashes;
+ * the taps and sounds still play. Nothing plays after the screen has gone.
  */
 export function useJuice(celebrating: boolean) {
   const reduceMotion = useReduceMotion();
@@ -70,6 +78,8 @@ export function useJuice(celebrating: boolean) {
     flash: new Animated.Value(0),
     score: new Animated.Value(1),
     banner: new Animated.Value(0),
+    dim: new Animated.Value(0),
+    rays: new Animated.Value(0),
     arrivalBurst: new Animated.Value(0),
     firstBurst: new Animated.Value(0),
     secondBurst: new Animated.Value(0),
@@ -77,6 +87,8 @@ export function useJuice(celebrating: boolean) {
   // Each burst and the banner are mounted only while they can be seen: about 100 idle views are not worth keeping.
   const [arriving, setArriving] = useState(false);
   const [released, setReleased] = useState(false);
+  // The fireworks start on their own once mounted, so they are told when to go rather than mounted then.
+  const [fired, setFired] = useState(false);
   const mounted = useRef(true);
   const arrived = useRef(false);
   const stopRumble = useRef<() => void>(() => undefined);
@@ -125,7 +137,11 @@ export function useJuice(celebrating: boolean) {
     values.flash.setValue(flashPeak);
     values.zoom.setValue(ZOOM_PUNCH);
     values.score.setValue(SCORE_POP);
+    setFired(true);
     Animated.parallel([
+      timing(values.dim, 0, 60),
+      timing(values.rays, 1, RAYS_MS, Easing.out(Easing.quad)),
+      Animated.delay(RELEASE_MS),
       timing(values.flash, 0, FLASH_MS, Easing.out(Easing.quad)),
       Animated.spring(values.zoom, { toValue: 1, friction: 4, tension: 140, ...native }),
       // A loose spring from the squash overshoots well past rest, which reads as a punch.
@@ -136,7 +152,9 @@ export function useJuice(celebrating: boolean) {
       timing(values.firstBurst, 1, BURST_MS),
       Animated.sequence([Animated.delay(SECOND_BURST_DELAY_MS), timing(values.secondBurst, 1, BURST_MS)]),
     ]).start(() => {
-      if (mounted.current) setReleased(false);
+      if (!mounted.current) return;
+      setReleased(false);
+      setFired(false);
     });
   };
 
@@ -150,10 +168,15 @@ export function useJuice(celebrating: boolean) {
     values.arrivalBurst.stopAnimation();
     setArriving(false);
     // The bursts, banner and flash mount now, unseen at progress 0, so the release frame only has to move them.
-    for (const value of [values.firstBurst, values.secondBurst, values.banner, values.flash]) value.setValue(0);
+    for (const value of [values.firstBurst, values.secondBurst, values.banner, values.flash, values.rays]) {
+      value.setValue(0);
+    }
     setReleased(true);
     Animated.sequence([
-      timing(values.punch, SQUASH_SCALE, SQUASH_MS, Easing.out(Easing.quad)),
+      Animated.parallel([
+        timing(values.punch, SQUASH_SCALE, SQUASH_MS, Easing.out(Easing.quad)),
+        timing(values.dim, DIM_PEAK, SQUASH_MS + HITSTOP_MS, Easing.in(Easing.quad)),
+      ]),
       Animated.delay(HITSTOP_MS),
     ]).start(() => {
       // Left the screen during the hitstop: no sound, buzz or burst for a screen that is gone.
@@ -193,6 +216,14 @@ export function useJuice(celebrating: boolean) {
       },
       score: { alignSelf: "flex-start" as const, transform: [{ scale: values.score }] },
       flash: { opacity: values.flash },
+      dim: { opacity: values.dim },
+      rays: {
+        opacity: values.rays.interpolate({ inputRange: [0, 0.1, 0.6, 1], outputRange: [0, 1, 0.8, 0] }),
+        transform: [
+          { scale: values.rays.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0.3, 1, 1.15] }) },
+          { rotate: values.rays.interpolate({ inputRange: [0, 1], outputRange: ["0deg", `${RAYS_TURN_DEG}deg`] }) },
+        ],
+      },
     }),
     [values],
   );
@@ -203,6 +234,7 @@ export function useJuice(celebrating: boolean) {
     values,
     arriving,
     released,
+    fired,
     quiet: reduceMotion,
   };
 }
