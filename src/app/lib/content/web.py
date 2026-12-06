@@ -30,6 +30,7 @@ class WebConfig(Strict):
 
     out_dir: str
     public_base: str
+    user_agent: str
     timeout_seconds: int
 
 
@@ -45,7 +46,9 @@ def fetch_live_manifest(url: str, timeout_seconds: int) -> Manifest:
             version would never update.
     """
     # A cached copy could be one deploy old, and planning against it would reuse a version number with new bytes.
-    request = urllib.request.Request(f"{url}?t={time.time_ns()}", headers={"Cache-Control": "no-cache"})
+    # Expo's host refuses urllib's default "Python-urllib" user agent with 403, so the request names itself.
+    headers = {"Cache-Control": "no-cache", "User-Agent": CONFIG.user_agent}
+    request = urllib.request.Request(f"{url}?t={time.time_ns()}", headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
             return Manifest.model_validate_json(response.read())
