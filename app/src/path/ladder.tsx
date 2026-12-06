@@ -43,9 +43,14 @@ export function Ladder({
       >
         {numbered.map(({ item, number }) => (
           <Fragment key={`${item.kind}:${item.id}`}>
-            <RungGlow active={cleared === rungKey(item.kind, item.id)}>
+            {/* Only the rung just cleared gets the glow's wrapper, so the rest of a long ladder stays plain views. */}
+            {cleared === rungKey(item.kind, item.id) ? (
+              <RungGlow>
+                <Rung item={item} number={number} onPress={() => onOpen(item)} />
+              </RungGlow>
+            ) : (
               <Rung item={item} number={number} onPress={() => onOpen(item)} />
-            </RungGlow>
+            )}
             {/* The ladder climbs upwards, so a section's name sits below its first rung. */}
             {item.section !== undefined ? <SectionHeading title={item.section} /> : null}
           </Fragment>

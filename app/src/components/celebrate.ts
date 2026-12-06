@@ -53,11 +53,14 @@ export function prepareCelebration(): void {
 }
 
 /** Plays one sound at the loudness in my settings, or not at all when sound is off or turned down to 0. */
-function playSound(name: keyof Sounds): void {
+function playSound(name: keyof Sounds, loudness = 1): void {
   const { soundOn, volume } = getPreferences();
   if (!soundOn || volume === 0) return;
-  loadSounds()?.[name].play(volume / 100);
+  loadSounds()?.[name].play((volume / 100) * loudness);
 }
+
+/** The thud's share of my volume: it plays under the chime, and the two at full volume together can clip. */
+const THUD_LOUDNESS = 0.8;
 
 /** Plays the chime, as the settings screen does to preview the volume. */
 export function playChime(): void {
@@ -101,7 +104,7 @@ export function celebrate(): () => void {
   const timers = RUMBLE.map(({ afterMs, style }) =>
     setTimeout(() => buzz(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle[style])), afterMs),
   );
-  playSound("impact");
+  playSound("impact", THUD_LOUDNESS);
   playSound("chime");
   return () => {
     for (const timer of timers) clearTimeout(timer);

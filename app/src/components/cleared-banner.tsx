@@ -11,6 +11,9 @@ const SLAM_FROM = 2.8;
 /** The banner's resting tilt, in degrees: a little crooked reads as loud. */
 const TILT_DEG = -4;
 
+/** One line, shrunk to fit a narrow phone or a large font, so the fringes always line up with the label. */
+const FIT = { numberOfLines: 1, adjustsFontSizeToFit: true, maxFontSizeMultiplier: 1.2 } as const;
+
 const LABEL_STYLE = { fontSize: 34, fontWeight: "900", letterSpacing: 1, textAlign: "center" } as const;
 
 /**
@@ -58,15 +61,17 @@ export function ClearedBanner({ label, progress, color }: { label: string; progr
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={{ position: "absolute", left: 0, right: 0, top: -96, alignItems: "center" }}
+      style={{ position: "absolute", left: 8, right: 8, top: -96, alignItems: "center" }}
     >
       <Animated.View style={style}>
         {fringes.map(({ fringe, style: fringeStyle }) => (
-          <Animated.Text key={fringe} style={[LABEL_STYLE, fringeStyle, { color: fringe }]}>
+          <Animated.Text key={fringe} {...FIT} style={[LABEL_STYLE, fringeStyle, { color: fringe }]}>
             {label}
           </Animated.Text>
         ))}
-        <Text style={[LABEL_STYLE, { color }]}>{label}</Text>
+        <Text {...FIT} style={[LABEL_STYLE, { color }]}>
+          {label}
+        </Text>
       </Animated.View>
     </View>
   );

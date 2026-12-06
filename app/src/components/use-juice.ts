@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing } from "react-native";
+import { useTheme } from "@/theme/theme";
 import { celebrate, nudge, prepareCelebration } from "./celebrate";
 
 /** How long the squash into the press takes, in ms. */
@@ -12,9 +13,9 @@ export const HITSTOP_MS = 120;
 const BURST_MS = 1100;
 /** The second burst follows the first by this much, in ms, so the release lands as two hits. */
 const SECOND_BURST_DELAY_MS = 140;
-/** How long the white flash fades over, in ms, and how bright it starts (0 to 1). */
+/** How long the white flash fades over, in ms, and how bright it starts (0 to 1): softer in the dark, where white glares. */
 const FLASH_MS = 240;
-const FLASH_PEAK = 0.75;
+const FLASH_PEAK = { light: 0.75, dark: 0.4 } as const;
 /** How far the whole screen zooms in on the release, as a scale factor, before springing back. */
 const ZOOM_PUNCH = 1.07;
 /** How far the screen shakes at its first swing, in dp and degrees; each later swing is smaller. */
@@ -60,6 +61,7 @@ function timing(value: Animated.Value, toValue: number, duration: number, easing
  */
 export function useJuice(celebrating: boolean) {
   const reduceMotion = useReduceMotion();
+  const flashPeak = FLASH_PEAK[useTheme().scheme];
   const values = useRef({
     appear: new Animated.Value(celebrating ? 0 : 1),
     punch: new Animated.Value(1),
@@ -83,6 +85,8 @@ export function useJuice(celebrating: boolean) {
     mounted.current = true;
     return () => {
       mounted.current = false;
+      // A remount (React's strict mode does one) plays the arrival again instead of leaving the card half faded.
+      arrived.current = false;
       stopRumble.current();
       for (const value of Object.values(values)) value.stopAnimation();
     };
@@ -118,11 +122,9 @@ export function useJuice(celebrating: boolean) {
   const release = () => {
     stopRumble.current = celebrate();
     if (reduceMotion) return;
-    for (const value of [values.firstBurst, values.secondBurst, values.banner]) value.setValue(0);
-    values.flash.setValue(FLASH_PEAK);
+    values.flash.setValue(flashPeak);
     values.zoom.setValue(ZOOM_PUNCH);
     values.score.setValue(SCORE_POP);
-    setReleased(true);
     Animated.parallel([
       timing(values.flash, 0, FLASH_MS, Easing.out(Easing.quad)),
       Animated.spring(values.zoom, { toValue: 1, friction: 4, tension: 140, ...native }),
@@ -133,7 +135,9 @@ export function useJuice(celebrating: boolean) {
       Animated.sequence(SHAKE_SWINGS.map((swing) => timing(values.shake, swing, SHAKE_SWING_MS))),
       timing(values.firstBurst, 1, BURST_MS),
       Animated.sequence([Animated.delay(SECOND_BURST_DELAY_MS), timing(values.secondBurst, 1, BURST_MS)]),
-    ]).start();
+    ]).start(() => {
+      if (mounted.current) setReleased(false);
+    });
   };
 
   /** Plays the press: the squash and the hitstop, then the release with its sounds and taps. */
@@ -145,6 +149,9 @@ export function useJuice(celebrating: boolean) {
     // The arrival burst stops, so the freeze reads as a freeze and the bursts never overlap.
     values.arrivalBurst.stopAnimation();
     setArriving(false);
+    // The bursts, banner and flash mount now, unseen at progress 0, so the release frame only has to move them.
+    for (const value of [values.firstBurst, values.secondBurst, values.banner, values.flash]) value.setValue(0);
+    setReleased(true);
     Animated.sequence([
       timing(values.punch, SQUASH_SCALE, SQUASH_MS, Easing.out(Easing.quad)),
       Animated.delay(HITSTOP_MS),

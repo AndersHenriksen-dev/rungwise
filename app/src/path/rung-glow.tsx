@@ -14,9 +14,9 @@ const POP_SCALE = 1.12;
 
 /**
  * Wraps the rung I have just cleared: it pops, a green ring spreads from it and a small burst of confetti comes off it,
- * with a light tap. Without `active`, or with reduce motion on, it draws the rung as it is.
+ * with a light tap. With reduce motion on, it draws the rung as it is.
  */
-export function RungGlow({ active, children }: { active: boolean; children: ReactNode }) {
+export function RungGlow({ children }: { children: ReactNode }) {
   const reduceMotion = useReduceMotion();
   const { colors } = useTheme();
   const pop = useRef(new Animated.Value(1)).current;
@@ -25,7 +25,7 @@ export function RungGlow({ active, children }: { active: boolean; children: Reac
   const confettiColors = useMemo(() => [colors.correct, colors.accent], [colors.correct, colors.accent]);
 
   useEffect(() => {
-    if (!active || reduceMotion) return;
+    if (reduceMotion) return;
     let live = true;
     const start = setTimeout(() => {
       nudge();
@@ -45,7 +45,7 @@ export function RungGlow({ active, children }: { active: boolean; children: Reac
       pop.stopAnimation();
       glow.stopAnimation();
     };
-  }, [active, reduceMotion, pop, glow]);
+  }, [reduceMotion, pop, glow]);
 
   const ringStyle = useMemo(
     () => ({

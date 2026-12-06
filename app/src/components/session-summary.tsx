@@ -9,8 +9,8 @@ import { useJuice } from "./use-juice";
 
 /** How long after the press the path opens, in ms: the bursts have peaked and are falling by then. */
 const LEAVE_DELAY_MS = 1350;
-/** With reduce motion, there is nothing to watch, so the path opens almost at once. */
-const QUIET_LEAVE_DELAY_MS = 300;
+/** With reduce motion, there is nothing to watch, so the path opens as soon as the rumble of taps has ended. */
+const QUIET_LEAVE_DELAY_MS = 420;
 /** The flash is white in both schemes: it reads as brightness, not as a colour. */
 const FLASH_COLOR = "#ffffff";
 
