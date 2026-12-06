@@ -53,7 +53,9 @@ export default function LessonScreen() {
               <LessonContent lesson={lesson} />
             </ScrollLockContext.Provider>
           </ScrollView>
-          <Button label="Start questions" onPress={() => router.replace(`/practice/${nodeId}${areaQuery(areaId)}`)} />
+          <View className="border-t border-line pt-3">
+            <Button label="Start questions" onPress={() => router.replace(`/practice/${nodeId}${areaQuery(areaId)}`)} />
+          </View>
         </>
       )}
     </Screen>

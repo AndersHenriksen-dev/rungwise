@@ -25,13 +25,14 @@ export function InlineFormula({ tex, fontSize = BODY_FONT_SIZE }: { tex: string;
   );
 }
 
-/** A formula on its own line, centred. One wider than the screen scrolls sideways instead of shrinking. */
+/** A formula on its own line, centred. One wider than the screen scrolls sideways instead of shrinking,
+ * with the scroll bar showing so a cut-off end reads as more to see. */
 export function DisplayFormula({ tex }: { tex: string }) {
   const ink = useInk();
   const svg = texToSvg(tex, true, BODY_FONT_SIZE);
   if (svg === null) return <Text className="text-lg leading-7 text-ink">{tex}</Text>;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="min-w-full justify-center">
+    <ScrollView horizontal contentContainerClassName="min-w-full justify-center">
       <View accessible accessibilityRole="image" accessibilityLabel={tex} className="py-1">
         <SvgXml xml={svg.xml} width={svg.width} height={svg.height} color={ink} />
       </View>

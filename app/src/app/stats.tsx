@@ -38,7 +38,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
-const percentOrNone = (share: number | null) => (share === null ? "None" : percent(share));
+const percentOrNone = (share: number | null) => (share === null ? "Not yet" : percent(share));
 
 export default function StatsScreen() {
   const router = useRouter();
@@ -67,7 +67,9 @@ export default function StatsScreen() {
         <View className="flex-row gap-3">
           <View className="flex-1 gap-1 rounded-xl bg-ink p-4">
             <Text className="text-xs uppercase tracking-widest text-inverse opacity-80">Streak</Text>
-            <Text className="text-3xl font-bold text-inverse">{stats.streakDays} days</Text>
+            <Text className="text-3xl font-bold text-inverse">
+              {stats.streakDays} {stats.streakDays === 1 ? "day" : "days"}
+            </Text>
           </View>
           <View className="flex-1 gap-1 rounded-xl border border-line bg-surface p-4">
             <Text className="text-xs uppercase tracking-widest text-muted">Rank</Text>
