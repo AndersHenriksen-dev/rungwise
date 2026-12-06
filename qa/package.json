@@ -7,6 +7,7 @@
   "scripts": {
     "walk": "node src/walk.ts",
     "shots": "node src/shots.ts",
+    "icons": "node src/icons.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
