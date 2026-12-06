@@ -1,12 +1,11 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
-import { chromium, type Page } from "playwright";
-
 /**
  * Draws the Rungwise mark and exports every icon file the Expo app uses, so the PNGs in `app/assets/` are rebuilt
  * from one drawing. The mark is an R whose stem is a ladder: two done rungs in green and the current rung in yellow,
  * the same meaning the colours have on the path.
  */
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { chromium, type Page } from "playwright";
 
 const ASSETS = join(import.meta.dirname, "..", "..", "app", "assets");
 
