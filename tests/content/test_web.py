@@ -70,5 +70,5 @@ def test_the_request_names_itself_and_skips_caches(monkeypatch: pytest.MonkeyPat
 
     monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
     fetch_live_manifest("https://demo.test/content/manifest.json", 5)
-    assert not seen[0].get_header("User-agent", "").startswith("Python-urllib")
+    assert seen[0].get_header("User-agent") == web.CONFIG.user_agent
     assert seen[0].get_header("Cache-control") == "no-cache"
