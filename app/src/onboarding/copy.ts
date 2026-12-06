@@ -18,16 +18,16 @@ export const INTRO_PAGES: readonly IntroPage[] = [
   {
     title: "How the path works",
     paragraphs: [
-      "Each topic is a path of short lessons, and each lesson is one rung. You read it, answer a few questions on it, and the lessons that build on it open once you get enough of them right.",
-      `Every 5 or 6 rungs there is a checkpoint. It asks ${CHECKPOINT_QUESTIONS} questions on what you have covered since the last one, and you need ${CHECKPOINT_PASS_MARK} right to carry on.`,
+      "Each topic in Rungwise is a path of short lessons, and I call each lesson a rung, since you climb them one at a time. The lessons that build on a rung only open once you have read it and answered enough of its questions correctly.",
+      `Every 5 or 6 rungs there is a checkpoint, which asks ${CHECKPOINT_QUESTIONS} questions on everything you have covered since the last one. You need ${CHECKPOINT_PASS_MARK} of them right before the path lets you carry on, so the earlier rungs need to have stuck before you move further up.`,
     ],
   },
   {
     title: "Sittings and reviews",
     paragraphs: [
-      "A sitting is one round of questions on a lesson and takes a few minutes. Pass one and the next lesson opens. Come back to the same lesson later and the questions go a level deeper.",
-      "Older questions come back just before you would forget them. These reviews are what keep earlier lessons fresh.",
-      "Lessons download ahead of time, so you can keep going without a signal.",
+      "A sitting is one round of questions on a lesson and usually takes a few minutes, so one passed sitting is enough to open the next lesson on the path. When you come back to the same lesson later, the questions go a level deeper each time.",
+      "I would rather you remember what you learn than race through the path, so older questions come back as reviews just before you would probably forget them, and those reviews are what keep the earlier lessons fresh over time.",
+      "Lessons download ahead of time, so you can keep going on a commute without a signal, and the app syncs your answers the next time you are online.",
     ],
   },
 ];

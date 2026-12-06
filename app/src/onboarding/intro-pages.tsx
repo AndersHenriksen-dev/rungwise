@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { Button } from "@/components/button";
 import { INTRO_BUTTONS, type IntroPage } from "./copy";
 
@@ -47,7 +47,8 @@ export function IntroPageView({
           </Pressable>
         )}
       </View>
-      <View className="flex-1 justify-center gap-4">
+      {/* Scrolls when a small screen or a large font size will not fit the text. */}
+      <ScrollView className="flex-1" contentContainerClassName="grow justify-center gap-4 py-4">
         <Text accessibilityRole="header" className="text-2xl font-bold text-ink">
           {page.title}
         </Text>
@@ -56,7 +57,7 @@ export function IntroPageView({
             {paragraph}
           </Text>
         ))}
-      </View>
+      </ScrollView>
       <Button
         label={last ? INTRO_BUTTONS.finish : INTRO_BUTTONS.next}
         variant={last ? "accent" : "primary"}
