@@ -5,9 +5,9 @@ import { Button } from "@/components/button";
 import { ProgressBar } from "@/components/progress-bar";
 import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
+import { ScrollLockContext } from "@/components/scroll-lock";
 import { LessonContent } from "@/lesson/lesson-content";
 import { readShare } from "@/lesson/reading";
-import { ScrollLockContext } from "@/lesson/visuals/scroll-lock";
 import { areaParam, areaQuery } from "@/path/next-item";
 import { useLesson } from "@/screen-data/hooks";
 

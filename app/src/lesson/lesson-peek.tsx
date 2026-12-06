@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Modal, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/button";
+import { ScrollLockContext } from "@/components/scroll-lock";
 import { useLesson } from "@/screen-data/hooks";
 import { useTheme } from "@/theme/theme";
 import { LessonContent } from "./lesson-content";
-import { ScrollLockContext } from "./visuals/scroll-lock";
 
 /**
  * A node's lesson over the current screen, to re-read and close again. The screen underneath stays mounted, so a recap

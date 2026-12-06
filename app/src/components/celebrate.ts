@@ -1,12 +1,11 @@
 import { requireOptionalNativeModule } from "expo";
 import * as Haptics from "expo-haptics";
 import { Platform } from "react-native";
+import { getPreferences } from "@/settings/preferences";
 import RUNG_DONE_SOUND from "../../assets/sounds/rung-done.wav";
 
-/** Loudness of the chime, 0 to 1: a cue, not a fanfare. */
-const CHIME_VOLUME = 0.6;
-
-type Chime = { play: () => void };
+/** Plays the chime at a loudness from 0 to 1. */
+type Chime = { play: (volume: number) => void };
 
 let chime: Chime | null | undefined;
 
@@ -27,9 +26,9 @@ function loadChime(): Chime | null {
       .setAudioModeAsync({ interruptionMode: "mixWithOthers", playsInSilentMode: false })
       .catch(() => undefined);
     const player = audio.createAudioPlayer(RUNG_DONE_SOUND);
-    player.volume = CHIME_VOLUME;
     chime = {
-      play: () => {
+      play: (volume) => {
+        player.volume = volume;
         void player
           .seekTo(0)
           .then(() => player.play())
@@ -47,8 +46,15 @@ export function prepareCelebration(): void {
   loadChime();
 }
 
+/** Plays the chime at the loudness in my settings, or not at all when sound is off or turned down to 0. */
+export function playChime(): void {
+  const { soundOn, volume } = getPreferences();
+  if (!soundOn || volume === 0) return;
+  loadChime()?.play(volume / 100);
+}
+
 /** The feel of finishing a rung: a firm tap and a short rising chime. Never throws; a missing piece is skipped. */
 export function celebrate(): void {
   void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
-  loadChime()?.play();
+  playChime();
 }

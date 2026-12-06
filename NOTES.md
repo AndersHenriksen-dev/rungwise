@@ -246,6 +246,9 @@ One line each: what I chose, and the reason. Include the options I chose against
 - `expo-audio` is native, and the runtime version follows the app version, so an over the air update reaches builds
   without it. The code checks for the module before loading it: the colours, tap and bounce ship over the air, and the
   sound starts after the next `pnpm build:phone`.
+- Settings has a Sound switch (on by default) and a Volume slider from 0 to 100 (default 60, the old fixed level). The
+  slider is the plain-view one the lesson visuals use, moved to `components/`, so it needs no native module and ships
+  over the air. It saves when the finger lifts and then plays the chime at the new level.
 - The logo is an R whose stem is a ladder: two green done rungs and a yellow current rung, the colours the path uses.
   `pnpm icons` draws it once in `qa/src/icons.ts` and writes the SVG masters in `app/assets/brand/` and every PNG
   `app.json` names, so no icon file is edited by hand. Playwright renders them because `qa/` already has it.

@@ -3,6 +3,9 @@ import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import { DEFAULT_HUE } from "@/theme/palette";
 
+/** The chime's loudness before I change it: a cue, not a fanfare. */
+const DEFAULT_VOLUME = 60;
+
 /**
  * My settings, kept on the device in localStorage (expo-sqlite's on the phone, the browser's on web). Read once,
  * checked against a schema since the stored text could be anything, and shared with every screen that reads them.
@@ -14,11 +17,21 @@ const Preferences = z.object({
   scheme: z.enum(["system", "light", "dark"]).catch("system"),
   /** The primary colour's hue in degrees. Every themed colour is derived from it. */
   hue: z.number().min(0).max(360).catch(DEFAULT_HUE),
+  /** Plays the chime for a finished rung. The tap still comes with sound off. */
+  soundOn: z.boolean().catch(true),
+  /** The chime's loudness, 0 to 100, as a share of the phone's own volume. */
+  volume: z.number().int().min(0).max(100).catch(DEFAULT_VOLUME),
 });
 export type Preferences = z.infer<typeof Preferences>;
 
 const KEY = "rungwise.settings";
-const DEFAULTS: Preferences = { unlockAll: false, scheme: "system", hue: DEFAULT_HUE };
+const DEFAULTS: Preferences = {
+  unlockAll: false,
+  scheme: "system",
+  hue: DEFAULT_HUE,
+  soundOn: true,
+  volume: DEFAULT_VOLUME,
+};
 
 function load(): Preferences {
   try {
@@ -48,6 +61,12 @@ export function updatePreferences(change: Partial<Preferences>): void {
   for (const listener of listeners) listener();
 }
 
+/** The settings as they are now, for code outside React, such as the chime. */
+export function getPreferences(): Preferences {
+  return current;
+}
+
+/** The settings, redrawing the calling component whenever they change. */
 export function usePreferences(): Preferences {
   // The web export renders in Node, where nothing is stored yet, so it draws the defaults.
   return useSyncExternalStore(
