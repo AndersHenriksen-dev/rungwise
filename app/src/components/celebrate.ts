@@ -3,20 +3,23 @@ import * as Haptics from "expo-haptics";
 import { Platform } from "react-native";
 import { getPreferences } from "@/settings/preferences";
 import RUNG_DONE_SOUND from "../../assets/sounds/rung-done.wav";
+import RUNG_IMPACT_SOUND from "../../assets/sounds/rung-impact.wav";
 
-/** Plays the chime at a loudness from 0 to 1. */
-type Chime = { play: (volume: number) => void };
+/** Plays one sound at a loudness from 0 to 1. */
+type Sound = { play: (volume: number) => void };
+type Sounds = { readonly chime: Sound; readonly impact: Sound };
 
-let chime: Chime | null | undefined;
+let sounds: Sounds | null | undefined;
 
 /**
- * The chime player, made once. Null when the build has no audio module: expo-audio is native, so an over the air
- * update can reach an older build that lacks it, and that build must stay silent instead of crashing.
+ * The two players, made once: the rising chime and the low impact thud. Null when the build has no audio module:
+ * expo-audio is native, so an over the air update can reach an older build that lacks it, and that build must stay
+ * silent instead of crashing.
  */
-function loadChime(): Chime | null {
-  if (chime !== undefined) return chime;
-  chime = null;
-  if (Platform.OS === "web" || requireOptionalNativeModule("ExpoAudio") === null) return chime;
+function loadSounds(): Sounds | null {
+  if (sounds !== undefined) return sounds;
+  sounds = null;
+  if (Platform.OS === "web" || requireOptionalNativeModule("ExpoAudio") === null) return sounds;
   try {
     // Required here, not imported at the top, because importing expo-audio throws when its native module is missing.
     const audio: typeof import("expo-audio") = require("expo-audio");
@@ -25,32 +28,40 @@ function loadChime(): Chime | null {
     void audio
       .setAudioModeAsync({ interruptionMode: "mixWithOthers", playsInSilentMode: false })
       .catch(() => undefined);
-    const player = audio.createAudioPlayer(RUNG_DONE_SOUND);
-    chime = {
-      play: (volume) => {
-        player.volume = volume;
-        void player
-          .seekTo(0)
-          .then(() => player.play())
-          .catch(() => undefined);
-      },
+    const playerFor = (source: number): Sound => {
+      const player = audio.createAudioPlayer(source);
+      return {
+        play: (volume) => {
+          player.volume = volume;
+          void player
+            .seekTo(0)
+            .then(() => player.play())
+            .catch(() => undefined);
+        },
+      };
     };
+    sounds = { chime: playerFor(RUNG_DONE_SOUND), impact: playerFor(RUNG_IMPACT_SOUND) };
   } catch {
-    chime = null;
+    sounds = null;
   }
-  return chime;
+  return sounds;
 }
 
-/** Loads the chime ahead of time, so the first press plays it without a delay. */
+/** Loads the sounds ahead of time, so the first press plays them without a delay. */
 export function prepareCelebration(): void {
-  loadChime();
+  loadSounds();
 }
 
-/** Plays the chime at the loudness in my settings, or not at all when sound is off or turned down to 0. */
-export function playChime(): void {
+/** Plays one sound at the loudness in my settings, or not at all when sound is off or turned down to 0. */
+function playSound(name: keyof Sounds): void {
   const { soundOn, volume } = getPreferences();
   if (!soundOn || volume === 0) return;
-  loadChime()?.play(volume / 100);
+  loadSounds()?.[name].play(volume / 100);
+}
+
+/** Plays the chime, as the settings screen does to preview the volume. */
+export function playChime(): void {
+  playSound("chime");
 }
 
 /** Runs one haptic, swallowing any failure: a phone without a motor, or a test without the module, just stays still. */
@@ -72,8 +83,27 @@ export function nudge(): void {
   buzz(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light));
 }
 
-/** The release after the hitstop: the success buzz and the chime, with the confetti. Never throws. */
-export function celebrate(): void {
+/** Gaps between the taps of the release rumble, in ms: heavy, heavy, medium, light, fading out like an aftershock. */
+// Styles by name, looked up only when a tap plays, so loading this module never touches the haptics module.
+const RUMBLE: readonly { readonly afterMs: number; readonly style: keyof typeof Haptics.ImpactFeedbackStyle }[] = [
+  { afterMs: 70, style: "Heavy" },
+  { afterMs: 140, style: "Medium" },
+  { afterMs: 230, style: "Light" },
+  { afterMs: 340, style: "Light" },
+];
+
+/**
+ * The release after the hitstop: the success buzz, a fading rumble of taps, and the thud and chime together. Returns a
+ * function that cancels the rest of the rumble, for a screen that goes before it ends. Never throws.
+ */
+export function celebrate(): () => void {
   buzz(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success));
-  playChime();
+  const timers = RUMBLE.map(({ afterMs, style }) =>
+    setTimeout(() => buzz(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle[style])), afterMs),
+  );
+  playSound("impact");
+  playSound("chime");
+  return () => {
+    for (const timer of timers) clearTimeout(timer);
+  };
 }

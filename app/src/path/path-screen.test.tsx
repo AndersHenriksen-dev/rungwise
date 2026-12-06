@@ -13,6 +13,8 @@ jest.mock("expo-router", () => ({
     replace: jest.fn(),
   }),
   useLocalSearchParams: () => ({ areaId: "sample-maths" }),
+  // Focus runs once on mount here, as when the path first opens.
+  useFocusEffect: (effect: () => void) => jest.requireActual("react").useEffect(effect, [effect]),
 }));
 jest.mock("@/data", () => jest.requireActual("@/screen-data/data-mock").dataMock);
 

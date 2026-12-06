@@ -25,10 +25,14 @@ selection (a tiny tick). An audio player is made once from a bundled asset and r
   on silent or vibrate).
 - The config plugin in `app/app.json` turns off the microphone and background playback, so the only permission it adds
   is `MODIFY_AUDIO_SETTINGS`.
-- `SessionSummary` runs the moment in three beats. Press: a heavy impact tap with the card squashing. Hitstop: the
-  card holds still for 90 ms, which is what makes the press feel heavy. Release: a success notification buzz and the
-  chime, timed to the confetti burst (`app/src/components/confetti.tsx`) and the screen shake. Reduce motion keeps the
-  taps and chime and drops the movement.
+- `useJuice` (`app/src/components/use-juice.ts`) runs the moment in three beats. Press: a heavy impact tap with the
+  card squashing. Hitstop: the card holds still for 120 ms, which is what makes the press feel heavy. Release: a
+  success notification buzz, then a fading rumble of heavy, medium and light taps, with the thud and the chime played
+  together, timed to the flash, the shake, the banner and two confetti bursts. Reduce motion keeps the taps and sounds
+  and drops the movement and the flash.
+- Two short sounds layered at once read as one bigger sound: the thud gives the weight, the chime the reward.
+- The thud, `app/assets/sounds/rung-impact.wav`, is made the same way: a 0.35 s sine whose pitch drops from 150 Hz to
+  45 Hz, a sub an octave below, and a 10 ms burst of noise for the click.
 - The chime is made, not downloaded, so there is no licence to track: two bell tones a fifth apart (E6 at 0 ms, B6 at
   90 ms), each a sine with two quieter overtones, a 4 ms attack and an exponential decay, 0.55 s, 22,050 Hz, mono,
   16 bit, peak at 70% of full scale. About 24 KB.

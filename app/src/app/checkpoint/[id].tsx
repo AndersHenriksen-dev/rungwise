@@ -6,6 +6,7 @@ import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
 import { SessionSummary } from "@/components/session-summary";
 import { useAreas } from "@/data";
+import { markCleared, rungKey } from "@/path/just-cleared";
 import { areaParam, pathHref } from "@/path/next-item";
 import { QuestionSession, type SessionResult } from "@/questions/question-session";
 import { useAreaPath, useCheckpointQuestions, useCheckpointRecorder, useFrozen } from "@/screen-data/hooks";
@@ -58,7 +59,11 @@ export default function CheckpointScreen() {
           correct={result.correct}
           total={result.total}
           celebrate={passed}
-          onDone={() => router.dismissTo(pathHref(areaId))}
+          clearedLabel="Checkpoint cleared!"
+          onDone={() => {
+            if (passed) markCleared(rungKey("checkpoint", id));
+            router.dismissTo(pathHref(areaId));
+          }}
         />
       )}
     </Screen>
