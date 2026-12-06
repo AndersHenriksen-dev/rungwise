@@ -63,7 +63,7 @@ function useStartup(value: DataContextValue, ready: boolean, contentSource: Cont
       if (demo && !isQaBuild()) seedDemo(db);
     };
     // Independent, so a slow pack download on a weak signal does not hold back pushing the answers I gave offline.
-    void loadContent();
+    void loadContent().catch((error: unknown) => console.warn("Demo seeding failed", error));
     void requestSync();
     const startRetry = () => (sync ? retryWhilePending(() => hasUnsyncedAnswers(db), requestSync) : () => {});
     let stopRetry = startRetry();

@@ -13,7 +13,7 @@ export type Fetch = (input: RequestInfo | URL, init?: RequestInit) => Promise<Re
 /**
  * Wrap `fetch` so a request that has not finished within `timeoutMs` is aborted and rejects with a clear error. A
  * signal the caller passes still aborts the request. On React Native, `fetch` resolves only once the whole body is
- * downloaded, so the deadline covers the body too.
+ * downloaded, so the deadline covers the body too; in a browser it covers the request up to the response headers.
  *
  * @param fetchImpl The `fetch` to wrap; a parameter so tests can pass one that never answers.
  */

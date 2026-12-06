@@ -50,7 +50,7 @@ export type SyncScheduler = ReturnType<typeof createSyncScheduler>;
 
 /**
  * Call `retry` every `intervalMs` while `hasPending` says there is something to send. Cheap when nothing is pending: one
- * indexed read a minute. Returns a function that stops the timer.
+ * small read a minute. Returns a function that stops the timer.
  */
 export function retryWhilePending(
   hasPending: () => boolean,
@@ -58,7 +58,12 @@ export function retryWhilePending(
   intervalMs: number = SYNC_RETRY_MS,
 ): () => void {
   const timer = setInterval(() => {
-    if (hasPending()) void retry();
+    try {
+      if (hasPending()) void retry();
+    } catch (error: unknown) {
+      // A failed check skips this round; the timer tries again next interval.
+      console.warn("Sync retry check failed", error);
+    }
   }, intervalMs);
   return () => clearInterval(timer);
 }
