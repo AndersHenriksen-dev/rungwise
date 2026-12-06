@@ -59,3 +59,16 @@ def test_fresh_numbers_every_pack_one_without_reading_the_live_manifest(monkeypa
     monkeypatch.setattr(sys, "argv", ["content-web", "--fresh"])
     assert web.main() == 0
     assert written and all(f.version == 1 for f in written)
+
+
+def test_the_request_names_itself_and_skips_caches(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[urllib.request.Request] = []
+
+    def fake_urlopen(request: urllib.request.Request, **_kwargs: object) -> io.BytesIO:
+        seen.append(request)
+        return io.BytesIO(b'{"packs": []}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    fetch_live_manifest("https://demo.test/content/manifest.json", 5)
+    assert not seen[0].get_header("User-agent", "").startswith("Python-urllib")
+    assert seen[0].get_header("Cache-control") == "no-cache"

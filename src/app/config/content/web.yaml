@@ -3,4 +3,6 @@ out_dir: app/public/content
 # Where the live demo serves them. The manifest schema takes only https URLs, so packs are listed under this base, and
 # versions continue from the manifest found here, so a browser that installed a pack gets the new one.
 public_base: https://rungwise.expo.app/content/
+# Any name but urllib's default: Expo's host answers "Python-urllib/3.x" with 403.
+user_agent: rungwise-content-web/1.0
 timeout_seconds: 30
