@@ -12,7 +12,8 @@
     "fix": "biome check --write .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "qa:walk": "pnpm --filter @rungwise/qa walk"
+    "qa:walk": "pnpm --filter @rungwise/qa walk",
+    "qa:shots": "pnpm --filter @rungwise/qa shots"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",

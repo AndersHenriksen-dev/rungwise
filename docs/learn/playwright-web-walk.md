@@ -35,6 +35,10 @@ content/ --content-web--> app/public/content/  <--page.route--  Chromium  --http
   `{placeholder}`, `NaN`, raw TeX, Markdown markers).
 - [app/src/questions/answer-key.ts](../../app/src/questions/answer-key.ts): the answer key, including the shortest
   number that the pad can type and that grades right.
+- [qa/src/shots.ts](../../qa/src/shots.ts): screenshots of every screen at phone size (412 by 915), in light and
+  dark, from the export the walk built: the topic picker, three paths, three lessons at the top, middle and end, one
+  question per format before and after answering, a sitting summary and the four tabs. It checks nothing; it is for
+  looking at layout and readability, and for before and after pictures of a visual change.
 - [.github/workflows/qa.yml](../../.github/workflows/qa.yml): runs the walk on Mondays and by hand, and uploads the
   report.
 
@@ -44,6 +48,8 @@ content/ --content-web--> app/public/content/  <--page.route--  Chromium  --http
 pnpm qa:walk                                  # build, then walk every area (about 10 minutes)
 pnpm qa:walk --areas ai-security,ai-adoption  # only some areas
 pnpm qa:walk --skip-build                     # reuse outputs/qa/ from the last run
+pnpm qa:shots                                 # screenshots into outputs/qa/shots/light and /dark
+pnpm qa:shots --scale 2 --schemes dark        # sharper pictures, one scheme
 pnpm --filter @rungwise/qa exec playwright install chromium   # once per machine
 ```
 

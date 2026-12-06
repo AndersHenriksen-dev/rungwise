@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "walk": "node src/walk.ts",
+    "shots": "node src/shots.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
