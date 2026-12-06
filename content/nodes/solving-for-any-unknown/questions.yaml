@@ -262,7 +262,7 @@
     - { text: "Save {p1:kr} a month", correct: true }
     - { text: "Save {p2:kr} and count on {r2:pct}", correct: false }
   reasons:
-    - { text: "It still reaches the goal if returns disappoint, while the cheaper plan only works if a high return arrives every year", correct: true }
+    - { text: "It still reaches the goal if returns disappoint, while the cheaper plan only works if returns average {r2:pct} or more", correct: true }
     - { text: "Higher deposits always earn higher returns", correct: false }
     - { text: "The lower rate is guaranteed by law", correct: false }
   explanation: The deposit is under your control; the return is not. Planning on a modest rate and saving more leaves room for bad years.

@@ -43,7 +43,7 @@ edges:
 
 ## Read the transcripts
 
-Anthropic's guide is direct about this: you will not know whether your graders work unless you read the transcripts and grades from many trials. Transcripts show whether a failure was the agent's fault or the eval's: an ambiguous instruction, a broken test environment, a grader that rejected a valid result. Their example is a benchmark where a model scored 42% before grading bugs and unclear task specifications were fixed, and 95% after.
+Anthropic's guide is direct about this: you will not know whether your graders work unless you read the transcripts and grades from many trials. Transcripts show whether a failure was the agent's fault or the eval's: an ambiguous instruction, a broken test environment, a grader that rejected a valid result. Their example is a benchmark where a model scored 42% before grading bugs and unclear task specifications were fixed and a less constrained scaffold was used, and 95% after.
 
 ## The environment
 

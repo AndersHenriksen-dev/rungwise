@@ -167,7 +167,7 @@
     - { text: "Tenth means the risk no longer exists", correct: false }
     - { text: "The ranking is random", correct: false }
     - { text: "Nothing is wrong", correct: false }
-  explanation: Rank is about frequency, not about your system.
+  explanation: The rank weighs the field as a whole, mostly by expert vote; it says nothing about your own system.
 
 # evaluate
 - id: text-to-sql

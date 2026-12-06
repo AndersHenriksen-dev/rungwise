@@ -41,7 +41,7 @@
     - { text: "Never", correct: false }
     - { text: "For every test", correct: false }
     - { text: "Every ten years", correct: false }
-  explanation: Significant credit institutions are expected to use external red teams.
+  explanation: Credit institutions classified as significant under the ECB's supervision must use only external testers.
 
 # understand
 - id: production

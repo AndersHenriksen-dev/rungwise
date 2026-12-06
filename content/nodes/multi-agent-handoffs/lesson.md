@@ -5,8 +5,8 @@ billing agent, and the billing agent now owns it. The engineering is in what cro
 
 ## Subagents: isolation by design
 
-The Claude Agent SDK lists three reasons to use subagents: context isolation, parallel runs, and specialised
-instructions and tool restrictions. Isolation is the main one. A subagent's window starts fresh: it receives its own
+The Claude Agent SDK lists four reasons to use subagents: context isolation, parallel runs, specialised instructions,
+and tool restrictions. Isolation is the main one. A subagent's window starts fresh: it receives its own
 system prompt, the task string from its caller, project instructions and its tool definitions. It does not receive
 the caller's conversation history, tool results or system prompt (as of 2026-12-04).
 

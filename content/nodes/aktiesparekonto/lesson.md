@@ -13,7 +13,9 @@ From skat.dk:
 
 ## The deposit cap
 
-The cap counts the money you put in, not the gains:
+The cap is checked against the account's value on 31 December of the year before. You may deposit the difference
+between this year's cap and that value, and money you take out can go back in within the same year. Gains that lift the
+value above the cap need not be sold, but leave no room; a fall in value makes room.
 
 | Year | Deposit cap |
 |---|---|

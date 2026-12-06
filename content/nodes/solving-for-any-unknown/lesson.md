@@ -29,7 +29,7 @@ add 1: $(1 + r)^n = 1 + \mathrm{FV} \times r \div \mathrm{PMT}$. Taking logarith
 
 $$n = \frac{\ln(1 + \mathrm{FV} \times r \div \mathrm{PMT})}{\ln(1 + r)}$$
 
-Saving 3,000 kr a month at 6% a year (0.5% a month) towards 1,000,000 kr:
+Saving 3,000 kr a month at 6% a year, compounded monthly (0.5% a month), towards 1,000,000 kr:
 
 $$n = \frac{\ln(1 + 1{,}000{,}000 \times 0.005 \div 3{,}000)}{\ln(1.005)} = \frac{\ln(2.6667)}{0.0049875} = 196.7 \text{ months}$$
 
@@ -57,7 +57,7 @@ rate that gives too little and one that gives too much, then halve the gap. This
 
 Say 2,500 kr a month for 25 years (300 months, 750,000 kr of deposits) is meant to end at 2,000,000 kr.
 
-| Annual rate | Final balance |
+| Nominal annual rate, compounded monthly | Final balance |
 |---|---|
 | 6% | 1,732,485 kr |
 | 7% | 2,025,179 kr |
@@ -65,7 +65,7 @@ Say 2,500 kr a month for 25 years (300 months, 750,000 kr of deposits) is meant 
 | 6.75% | 1,946,866 kr |
 | 6.875% | 1,985,569 kr |
 
-Each step halves the interval, so after 10 steps it is 1,000 times smaller. The answer is 6.92% a year. Spreadsheets
+Each step halves the interval, so after 10 steps it is 1,000 times smaller. The answer is 6.92% a year, compounded monthly. Spreadsheets
 call this RATE, and calculators do the same search behind the button.
 
 ## Checking your answer

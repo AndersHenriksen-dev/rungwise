@@ -210,4 +210,4 @@
     - { text: "Replace the agent", correct: false }
     - { text: "Report the number to leadership", correct: false }
     - { text: "Lower the pass bar", correct: false }
-  explanation: Anthropic's example went from 42% to 95% after fixing the eval.
+  explanation: Anthropic's example went from 42% to 95% after fixing the eval and loosening the scaffold.

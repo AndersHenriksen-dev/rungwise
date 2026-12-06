@@ -49,16 +49,16 @@
 - id: cap-counts-deposits
   depth: understand
   format: scenario
-  prompt: "In 2026 you deposited 174,200 kr, and the account has grown to 230,000 kr. Can you deposit more this year?"
+  prompt: "You opened your aktiesparekonto in 2026 and deposited 174,200 kr. It has grown to 230,000 kr. Can you deposit more this year?"
   options:
     - { text: "No", correct: true }
     - { text: "Yes, up to 174,200 kr more", correct: false }
     - { text: "Yes, but only the gains", correct: false }
   reasons:
-    - { text: "The cap counts the money put in, and you have put in the full 174,200 kr; growth does not use up or free room", correct: true }
-    - { text: "The cap applies to the value, which is now above it", correct: false }
+    - { text: "The account was worth 0 kr on 31 December 2025, so the 2026 room was 174,200 kr, and your deposits have used it all", correct: true }
+    - { text: "The cap applies to today's value, which is now above it", correct: false }
     - { text: "The cap is per calendar month", correct: false }
-  explanation: The value can grow beyond the cap. Only deposits are limited.
+  explanation: Within a year, only net deposits use the room, which is the cap minus the value on 31 December the year before. The growth matters next year. If the account is still worth 230,000 kr on 31 December 2026, there is no room in 2027 either, as that is above the 179,300 kr cap.
 
 - id: tie-explained
   depth: understand
@@ -132,9 +132,9 @@
     d2: { values: [10000, 20000, 30000] }
   derived:
     room: 174200 - d1 - d2
-  prompt: In 2026 you have deposited {d1:kr} into your aktiesparekonto in earlier years and {d2:kr} so far this year, with no withdrawals. How much more can you deposit in 2026? Answer in kroner.
+  prompt: Your aktiesparekonto was worth {d1:kr} on 31 December 2025. So far in 2026 you have deposited {d2:kr}, with no withdrawals. How much more can you deposit in 2026? Answer in kroner.
   answer: { expression: room, unit: kr, tolerance: { absolute: 1 } }
-  explanation: "The cap counts total deposits: 174,200 − {d1:int} − {d2:int} = {room:kr}."
+  explanation: "The 2026 room is the cap minus the value on 31 December 2025, less this year's net deposits: 174,200 − {d1:int} − {d2:int} = {room:kr}."
 
 - id: open-steps
   depth: apply
@@ -185,7 +185,7 @@
   format: spotTheError
   prompt: Which line of this plan, made in December 2026, is wrong?
   lines:
-    - "I have deposited 174,200 kr in my aktiesparekonto."
+    - "My aktiesparekonto will be worth 174,200 kr on 31 December 2026."
     - "The 2027 cap is 179,300 kr, so I can add 5,100 kr in 2027."
     - "The tax agreement makes the cap 514,600 kr, so I will deposit 340,400 kr more in January."
     - "My other savings go into a custody account."
