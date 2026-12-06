@@ -35,6 +35,17 @@ export function markWelcomed(): void {
   for (const listener of listeners) listener();
 }
 
+/** Forget the intro was seen, so the next launch shows it again. Tests use it to start each case fresh. */
+export function forgetWelcomed(): void {
+  welcomed = false;
+  try {
+    globalThis.localStorage?.removeItem(KEY);
+  } catch {
+    // Nothing stored means nothing to forget.
+  }
+  for (const listener of listeners) listener();
+}
+
 /** True once the intro is done or skipped. */
 export function useWelcomed(): boolean {
   // The web export renders in Node, where nothing is stored: it draws the path, and a fresh browser then redirects.

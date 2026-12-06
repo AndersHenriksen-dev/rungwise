@@ -11,7 +11,8 @@ export function FrontPage({ onGetStarted, accounts }: { onGetStarted: () => void
   return (
     <View className="flex-1">
       <View className="flex-1 items-center justify-center gap-3">
-        <BrandMark size={128} />
+        {/* Decorative here: the name right below it is the header a screen reader reads. */}
+        <BrandMark size={128} decorative />
         <Text accessibilityRole="header" className="text-2xl font-bold text-ink">
           {WELCOME.name}
         </Text>

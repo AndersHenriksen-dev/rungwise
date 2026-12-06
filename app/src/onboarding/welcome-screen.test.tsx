@@ -1,22 +1,23 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import WelcomeScreen from "@/app/welcome";
 import { INTRO_PAGES } from "./copy";
+import { forgetWelcomed } from "./first-run";
 import { FrontPage } from "./front-page";
 
 const mockReplace = jest.fn();
-jest.mock("expo-router", () => ({ useRouter: () => ({ replace: mockReplace }) }));
+jest.mock("expo-router", () => ({ useRouter: () => ({ replace: mockReplace }), Redirect: () => null }));
 
 const welcomed = () => globalThis.localStorage?.getItem("rungwise.welcomed");
 
 beforeEach(() => {
   mockReplace.mockClear();
-  globalThis.localStorage?.removeItem("rungwise.welcomed");
+  forgetWelcomed();
 });
 
 describe("Welcome", () => {
   it("shows the logo, Get started, and the account buttons greyed out with a note", async () => {
     await render(<WelcomeScreen />);
-    expect(screen.getByLabelText("Rungwise logo")).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Rungwise" })).toBeOnTheScreen();
     expect(screen.getByRole("button", { name: "Get started" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Create account" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Log in" })).toBeDisabled();
@@ -31,6 +32,7 @@ describe("Welcome", () => {
     expect(screen.getByLabelText(`Page 1 of ${INTRO_PAGES.length}`)).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByText("Sittings and reviews")).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
     expect(welcomed()).toBeNull();
     await fireEvent.press(screen.getByRole("button", { name: "Start climbing" }));
     expect(welcomed()).toBe("1");

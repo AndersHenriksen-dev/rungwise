@@ -4,7 +4,8 @@ import { TabBar } from "@/components/tab-bar";
 import { useWelcomed } from "@/onboarding/first-run";
 
 export default function TabsLayout() {
-  // A fresh install meets the front page and the intro once, before the path.
+  // A fresh install meets the front page and the intro once, before the path. Only the tabs redirect: a link straight
+  // to a lesson or a checkpoint opens it, intro or not.
   if (!useWelcomed()) return <Redirect href="/welcome" />;
   return (
     <Tabs

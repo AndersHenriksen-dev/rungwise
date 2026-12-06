@@ -1,9 +1,9 @@
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { BackHandler, Platform } from "react-native";
 import { Screen } from "@/components/screen";
 import { INTRO_PAGES } from "@/onboarding/copy";
-import { markWelcomed } from "@/onboarding/first-run";
+import { markWelcomed, useWelcomed } from "@/onboarding/first-run";
 import { FrontPage } from "@/onboarding/front-page";
 import { IntroPageView } from "@/onboarding/intro-pages";
 
@@ -12,6 +12,7 @@ const FRONT = -1;
 
 export default function WelcomeScreen() {
   const router = useRouter();
+  const welcomed = useWelcomed();
   const [step, setStep] = useState(FRONT);
 
   // Android's back button steps back through the intro instead of closing the app.
@@ -30,6 +31,8 @@ export default function WelcomeScreen() {
     router.replace("/");
   };
 
+  // Typing /welcome or going back after the intro lands on the path: the intro is once only.
+  if (welcomed) return <Redirect href="/" />;
   const page = INTRO_PAGES[step];
   return (
     <Screen>

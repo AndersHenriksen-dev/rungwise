@@ -33,16 +33,19 @@ export function IntroPageView({
   const last = index === count - 1;
   return (
     <View className="flex-1">
-      <View className="flex-row items-center justify-between">
+      <View className="min-h-12 flex-row items-center justify-between">
         <Dots count={count} current={index} />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={INTRO_BUTTONS.skip}
-          onPress={onSkip}
-          className="min-h-12 min-w-12 items-center justify-center px-2"
-        >
-          <Text className="text-base font-semibold text-muted">{INTRO_BUTTONS.skip}</Text>
-        </Pressable>
+        {/* On the last page the finish button already does what Skip would. */}
+        {last ? null : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={INTRO_BUTTONS.skip}
+            onPress={onSkip}
+            className="min-h-12 min-w-12 items-center justify-center px-2"
+          >
+            <Text className="text-base font-semibold text-muted">{INTRO_BUTTONS.skip}</Text>
+          </Pressable>
+        )}
       </View>
       <View className="flex-1 justify-center gap-4">
         <Text accessibilityRole="header" className="text-2xl font-bold text-ink">
