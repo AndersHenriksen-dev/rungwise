@@ -64,8 +64,8 @@ function timing(value: Animated.Value, toValue: number, duration: number, easing
  * done press squashes the card and holds it (the hitstop), then releases everything at once: a white flash, a zoom
  * punch and a hard shake of the screen, light rays turning behind the card, the card springing back past rest, the
  * score popping, a slammed-in banner, two different waves of confetti and a fireworks show above. The screen dims
- * during the hitstop, so the flash after it lands harder. With reduce motion on, nothing moves and nothing flashes; the taps and sounds still play.
- * Nothing plays after the screen has gone.
+ * during the hitstop, so the flash after it lands harder. With reduce motion on, nothing moves and nothing flashes;
+ * the taps and sounds still play. Nothing plays after the screen has gone.
  */
 export function useJuice(celebrating: boolean) {
   const reduceMotion = useReduceMotion();

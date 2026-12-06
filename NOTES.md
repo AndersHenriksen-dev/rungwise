@@ -251,7 +251,7 @@ One line each: what I chose, and the reason. Include the options I chose against
   8-swing screen shake (16 dp and 1.4 degrees, decaying), the card springing past rest, the score popping to 150%, a
   "Rung cleared!" banner slammed in from 2.8 times its size with two colour fringes, and two confetti bursts 140 ms
   apart. The haptics are a success buzz plus a fading rumble of 4 taps over 340 ms, and the sound is a low thud layered
-  with the chime. The path opens 1,350 ms after the press.
+  with the chime.
 - The screen dims to 35% black during the squash and hitstop, so the flash after it reads brighter. Light rays (10 bars,
   so 20 rays) fan out behind the card and turn 40 degrees as they fade. A fireworks show of 4 shells bursts over the
   empty top of the screen, 170 to 200 ms apart at shuffled spots, each with 22 sparks (some streaks, some twinkling)

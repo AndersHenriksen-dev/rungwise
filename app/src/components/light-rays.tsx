@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import { Animated, View } from "react-native";
 
 /** Rays in the fan. Each is one long bar through the centre, so 10 bars draw 20 rays. */
@@ -9,7 +10,7 @@ const BAR_WIDTH = 16;
  * Light rays fanning out from the centre of their parent, behind the score card at the big moment. The parent animates
  * `style` (fade, grow and turn); the bars themselves never move. Decorative only.
  */
-export function LightRays({ color, style }: { color: string; style: object }) {
+export function LightRays({ color, style }: { color: string; style: ComponentProps<typeof Animated.View>["style"] }) {
   return (
     <View
       pointerEvents="none"

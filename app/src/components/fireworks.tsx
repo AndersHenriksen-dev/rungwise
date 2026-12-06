@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, type LayoutChangeEvent, View } from "react-native";
 
-/** Shells in one show. Each has about 25 views, so 4 keep the whole moment near 200 views. */
+/** Shells in one show. Each has about 25 views, so 4 add about 100 views to the moment. */
 const SHELLS = 4;
 /** One shell's life, in ms: the rocket climbs for the first ROCKET_SHARE of it, the rest is the bang and the fall. */
 const SHELL_MS = 1150;
@@ -18,6 +18,8 @@ const SPARK_DROP = 55;
 /** Where rockets start and where shells burst, as shares of the area's height from the top. */
 const LAUNCH_Y = 0.62;
 const BURST_Y_RANGE = [0.08, 0.36] as const;
+/** Points along the rocket's climb, as shares of the climb. */
+const ROCKET_STEPS = [0, 0.2, 0.4, 0.6, 0.8, 1] as const;
 /** Points along a spark's flight. */
 const STEPS = [ROCKET_SHARE, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] as const;
 
@@ -45,7 +47,12 @@ export type Shell = {
  * @param random A source of numbers in [0, 1), so a test can pass a fixed one.
  */
 export function planShow(colors: readonly string[], random: () => number = Math.random): Shell[] {
-  const slots = Array.from({ length: SHELLS }, (_, index) => index).sort(() => random() - 0.5);
+  // A Fisher-Yates shuffle of the width's slots, so each shell gets its own part of the sky.
+  const slots = Array.from({ length: SHELLS }, (_, index) => index);
+  for (let index = slots.length - 1; index > 0; index--) {
+    const other = Math.floor(random() * (index + 1));
+    [slots[index], slots[other]] = [slots[other] ?? 0, slots[index] ?? 0];
+  }
   return slots.map((slot, index) => {
     const pair = [
       colors[Math.floor(random() * colors.length)] ?? "#ffffff",
@@ -150,11 +157,12 @@ function ShellView({
         }),
         transform: [
           {
+            // The climb slows towards the top. The native driver ignores an interpolation's easing, so the curve is
+            // sampled into the ranges instead.
             translateY: progress.interpolate({
-              inputRange: [0, ROCKET_SHARE],
-              outputRange: [rise, 0],
+              inputRange: ROCKET_STEPS.map((step) => step * ROCKET_SHARE),
+              outputRange: ROCKET_STEPS.map((step) => rise * (1 - Easing.out(Easing.quad)(step))),
               extrapolate: "clamp",
-              easing: Easing.out(Easing.quad),
             }),
           },
         ],
@@ -204,7 +212,8 @@ function ShellView({
  * Decorative only: hidden from touch and screen readers.
  */
 export function Fireworks({ colors, go, onBang }: { colors: readonly string[]; go: boolean; onBang?: () => void }) {
-  const shells = useMemo(() => planShow(colors), [colors]);
+  // Planned once, so a new colours array from the parent can never restart the show mid-flight.
+  const [shells] = useState(() => planShow(colors));
   const progresses = useRef(shells.map(() => new Animated.Value(0))).current;
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const bang = useRef(onBang);
@@ -236,7 +245,8 @@ export function Fireworks({ colors, go, onBang }: { colors: readonly string[]; g
 
   const onLayout = (event: LayoutChangeEvent) => {
     const { width, height } = event.nativeEvent.layout;
-    if (size === null) setSize({ width, height });
+    // A first layout can report 0 by 0 before the screen is sized; wait for a real size.
+    if (size === null && width > 0 && height > 0) setSize({ width, height });
   };
 
   return (
