@@ -163,11 +163,11 @@
   format: multipleChoice
   prompt: A bank deploys a vendor's high-risk AI system and has a serious incident. What is the bank's AI Act duty?
   options:
-    - { text: "Inform the provider immediately, and the authority itself if the provider cannot be reached", correct: true }
+    - { text: "Inform the provider immediately, then the market surveillance authority, and report itself if the provider cannot be reached", correct: true }
     - { text: "Nothing under the AI Act", correct: false }
     - { text: "Publish the incident on its website", correct: false }
     - { text: "Report only in the annual accounts", correct: false }
-  explanation: The bank still has its own DORA and GDPR duties.
+  explanation: Under Article 26(5) the deployer informs the provider first, then the importer or distributor and the market surveillance authority. The bank still has its own DORA and GDPR duties.
 
 # evaluate
 - id: prepare
