@@ -5,6 +5,7 @@ import { Disclaimer } from "@/components/disclaimer";
 import { Pill } from "@/components/pill";
 import { ProgressBar } from "@/components/progress-bar";
 import { ABOVE_TABS, Screen } from "@/components/screen";
+import { useAreas } from "@/data";
 import { pathHref } from "@/path/next-item";
 import { useStats, useTopics } from "@/screen-data/hooks";
 import { AreaCard } from "@/topics/area-card";
@@ -20,6 +21,8 @@ export default function TopicScreen() {
   const router = useRouter();
   const topics = useTopics();
   const stats = useStats();
+  // A fresh install that has never been online has no packs at all, which is not the same as a topic still to come.
+  const nothingInstalled = useAreas().length === 0;
   const [selected, setSelected] = useState(readLastTopic);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const topic = topics.find((candidate) => candidate.id === selected) ?? topics[0];
@@ -71,7 +74,11 @@ export default function TopicScreen() {
           </Text>
         </View>
       ) : (
-        <Text className="mt-4 text-sm text-muted">No lessons in this topic yet.</Text>
+        <Text className="mt-4 text-sm text-muted">
+          {nothingInstalled
+            ? "Lessons download the first time the app is online. After that they stay on the phone."
+            : "No lessons in this topic yet."}
+        </Text>
       )}
       <ScrollView className="mt-4 flex-1" contentContainerClassName="gap-3 pb-4">
         {topic.areas.map((area) => (

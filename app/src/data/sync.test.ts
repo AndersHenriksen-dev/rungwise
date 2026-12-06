@@ -1,6 +1,9 @@
 /** @jest-environment node */
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { AnswerEvent } from "@rungwise/schema";
-import { listAnswers, recordAnswer, unsyncedAnswers } from "./answers";
+import { deviceId, listAnswers, recordAnswer, unsyncedAnswers } from "./answers";
 import type { AppDatabase } from "./database";
 import { PULL_OVERLAP, type PulledEvent, SYNC_BATCH_SIZE, type SyncRemote, syncCursor, syncOnce } from "./sync";
 import { createTestDatabase } from "./test-database";
@@ -102,5 +105,29 @@ describe("syncOnce", () => {
     remote.rows.splice(remote.rows.length - 1, 0, { seq: remote.rows.length, event: late });
     await syncOnce(db, remote, NOW);
     expect(listAnswers(db).some((e) => e.id === late.id)).toBe(true);
+  });
+
+  it("keeps answers, the device id and the cursor across a restart, and pushes what was unsent", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "rungwise-"));
+    const file = join(dir, "rungwise.db");
+    try {
+      const remote = new FakeRemote();
+      const before = createTestDatabase(file);
+      answer(before, "q1");
+      await syncOnce(before, remote, NOW);
+      const offline = answer(before, "q2");
+      const id = deviceId(before);
+      before.close();
+
+      const after = createTestDatabase(file);
+      expect(listAnswers(after).map((e) => e.questionId)).toEqual(["q1", "q2"]);
+      expect(deviceId(after)).toBe(id);
+      expect(syncCursor(after)).toBe(1);
+      expect(unsyncedAnswers(after, 10).map((e) => e.id)).toEqual([offline.id]);
+      expect(await syncOnce(after, remote, NOW)).toMatchObject({ pushed: 1, cursor: 2 });
+      after.close();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

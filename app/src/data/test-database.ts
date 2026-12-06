@@ -8,11 +8,14 @@ import * as schema from "./schema";
 const MIGRATIONS = join(__dirname, "..", "..", "drizzle");
 
 /**
- * A fresh in-memory SQLite database with the app's real migrations applied, for tests only. It runs the same SQL the
- * phone runs, so a test catches a wrong query or a migration that does not apply.
+ * A SQLite database with the app's real migrations applied, for tests only. It runs the same SQL the phone runs, so a
+ * test catches a wrong query or a migration that does not apply.
+ *
+ * @param file A database file to open, as the phone reopens its file after a restart; in memory when left out.
  */
-export function createTestDatabase(): AppDatabase {
-  const db = drizzle(new Database(":memory:"), { schema });
+export function createTestDatabase(file = ":memory:"): AppDatabase & { close(): void } {
+  const sqlite = new Database(file);
+  const db = drizzle(sqlite, { schema });
   migrate(db, { migrationsFolder: MIGRATIONS });
-  return db;
+  return Object.assign(db, { close: () => sqlite.close() });
 }

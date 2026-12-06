@@ -1,14 +1,17 @@
 import "expo-sqlite/localStorage/install";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { SupabaseSettings } from "./config";
+import { fetchWithTimeout, REQUEST_TIMEOUT_MS } from "./timed-fetch";
 
 /**
  * The Supabase client for sync and sign-in. The session is kept in expo-sqlite's localStorage, so a signed-in phone
- * stays signed in across restarts and offline.
+ * stays signed in across restarts and offline. Every request has a deadline, so a stalled connection fails the sync
+ * run instead of blocking the ones after it.
  */
 export function createSupabaseClient(settings: SupabaseSettings): SupabaseClient {
   return createClient(settings.url, settings.publishableKey, {
     auth: { storage: globalThis.localStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
+    global: { fetch: fetchWithTimeout(REQUEST_TIMEOUT_MS) },
   });
 }
 
