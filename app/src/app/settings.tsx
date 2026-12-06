@@ -1,7 +1,10 @@
 import { useRouter } from "expo-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { playChime } from "@/components/celebrate";
 import { Screen } from "@/components/screen";
+import { ScrollLockContext } from "@/components/scroll-lock";
+import { Slider } from "@/components/slider";
 import { updatePreferences, usePreferences } from "@/settings/preferences";
 import { DEFAULT_HUE } from "@/theme/palette";
 import { themeFor, useTheme } from "@/theme/theme";
@@ -19,10 +22,57 @@ function Card({ children }: { children: ReactNode }) {
   return <View className="gap-3 rounded-xl border border-line bg-surface p-4">{children}</View>;
 }
 
+/**
+ * Sound on or off, and the chime's volume. The slider moves a local value while dragged and saves once the finger
+ * lifts, so a drag does not redraw every screen that reads the settings; the chime then plays at the new level.
+ */
+function SoundCard() {
+  const theme = useTheme();
+  const { soundOn, volume } = usePreferences();
+  const [dragged, setDragged] = useState<number | null>(null);
+  const shown = dragged ?? volume;
+  return (
+    <Card>
+      <View className="flex-row items-center gap-3">
+        <View className="flex-1 gap-1">
+          <Text className="text-base font-semibold text-ink">Sound</Text>
+          <Text className="text-sm text-muted">
+            The chime when you finish a rung. It stays quiet when the phone is on silent.
+          </Text>
+        </View>
+        <Switch
+          accessibilityLabel="Sound"
+          value={soundOn}
+          onValueChange={(value) => updatePreferences({ soundOn: value })}
+          trackColor={{ false: theme.colors.line, true: theme.colors.accent }}
+          thumbColor={theme.colors.ink}
+        />
+      </View>
+      <Slider
+        label="Volume"
+        min={0}
+        max={100}
+        step={1}
+        value={shown}
+        display={`${shown}`}
+        disabled={!soundOn}
+        onChange={setDragged}
+        onCommit={(value) => {
+          setDragged(null);
+          updatePreferences({ volume: value });
+          playChime();
+        }}
+      />
+    </Card>
+  );
+}
+
 export default function SettingsScreen() {
   const router = useRouter();
   const theme = useTheme();
   const { unlockAll, scheme, hue } = usePreferences();
+  // The volume slider turns scrolling off while it is dragged, so a sideways drag is never taken over by the scroll.
+  const [scrollLocked, setScrollLocked] = useState(false);
   return (
     <Screen>
       <View className="flex-row items-center gap-3">
@@ -38,7 +88,7 @@ export default function SettingsScreen() {
           Settings
         </Text>
       </View>
-      <ScrollView className="mt-4 flex-1" contentContainerClassName="gap-3 pb-6">
+      <ScrollView className="mt-4 flex-1" contentContainerClassName="gap-3 pb-6" scrollEnabled={!scrollLocked}>
         <Card>
           <Text className="text-base font-semibold text-ink">Appearance</Text>
           <View accessibilityRole="radiogroup" className="flex-row gap-2">
@@ -96,6 +146,9 @@ export default function SettingsScreen() {
             />
           </View>
         </Card>
+        <ScrollLockContext.Provider value={setScrollLocked}>
+          <SoundCard />
+        </ScrollLockContext.Provider>
       </ScrollView>
     </Screen>
   );

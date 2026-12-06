@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import SettingsScreen from "@/app/settings";
+import { playChime } from "@/components/celebrate";
 import { usePreferences } from "./preferences";
 
+jest.mock("@/components/celebrate", () => ({ playChime: jest.fn() }));
 jest.mock("expo-router", () => ({ useRouter: () => ({ back: jest.fn(), canGoBack: () => true, replace: jest.fn() }) }));
 
 let seen = false;
@@ -32,6 +34,24 @@ describe("Settings", () => {
     expect(JSON.parse(globalThis.localStorage?.getItem("rungwise.settings") ?? "{}")).toMatchObject({
       scheme: "dark",
       hue: 222,
+    });
+  });
+
+  it("turns the volume up a step, saves it and plays the chime at the new level", async () => {
+    await render(<SettingsScreen />);
+    const slider = screen.getByRole("adjustable", { name: "Volume" });
+    expect(slider.props.accessibilityValue).toMatchObject({ min: 0, max: 100, now: 60 });
+    await fireEvent(slider, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
+    expect(JSON.parse(globalThis.localStorage?.getItem("rungwise.settings") ?? "{}")).toMatchObject({ volume: 61 });
+    expect(playChime).toHaveBeenCalledTimes(1);
+  });
+
+  it("turns sound off, saves it and disables the volume slider", async () => {
+    await render(<SettingsScreen />);
+    await fireEvent(screen.getByLabelText("Sound"), "valueChange", false);
+    expect(JSON.parse(globalThis.localStorage?.getItem("rungwise.settings") ?? "{}")).toMatchObject({ soundOn: false });
+    expect(screen.getByRole("adjustable", { name: "Volume" }).props.accessibilityState).toMatchObject({
+      disabled: true,
     });
   });
 });

@@ -2,7 +2,8 @@ import { formatValue } from "@rungwise/engine";
 import type { Visual } from "@rungwise/schema";
 import { useState } from "react";
 import Svg, { Circle, Line, Path, Rect, Text as SvgText } from "react-native-svg";
-import { Slider, useVisualColors, VisualFrame } from "./visual-frame";
+import { Slider } from "@/components/slider";
+import { useVisualColors, VisualFrame } from "./visual-frame";
 import { gridStep, growthPaths, shortAmount } from "./visual-maths";
 
 type GrowthVisual = Extract<Visual, { type: "growth" }>;
