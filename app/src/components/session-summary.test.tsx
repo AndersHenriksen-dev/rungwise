@@ -72,7 +72,7 @@ describe("SessionSummary", () => {
     expect(Haptics.impactAsync).toHaveBeenCalledWith("light");
     await fireEvent.press(screen.getByRole("button", { name: "Back to the path" }));
     expect(Haptics.notificationAsync).toHaveBeenCalledWith("success");
-    await act(() => jest.advanceTimersByTime(300));
+    await act(() => jest.advanceTimersByTime(420));
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 });

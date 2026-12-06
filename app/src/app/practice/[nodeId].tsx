@@ -1,14 +1,14 @@
-import { MASTERY_REQUIRED_CORRECT } from "@rungwise/engine";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
 import { routeParam } from "@/components/route-param";
 import { Screen } from "@/components/screen";
 import { SessionSummary } from "@/components/session-summary";
+import { markCleared, rungKey } from "@/path/just-cleared";
 import { areaParam, pathHref } from "@/path/next-item";
 import { QuestionSession, type SessionResult } from "@/questions/question-session";
 import { useAnswerRecorder, useLesson, useMasteredDepths, usePracticeQuestions } from "@/screen-data/hooks";
-import { sittingMessage } from "@/screen-data/sitting-outcome";
+import { sittingBanner, sittingMessage } from "@/screen-data/sitting-outcome";
 
 export default function PracticeScreen() {
   const router = useRouter();
@@ -29,6 +29,7 @@ export default function PracticeScreen() {
       </Screen>
     );
   }
+  const banner = result === null ? undefined : sittingBanner(depth, mastered, result.correct);
   return (
     <Screen>
       {result === null ? (
@@ -45,8 +46,12 @@ export default function PracticeScreen() {
           message={sittingMessage(depth, mastered, result.correct)}
           correct={result.correct}
           total={result.total}
-          celebrate={result.correct >= MASTERY_REQUIRED_CORRECT}
-          onDone={() => router.dismissTo(pathHref(areaId))}
+          celebrate={banner !== undefined}
+          clearedLabel={banner}
+          onDone={() => {
+            if (banner !== undefined) markCleared(rungKey("lesson", nodeId));
+            router.dismissTo(pathHref(areaId));
+          }}
         />
       )}
     </Screen>

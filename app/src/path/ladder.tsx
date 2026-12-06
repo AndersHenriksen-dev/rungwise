@@ -1,7 +1,9 @@
 import { Fragment, useRef } from "react";
 import { ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import type { PathItem } from "@/screen-data/types";
+import { rungKey } from "./just-cleared";
 import { Rung } from "./rung";
+import { RungGlow } from "./rung-glow";
 
 /** A section's name across the ladder, on the ground colour so the rails pass behind it. */
 function SectionHeading({ title }: { title: string }) {
@@ -18,7 +20,16 @@ function SectionHeading({ title }: { title: string }) {
  * The path drawn as a ladder: the first node is the bottom rung and I climb upwards. Opens scrolled to the bottom so
  * the current rung is in view on a long path.
  */
-export function Ladder({ items, onOpen }: { items: readonly PathItem[]; onOpen: (item: PathItem) => void }) {
+export function Ladder({
+  items,
+  onOpen,
+  cleared = null,
+}: {
+  items: readonly PathItem[];
+  onOpen: (item: PathItem) => void;
+  /** The rung I have just cleared, by `rungKey`, to light up. */
+  cleared?: string | null;
+}) {
   const scroll = useRef<ScrollViewInstance>(null);
   const numbered = items.map((item, index) => ({ item, number: index + 1 })).reverse();
   return (
@@ -32,7 +43,14 @@ export function Ladder({ items, onOpen }: { items: readonly PathItem[]; onOpen: 
       >
         {numbered.map(({ item, number }) => (
           <Fragment key={`${item.kind}:${item.id}`}>
-            <Rung item={item} number={number} onPress={() => onOpen(item)} />
+            {/* Only the rung just cleared gets the glow's wrapper, so the rest of a long ladder stays plain views. */}
+            {cleared === rungKey(item.kind, item.id) ? (
+              <RungGlow>
+                <Rung item={item} number={number} onPress={() => onOpen(item)} />
+              </RungGlow>
+            ) : (
+              <Rung item={item} number={number} onPress={() => onOpen(item)} />
+            )}
             {/* The ladder climbs upwards, so a section's name sits below its first rung. */}
             {item.section !== undefined ? <SectionHeading title={item.section} /> : null}
           </Fragment>
