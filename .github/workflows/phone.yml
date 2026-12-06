@@ -97,5 +97,5 @@ jobs:
           MESSAGE: ${{ inputs.message }}
         run: |
           message="${MESSAGE:-$(git log -1 --format=%s)}"
-          $EAS update --channel preview --environment preview --message "$message" --non-interactive \
-            | tee -a "$GITHUB_STEP_SUMMARY"
+          $EAS update --channel preview --environment preview --message "$message" --non-interactive
+          echo "Update published to the preview channel: $message" >> "$GITHUB_STEP_SUMMARY"
