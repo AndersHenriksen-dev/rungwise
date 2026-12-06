@@ -158,12 +158,17 @@ async function main(): Promise<void> {
     },
   });
   const out = resolve(values.out);
+  const scale = Number(values.scale);
+  if (!(scale > 0)) throw new Error(`--scale must be a positive number, not ${values.scale}`);
+  const schemes = values.schemes.split(",").map((scheme) => scheme.trim());
+  const unknown = schemes.filter((scheme) => scheme !== "light" && scheme !== "dark");
+  if (unknown.length > 0) throw new Error(`unknown schemes: ${unknown.join(", ")}; use light and dark`);
   const packs = await readPacks(PACKS_DIR);
   const server = await serveExport(join(out, "web"), PORT);
   const browser = await chromium.launch();
   try {
-    for (const scheme of values.schemes.split(",") as Scheme[]) {
-      await shootScheme(browser, join(out, "shots"), scheme, Number(values.scale), packs);
+    for (const scheme of schemes as Scheme[]) {
+      await shootScheme(browser, join(out, "shots"), scheme, scale, packs);
     }
   } finally {
     await browser.close();
