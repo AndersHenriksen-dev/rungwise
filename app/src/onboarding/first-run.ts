@@ -1,0 +1,46 @@
+import "expo-sqlite/localStorage/install";
+import { useSyncExternalStore } from "react";
+
+/**
+ * Whether this install has been through the welcome and intro, kept in localStorage (expo-sqlite's on the phone, the
+ * browser's on web). Its own key, not part of the settings, so clearing one never resets the other.
+ */
+const KEY = "rungwise.welcomed";
+
+function read(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(KEY) === "1";
+  } catch {
+    // An unreadable store shows the intro again, which costs one tap on Skip.
+    return false;
+  }
+}
+
+let welcomed = read();
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** Remember that the intro is done, so the app opens on the path from now on. */
+export function markWelcomed(): void {
+  welcomed = true;
+  try {
+    globalThis.localStorage?.setItem(KEY, "1");
+  } catch {
+    // Not saving is fine: the intro shows again on the next launch, and Skip is one tap.
+  }
+  for (const listener of listeners) listener();
+}
+
+/** True once the intro is done or skipped. */
+export function useWelcomed(): boolean {
+  // The web export renders in Node, where nothing is stored: it draws the path, and a fresh browser then redirects.
+  return useSyncExternalStore(
+    subscribe,
+    () => welcomed,
+    () => true,
+  );
+}

@@ -103,6 +103,10 @@ async function checkText(findings: Findings, check: string, where: string, text:
 
 async function checkStartup(page: Page, packs: readonly Pack[]): Promise<void> {
   await goto(page, "/");
+  // A fresh browser is a fresh install: it meets the front page and the intro first.
+  await button(page, "Get started").click({ timeout: FIRST_OPEN_TIMEOUT_MS });
+  await button(page, "Next").click();
+  await button(page, "Start climbing").click();
   const topic = page.getByRole("button", { name: /^Current topic/ });
   await topic.waitFor({ timeout: FIRST_OPEN_TIMEOUT_MS });
   // Every pack is imported once the topic picker counts all their lessons; wait for the AI topic to show up.

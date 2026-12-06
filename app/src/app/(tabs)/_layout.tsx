@@ -1,7 +1,11 @@
+import { Redirect } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
 import { TabBar } from "@/components/tab-bar";
+import { useWelcomed } from "@/onboarding/first-run";
 
 export default function TabsLayout() {
+  // A fresh install meets the front page and the intro once, before the path.
+  if (!useWelcomed()) return <Redirect href="/welcome" />;
   return (
     <Tabs
       tabBar={(props) => <TabBar {...props} />}

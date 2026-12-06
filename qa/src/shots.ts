@@ -106,6 +106,13 @@ async function shootScheme(browser: Browser, out: string, scheme: Scheme, scale:
   console.log(`== ${scheme}`);
   const page = await openPage(browser, scheme, scale);
   await page.goto(`http://127.0.0.1:${PORT}/`);
+  await button(page, "Get started").waitFor({ timeout: FIRST_OPEN_TIMEOUT_MS });
+  await shoot(page, folder, "00-welcome");
+  await button(page, "Get started").click();
+  await shoot(page, folder, "00-intro-1");
+  await button(page, "Next").click();
+  await shoot(page, folder, "00-intro-2");
+  await button(page, "Start climbing").click();
   const topic = page.getByRole("button", { name: /^Current topic/ });
   await topic.waitFor({ timeout: FIRST_OPEN_TIMEOUT_MS });
   await page.getByText(/./).first().waitFor();
