@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, View } from "react-native";
 import { nudge } from "@/components/celebrate";
-import { Confetti } from "@/components/confetti";
+import { BURSTS, Confetti } from "@/components/confetti";
 import { useReduceMotion } from "@/components/use-juice";
 import { useTheme } from "@/theme/theme";
 
@@ -73,7 +73,7 @@ export function RungGlow({ children }: { children: ReactNode }) {
         <>
           <Animated.View pointerEvents="none" style={ringStyle} />
           <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}>
-            <Confetti progress={glow} colors={confettiColors} ringColor={colors.correct} small />
+            <Confetti progress={glow} colors={confettiColors} ringColor={colors.correct} shape={BURSTS.rung} />
           </View>
         </>
       ) : null}
