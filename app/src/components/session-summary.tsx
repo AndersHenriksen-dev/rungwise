@@ -45,7 +45,7 @@ function useReduceMotion(): boolean {
 /**
  * The whole moment, on the native driver: the card pops in with a small burst on arrival, and the done press squashes
  * it, holds it for a beat, then lets go with a punch, a screen shake and a big confetti burst. With reduce motion on,
- * nothing moves; the taps and chime still play.
+ * nothing moves; the taps and chime still play. Nothing plays after the screen has gone.
  */
 function useJuice(celebrating: boolean) {
   const reduceMotion = useReduceMotion();
@@ -54,19 +54,50 @@ function useJuice(celebrating: boolean) {
   const shake = useRef(new Animated.Value(0)).current;
   const arrivalBurst = useRef(new Animated.Value(0)).current;
   const pressBurst = useRef(new Animated.Value(0)).current;
+  // Each burst is only mounted while it can be seen: about 60 views are not worth keeping for the screen's whole life.
+  const [arriving, setArriving] = useState(false);
+  const [bursting, setBursting] = useState(false);
+  const mounted = useRef(true);
+  const arrived = useRef(false);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      for (const value of [appear, punch, shake, arrivalBurst, pressBurst]) value.stopAnimation();
+    };
+  }, [appear, punch, shake, arrivalBurst, pressBurst]);
+
+  // The arrival plays once. Reduce motion is read asynchronously, so it can turn up after the pop has started; then
+  // the card just settles, and the tap has already played as it should.
   useEffect(() => {
     if (!celebrating) return;
-    prepareCelebration();
+    if (!arrived.current) {
+      arrived.current = true;
+      prepareCelebration();
+      nudge();
+      if (!reduceMotion) {
+        setArriving(true);
+        Animated.parallel([
+          Animated.spring(appear, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true }),
+          Animated.timing(arrivalBurst, {
+            toValue: 1,
+            duration: BURST_MS,
+            easing: Easing.linear,
+            useNativeDriver: true,
+          }),
+        ]).start(() => {
+          if (mounted.current) setArriving(false);
+        });
+        return;
+      }
+    }
     if (reduceMotion) {
       appear.stopAnimation();
       appear.setValue(1);
-      return;
+      arrivalBurst.stopAnimation();
+      setArriving(false);
     }
-    nudge();
-    Animated.parallel([
-      Animated.spring(appear, { toValue: 1, friction: 5, tension: 120, useNativeDriver: true }),
-      Animated.timing(arrivalBurst, { toValue: 1, duration: BURST_MS, easing: Easing.linear, useNativeDriver: true }),
-    ]).start();
   }, [celebrating, reduceMotion, appear, arrivalBurst]);
 
   /** Plays the press; calls `release` when the hitstop ends, so the sound and buzz land with the burst. */
@@ -75,6 +106,9 @@ function useJuice(celebrating: boolean) {
       release();
       return;
     }
+    // The arrival burst stops, so the freeze reads as a freeze and the two bursts never overlap.
+    arrivalBurst.stopAnimation();
+    setArriving(false);
     Animated.sequence([
       Animated.timing(punch, {
         toValue: SQUASH_SCALE,
@@ -84,8 +118,11 @@ function useJuice(celebrating: boolean) {
       }),
       Animated.delay(HITSTOP_MS),
     ]).start(() => {
+      // Left the screen during the hitstop: no sound, buzz or burst for a screen that is gone.
+      if (!mounted.current) return;
       release();
       pressBurst.setValue(0);
+      setBursting(true);
       Animated.parallel([
         // A loose spring from the squash overshoots well past rest, which reads as a punch.
         Animated.spring(punch, { toValue: 1, velocity: 3, friction: 3, tension: 180, useNativeDriver: true }),
@@ -100,21 +137,32 @@ function useJuice(celebrating: boolean) {
           ),
         ),
         Animated.timing(pressBurst, { toValue: 1, duration: BURST_MS, easing: Easing.linear, useNativeDriver: true }),
-      ]).start();
+      ]).start(() => {
+        if (mounted.current) setBursting(false);
+      });
     });
   };
 
-  const cardStyle = {
-    opacity: appear,
-    transform: [{ scale: appear.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }, { scale: punch }],
-  };
-  const screenStyle = {
-    transform: [
-      { translateX: shake.interpolate({ inputRange: [-1, 1], outputRange: [-SHAKE_DP, SHAKE_DP] }) },
-      { translateY: shake.interpolate({ inputRange: [-1, 0, 1], outputRange: [SHAKE_DP / 3, 0, SHAKE_DP / 3] }) },
-    ],
-  };
-  return { cardStyle, screenStyle, play, arrivalBurst, pressBurst, quiet: reduceMotion };
+  const cardStyle = useMemo(
+    () => ({
+      // Above the button, so confetti falling past it is drawn on top.
+      zIndex: 1,
+      opacity: appear,
+      transform: [{ scale: appear.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }, { scale: punch }],
+    }),
+    [appear, punch],
+  );
+  const screenStyle = useMemo(
+    () => ({
+      flex: 1,
+      transform: [
+        { translateX: shake.interpolate({ inputRange: [-1, 1], outputRange: [-SHAKE_DP, SHAKE_DP] }) },
+        { translateY: shake.interpolate({ inputRange: [-1, 0, 1], outputRange: [SHAKE_DP / 3, 0, SHAKE_DP / 3] }) },
+      ],
+    }),
+    [shake],
+  );
+  return { cardStyle, screenStyle, play, arrivalBurst, pressBurst, arriving, bursting, quiet: reduceMotion };
 }
 
 /**
@@ -165,7 +213,7 @@ export function SessionSummary({
     );
   };
   return (
-    <Animated.View style={[{ flex: 1 }, juice.screenStyle]}>
+    <Animated.View style={juice.screenStyle}>
       <View className="flex-1 justify-end gap-4">
         <Animated.View style={juice.cardStyle}>
           <View className="gap-2 rounded-xl bg-ink p-5">
@@ -177,11 +225,11 @@ export function SessionSummary({
             </Text>
             <Text className="text-base text-inverse opacity-80">{message}</Text>
           </View>
-          {celebrating && !juice.quiet ? (
-            <>
-              <Confetti progress={juice.arrivalBurst} colors={confettiColors} ringColor={colors.accent} small />
-              <Confetti progress={juice.pressBurst} colors={confettiColors} ringColor={colors.correct} />
-            </>
+          {juice.arriving ? (
+            <Confetti progress={juice.arrivalBurst} colors={confettiColors} ringColor={colors.accent} small />
+          ) : null}
+          {juice.bursting ? (
+            <Confetti progress={juice.pressBurst} colors={confettiColors} ringColor={colors.correct} />
           ) : null}
         </Animated.View>
         <Button label={doneLabel} variant={celebrating ? "correct" : "primary"} onPress={finish} />

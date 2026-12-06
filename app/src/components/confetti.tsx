@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { memo, useMemo } from "react";
 import { Animated, View } from "react-native";
 
 /** Confetti colours: the accent and green from the theme, plus three fixed party colours so a burst never looks flat. */
@@ -63,29 +63,29 @@ export function flightAt(piece: Piece, t: number): { x: number; y: number } {
   return { x: piece.dx * out, y: piece.dy * out + GRAVITY_DROP * t * t };
 }
 
-function PieceView({ piece, progress }: { piece: Piece; progress: Animated.Value }) {
-  const inputRange = [...STEPS];
-  const points = STEPS.map((t) => flightAt(piece, t));
-  return (
-    <Animated.View
-      style={{
-        position: "absolute",
-        width: piece.width,
-        height: piece.height,
-        marginLeft: -piece.width / 2,
-        marginTop: -piece.height / 2,
-        borderRadius: piece.round ? piece.width / 2 : 1,
-        backgroundColor: piece.color,
-        opacity: progress.interpolate({ inputRange: [0, 0.02, 0.7, 1], outputRange: [0, 1, 1, 0] }),
-        transform: [
-          { translateX: progress.interpolate({ inputRange, outputRange: points.map((p) => p.x) }) },
-          { translateY: progress.interpolate({ inputRange, outputRange: points.map((p) => p.y) }) },
-          { rotate: progress.interpolate({ inputRange: [0, 1], outputRange: ["0deg", `${piece.spin}deg`] }) },
-        ],
-      }}
-    />
-  );
-}
+/** One piece. Memoised with its style, since a piece and its progress never change once thrown. */
+const PieceView = memo(function PieceView({ piece, progress }: { piece: Piece; progress: Animated.Value }) {
+  const style = useMemo(() => {
+    const inputRange = [...STEPS];
+    const points = STEPS.map((t) => flightAt(piece, t));
+    return {
+      position: "absolute",
+      width: piece.width,
+      height: piece.height,
+      marginLeft: -piece.width / 2,
+      marginTop: -piece.height / 2,
+      borderRadius: piece.round ? piece.width / 2 : 1,
+      backgroundColor: piece.color,
+      opacity: progress.interpolate({ inputRange: [0, 0.02, 0.7, 1], outputRange: [0, 1, 1, 0] }),
+      transform: [
+        { translateX: progress.interpolate({ inputRange, outputRange: points.map((p) => p.x) }) },
+        { translateY: progress.interpolate({ inputRange, outputRange: points.map((p) => p.y) }) },
+        { rotate: progress.interpolate({ inputRange: [0, 1], outputRange: ["0deg", `${piece.spin}deg`] }) },
+      ],
+    } as const;
+  }, [piece, progress]);
+  return <Animated.View style={style} />;
+});
 
 /**
  * A burst of confetti and a shockwave ring from the centre of its parent. Every piece reads the same `progress`, 0 to

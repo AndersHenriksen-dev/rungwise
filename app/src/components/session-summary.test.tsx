@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import * as Haptics from "expo-haptics";
+import { AccessibilityInfo } from "react-native";
 import { SessionSummary } from "./session-summary";
 
 jest.mock("expo-haptics", () => ({
@@ -53,6 +54,25 @@ describe("SessionSummary", () => {
     expect(onDone).not.toHaveBeenCalled();
     await act(() => jest.runAllTimers());
     expect(Haptics.notificationAsync).toHaveBeenCalledWith("success");
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it("plays no buzz or chime when the screen goes during the hitstop", async () => {
+    const view = await renderSummary(true, jest.fn());
+    await fireEvent.press(screen.getByRole("button", { name: "Back to the path" }));
+    await view.unmount();
+    await act(() => jest.runAllTimers());
+    expect(Haptics.notificationAsync).not.toHaveBeenCalled();
+  });
+
+  it("keeps the taps and leaves quickly with reduce motion on", async () => {
+    jest.spyOn(AccessibilityInfo, "isReduceMotionEnabled").mockResolvedValue(true);
+    const onDone = jest.fn();
+    await renderSummary(true, onDone);
+    expect(Haptics.impactAsync).toHaveBeenCalledWith("light");
+    await fireEvent.press(screen.getByRole("button", { name: "Back to the path" }));
+    expect(Haptics.notificationAsync).toHaveBeenCalledWith("success");
+    await act(() => jest.advanceTimersByTime(300));
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 });
