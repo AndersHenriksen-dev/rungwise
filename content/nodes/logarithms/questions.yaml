@@ -192,7 +192,7 @@
     - { text: "A doubles about {d1:d1} times and B about {d2:d1} times; each extra doubling multiplies by 2", correct: true }
     - { text: "Doubling the rate doubles the result, because growth is proportional to the rate", correct: false }
     - { text: "Higher rates suffer more from compounding drag, so B falls short of double", correct: false }
-  explanation: A grows {g1:d1}-fold and B {g2:d1}-fold. The rate is in the exponent, so doubling it squares the growth factor rather than doubling it.
+  explanation: A grows {g1:d1}-fold and B {g2:d1}-fold. The rate is in the exponent, so doubling it roughly squares the growth factor rather than doubling it.
 
 - id: log-rule-error
   depth: analyse

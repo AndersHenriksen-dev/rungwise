@@ -278,4 +278,4 @@
     - { text: "Right: early years earn the most interest in kroner", correct: false }
     - { text: "Right: compounding stops after about 30 years", correct: false }
     - { text: "Neither: every decade adds the same amount", correct: false }
-  explanation: Early money matters because it gets the longest time to grow, but the kroner gain is largest at the end, when the base is largest. Stopping 10 years early cuts the result by a factor of (1 + r)¹⁰.
+  explanation: Early money matters because it gets the longest time to grow, but the kroner gain is largest at the end, when the base is largest. Stopping 10 years early cuts the result by at least a factor of (1 + r)¹⁰.

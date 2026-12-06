@@ -39,7 +39,7 @@ built right, before you let anything vary.
 
 ## Letting things change
 
-Now raise the deposit 3% every year, the way a salary might, and run it for 20 years at the net 5.5%. The table
+Now raise the deposit 3% every year, the way a salary might, and run it for 20 years at the net 5.5%, starting from zero. The table
 finishes at 1,067,180 kr, against 836,840 kr for a level 24,000 kr. One extra column, "deposit times 1.03 each year", and
 no new algebra. The same goes for a cost that falls once the balance passes a threshold, a tax that applies only above
 an allowance, or a year with no deposit. Each is one cell rule.

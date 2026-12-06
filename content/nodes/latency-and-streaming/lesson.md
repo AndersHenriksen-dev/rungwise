@@ -9,7 +9,7 @@ A 600-token answer generated at 60 tokens a second takes 10 seconds after the fi
 
 ## Percentiles, not averages
 
-Report latency as percentiles. The median, p50, is the typical user's experience; p95 is the slowest 1 in 20. AI latency has a long tail, because some answers are much longer, some requests use more reasoning, and the provider is sometimes busy. A feature with a 3-second average can have a p95 of 15 seconds, and those 1 in 20 users are the ones who complain.
+Report latency as percentiles. The median, p50, is the typical user's experience; p95 is the time that the slowest 1 in 20 requests exceed. AI latency has a long tail, because some answers are much longer, some requests use more reasoning, and the provider is sometimes busy. A feature with a 3-second average can have a p95 of 15 seconds, and those 1 in 20 users are the ones who complain.
 
 ## Streaming
 

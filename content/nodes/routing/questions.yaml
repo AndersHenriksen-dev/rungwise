@@ -151,7 +151,7 @@
 - id: threshold-shift
   depth: analyse
   format: scenario
-  prompt: "Raising the router's threshold for \"easy\" sends 10% more easy tickets to the large model and 4% fewer hard tickets to the small model. Hard tickets on the small model are right 50% of the time, and one wrong hard answer costs more than sending 20 easy tickets to the large model. Is it worth it?"
+  prompt: "Tickets are 70% easy. Raising the router's threshold for \"easy\" sends 10% more easy tickets to the large model and 4% fewer hard tickets to the small model. Hard tickets on the small model are right 50% of the time, and one wrong hard answer costs more than sending 20 easy tickets to the large model. Is it worth it?"
   options:
     - { text: "Yes", correct: true }
     - { text: "No, it only adds cost", correct: false }

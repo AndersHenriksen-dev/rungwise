@@ -46,7 +46,7 @@ When a capability eval reaches a high pass rate, its tasks can move into the reg
 
 ## When the score is not the truth
 
-An eval is only as good as its tasks and graders. Ambiguous tasks, wrong reference answers and buggy graders all produce scores that mislead. Anthropic reports a case where a model first scored 42% on a public benchmark and 95% after grading bugs and unclear task specifications were fixed. Read the transcripts of failed trials before you trust a number, and check that each failure is the system's fault, not the eval's.
+An eval is only as good as its tasks and graders. Ambiguous tasks, wrong reference answers and buggy graders all produce scores that mislead. Anthropic reports a case where a model first scored 42% on a public benchmark and 95% after grading bugs and unclear task specifications were fixed and the agent was run with a less constrained scaffold. Read the transcripts of failed trials before you trust a number, and check that each failure is the system's fault, not the eval's.
 
 ## Summary
 

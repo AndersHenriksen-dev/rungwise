@@ -18,7 +18,7 @@ Always cap the number of retries, for example 3. An endless retry loop is a runa
 
 ## Retries multiply across layers
 
-If your app retries 3 times, and the service it calls also retries 3 times, one failing request can cause 4 × 4 = 16 calls to the model. Amazon's advice is to retry at one layer only, usually the one closest to the failing dependency. In AI systems this hides in agent frameworks, SDKs and gateways that each retry by default.
+If your app retries 3 times, and the service it calls also retries 3 times, one failing request can cause 4 × 4 = 16 calls to the model. Amazon's advice is to retry at a single point in the stack. A common choice is the layer closest to the failing dependency, because a retry higher up repeats work that already succeeded. In AI systems this hides in agent frameworks, SDKs and gateways that each retry by default.
 
 ## Idempotency: retrying actions safely
 
