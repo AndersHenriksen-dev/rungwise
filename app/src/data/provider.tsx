@@ -3,7 +3,7 @@ import { useMigrations } from "drizzle-orm/expo-sqlite/migrator";
 import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
 import { AppState, Text } from "react-native";
 import migrations from "../../drizzle/migrations";
-import { insertEvents, listAnswers } from "./answers";
+import { hasUnsyncedAnswers, insertEvents, listAnswers } from "./answers";
 import { type ExpoAppDatabase, openAppDatabase } from "./client";
 import { isDemoMode, isQaBuild, supabaseSettings } from "./config";
 import { supabaseContentSource } from "./content-remote";
@@ -12,7 +12,7 @@ import { buildDemoAnswers } from "./demo";
 import { questions } from "./schema";
 import { createSupabaseClient, isSignedIn } from "./supabase";
 import { supabaseRemote } from "./supabase-remote";
-import { createSyncScheduler, type SyncScheduler } from "./sync-scheduler";
+import { createSyncScheduler, retryWhilePending, type SyncScheduler } from "./sync-scheduler";
 
 /** What every data hook reads: the open database, whether this is the demo, and sync when it is on. */
 export type DataContextValue = {
@@ -49,21 +49,35 @@ function useStartup(value: DataContextValue, ready: boolean, contentSource: Cont
     if (!ready) return;
     const { db, demo, supabase, sync } = value;
     const requestSync = async () => {
-      if (sync && supabase && (await isSignedIn(supabase))) await sync.request();
+      try {
+        if (sync && supabase && (await isSignedIn(supabase))) await sync.request();
+      } catch (error: unknown) {
+        console.warn("Sync check failed", error);
+      }
     };
-    const start = async () => {
+    const loadContent = async () => {
       if (contentSource) {
         await updateContent(db, contentSource).catch((error: unknown) => console.warn("Content update failed", error));
       }
       // The QA walk climbs every path from the first rung, so its build starts with no answers.
       if (demo && !isQaBuild()) seedDemo(db);
-      await requestSync();
     };
-    void start();
+    // Independent, so a slow pack download on a weak signal does not hold back pushing the answers I gave offline.
+    void loadContent().catch((error: unknown) => console.warn("Demo seeding failed", error));
+    void requestSync();
+    const startRetry = () => (sync ? retryWhilePending(() => hasUnsyncedAnswers(db), requestSync) : () => {});
+    let stopRetry = startRetry();
     const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") void requestSync();
+      stopRetry();
+      stopRetry = () => {};
+      if (state !== "active") return;
+      stopRetry = startRetry();
+      void requestSync();
     });
-    return () => subscription.remove();
+    return () => {
+      subscription.remove();
+      stopRetry();
+    };
   }, [ready, value, contentSource]);
 }
 
@@ -90,7 +104,8 @@ function MigratedProvider({ value, children, contentSource }: ProviderProps & { 
 
 /**
  * Open the database, apply migrations, then start the background work: content updates, demo seeding on the web, and
- * sync when Supabase is configured and I am signed in. Children render only once the database is ready.
+ * sync when Supabase is configured and I am signed in. Sync runs on start, after every answer, when the app comes to the
+ * front, and every minute while answers wait to be pushed. Children render only once the database is ready.
  *
  * @param contentSource Where content packs come from. Without one, the app reads Supabase Storage when Supabase is
  *   configured, and otherwise uses the installed content as it is (the web demo passes a bundled pack).

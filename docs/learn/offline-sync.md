@@ -33,8 +33,10 @@ phone A <──pull seq > cursor──┘           └──pull seq > cursor�
 - [app/src/data/answers.ts](../../app/src/data/answers.ts): `recordAnswer` appends; nothing else writes answers.
 - [app/src/data/sync.ts](../../app/src/data/sync.ts): one sync run against any `SyncRemote`;
   [sync.test.ts](../../app/src/data/sync.test.ts) shows the two-device merge, a failed push and paging.
-- [app/src/data/sync-scheduler.ts](../../app/src/data/sync-scheduler.ts): runs sync after answers and on app start,
-  never two at once.
+- [app/src/data/sync-scheduler.ts](../../app/src/data/sync-scheduler.ts): runs sync after answers, on app start and
+  when the app comes to the front, never two at once, and retries every minute while answers wait to be pushed.
+- [app/src/data/timed-fetch.ts](../../app/src/data/timed-fetch.ts): a deadline on every request. Android's React
+  Native networking has none, so without it one request stalled in a tunnel would hold up every sync after it.
 - [app/src/data/supabase-remote.ts](../../app/src/data/supabase-remote.ts) and
   [supabase/migrations/](../../supabase/migrations/): the server side.
 
@@ -51,6 +53,8 @@ const log = useAnswerLog();                                                   //
 - Updating or deleting an event to "fix" it. Add a new event instead; the log is the history.
 - Using `answeredAt` as the sync cursor (see above).
 - Storing derived state (mastery, due dates) as if it were the truth. It is a cache of the log.
+- Trusting the network layer to give up. A request with no deadline on a dead connection never settles, and a
+  scheduler that waits for the current run before starting the next one waits with it.
 - Sorting events by time strings with mixed offsets. The app stores every time in UTC for that reason.
 
 ## Read more

@@ -33,11 +33,18 @@ const byNode = new Map(
 );
 const NONE: never[] = [];
 
-export const dataState: { log: AnswerEvent[]; engineAnswers: Answer[] } = { log: [], engineAnswers: [] };
+export const dataState: { log: AnswerEvent[]; engineAnswers: Answer[]; areas: typeof AREAS } = {
+  log: [],
+  engineAnswers: [],
+  areas: AREAS,
+};
+
+/** The installed areas a test starts from: the sample pack. */
+export const SAMPLE_AREAS = AREAS;
 export const recordAnswerMock = jest.fn();
 
 export const dataMock = {
-  useAreas: () => AREAS,
+  useAreas: () => dataState.areas,
   useConceptNodes: () => NODES,
   useConceptEdges: () => EDGES,
   useSources: () => SOURCES,
