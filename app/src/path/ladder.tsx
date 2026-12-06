@@ -28,7 +28,7 @@ export function Ladder({ items, onOpen }: { items: readonly PathItem[]; onOpen: 
       <ScrollView
         ref={scroll}
         onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: false })}
-        contentContainerClassName="grow justify-end gap-3 py-2"
+        contentContainerClassName="grow justify-end gap-3 pb-4 pt-2"
       >
         {numbered.map(({ item, number }) => (
           <Fragment key={`${item.kind}:${item.id}`}>
