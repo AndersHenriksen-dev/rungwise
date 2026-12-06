@@ -2,6 +2,7 @@ import { contentPackSchema, manifestSchema } from "@rungwise/schema";
 import { CryptoDigestAlgorithm, digestStringAsync } from "expo-crypto";
 import type { SupabaseSettings } from "./config";
 import { type ContentSource, httpContentSource } from "./content-update";
+import { fetchWithTimeout, PACK_TIMEOUT_MS } from "./timed-fetch";
 
 /** The public Storage bucket the packs and the manifest are published to (supabase/migrations, the init migration). */
 export const CONTENT_BUCKET = "content-packs";
@@ -11,8 +12,10 @@ export function manifestUrl(supabaseUrl: string): string {
   return `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/${CONTENT_BUCKET}/manifest.json`;
 }
 
+const fetchPack = fetchWithTimeout(PACK_TIMEOUT_MS);
+
 async function fetchText(url: string): Promise<string> {
-  const response = await fetch(url);
+  const response = await fetchPack(url);
   if (!response.ok) throw new Error(`GET ${url} answered ${response.status}`);
   return response.text();
 }
