@@ -83,12 +83,12 @@ export const PILL_HEIGHT = 16;
 const LABEL_MARGIN = 5;
 /** The first lane sits this far outside the boxes, and each further lane this much further out. */
 const LANE_PAD = 16;
-const LANE_STEP = 10;
+const LANE_STEP = 14;
 /** Spacing of the arrow ends sharing one side of a box, and of the turns sharing one gap. */
 const PORT_STEP = 14;
 const RUN_STEP = 6;
 /** The first turn in a gap runs this far from the box it leaves or enters. */
-const TURN_EDGE = 5;
+const TURN_EDGE = 8;
 const HEAD = 7;
 /** Sweeps tried when reordering ranks to remove crossings, and spots tried along a run for a label (share of its length). */
 const ORDER_ROUNDS = 4;
@@ -347,8 +347,7 @@ export function layoutFlow(input: FlowInput, width: number): FlowLayout {
     // A box's arrow back to itself has no gap to turn in, so it always goes out and back by the lane side.
     const self = edge.from === edge.to;
     if (!self && !isLast(edge.from)) {
-      const gap = isBack ? stepOf(edge.from) - 1 : stepOf(edge.from);
-      turns.push({ gap, near: isBack ? "end" : "start", key: `${index}|out` });
+      turns.push({ gap: stepOf(edge.from), near: "start", key: `${index}|out` });
     }
     if (!self && !isLast(edge.to)) {
       const gap = isBack ? stepOf(edge.to) : stepOf(edge.to) - 1;
@@ -367,7 +366,9 @@ export function layoutFlow(input: FlowInput, width: number): FlowLayout {
     ) ?? false;
 
   // A flow to the right widens each gap to fit its widest label; one that will not fit reads down instead.
-  const rightGaps = levels.slice(1).map((_, index) => {
+  // One gap after each rank; the one after the last holds only turns, and is empty when there are none.
+  const rightGaps = levels.map((_, index) => {
+    if (index === levels.length - 1) return turnRoom(index);
     const widest = edges
       .filter((edge) => !lane.has(edges.indexOf(edge)) && labelled(edge) && stepOf(edge.from) === index)
       .map((edge) => pillWidth(edge.label ?? "") + 2 * LABEL_MARGIN);
@@ -393,7 +394,11 @@ export function layoutFlow(input: FlowInput, width: number): FlowLayout {
   const size = down ? { m: boxHeight, c: boxWidth } : { m: boxWidth, c: boxHeight };
   const crossGap = down ? GAP : ROW_GAP;
   const rankGaps = down
-    ? levels.slice(1).map((_, index) => DOWN_RANK_GAP + turnRoom(index) + (fannedLabels(index) ? FAN_ROOM : 0))
+    ? levels.map((_, index) =>
+        index === levels.length - 1
+          ? turnRoom(index)
+          : DOWN_RANK_GAP + turnRoom(index) + (fannedLabels(index) ? FAN_ROOM : 0),
+      )
     : rightGaps;
   const extent = (count: number) => count * size.c + (count - 1) * crossGap;
   const crossSpan = down ? usable : Math.max(...levels.map((level) => extent(level.length)));
@@ -411,7 +416,7 @@ export function layoutFlow(input: FlowInput, width: number): FlowLayout {
     gapStart.push(m + size.m);
     m += size.m + gap;
   });
-  const mEnd = m - (rankGaps[levels.length - 1] ?? 0);
+  const mEnd = m;
   const laneAt = (order: number) => crossSpan + LANE_PAD + order * LANE_STEP;
 
   // Which side of a box each arrow leaves and enters by. A lane arrow uses the side facing the lanes when its box is
@@ -429,7 +434,7 @@ export function layoutFlow(input: FlowInput, width: number): FlowLayout {
     }
     const isBack = to.rank <= from.rank;
     const side = from.last || edge.from === edge.to;
-    const outFace: Face = side ? "c1" : isBack ? "m0" : "m1";
+    const outFace: Face = side ? "c1" : "m1";
     const inFace: Face = to.last || edge.from === edge.to ? "c1" : isBack ? "m1" : "m0";
     ends.push({ edge: index, face: outFace, key: outFace === "c1" ? to.m0 : laneAt(order), out: true });
     ends.push({ edge: index, face: inFace, key: inFace === "c1" ? from.m0 : laneAt(order), out: false });
@@ -484,7 +489,7 @@ export function layoutFlow(input: FlowInput, width: number): FlowLayout {
     if (turnOut === undefined) points.push({ m: out, c: from.c1 }, { m: out, c: laneC });
     else {
       const turn = turnOut;
-      points.push({ m: isBack ? from.m0 : from.m1, c: out }, { m: turn, c: out }, { m: turn, c: laneC });
+      points.push({ m: from.m1, c: out }, { m: turn, c: out }, { m: turn, c: laneC });
     }
     if (turnIn === undefined) points.push({ m: inn, c: laneC }, { m: inn, c: to.c1 });
     else {
