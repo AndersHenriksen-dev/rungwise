@@ -17,16 +17,21 @@ const PACKS_DIR = join(REPO, "app", "public", "content");
 const PORT = 8791;
 const TIMEOUT_MS = 15_000;
 const FIRST_OPEN_TIMEOUT_MS = 120_000;
-/** A Pixel 7 sized viewport, the phone I use. */
+/**
+ * A Pixel 7 sized viewport, the phone I use. `--width` and `--height` change it: 360 x 640 at `--scale 3` gives the
+ * 1080 x 1920 pictures the Play Store wants, which allows no ratio above 2:1.
+ */
 const VIEWPORT = { width: 412, height: 915 };
+
+type Viewport = { readonly width: number; readonly height: number };
 /** Question formats worth one picture each, as the pack names them. */
 const FORMATS = ["multipleChoice", "numeric", "ordering", "scenario", "spotTheError"] as const;
 
 type AnswerKey = { readonly id: string; readonly right: readonly string[]; readonly wrong: readonly string[] };
 type Scheme = "light" | "dark";
 
-async function openPage(browser: Browser, scheme: Scheme, scale: number): Promise<Page> {
-  const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: scale, colorScheme: scheme });
+async function openPage(browser: Browser, scheme: Scheme, scale: number, viewport: Viewport): Promise<Page> {
+  const context = await browser.newContext({ viewport, deviceScaleFactor: scale, colorScheme: scheme });
   const page = await context.newPage();
   await page.route(`${CONTENT_BASE}**`, async (route) => {
     const name = new URL(route.request().url()).pathname.split("/").pop() ?? "";
@@ -100,11 +105,18 @@ async function shootQuestions(page: Page, folder: string, packs: readonly Pack[]
   }
 }
 
-async function shootScheme(browser: Browser, out: string, scheme: Scheme, scale: number, packs: readonly Pack[]) {
+async function shootScheme(
+  browser: Browser,
+  out: string,
+  scheme: Scheme,
+  scale: number,
+  viewport: Viewport,
+  packs: readonly Pack[],
+) {
   const folder = join(out, scheme);
   await mkdir(folder, { recursive: true });
   console.log(`== ${scheme}`);
-  const page = await openPage(browser, scheme, scale);
+  const page = await openPage(browser, scheme, scale, viewport);
   await page.goto(`http://127.0.0.1:${PORT}/`);
   await button(page, "Get started").waitFor({ timeout: FIRST_OPEN_TIMEOUT_MS });
   await shoot(page, folder, "00-welcome");
@@ -164,12 +176,16 @@ async function main(): Promise<void> {
     options: {
       out: { type: "string", default: join(REPO, "outputs", "qa") },
       scale: { type: "string", default: "1" },
+      width: { type: "string", default: String(VIEWPORT.width) },
+      height: { type: "string", default: String(VIEWPORT.height) },
       schemes: { type: "string", default: "light,dark" },
     },
   });
   const out = resolve(values.out);
   const scale = Number(values.scale);
   if (!(scale > 0)) throw new Error(`--scale must be a positive number, not ${values.scale}`);
+  const viewport = { width: Number(values.width), height: Number(values.height) };
+  if (!(viewport.width > 0 && viewport.height > 0)) throw new Error("--width and --height must be positive numbers");
   const schemes = values.schemes.split(",").map((scheme) => scheme.trim());
   const unknown = schemes.filter((scheme) => scheme !== "light" && scheme !== "dark");
   if (unknown.length > 0) throw new Error(`unknown schemes: ${unknown.join(", ")}; use light and dark`);
@@ -178,7 +194,7 @@ async function main(): Promise<void> {
   const browser = await chromium.launch();
   try {
     for (const scheme of schemes as Scheme[]) {
-      await shootScheme(browser, join(out, "shots"), scheme, scale, packs);
+      await shootScheme(browser, join(out, "shots"), scheme, scale, viewport, packs);
     }
   } finally {
     await browser.close();
