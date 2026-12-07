@@ -15,6 +15,7 @@ from app.lib.content.check import (
     check_lesson_markdown,
     check_lesson_math,
     check_question_counts,
+    check_reference,
     check_references,
     check_sections,
     check_structure,
@@ -22,7 +23,7 @@ from app.lib.content.check import (
 )
 from app.lib.content.load import AreaFile, Content, Node, NodeFile, Question, SectionFile, load_content
 from app.lib.schema.content_pack_schema import Topic
-from app.lib.schema.lesson_schema import Lesson
+from app.lib.schema.lesson_schema import Kind, Lesson, Reference
 from app.lib.shared.settings import REPO_ROOT
 
 TODAY = date(2026, 12, 4)
@@ -239,3 +240,33 @@ class TestSections:
         for starts in (["b"], ["a", "c", "b"], ["a", "a"]):
             sections = [SectionFile(title=s, start=s) for s in starts]
             assert len(check_sections(self._area(sections))) == 1
+
+
+class TestReferenceCard:
+    def card(self, body: str, use_when: str | None = None) -> Node:
+        found = node("a", [])
+        found.lesson.useWhen = use_when
+        found.lesson.reference = Reference(kind=Kind.toolkit, title="EVM", body=body, sources=["s"])
+        return found
+
+    def test_accepts_a_short_card_in_the_subset(self) -> None:
+        assert (
+            check_reference(self.card("## Formula\n\n$$CPI = \\frac{EV}{AC}$$\n\n- Count accepted work", "you report"))
+            == []
+        )
+
+    def test_flags_a_long_card_and_a_long_use_when_line(self) -> None:
+        problems = check_reference(self.card("word " * 201, "word " * 31))
+        assert problems == [
+            "nodes/a/node.yaml: useWhen has 31 words, at most 30",
+            "nodes/a/reference.md: 201 words, at most 200",
+        ]
+
+    def test_flags_markdown_the_app_cannot_show(self) -> None:
+        assert check_reference(self.card("See [GAO](https://gao.gov)")) == [
+            "nodes/a/reference.md:1: a link or an image, which the app cannot show"
+        ]
+
+    def test_flags_an_unknown_card_source(self) -> None:
+        found = self.card("text")
+        assert "nodes/a: unknown source s" in check_references(content([found], ["a"]))
