@@ -3,3 +3,6 @@ contact_links:
   - name: Security problem
     url: https://github.com/AndersHenriksen-dev/rungwise/security/advisories/new
     about: Report it privately, not in a public issue.
+  - name: Question
+    url: https://github.com/AndersHenriksen-dev/rungwise/discussions/categories/q-a
+    about: Ask in Discussions instead of opening an issue.
