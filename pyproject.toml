@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Rungwise content tools: check, pack and publish the lesson content"
 readme = "README.md"
 requires-python = ">=3.12"
-license = "MIT"
+license = "PolyForm-Noncommercial-1.0.0"
 authors = [{ name = "Anders Henriksen", email = "anhenr.dev@gmail.com" }]
 # Pydantic and PyYAML are here, not added later, because `lib/shared/settings.py` reads every
 # config file through them. Anything the task itself needs is added during the work with `uv add`.
