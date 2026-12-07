@@ -154,6 +154,84 @@
       },
       "required": ["type", "nodes", "edges"],
       "additionalProperties": false
+    },
+    {
+      "title": "MatrixVisual",
+      "description": "A 2x2 grid with labelled axes and items placed on it, such as value against effort or probability against impact.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "matrix"
+        },
+        "caption": {
+          "$ref": "#/$defs/caption"
+        },
+        "x": {
+          "$ref": "#/$defs/matrixAxis"
+        },
+        "y": {
+          "$ref": "#/$defs/matrixAxis"
+        },
+        "quadrants": {
+          "description": "A name for each quadrant, in reading order: top left, top right, bottom left, bottom right.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/matrixItem"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        }
+      },
+      "required": ["type", "x", "y", "items"],
+      "additionalProperties": false
+    },
+    {
+      "title": "LinesVisual",
+      "description": "Up to three series over time as lines, such as a cumulative budget against actual cost.",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "lines"
+        },
+        "caption": {
+          "$ref": "#/$defs/caption"
+        },
+        "format": {
+          "description": "How the values are written, as in question placeholders. Defaults to none.",
+          "enum": ["kr", "int", "pct", "pct1"]
+        },
+        "xLabels": {
+          "description": "The label of each point in time, such as M1 to M12. The first and last are always shown, others where they fit.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8
+          },
+          "minItems": 2,
+          "maxItems": 24
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lineSeries"
+          },
+          "minItems": 1,
+          "maxItems": 3
+        }
+      },
+      "required": ["type", "xLabels", "series"],
+      "additionalProperties": false
     }
   ],
   "$defs": {
@@ -190,8 +268,12 @@
           "maxLength": 24
         },
         "kind": {
-          "description": "What the box stands for, which sets its colour and shape.",
-          "enum": ["llm", "tool", "gate", "human", "data", "end"]
+          "description": "What the box stands for, which sets its colour and shape. step and decision are the plain kinds for diagrams that are not about AI.",
+          "enum": ["llm", "tool", "gate", "human", "data", "end", "step", "decision"]
+        },
+        "highlight": {
+          "description": "Draw the box in the accent colour, for a path the lesson is about, such as the critical path.",
+          "type": "boolean"
         }
       },
       "required": ["id", "label", "kind"],
@@ -214,6 +296,10 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 16
+        },
+        "highlight": {
+          "description": "Draw the arrow in the accent colour and thicker, for a path the lesson is about.",
+          "type": "boolean"
         }
       },
       "required": ["from", "to"],
@@ -243,6 +329,93 @@
         }
       },
       "required": ["label", "value"],
+      "additionalProperties": false
+    },
+    "matrixAxis": {
+      "title": "MatrixAxis",
+      "type": "object",
+      "properties": {
+        "label": {
+          "description": "What the axis measures, such as Value or Effort.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "low": {
+          "description": "The word at the low end, such as low or rare. Up to 6 characters, which fit left of the grid.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6
+        },
+        "high": {
+          "description": "The word at the high end, such as high or likely. Up to 6 characters, which fit left of the grid.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6
+        }
+      },
+      "required": ["label", "low", "high"],
+      "additionalProperties": false
+    },
+    "matrixItem": {
+      "title": "MatrixItem",
+      "type": "object",
+      "properties": {
+        "label": {
+          "description": "Up to 12 characters, which fit beside the dot on a phone. Unique within the chart.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "x": {
+          "description": "Position along the x axis, from 0 (low) to 1 (high).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "y": {
+          "description": "Position along the y axis, from 0 (low) to 1 (high).",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "highlight": {
+          "description": "Draw this item in the accent colour, for the one the example is about.",
+          "type": "boolean"
+        }
+      },
+      "required": ["label", "x", "y"],
+      "additionalProperties": false
+    },
+    "lineSeries": {
+      "title": "LineSeries",
+      "type": "object",
+      "properties": {
+        "label": {
+          "description": "Up to 12 characters, shown in the legend. Unique within the chart.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "values": {
+          "description": "One value per x label, from the first. A series may stop early, such as actual cost so far against the full plan.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 24
+        },
+        "dashed": {
+          "description": "Draw the line dashed, for a plan or a forecast.",
+          "type": "boolean"
+        },
+        "highlight": {
+          "description": "Draw the line in the accent colour, for the series the example is about. At most one series is highlighted.",
+          "type": "boolean"
+        }
+      },
+      "required": ["label", "values"],
       "additionalProperties": false
     }
   }

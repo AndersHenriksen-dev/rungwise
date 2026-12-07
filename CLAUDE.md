@@ -21,6 +21,7 @@ pnpm --filter @rungwise/app start            # the Expo dev server
 pnpm --filter @rungwise/schema generate      # regenerate Zod schemas after a JSON Schema change
 pnpm qa:walk                 # walk the web app with every pack loaded; report in outputs/qa/report.md
 pnpm qa:shots                # screenshot every screen from the walk's build, light and dark, in outputs/qa/shots/
+pnpm qa:visuals --areas <id> # one picture per lesson visual of those areas, light and dark, in outputs/qa/visuals/
 ```
 
 ## Index of `.claude/` and related files

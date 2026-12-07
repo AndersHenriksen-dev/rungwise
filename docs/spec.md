@@ -15,16 +15,17 @@ Not in scope: payments, multiple users, a marketing site, an app store release, 
 
 ### Topics and areas
 
-There are two topics. The Tech topic from the handoff is dropped.
+There are three topics. The Tech topic from the handoff is dropped.
 
 | Topic | Areas |
 |---|---|
 | Finance | Personal finance (Denmark), microeconomics, macroeconomics, debt and credit, starting a company, private debt, private capital |
 | AI | Agent and workflow graph types (chains, routers, orchestrator-worker, multi-agent), LLMOps (evals, tracing, deployment, cost), best practices (general and per model provider) |
+| Management | Projects, costs and people: priorities from day one, estimating and budgets, cost control, and getting decisions made |
 
 The AI topic teaches generative AI only, and only what goes beyond my MSc in AI. Classical machine learning and deep learning foundations are left out unless a generative AI node needs one as a prerequisite.
 
-A shared maths foundation (percentages, exponents, series, logarithms, basic statistics and calculus) sits under both topics. All concepts live in one shared DAG; each area is a route through it.
+A shared maths foundation (percentages, exponents, series, logarithms, basic statistics and calculus) sits under Finance and AI. All concepts live in one shared DAG; each area is a route through it.
 
 ### Node size
 

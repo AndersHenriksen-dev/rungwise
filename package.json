@@ -14,6 +14,7 @@
     "test": "pnpm -r test",
     "qa:walk": "pnpm --filter @rungwise/qa walk",
     "qa:shots": "pnpm --filter @rungwise/qa shots",
+    "qa:visuals": "pnpm --filter @rungwise/qa visuals",
     "icons": "pnpm --filter @rungwise/qa icons"
   },
   "devDependencies": {

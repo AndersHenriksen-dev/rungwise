@@ -16,8 +16,8 @@
       "minLength": 1
     },
     "topic": {
-      "description": "The topic the area belongs under in the app: finance or ai.",
-      "enum": ["finance", "ai"]
+      "description": "The topic the area belongs under in the app: finance, ai or management.",
+      "enum": ["finance", "ai", "management"]
     },
     "sections": {
       "description": "Named parts of the area, each starting at a node on the route and running to the next section's start, in route order.",

@@ -56,6 +56,17 @@ export const TOPICS: readonly Topic[] = [
       },
     ],
   },
+  {
+    id: "management",
+    title: "Management",
+    areas: [
+      {
+        id: "project-management",
+        title: "Projects, costs and people",
+        summary: "Priorities from day one, budgets that hold, and getting decisions made",
+      },
+    ],
+  },
 ];
 
 /** Areas that ship with the app but are not part of the curriculum, such as the web demo's sample pack. */
