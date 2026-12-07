@@ -6,7 +6,7 @@ List every AI system and tool in use, including ones staff use without approval.
 
 ## Days 1 to 30: meet the lines and read the failures
 
-Meet risk, compliance, data protection, model risk and internal audit. Ask each what worries them about AI and what they would want to see. Read 50 real failures from the biggest live system. Both give you the agenda for the next 60 days.
+Meet risk, compliance, data protection, model risk and internal audit. Ask each what worries them about AI and what they would want to see. Read 30 to 50 real failures from the biggest live system. Both give you the agenda for the next 60 days.
 
 ## Days 31 to 60: fix the basics
 
@@ -18,7 +18,7 @@ Meet risk, compliance, data protection, model risk and internal audit. Ask each 
 
 ## Days 61 to 90: ship one thing, stop one thing
 
-Ship one visible improvement, such as a slice that moves a business number. Stop at least one pilot that has no owner, no gate or no result; stopping is the clearest signal that the team now decides on evidence. Publish a roadmap scored with WSJF, with the weekly loop running.
+Ship one visible improvement, such as a slice that moves a business number. Stop at least one pilot that has no owner, no gate or no result; stopping is the clearest signal that the team now decides on evidence. Publish a roadmap scored with WSJF, as in the business cases area, with the weekly loop running.
 
 ## Report what you found, in numbers
 

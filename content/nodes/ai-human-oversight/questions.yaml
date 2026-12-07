@@ -173,16 +173,16 @@
 - id: scenario
   depth: evaluate
   format: scenario
-  prompt: "A proposal says 2 analysts will review 90,000 AI decisions a year at 2 minutes each. Each analyst has about 1,500 productive hours. Do you approve the oversight plan?"
+  prompt: "A proposal says 2 analysts will review 100,000 AI decisions a year at 2 minutes each. Each analyst has about 1,500 productive hours. Do you approve the oversight plan?"
   options:
-    - { text: "No; it takes 2 full-time people, nothing removed", correct: true }
+    - { text: "No; it needs more than 2 full-time people", correct: true }
     - { text: "Yes; 2 analysts is enough for that volume", correct: false }
     - { text: "Yes, if the model is accurate", correct: false }
   reasons:
-    - { text: "3,000 hours of review is their whole capacity", correct: true }
-    - { text: "Review time does not need staffing", correct: false }
+    - { text: "3,333 hours of review exceeds their 3,000 hours", correct: true }
+    - { text: "Review time does not need its own staffing plan", correct: false }
     - { text: "Accurate models need no oversight", correct: false }
-  explanation: "90,000 × 2 / 60 = 3,000 hours = 2 people full time."
+  explanation: "100,000 × 2 / 60 = 3,333 hours, or 2.2 people full time, before any other work."
 
 - id: non-high
   depth: evaluate

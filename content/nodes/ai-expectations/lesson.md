@@ -6,7 +6,7 @@ A demo runs on easy, chosen inputs with no edge cases, no load and no review. Pr
 
 ## Promise ranges and error rates, never perfection
 
-Every AI system will be wrong some of the time. Say how often, in numbers, and what happens when it is. A sponsor told "about 1 in 12 answers needs correction, and handlers catch them" is not surprised by errors. A sponsor told "it works" is, and loses trust at the first one.
+Every AI system will be wrong some of the time. Say how often, in numbers, and what happens when it is. A sponsor told "about 1 in 8 answers needs correction, and handlers catch them" is not surprised by errors. A sponsor told "it works" is, and loses trust at the first one.
 
 ## Show failures, not only scores
 

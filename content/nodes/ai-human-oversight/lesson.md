@@ -14,7 +14,7 @@ Article 14 requires high-risk systems to be designed so that the overseer can de
 
 ## Support: tools, guidance and a way to escalate
 
-Reviewers need to see why the model answered as it did (sources, scores), written guidance on what to check, and a quick route to report a pattern of errors. Article 26(5) requires deployers to monitor high-risk systems and inform the provider of serious risks; that monitoring runs through the reviewers.
+Reviewers need to see why the model answered as it did (sources, scores), written guidance on what to check, and a quick route to report a pattern of errors. Article 26(5) requires deployers to monitor high-risk systems and, where one presents a risk, inform the provider and the market surveillance authority and suspend its use, and to report serious incidents. That monitoring runs through the reviewers.
 
 ## Check the oversight is happening
 

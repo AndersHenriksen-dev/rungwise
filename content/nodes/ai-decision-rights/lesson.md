@@ -9,14 +9,14 @@ The project management area covers decision rights in general. An AI system adds
 | Swap the model or version | AI lead | Evaluation owner | Full test set rerun |
 | Change a prompt or setting | AI lead | Evaluation owner | Test set rerun, no drop |
 | Change the threshold | Business owner | AI lead | Error costs at the new threshold |
-| Pause | Anyone on the on-call rota | None first | A guardrail breached or a suspicion |
+| Pause | On-call lead (anyone on the rota may trigger it) | None first | A guardrail breached or a suspicion |
 | Resume or retire | Business owner | AI lead, second line | Cause found and fixed |
 
 One accountable name per decision, as RACI prescribes: exactly one A.
 
 ## Anyone may pause; only the owner may resume
 
-Pausing must be fast and safe, so give the right to anyone on call and make the fallback (people handle the cases) ready to run. Resuming carries the risk, so it belongs to the business owner, with the cause found. A pause that needs a meeting will not happen at 2 AM.
+Pausing must be fast and safe, so let anyone on the on-call rota trigger it, with the on-call lead accountable, and make the fallback (people handle the cases) ready to run. Resuming carries the risk, so it belongs to the business owner, with the cause found. A pause that needs a meeting will not happen at 2 AM.
 
 ## Small changes still need the test set
 
