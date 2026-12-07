@@ -1,0 +1,212 @@
+# remember
+- id: shape
+  depth: remember
+  format: multipleChoice
+  prompt: How do the cost shapes of buy and build differ?
+  options:
+    - { text: "Buy grows with seats; build has high fixed cost and low cost per case", correct: true }
+    - { text: "Both are purely fixed", correct: false }
+    - { text: "Build grows faster with seats", correct: false }
+    - { text: "They are identical", correct: false }
+  explanation: That is why volume decides.
+
+- id: maint
+  depth: remember
+  format: multipleChoice
+  prompt: What yearly maintenance range does the lesson suggest for a built AI system?
+  options:
+    - { text: "20% to 50% of the build cost", correct: true }
+    - { text: "0%", correct: false }
+    - { text: "1% to 2%", correct: false }
+    - { text: "200%", correct: false }
+  explanation: Migrations, evaluation upkeep, fixes and platform share.
+
+- id: horizon
+  depth: remember
+  format: multipleChoice
+  prompt: Over how many years does the model spread the build cost?
+  options:
+    - { text: "3", correct: true }
+    - { text: "1", correct: false }
+    - { text: "10", correct: false }
+    - { text: "It is not spread", correct: false }
+  explanation: The usual horizon for comparing routes.
+
+- id: trend
+  depth: remember
+  format: multipleChoice
+  prompt: Which price trend does the lesson say tends to favour build over time?
+  options:
+    - { text: "Falling model prices", correct: true }
+    - { text: "Rising model prices", correct: false }
+    - { text: "Falling salaries", correct: false }
+    - { text: "Rising office rents", correct: false }
+  explanation: Licence prices tend to rise.
+
+# understand
+- id: forgotten
+  depth: understand
+  format: multipleChoice
+  prompt: Which cost line do business cases for building most often leave out?
+  options:
+    - { text: "Yearly maintenance, including model migrations and evaluation upkeep", correct: true }
+    - { text: "The build itself", correct: false }
+    - { text: "Model cost per case", correct: false }
+    - { text: "Licence fees", correct: false }
+  explanation: It can equal a large part of the build cost each year.
+
+- id: fit
+  depth: understand
+  format: multipleChoice
+  prompt: Why does a product's fit gap matter in the comparison?
+  options:
+    - { text: "Work the product cannot do falls back on staff, a cost the licence price hides", correct: true }
+    - { text: "It does not matter", correct: false }
+    - { text: "Products always fit 100%", correct: false }
+    - { text: "Fit only affects colour schemes", correct: false }
+  explanation: Add the manual work to the buy side.
+
+- id: range
+  depth: understand
+  format: multipleChoice
+  prompt: Why run the calculation with low and high values?
+  options:
+    - { text: "To see whether the answer flips within realistic uncertainty", correct: true }
+    - { text: "To make the case look better", correct: false }
+    - { text: "Auditors require two numbers", correct: false }
+    - { text: "It is not useful", correct: false }
+  explanation: A robust answer survives the range.
+
+- id: high-volume
+  depth: understand
+  format: multipleChoice
+  prompt: Why does build tend to win at high volume?
+  options:
+    - { text: "Its fixed cost is spread over many users while per-case cost stays low", correct: true }
+    - { text: "Building gets cheaper to write", correct: false }
+    - { text: "Vendors refuse large customers", correct: false }
+    - { text: "It does not", correct: false }
+  explanation: Seat licences grow linearly.
+
+# apply
+- id: buy-cost
+  depth: apply
+  format: numeric
+  params:
+    s: { values: [100, 300, 800] }
+    p: { values: [250, 400] }
+  derived:
+    c: s * p * 12
+  prompt: "A product costs {p:int} kr per seat a month. What does it cost a year for {s:int} users?"
+  answer: { expression: c, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{s:int} × {p:int} × 12 = {c:int} kr."
+
+- id: build-cost
+  depth: apply
+  format: numeric
+  params:
+    b: { values: [1200000, 1800000] }
+    m: { values: [400000, 600000] }
+    n: { values: [200000, 600000] }
+    r: { values: [0.5, 1] }
+  derived:
+    c: b / 3 + m + n * r
+  prompt: "Building costs {b:int} kr, spread over 3 years, maintenance is {m:int} kr a year, and {n:int} cases a year cost {r:d1} kr each to run. What is the yearly build cost in kr?"
+  answer: { expression: c, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{b:int} / 3 + {m:int} + {n:int} × {r:d1} = {c:int} kr."
+
+- id: breakeven
+  depth: apply
+  format: numeric
+  params:
+    f: { values: [900000, 1200000] }
+    p: { values: [300, 400, 500] }
+    k: { values: [1000] }
+  derived:
+    s: f / (12 * p - k)
+  prompt: "Build fixed cost per year (build cost / 3 plus maintenance) is {f:int} kr. A seat licence is {p:int} kr a month, and each user's cases cost {k:int} kr a year to run if built. At how many users do the routes cost the same?"
+  answer: { expression: s, unit: users, tolerance: { absolute: 1 } }
+  explanation: "{f:int} / (12 × {p:int} − {k:int}) ≈ {s:int} users."
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the steps of a build or buy calculation.
+  steps:
+    - Write the yearly cost of each route
+    - Compute the break-even number of users
+    - Rerun with low and high values
+    - Add fit, time and risk before deciding
+  explanation: Model, break-even, range, judgement.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A business case for building. Which line makes it look better than it is?
+  lines:
+    - "Build cost 1,500,000 kr, spread over 3 years."
+    - "Model cost 0.40 kr per case, 400,000 cases a year."
+    - "No maintenance cost, since the team will move on to other work."
+    - "Buying would cost 1,300,000 kr a year for 270 seats."
+  errorLine: 2
+  explanation: Maintenance is real and often large.
+
+- id: flip
+  depth: analyse
+  format: multipleChoice
+  prompt: Build wins at 400 expected users, but buy wins if only 250 adopt. Adoption is uncertain. What does this show?
+  options:
+    - { text: "The decision depends on adoption, so test adoption first, for example with a bought pilot", correct: true }
+    - { text: "Always build", correct: false }
+    - { text: "Always buy", correct: false }
+    - { text: "Adoption does not matter", correct: false }
+  explanation: Reduce the uncertainty that flips the answer.
+
+- id: fitgap
+  depth: analyse
+  format: multipleChoice
+  prompt: A bought product is 30% cheaper but leaves a third of letters to be written by hand. What should the comparison include?
+  options:
+    - { text: "The cost of the manual work the product does not cover", correct: true }
+    - { text: "Nothing extra", correct: false }
+    - { text: "Only the licence price", correct: false }
+    - { text: "The vendor's marketing budget", correct: false }
+  explanation: Fit gaps are costs.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "The calculation says build is 10% cheaper at the expected 500 users. Building takes 3 quarters; buying takes 1. The bank has no team to maintain a build. What do you recommend?"
+  options:
+    - { text: "Buy now, and revisit build when volume is proven and a team exists", correct: true }
+    - { text: "Build, because it is 10% cheaper", correct: false }
+    - { text: "Do nothing until both are cheaper", correct: false }
+  reasons:
+    - { text: "A 10% gap does not outweigh 6 months' delay and no maintenance team", correct: true }
+    - { text: "Cost is the only criterion", correct: false }
+    - { text: "Waiting always saves money", correct: false }
+  explanation: The numbers inform; time, skills and risk decide too.
+
+- id: assumptions
+  depth: evaluate
+  format: multipleChoice
+  prompt: What makes a build or buy calculation trustworthy to a CFO?
+  options:
+    - { text: "Stated assumptions, maintenance included, and a low-high range", correct: true }
+    - { text: "A single precise number", correct: false }
+    - { text: "A vendor's estimate", correct: false }
+    - { text: "Leaving out uncertain costs", correct: false }
+  explanation: Transparency beats false precision.
+
+- id: revisit
+  depth: evaluate
+  format: multipleChoice
+  prompt: When should a past build or buy decision be revisited?
+  options:
+    - { text: "When volume, prices or available products change materially", correct: true }
+    - { text: "Never", correct: false }
+    - { text: "Every week", correct: false }
+    - { text: "Only when the vendor asks", correct: false }
+  explanation: The break-even moves with the inputs.

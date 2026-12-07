@@ -677,3 +677,21 @@
   url: https://gaoinnovations.gov/cost-guide/risk-and-uncertainty.html
   licence: US government work, public domain
   accessedOn: 2026-12-07
+- id: anthropic-commercial-terms
+  title: Commercial Terms of Service
+  publisher: Anthropic
+  url: https://www.anthropic.com/legal/commercial-terms
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: iso-42001
+  title: "ISO/IEC 42001:2023 Information technology: Artificial intelligence: Management system"
+  publisher: International Organization for Standardization
+  url: https://www.iso.org/standard/42001
+  licence: Standard summary page; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: iia-three-lines-2020
+  title: "The IIA's Three Lines Model: An update of the Three Lines of Defense"
+  publisher: The Institute of Internal Auditors
+  url: https://www.theiia.org/en/content/position-papers/2020/the-iias-three-lines-model-an-update-of-the-three-lines-of-defense/
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07

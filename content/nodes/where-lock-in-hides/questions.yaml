@@ -1,0 +1,210 @@
+# remember
+- id: define
+  depth: remember
+  format: multipleChoice
+  prompt: What is lock-in?
+  options:
+    - { text: "The cost of leaving a provider or product", correct: true }
+    - { text: "A security feature", correct: false }
+    - { text: "A type of contract", correct: false }
+    - { text: "A model that cannot be retired", correct: false }
+  explanation: Some is unavoidable; unnoticed lock-in is the danger.
+
+- id: embeddings
+  depth: remember
+  format: multipleChoice
+  prompt: What does switching embedding models require?
+  options:
+    - { text: "Re-embedding every document, since vectors from different models are not compatible", correct: true }
+    - { text: "Nothing", correct: false }
+    - { text: "Only a new API key", correct: false }
+    - { text: "Renaming the index", correct: false }
+  explanation: Often the surprise in a switch.
+
+- id: mcp
+  depth: remember
+  format: multipleChoice
+  prompt: How does the Model Context Protocol reduce lock-in?
+  options:
+    - { text: "It describes tools in a provider-neutral way, so one tool server works with many clients", correct: true }
+    - { text: "It makes models free", correct: false }
+    - { text: "It stores embeddings", correct: false }
+    - { text: "It is a pricing standard", correct: false }
+  explanation: An open standard for tools.
+
+- id: portable
+  depth: remember
+  format: multipleChoice
+  prompt: What does the lesson call your most portable asset?
+  options:
+    - { text: "Your evaluation set", correct: true }
+    - { text: "Your API key", correct: false }
+    - { text: "The vendor's dashboard", correct: false }
+    - { text: "Fine-tuned weights", correct: false }
+  explanation: It qualifies a replacement quickly.
+
+# understand
+- id: gateway
+  depth: understand
+  format: multipleChoice
+  prompt: Why route model calls through an internal gateway?
+  options:
+    - { text: "A switch then changes one place, not every application", correct: true }
+    - { text: "It makes calls faster", correct: false }
+    - { text: "Providers require it", correct: false }
+    - { text: "It removes the need for contracts", correct: false }
+  explanation: Cheap insurance against lock-in.
+
+- id: prompts
+  depth: understand
+  format: multipleChoice
+  prompt: Why do prompts create lock-in?
+  options:
+    - { text: "They are tuned to one model's habits and may need rewriting and retesting on another", correct: true }
+    - { text: "Prompts are owned by the provider", correct: false }
+    - { text: "Prompts cannot be copied", correct: false }
+    - { text: "They do not create lock-in", correct: false }
+  explanation: Retesting is the real cost.
+
+- id: source
+  depth: understand
+  format: multipleChoice
+  prompt: Why keep the source text next to your vectors?
+  options:
+    - { text: "So you can re-embed with another model without rebuilding the pipeline from the originals", correct: true }
+    - { text: "Vectors expire after a month", correct: false }
+    - { text: "It improves search speed", correct: false }
+    - { text: "It is required by law", correct: false }
+  explanation: Vectors alone cannot be converted.
+
+- id: retire
+  depth: understand
+  format: multipleChoice
+  prompt: Why do systems that are cheap to move also handle model retirements better?
+  options:
+    - { text: "A retirement forces a migration, which uses the same steps as a switch", correct: true }
+    - { text: "Retirements never happen to them", correct: false }
+    - { text: "Providers give them more notice", correct: false }
+    - { text: "They do not", correct: false }
+  explanation: Portability pays twice.
+
+# apply
+- id: reembed
+  depth: apply
+  format: numeric
+  params:
+    c: { values: [500000, 2000000, 5000000] }
+    t: { values: [300, 500] }
+    p: { values: [0.02, 0.1] }
+  derived:
+    usd: c * t / 1000000 * p
+  prompt: "Switching embedding models means re-embedding {c:int} chunks of about {t:int} tokens each, at {p:d2} USD per million tokens. What does the re-embedding cost in USD?"
+  answer: { expression: usd, unit: USD, tolerance: { absolute: 0.5 } }
+  explanation: "{c:int} × {t:int} / 1,000,000 × {p:d2} = {usd:d1} USD. The retesting usually costs more than this."
+
+- id: weeks
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [4, 8, 15] }
+    w: { values: [0.5, 1] }
+    f: { values: [2, 4] }
+  derived:
+    total: p * w + f
+  prompt: "A switch needs {p:int} prompts retested at {w:d1} weeks each, plus {f:int} weeks to rebuild provider-only features. How many weeks of work is that?"
+  answer: { expression: total, unit: weeks, tolerance: { absolute: 0.1 } }
+  explanation: "{p:int} × {w:d1} + {f:int} = {total:d1} weeks."
+
+- id: which
+  depth: apply
+  format: multipleChoice
+  prompt: A team calls the provider's SDK directly from 9 applications. Which mitigation fits first?
+  options:
+    - { text: "Introduce an internal gateway the 9 applications call instead", correct: true }
+    - { text: "Build for two providers at once", correct: false }
+    - { text: "Sign a longer contract", correct: false }
+    - { text: "Do nothing", correct: false }
+  explanation: Cheap and high-leverage.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the steps of a lock-in review for one system.
+  steps:
+    - List where the system depends on the provider
+    - Note what would replace each dependency
+    - Estimate the switching cost in weeks and kr
+    - Decide whether that cost is acceptable or needs mitigation
+  explanation: List, replace, estimate, decide.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A RAG design note. Which line creates hidden lock-in?
+  lines:
+    - "Model calls go through our internal gateway."
+    - "Documents are chunked and embedded with the provider's embedding model."
+    - "We store only the vectors, not the chunk text, to save space."
+    - "Retrieval quality is tracked with our evaluation set."
+  errorLine: 2
+  explanation: Without the text, a new embedding model needs the whole pipeline rebuilt from originals.
+
+- id: hosted
+  depth: analyse
+  format: multipleChoice
+  prompt: A team builds its agent's memory in a vendor-hosted feature with no export. What is the risk?
+  options:
+    - { text: "Leaving the vendor means losing or rebuilding the memory", correct: true }
+    - { text: "Memory gets better over time", correct: false }
+    - { text: "No risk", correct: false }
+    - { text: "The model gets slower", correct: false }
+  explanation: Prefer state you hold where the effort is similar.
+
+- id: overdo
+  depth: analyse
+  format: multipleChoice
+  prompt: A team builds every internal tool to run on two providers at once. What is the critique?
+  options:
+    - { text: "It doubles work everywhere; that cost is worth it only for critical functions", correct: true }
+    - { text: "It is always right", correct: false }
+    - { text: "It increases lock-in", correct: false }
+    - { text: "It is forbidden", correct: false }
+  explanation: Match mitigation to criticality.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "A provider raises prices 40% with 30 days' notice. Your credit memo tool calls it directly, uses three provider-only features and has no evaluation set. What do you take from this?"
+  options:
+    - { text: "Pay for now, then add a gateway, an evaluation set and replacements for the features before the next change", correct: true }
+    - { text: "Switch providers within 30 days", correct: false }
+    - { text: "Nothing; prices always rise", correct: false }
+  reasons:
+    - { text: "Without those, a switch in 30 days is unrealistic, but the next one need not be", correct: true }
+    - { text: "Switches take a day", correct: false }
+    - { text: "Lock-in cannot be reduced", correct: false }
+  explanation: Use the shock to cut future lock-in.
+
+- id: accept
+  depth: evaluate
+  format: multipleChoice
+  prompt: When is it fine to accept lock-in?
+  options:
+    - { text: "When the benefit is clear and the switching cost is known and acceptable", correct: true }
+    - { text: "Never", correct: false }
+    - { text: "Always", correct: false }
+    - { text: "Only when nobody is looking", correct: false }
+  explanation: Chosen lock-in is a decision; unnoticed lock-in is a risk.
+
+- id: first
+  depth: evaluate
+  format: multipleChoice
+  prompt: A new AI platform team can do one lock-in measure this quarter. Which gives most value?
+  options:
+    - { text: "A shared internal gateway for all model calls", correct: true }
+    - { text: "A second contract with every provider", correct: false }
+    - { text: "Self-hosting every model", correct: false }
+    - { text: "Rewriting all prompts for two models", correct: false }
+  explanation: One place to switch, for every team.

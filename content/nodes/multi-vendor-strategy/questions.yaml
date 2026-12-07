@@ -1,0 +1,208 @@
+# remember
+- id: catalogue
+  depth: remember
+  format: multipleChoice
+  prompt: What is an approved catalogue in a vendor strategy?
+  options:
+    - { text: "A short list of providers, models and routes already through due diligence, with approved uses", correct: true }
+    - { text: "A list of every AI product on the market", correct: false }
+    - { text: "The vendor's sales brochure", correct: false }
+    - { text: "A list of banned tools only", correct: false }
+  explanation: Teams pick from it without new due diligence.
+
+- id: ctpp
+  depth: remember
+  format: multipleChoice
+  prompt: When did the European Supervisory Authorities designate the first critical ICT third-party providers under DORA?
+  options:
+    - { text: "18 November 2025", correct: true }
+    - { text: "17 January 2025", correct: false }
+    - { text: "2 August 2026", correct: false }
+    - { text: "They have not", correct: false }
+  explanation: Designation does not reduce banks' own duties.
+
+- id: when
+  depth: remember
+  format: multipleChoice
+  prompt: When does DORA require a financial entity to assess concentration risk?
+  options:
+    - { text: "Before contracting for ICT services supporting critical or important functions", correct: true }
+    - { text: "Only after an outage", correct: false }
+    - { text: "Never", correct: false }
+    - { text: "Only for hardware", correct: false }
+  explanation: Including dependence on hard-to-replace providers.
+
+- id: two
+  depth: remember
+  format: multipleChoice
+  prompt: What balance does the lesson suggest for many banks?
+  options:
+    - { text: "Two model providers plus a small number of bought products", correct: true }
+    - { text: "One provider for everything", correct: false }
+    - { text: "One provider per team", correct: false }
+    - { text: "As many as possible", correct: false }
+  explanation: Primary plus a qualified second.
+
+# understand
+- id: one-risk
+  depth: understand
+  format: multipleChoice
+  prompt: What is the main risk of a single model provider for all uses?
+  options:
+    - { text: "One outage, price rise or policy change hits everything", correct: true }
+    - { text: "It is too cheap", correct: false }
+    - { text: "Contracts get longer", correct: false }
+    - { text: "Models get worse", correct: false }
+  explanation: Concentration.
+
+- id: many-cost
+  depth: understand
+  format: multipleChoice
+  prompt: What is the cost of many providers?
+  options:
+    - { text: "More contracts, due diligence, skills and integrations to maintain", correct: true }
+    - { text: "None", correct: false }
+    - { text: "Lower resilience", correct: false }
+    - { text: "Fewer models available", correct: false }
+  explanation: Spread risk, multiplied overhead.
+
+- id: secondary
+  depth: understand
+  format: multipleChoice
+  prompt: What does a qualified secondary provider give besides resilience?
+  options:
+    - { text: "Leverage in negotiations with the primary", correct: true }
+    - { text: "Free tokens", correct: false }
+    - { text: "Exemption from DORA", correct: false }
+    - { text: "Nothing else", correct: false }
+  explanation: A credible alternative strengthens your position.
+
+- id: slow
+  depth: understand
+  format: multipleChoice
+  prompt: What happens if adding to the catalogue takes six months?
+  options:
+    - { text: "Teams work around it with personal accounts and card payments", correct: true }
+    - { text: "Teams wait patiently", correct: false }
+    - { text: "Risk falls", correct: false }
+    - { text: "Vendors speed up", correct: false }
+  explanation: Slow governance creates shadow AI.
+
+# apply
+- id: share
+  depth: apply
+  format: numeric
+  params:
+    t: { values: [12, 20, 30] }
+    a: { values: [6, 9, 15] }
+  derived:
+    p: a / t * 100
+  prompt: "{a:int} of the company's {t:int} AI functions depend on Provider A. What percent is that?"
+  answer: { expression: p, unit: "%", tolerance: { absolute: 0.1 } }
+  explanation: "{a:int} / {t:int} = {p:d1}%."
+
+- id: intake-days
+  depth: apply
+  format: numeric
+  params:
+    w: { values: [4, 6] }
+    d: { values: [2, 5, 8] }
+  derived:
+    late: d - w
+  prompt: "The intake target for a low-risk tool is {w:int} weeks. A request took {d:int} weeks. By how many weeks did it beat (negative) or miss (positive) the target?"
+  answer: { expression: late, unit: weeks, tolerance: { absolute: 0.1 } }
+  explanation: "{d:int} − {w:int} = {late:int} weeks."
+
+- id: route
+  depth: apply
+  format: multipleChoice
+  prompt: A team needs a model for a new internal tool and the right tier is in the catalogue. What should it do?
+  options:
+    - { text: "Use the catalogue choice through the shared gateway", correct: true }
+    - { text: "Sign its own contract with a new provider", correct: false }
+    - { text: "Use a personal account", correct: false }
+    - { text: "Wait for the yearly review", correct: false }
+  explanation: The fast path for approved choices.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the path of a request for a provider not in the catalogue.
+  steps:
+    - The team submits an intake request with its evidence
+    - Due diligence and a contract review run
+    - The provider is added to the catalogue with approved uses
+    - The team uses it through the shared gateway
+  explanation: Intake, checks, catalogue, gateway.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A concentration table row. Which line is the concern?
+  lines:
+    - "Provider A supports chat, credit memos and search."
+    - "Chat is an important function."
+    - "No fallback exists, and a switch would take about 6 months."
+    - "Provider A is reviewed yearly."
+  errorLine: 2
+  explanation: An important function with no fallback and a long switch needs action.
+
+- id: shadow
+  depth: analyse
+  format: multipleChoice
+  prompt: An audit finds 40 staff paying for AI tools on personal cards. What does this most likely show?
+  options:
+    - { text: "The approved catalogue or intake does not meet needs fast enough", correct: true }
+    - { text: "Staff are malicious", correct: false }
+    - { text: "AI is not useful", correct: false }
+    - { text: "The catalogue is too large", correct: false }
+  explanation: Fix the path, not just the behaviour.
+
+- id: oversight
+  depth: analyse
+  format: multipleChoice
+  prompt: A manager says "our provider is overseen as a critical ICT provider, so we need no exit plan". What is wrong?
+  options:
+    - { text: "Oversight of the provider does not reduce the bank's own duties", correct: true }
+    - { text: "Nothing", correct: false }
+    - { text: "Exit plans are optional under DORA", correct: false }
+    - { text: "Only providers make exit plans", correct: false }
+  explanation: Responsibility stays with the bank.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "A bank has 11 AI providers signed by different teams, no gateway and no catalogue. You are the new AI lead. What is your first move?"
+  options:
+    - { text: "Build an inventory and concentration table, then set a catalogue and a shared gateway", correct: true }
+    - { text: "Cancel all 11 contracts at once", correct: false }
+    - { text: "Add a 12th provider", correct: false }
+  reasons:
+    - { text: "You cannot rationalise what you have not mapped, and cancelling at once breaks live work", correct: true }
+    - { text: "More providers always reduce risk", correct: false }
+    - { text: "Contracts can be ended without notice", correct: false }
+  explanation: Map, then shape.
+
+- id: how-many
+  depth: evaluate
+  format: multipleChoice
+  prompt: A small insurer with 3 AI uses, none critical, asks whether it needs a second model provider. What do you say?
+  options:
+    - { text: "Probably not yet: keep an internal interface and evaluation sets so a switch stays cheap", correct: true }
+    - { text: "Yes, two at minimum always", correct: false }
+    - { text: "Yes, five", correct: false }
+    - { text: "No, and no other measures either", correct: false }
+  explanation: Match the strategy to scale and criticality.
+
+- id: review
+  depth: evaluate
+  format: multipleChoice
+  prompt: Why review the catalogue when a major model launches, not only yearly?
+  options:
+    - { text: "A new model can change which choice is cheapest or best for many uses at once", correct: true }
+    - { text: "Launches are rare", correct: false }
+    - { text: "Contracts expire at launches", correct: false }
+    - { text: "It is a legal rule", correct: false }
+  explanation: The market moves faster than a yearly cycle.
