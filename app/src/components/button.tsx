@@ -1,4 +1,4 @@
-import { Pressable, Text } from "react-native";
+import { type GestureResponderEvent, Pressable, Text } from "react-native";
 
 type ButtonVariant = "primary" | "accent" | "correct" | "quiet";
 
@@ -25,7 +25,8 @@ export function Button({
   accessibilityLabel,
 }: {
   label: string;
-  onPress: () => void;
+  /** Gets the press, for a caller that needs to know where the finger landed. */
+  onPress: (event: GestureResponderEvent) => void;
   variant?: ButtonVariant;
   disabled?: boolean;
   accessibilityLabel?: string;

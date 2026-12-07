@@ -124,6 +124,37 @@ export function windUp(): () => void {
   return tapsOver(WIND_UP_TAPS);
 }
 
+/**
+ * The long wind-up on the button, as a share of `ms`: taps that speed up like a drum roll and end at the impact, the
+ * crackle as the cracks spread, and the whoosh timed to end on the hit.
+ */
+const CHARGE_TAPS: readonly { readonly at: number; readonly style: keyof typeof Haptics.ImpactFeedbackStyle }[] = [
+  { at: 0, style: "Light" },
+  { at: 0.28, style: "Light" },
+  { at: 0.48, style: "Light" },
+  { at: 0.64, style: "Medium" },
+  { at: 0.76, style: "Medium" },
+  { at: 0.85, style: "Medium" },
+  { at: 0.92, style: "Heavy" },
+];
+const CRACKLE_AT = 0.45;
+const CHARGE_CRACKLE_LOUDNESS = 0.35;
+/** The whoosh is about 260 ms long and should end on the hit. */
+const WHOOSH_MS = 260;
+
+/** The long wind-up over `ms` milliseconds. Returns a function that cancels whatever has not played yet. */
+export function charge(ms: number): () => void {
+  const stopTaps = tapsOver(CHARGE_TAPS.map(({ at, style }) => ({ afterMs: Math.round(at * ms), style })));
+  const sounds = [
+    setTimeout(() => playSound("crackle", CHARGE_CRACKLE_LOUDNESS), CRACKLE_AT * ms),
+    setTimeout(() => playSound("whoosh", WHOOSH_LOUDNESS), Math.max(0, ms - WHOOSH_MS)),
+  ];
+  return () => {
+    stopTaps();
+    for (const timer of sounds) clearTimeout(timer);
+  };
+}
+
 /** The impact frame: the heaviest tap and the crack. Never throws. */
 export function impact(): void {
   buzz(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy));
