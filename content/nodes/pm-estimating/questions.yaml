@@ -1,0 +1,331 @@
+# remember
+- id: three-numbers
+  depth: remember
+  format: multipleChoice
+  prompt: What three numbers does a three-point estimate of one task ask for?
+  options:
+  - text: A minimum, a most likely and a maximum value, in hours
+    correct: true
+  - text: A start date, an end date and a daily rate for the work
+    correct: false
+  - text: A low price, a fair price and a list price from suppliers
+    correct: false
+  - text: An hourly rate, a team size and a duration for the task
+    correct: false
+  explanation: The GAO cost guide describes three-point estimates as a minimum, a most likely and a maximum for each element. The three values give the range that the expected value and the spread are built from.
+
+- id: pert-formula
+  depth: remember
+  format: multipleChoice
+  prompt: Which formula gives the PERT expected value from optimistic O, most likely M and pessimistic P?
+  options:
+  - text: (O + 4M + P) / 6, with the likely value weighted most
+    correct: true
+  - text: (O + M + P) / 3, the plain average of the three values
+    correct: false
+  - text: (4O + M + 4P) / 9, with the two ends weighted most
+    correct: false
+  - text: (P - O) / 6, the range of the estimate divided by six
+    correct: false
+  explanation: The most likely value gets four times the weight of each end. (P - O) / 6 is the standard deviation, not the expected value.
+
+- id: needs-scope
+  depth: remember
+  format: multipleChoice
+  prompt: Which estimating method needs the scope to be broken into small, defined tasks?
+  options:
+  - text: Bottom-up, adding up estimates for every small task
+    correct: true
+  - text: Analogous, scaling the cost of one finished project
+    correct: false
+  - text: Parametric, applying a cost per unit of a driver
+    correct: false
+  - text: Expert opinion, a single number from a senior person
+    correct: false
+  explanation: Bottom-up adds up estimates for every task, so it can only be done once the work is defined. Analogous and parametric work earlier, on less detail.
+
+- id: expected-hours
+  depth: remember
+  format: numeric
+  params:
+    o:
+      values:
+      - 20
+      - 40
+      - 60
+      - 80
+    m:
+      values:
+      - 60
+      - 100
+      - 120
+      - 160
+    p:
+      values:
+      - 200
+      - 260
+      - 320
+      - 400
+  derived:
+    e: (o + 4 * m + p) / 6
+  prompt: A task is estimated at {o} hours optimistic, {m} hours most likely and {p} hours pessimistic. What is the PERT expected value in hours? Give one decimal.
+  answer:
+    expression: e
+    unit: hours
+    tolerance:
+      absolute: 0.06
+  explanation: ({o} + 4 × {m} + {p}) ÷ 6 = {e:d1} hours.
+
+# understand
+- id: expected-above-likely
+  depth: understand
+  format: multipleChoice
+  prompt: Why is the PERT expected value usually above the most likely value?
+  options:
+  - text: The pessimistic case is usually further from the likely case than the optimistic one is
+    correct: true
+  - text: PERT adds a fixed safety margin of about ten percent to every task estimate
+    correct: false
+  - text: Estimators nearly always report a most likely value that is far too high
+    correct: false
+  - text: The formula counts the pessimistic value twice and the optimistic value once
+    correct: false
+  explanation: Work can overrun by a lot but cannot finish in negative time, so the bad tail is longer. The weights pull the average toward it.
+
+- id: variances-add
+  depth: understand
+  format: multipleChoice
+  prompt: Two independent tasks have standard deviations of 30 and 40 hours. Why is the combined spread 50 hours and not 70?
+  options:
+  - text: Variances add, and the independent errors partly cancel
+    correct: true
+  - text: Standard deviations add, but 20 hours is removed for parallel work
+    correct: false
+  - text: The larger spread is used, plus half of the smaller spread on top
+    correct: false
+  - text: The combined spread is always the average of the two, rounded up
+    correct: false
+  explanation: The square root of 900 + 1,600 is 50. The shortfall against 70 is the benefit of independent errors partly cancelling out.
+
+- id: error-in-sigma
+  depth: understand
+  format: spotTheError
+  prompt: Which line of this three-point calculation is wrong? Optimistic 10 days, likely 20 days, pessimistic 50 days.
+  lines:
+  - Expected value = (10 + 4 × 20 + 50) ÷ 6 = 23.3 days.
+  - Standard deviation = (50 − 10) ÷ 6 = 6.7 days.
+  - Expected value is above the likely value, so the likely value is too hopeful.
+  - So I plan for exactly 20 days, since that is the most likely outcome.
+  errorLine: 3
+  explanation: The expected value is 23.3 days, 3.3 above the likely one. Planning for 20 days ignores the long bad tail the estimate itself shows.
+
+- id: when-analogous
+  depth: understand
+  format: multipleChoice
+  prompt: A company needs a rough budget for a new project before any design exists. Which method fits best?
+  options:
+  - text: Analogous, scaling the cost of a similar finished project
+    correct: true
+  - text: Bottom-up, with every task of the work plan estimated in hours
+    correct: false
+  - text: Three-point, applied to each task of the full detailed plan
+    correct: false
+  - text: Parametric, using a model fitted to detailed design data
+    correct: false
+  explanation: Early on there are no tasks to add up, so a comparison with a past project is the only grounded method. Refine with bottom-up once the scope exists.
+
+# apply
+- id: sigma-hours
+  depth: apply
+  format: numeric
+  params:
+    o:
+      values:
+      - 20
+      - 40
+      - 60
+      - 80
+    p:
+      values:
+      - 140
+      - 200
+      - 260
+      - 380
+  derived:
+    s: (p - o) / 6
+  prompt: A task has an optimistic estimate of {o} hours and a pessimistic estimate of {p} hours. What is the standard deviation in hours? Give one decimal.
+  answer:
+    expression: s
+    unit: hours
+    tolerance:
+      absolute: 0.06
+  explanation: ({p} − {o}) ÷ 6 = {s:d1} hours.
+
+- id: expected-cost
+  depth: apply
+  format: numeric
+  params:
+    o:
+      values:
+      - 60
+      - 80
+      - 100
+      - 120
+    m:
+      values:
+      - 120
+      - 160
+      - 200
+    p:
+      values:
+      - 300
+      - 400
+      - 500
+    rate:
+      values:
+      - 750
+      - 850
+      - 950
+  derived:
+    e: (o + 4 * m + p) / 6
+    cost: (o + 4 * m + p) / 6 * rate
+  prompt: A task is estimated at {o}, {m} and {p} hours (optimistic, likely, pessimistic) and the loaded rate is {rate:kr} an hour. What is the expected cost in kroner?
+  answer:
+    expression: cost
+    unit: kr
+    tolerance:
+      relative: 0.002
+  explanation: Expected hours are {e:d1}, and {e:d2} × {rate:int} = {cost:kr}.
+
+- id: combined-sigma
+  depth: apply
+  format: numeric
+  params:
+    a:
+      values:
+      - 30
+      - 40
+      - 60
+    b:
+      values:
+      - 40
+      - 50
+      - 80
+  derived:
+    t: sqrt(a ** 2 + b ** 2)
+  prompt: Two independent tasks have standard deviations of {a} and {b} hours. What is the standard deviation of the two together, in hours? Give one decimal.
+  answer:
+    expression: t
+    unit: hours
+    tolerance:
+      absolute: 0.06
+  explanation: 'Variances add: the square root of {a}² + {b}² is {t:d1} hours.'
+
+- id: estimate-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps of a three-point estimate of a project in order.
+  steps:
+  - Break the work into tasks small enough to estimate
+  - Ask the person doing each task for optimistic, likely and pessimistic hours
+  - Compute the expected value and spread of each task
+  - Add the expected values and combine the variances for the total
+  explanation: Tasks must exist before they can be estimated, and the three values are needed before the formulas. Totals come last.
+
+# analyse
+- id: two-methods-differ
+  depth: analyse
+  format: multipleChoice
+  prompt: An analogous estimate gives 3,840,000 kr and the bottom-up total gives 2,100,000 kr. What is the best next step?
+  options:
+  - text: 'Find out why: missing tasks, a poor analogy or padding'
+    correct: true
+  - text: Take the lower figure, since the detail makes it more right
+    correct: false
+  - text: Average the two figures and present that result as final
+    correct: false
+  - text: Take the higher figure, to stay safe for the sponsor's budget
+    correct: false
+  explanation: A large gap is information. Bottom-up estimates often miss integration and testing tasks, while analogies may not match. Reconcile before choosing.
+
+- id: shared-api
+  depth: analyse
+  format: scenario
+  prompt: Ten tasks each have a three-point estimate, and the total spread is computed with the square root of summed variances. Nine of the tasks depend on the same unfinished external API. What does this do to the total spread?
+  options:
+  - text: It is understated
+    correct: true
+  - text: It is overstated
+    correct: false
+  reasons:
+  - text: A problem with the API hits nine tasks at once, so their errors are not independent
+    correct: true
+  - text: Tasks that share an API always finish sooner than their estimates suggest
+    correct: false
+  - text: Shared dependencies raise the expected value but cannot change the spread
+    correct: false
+  explanation: The square-root rule assumes independence. Shared causes make tasks overrun together, so the real spread is wider than the formula shows.
+
+- id: pessimistic-meaning
+  depth: analyse
+  format: multipleChoice
+  prompt: A developer gives 100, 120 and 130 hours. The work has never been done before. What is the main concern?
+  options:
+  - text: The pessimistic value is too close to the likely value for work that is new
+    correct: true
+  - text: The expected value comes out below the optimistic value in the formula
+    correct: false
+  - text: The spread is too large to be used in any budget for the work
+    correct: false
+  - text: The optimistic and likely values are too far apart from each other
+    correct: false
+  explanation: A range of 30 hours around 120 for novel work signals that the bad case was not imagined. Ask what would have to go wrong, and re-estimate.
+
+# evaluate
+- id: which-to-budget
+  depth: evaluate
+  format: scenario
+  prompt: A fixed-price offer has 40 tasks like the invoice export (likely 170,000 kr, expected 192,667 kr). The team lead wants to price at the sum of likely values. Which price is better?
+  options:
+  - text: The sum of expected values
+    correct: true
+  - text: The sum of likely values
+    correct: false
+  reasons:
+  - text: 'Skew adds up: 40 tasks at about 22,667 kr each run 907,000 kr over'
+    correct: true
+  - text: Likely values are right on average, so the two sums should come out the same
+    correct: false
+  - text: Fixed-price work is too uncertain to be estimated with three points at all
+    correct: false
+  explanation: The skew in each task adds up across tasks instead of cancelling. 40 × 22,667 is about 907,000 kr, a loss a likely-based price would carry.
+
+- id: judge-single-number
+  depth: evaluate
+  format: multipleChoice
+  prompt: A colleague presents "the project takes 500 hours" with no range. How do you judge it?
+  options:
+  - text: 'Weak: with no range you cannot tell a firm number from a plain guess at all'
+    correct: true
+  - text: 'Strong: a single number is clearer for sponsors and easier to track'
+    correct: false
+  - text: 'Neutral: ranges only start to matter once work passes 1,000 hours'
+    correct: false
+  - text: Strong, as long as the number given is the most likely value
+    correct: false
+  explanation: A range shows how much is known. A bare number hides the uncertainty, and it will be read as a promise.
+
+- id: pert-limits
+  depth: evaluate
+  format: multipleChoice
+  prompt: A team says PERT removes the risk of overruns. How do you judge that?
+  options:
+  - text: 'Wrong: it only processes its inputs, which are often too hopeful'
+    correct: true
+  - text: 'Right: the formula corrects every bias in the estimator''s numbers'
+    correct: false
+  - text: Right, for small tasks of under 100 hours but not for larger ones
+    correct: false
+  - text: 'Wrong: it can only be used for construction and engineering work'
+    correct: false
+  explanation: PERT only processes the three numbers it is given. If all three are hopeful, the result is too. The next lesson covers this bias.

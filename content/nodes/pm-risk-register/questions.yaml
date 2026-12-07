@@ -1,0 +1,217 @@
+# remember
+- id: expected-cost
+  depth: remember
+  format: multipleChoice
+  prompt: How is the expected cost of a single risk calculated?
+  options:
+    - { text: "Probability multiplied by impact in kroner", correct: true }
+    - { text: "Probability added to impact in kroner", correct: false }
+    - { text: "Impact in kroner divided by probability", correct: false }
+    - { text: "Impact in kroner multiplied by project budget", correct: false }
+  explanation: Expected cost = p × I. A 45% risk of 600,000 kr is 270,000 kr.
+
+- id: four-responses
+  depth: remember
+  format: multipleChoice
+  prompt: Which list names the four responses to a threat?
+  options:
+    - { text: "Avoid, reduce, transfer, accept", correct: true }
+    - { text: "Report, escalate, close, archive", correct: false }
+    - { text: "Identify, rank, score, review", correct: false }
+    - { text: "Plan, delay, insure, ignore", correct: false }
+  explanation: Avoid removes the cause, reduce lowers probability or impact, transfer shifts the impact to another party, and accept sets money aside.
+
+- id: register-contents
+  depth: remember
+  format: multipleChoice
+  prompt: According to GAO's cost guide, what does a risk register hold for each risk besides its description?
+  options:
+    - { text: "The handling actions and the effect on cost and schedule", correct: true }
+    - { text: "The lessons learned, and the date the project will be closed", correct: false }
+    - { text: "The names of every person who might first notice the risk", correct: false }
+    - { text: "The share of the budget that the sponsor has approved so far", correct: false }
+  explanation: GAO describes the register as all identified risks with the handling actions taken or planned and the estimated effect on cost and schedule if they happen.
+
+- id: ev-risk-calc
+  depth: remember
+  format: numeric
+  params:
+    p: { values: [0.1, 0.2, 0.3, 0.45, 0.5] }
+    i: { values: [100000, 250000, 400000, 600000, 700000] }
+  derived:
+    e: p * i
+  prompt: "A risk has a probability of {p:pct} and an impact of {i:kr}. What is its expected cost in kroner?"
+  answer: { expression: e, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{p} × {i:int} = {e:kr}."
+
+# understand
+- id: never-exact
+  depth: understand
+  format: multipleChoice
+  prompt: A risk has an expected cost of 270,000 kr but costs either 600,000 kr or nothing. Why is the figure still useful?
+  options:
+    - { text: "Expected costs of many risks add up to a realistic reserve", correct: true }
+    - { text: "The risk will cost 270,000 kr when it happens to the project", correct: false }
+    - { text: "It shows the lowest cost the project can end up paying", correct: false }
+    - { text: "It is the amount an insurer would charge for the risk", correct: false }
+  explanation: One risk is all or nothing, but across several risks the average is a sound basis for a reserve. It is not a prediction for any single risk.
+
+- id: probability-bias
+  depth: understand
+  format: multipleChoice
+  prompt: How does the planning fallacy affect a risk register?
+  options:
+    - { text: "Teams rate their own risks as less likely than on past projects", correct: true }
+    - { text: "Teams list so many risks that nobody can read the register monthly", correct: false }
+    - { text: "Teams overrate the impact of risks since they know the system so well", correct: false }
+    - { text: "Teams ignore the impact of risks and only rate how likely they are", correct: false }
+  explanation: Optimism about one's own project pushes probabilities down. Anchoring to how often the risk hit comparable projects corrects it.
+
+- id: spot-register
+  depth: understand
+  format: spotTheError
+  prompt: Reading the region's register. Which line is wrong?
+  lines:
+    - "Migration: 45% × 600,000 kr = 270,000 kr expected."
+    - "Key developer: 20% × 400,000 kr = 80,000 kr expected."
+    - "Security rework: 30% × 250,000 kr = 7,500 kr expected."
+    - "The five expected costs add up to 545,000 kr."
+  errorLine: 2
+  explanation: 0.30 × 250,000 = 75,000 kr, not 7,500 kr. With 75,000 the total is 545,000 kr.
+
+- id: transfer
+  depth: understand
+  format: multipleChoice
+  prompt: Which action is a transfer of a risk?
+  options:
+    - { text: "A fixed-price clause that puts overruns on the supplier side", correct: true }
+    - { text: "A test run on a copy of the data before the real move starts", correct: false }
+    - { text: "A decision to drop the feature that creates the risk in full", correct: false }
+    - { text: "A note that the team will deal with it if it happens", correct: false }
+  explanation: Transfer shifts the impact to a third party. A test run reduces, dropping the feature avoids, and a note with set-aside money is acceptance.
+
+# apply
+- id: sum-reserve
+  depth: apply
+  format: numeric
+  params:
+    a: { values: [200000, 270000, 300000] }
+    b: { values: [60000, 80000, 120000] }
+    c: { values: [50000, 75000, 90000] }
+    base: { values: [2000000, 4000000, 5000000] }
+  derived:
+    r: a + b + c
+    share: r / base * 100
+  prompt: "Three risks have expected costs of {a:kr}, {b:kr} and {c:kr}. The baseline is {base:kr}. What share of the baseline is a reserve equal to the sum of the expected costs? Give the percent with one decimal."
+  answer: { expression: share, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "The sum is {r:kr}, and {r:int} ÷ {base:int} = {share:d1}% of the baseline."
+
+- id: reduce-value
+  depth: apply
+  format: numeric
+  params:
+    i: { values: [400000, 600000, 800000] }
+    p0: { values: [0.4, 0.45, 0.5] }
+    p1: { values: [0.1, 0.15, 0.2] }
+    cost: { values: [40000, 60000, 80000] }
+  derived:
+    net: (p0 - p1) * i - cost
+  prompt: "A risk has an impact of {i:kr}. A response costing {cost:kr} cuts its probability from {p0:pct} to {p1:pct}. What is the net value of the response in kroner?"
+  answer: { expression: net, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "({p0} - {p1}) × {i:int} - {cost:int} = {net:kr}. The saving in expected cost, less the price of the response."
+
+- id: gap-lone
+  depth: apply
+  format: numeric
+  params:
+    reserve: { values: [300000, 450000, 545000] }
+    i: { values: [600000, 700000, 800000] }
+  derived:
+    gap: i - reserve
+  prompt: "A reserve of {reserve:kr} is set from expected costs. The largest risk happens alone and costs {i:kr}. How much is missing from the reserve, in kroner?"
+  answer: { expression: gap, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{i:int} - {reserve:int} = {gap:kr}. An expected-cost reserve does not cover one big risk happening alone."
+
+- id: register-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order for building a register that changes decisions.
+  steps:
+    - List the risks and give each a probability anchored to past projects
+    - Price each risk in kroner and compute its expected cost
+    - Choose a response by comparing its cost with the expected cost removed
+    - Give each top risk an owner, a trigger and a dated action
+  explanation: Prices come before responses, since a response is chosen by what it saves, and owners are named for the responses that remain.
+
+# analyse
+- id: which-respond
+  depth: analyse
+  format: multipleChoice
+  prompt: "Supplier API delay: 50% probability, 100,000 kr impact. A fix would cost 80,000 kr. What is the best response?"
+  options:
+    - { text: "Accept it and keep the 50,000 kr expected cost in reserve", correct: true }
+    - { text: "Reduce it, since any risk above 40% must be handled by rule", correct: false }
+    - { text: "Transfer it, since insurers always cover supplier delays", correct: false }
+    - { text: "Avoid it by cancelling the project when the delay appears", correct: false }
+  explanation: The fix costs 80,000 kr to remove at most 50,000 kr of expected cost. There is no such rule at 40%, and insurance and cancelling are not realistic answers to a small delay.
+
+- id: top-risk-share
+  depth: analyse
+  format: multipleChoice
+  prompt: One risk holds 270,000 of the 545,000 kr in the register. How should the team spend its review time?
+  options:
+    - { text: "Mostly on that risk, as its expected cost is about half the total", correct: true }
+    - { text: "Equally on all five risks, so the register stays balanced and fair", correct: false }
+    - { text: "Mostly on the lowest-probability risks, since they are the least known", correct: false }
+    - { text: "Mostly on the risk with the highest impact, whatever its probability", correct: false }
+  explanation: Attention should follow expected cost. Here the migration risk is about 50% of it.
+
+- id: late-register
+  depth: analyse
+  format: scenario
+  prompt: "A register has 40 risks without owners or dates. The steering group reads it once at kickoff. What is the main problem?"
+  options:
+    - { text: "It changes no decision because nobody acts on it", correct: true }
+    - { text: "It lists too few risks to reach a useful reserve size", correct: false }
+    - { text: "It lacks a matrix, which every register must contain", correct: false }
+  reasons:
+    - { text: "Nobody owns an action, so effort goes to writing rows, not to cutting risk", correct: true }
+    - { text: "A long list always means that the team has been over-thinking the plan", correct: false }
+    - { text: "Risk work belongs only to the sponsor, who has not yet signed it off", correct: false }
+  explanation: A register is worth what it changes. Owners, triggers and dated actions turn rows into decisions, and a short live list beats a long dead one.
+
+# evaluate
+- id: reserve-size
+  depth: evaluate
+  format: multipleChoice
+  prompt: The region sets a reserve of 545,000 kr. Which statement about it is the most defensible?
+  options:
+    - { text: "It covers the average, so big single risks need a route to more money", correct: true }
+    - { text: "It covers every outcome, since it is the sum of all the risk costs listed", correct: false }
+    - { text: "It is too high, since only the single biggest risk will ever call for money", correct: false }
+    - { text: "It is a fixed amount that should stay inside the baseline until the last day", correct: false }
+  explanation: Expected cost is an average. If migration fails alone it costs 600,000 kr, which exceeds the reserve, so the process for asking for more must be agreed up front.
+
+- id: test-migration
+  depth: evaluate
+  format: scenario
+  prompt: "A test migration costs 60,000 kr and cuts the migration risk (600,000 kr impact) from 45% to 15%. Should the project do it?"
+  options:
+    - { text: "Yes, it saves more than it costs", correct: true }
+    - { text: "No, it only spends extra money now", correct: false }
+  reasons:
+    - { text: "Expected cost falls by 180,000 kr, so the net gain is 120,000 kr", correct: true }
+    - { text: "Any step that lowers a probability should be bought, whatever the price", correct: false }
+    - { text: "The probability after the test is more than the project can afford", correct: false }
+  explanation: 0.45 × 600,000 = 270,000 kr falls to 0.15 × 600,000 = 90,000 kr. The 180,000 kr saving is three times the 60,000 kr price.
+
+- id: monthly-test
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which monthly check best shows whether a register is useful?
+  options:
+    - { text: "Whether it changed a decision, such as a response bought", correct: true }
+    - { text: "Whether the number of listed risks has grown since last month", correct: false }
+    - { text: "Whether every risk has the same probability rating as last month", correct: false }
+    - { text: "Whether the register was sent to the whole steering group in time", correct: false }
+  explanation: A register that never changes a decision is paperwork. Number of rows, unchanged ratings and distribution list say nothing about use.

@@ -303,6 +303,10 @@ One line each: what I chose, and the reason. Include the options I chose against
   with the other lines.
 - `pnpm qa:visuals --areas <id>` saves one picture per lesson visual, light and dark, so new diagrams are checked by
   eye from the real web build rather than from the YAML.
+- The project-management area has 18 rungs in 5 sections, weighted to cost and priorities (9 rungs) over people (4).
+  Worked examples are Danish projects in kroner; every figure is cited, and invented example inputs are said to be so.
+- Its lessons were written per section in parallel, then checked by a separate pass that recomputed every number,
+  spot-checked figures against their sources and looked at every chart in light and dark.
 
 ## Data I do not trust
 

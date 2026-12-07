@@ -455,3 +455,225 @@
   url: https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
   licence: No reuse licence stated; facts only, no text copied
   accessedOn: 2026-12-05
+- id: gao-schedule-assessment-guide
+  title: "Schedule Assessment Guide: Best Practices for Project Schedules (GAO-16-89G)"
+  publisher: US Government Accountability Office
+  url: https://www.gao.gov/assets/d1689G.pdf
+  licence: US government work, public domain; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: agile-business-moscow
+  title: MoSCoW prioritisation (DSDM project framework)
+  publisher: Agile Business Consortium
+  url: https://www.agilebusiness.org/?p=1907
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: safe-wsjf
+  title: Weighted Shortest Job First
+  publisher: Scaled Agile, Inc. (SAFe)
+  url: https://framework.scaledagile.com/wsjf/
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: blackswan-cd3
+  title: Cost of Delay Divided by Duration
+  publisher: Black Swan Farming
+  url: https://blackswanfarming.com/cost-of-delay-divided-by-duration/
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: gao-cost-guide-evm
+  title: "Cost Estimating and Assessment Guide (GAO-20-195G), earned value chapters"
+  publisher: U.S. Government Accountability Office
+  url: https://gaoinnovations.gov/cost-guide/project-future-performance.html
+  licence: US government work, public domain
+  accessedOn: 2026-12-07
+- id: nasa-evm-glossary
+  title: EVM Glossary
+  publisher: NASA
+  url: https://www.nasa.gov/?p=262177
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: rigsrevisionen-polsag-2013
+  title: Report on the Danish Police's IT system POLSAG (Rigsrevisionen report 9/2012, March 2013)
+  publisher: Rigsrevisionen
+  url: https://cdn.rigsrevisionen.dk/rigsrevisionen/Media/4/C/9-2012.pdf
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: uwaterloo-risk-responses
+  title: Risk Responses
+  publisher: University of Waterloo, IST Project Management Office
+  url: https://uwaterloo.ca/ist-project-management-office/risk-responses
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: nasa-swehb-authorizing-changes
+  title: SWE-082 Authorizing Changes, NASA Software Engineering Handbook
+  publisher: NASA
+  url: https://swehb.nasa.gov/display/7150/SWE-082+-+Authorizing+Changes
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: uk-gov-change-control
+  title: Change control guidance
+  publisher: UK Government Projects Delivery (projectdelivery.gov.uk)
+  url: https://projectdelivery.gov.uk/?p=14235
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: hmt-green-book-2026
+  title: The Green Book 2026
+  publisher: HM Treasury
+  url: https://www.gov.uk/government/publications/the-green-book--2/the-green-book-2026
+  licence: Open Government Licence v3.0
+  accessedOn: 2026-12-07
+- id: gao-20-195g
+  title: Cost Estimating and Assessment Guide (GAO-20-195G)
+  publisher: US Government Accountability Office
+  url: https://www.gao.gov/products/gao-20-195g
+  licence: US government work; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: pmi-reference-class-forecasting
+  title: From Nobel Prize to project management, getting risks right
+  publisher: Project Management Institute (Flyvbjerg)
+  url: https://www.pmi.org/learning/library/nobel-project-management-reference-class-forecasting-8068
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: oes-statens-it-projektmodel
+  title: Vejledning til Statens it-projektmodel, version 2.1
+  publisher: Økonomistyrelsen (oes.dk)
+  url: https://oes.dk/media/wphbrlnb/vejledning-til-statens-it-projektmodel-version-21.pdf
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: wikipedia-cost-of-delay
+  title: Cost of delay
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Cost_of_delay
+  licence: CC BY-SA 4.0; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: wikipedia-three-point-estimation
+  title: Three-point estimation
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Three-point_estimation
+  licence: CC BY-SA 4.0; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: gao-cost-guide-risk
+  title: "Cost Estimating and Assessment Guide: cost risk analysis data and methods"
+  publisher: U.S. Government Accountability Office
+  url: https://gaoinnovations.gov/cost-guide/cost-risk-analysis-data-and-methods.html
+  licence: US government work, public domain; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: nasa-evm-handbook
+  title: NASA EVM Implementation Handbook
+  publisher: NASA
+  url: https://www.nasa.gov/wp-content/uploads/2018/06/nasa-evm-implementation-handbook.pdf
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: nasa-triangular-elicitation-2013
+  title: A Step-Wise Approach to Elicit Triangular Distributions (ICEAA 2013)
+  publisher: NASA Cost Analysis Division, via NASA Technical Reports Server
+  url: https://ntrs.nasa.gov/api/citations/20130013015/downloads/20130013015.pdf
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: flyvbjerg-public-works-2002
+  title: "Underestimating costs in public works projects: error or lie?"
+  publisher: Flyvbjerg, Holm and Buhl, Journal of the American Planning Association (arXiv preprint)
+  url: https://arxiv.org/pdf/1303.6604
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: flyvbjerg-nobel-2006
+  title: "From Nobel Prize to project management: getting risks right"
+  publisher: Flyvbjerg, Project Management Journal (arXiv preprint)
+  url: https://arxiv.org/pdf/1302.3642
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: flyvbjerg-it-black-swans-2011
+  title: Why your IT project may be riskier than you think
+  publisher: Flyvbjerg and Budzier, Harvard Business Review (arXiv preprint)
+  url: https://arxiv.org/pdf/1304.0265
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: buehler-planning-fallacy-1994
+  title: Exploring the planning fallacy, why people underestimate their task completion times
+  publisher: Buehler, Griffin and Ross, Journal of Personality and Social Psychology
+  url: https://bear.warrington.ufl.edu/brenner/mar7588/Papers/buehler-et-al-1994.pdf
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: oes-it-raadet-statusrapport-2024
+  title: Statens It-råds statusrapport 2024
+  publisher: Statens It-råd, Økonomistyrelsen (oes.dk)
+  url: https://oes.dk/media/cayndgh1/it-raadets-statusrapport-2024.pdf
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: digst-statens-business-case-vejledning
+  title: Vejledning til Statens business case model (v3.2)
+  publisher: Digitaliseringsstyrelsen
+  url: https://digst.dk/media/17830/statensbusinesscase_vejledning-businesscase_v32.pdf
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: fm-diskonteringsrente-2021
+  title: Dokumentationsnotat for den samfundsøkonomiske diskonteringsrente (7 January 2021)
+  publisher: Finansministeriet
+  url: https://fm.dk/media/eywl4qvh/dokumentationsnotat-for-den-samfundsoekonomiske-diskonteringsrente_7-januar-2021.pdf
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: openstax-business-ethics-stakeholders
+  title: "Business Ethics, 3.3 Ethical Decision-Making and Prioritizing Stakeholders"
+  publisher: OpenStax, Rice University
+  url: https://openstax.org/books/business-ethics/pages/3-3-ethical-decision-making-and-prioritizing-stakeholders
+  licence: CC BY 4.0
+  accessedOn: 2026-12-07
+- id: cornell-raci-definitions
+  title: RACI and RASCI definitions
+  publisher: Cornell University IT
+  url: https://it.cornell.edu/index.php/it-service-management/raci-and-rasci-definitions
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: wikipedia-littles-law
+  title: Little's law
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/Little%27s_law
+  licence: CC BY-SA 4.0; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: kanban-guide-2020
+  title: The Kanban Guide
+  publisher: Kanban Guides (kanbanguides.org)
+  url: https://kanbanguides.org/english/
+  licence: No reuse licence checked; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: wikipedia-mythical-man-month
+  title: The Mythical Man-Month
+  publisher: Wikipedia
+  url: https://en.wikipedia.org/wiki/The_Mythical_Man-Month
+  licence: CC BY-SA 4.0; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: gallup-mark-interruptions
+  title: Too many interruptions at work? (interview with Gloria Mark)
+  publisher: Gallup Business Journal
+  url: https://news.gallup.com/businessjournal/23146/too-many-interruptions-work.aspx
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: edmondson-1999-psychological-safety
+  title: Psychological Safety and Learning Behavior in Work Teams
+  publisher: Amy C. Edmondson, Administrative Science Quarterly 44(2)
+  url: https://web.mit.edu/curhan/www/docs/Articles/15341_Readings/Group_Performance/Edmondson%20Psychological%20safety.pdf
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: google-rework-team-effectiveness
+  title: Google and Psychological Safety (re:Work team effectiveness summary, as published by Michigan MDHHS)
+  publisher: Google re:Work, copy hosted by State of Michigan
+  url: https://www.michigan.gov/documents/mdhhs/Google-and-Psychological-Safety_684425_7.pdf
+  licence: No reuse licence stated; facts only, no text copied
+  accessedOn: 2026-12-07
+- id: openstax-intro-business-authority
+  title: "Introduction to Business 2e, 7.4 Authority: Establishing Organizational Relationships"
+  publisher: OpenStax, Rice University
+  url: https://openstax.org/books/introduction-business-2e/pages/7-4-authority-establishing-organizational-relationships
+  licence: CC BY 4.0
+  accessedOn: 2026-12-07
+- id: openstax-ob-feedback
+  title: "Organizational Behavior, 8.3 Feedback"
+  publisher: OpenStax, Rice University
+  url: https://openstax.org/books/organizational-behavior/pages/8-3-feedback
+  licence: CC BY 4.0
+  accessedOn: 2026-12-07
+- id: gao-cost-guide-risk-register
+  title: "Cost Estimating and Assessment Guide (GAO-20-195G), risk and uncertainty and the risk register"
+  publisher: U.S. Government Accountability Office
+  url: https://gaoinnovations.gov/cost-guide/risk-and-uncertainty.html
+  licence: US government work, public domain
+  accessedOn: 2026-12-07

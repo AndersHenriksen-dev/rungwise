@@ -1,0 +1,217 @@
+# remember
+- id: four-statements
+  depth: remember
+  format: multipleChoice
+  prompt: Which four things does the lesson say to write down on day one?
+  options:
+    - { text: "Budget, team structure, tool choice and the planned launch date", correct: false }
+    - { text: "Goal, measure of done, deliverable and what is out of scope", correct: true }
+    - { text: "Risks, status colours, meeting rhythm and a written team charter", correct: false }
+    - { text: "Requirements, test plan, release notes and a hand-over checklist", correct: false }
+  explanation: These four give every later decision something to be measured against. Budget, team and dates follow from them.
+
+- id: outcome-example
+  depth: remember
+  format: multipleChoice
+  prompt: Which statement is an outcome rather than an output?
+  options:
+    - { text: "Handling an invoice takes 4 minutes instead of 12", correct: true }
+    - { text: "A matching tool is installed in the accounting system", correct: false }
+    - { text: "Six training sessions are held for the finance team", correct: false }
+    - { text: "A new screen is added to the supplier portal pages", correct: false }
+  explanation: An outcome is a change in the world. The other three are things the team produces or does.
+
+- id: state-model-approval
+  depth: remember
+  format: multipleChoice
+  prompt: In the Danish state IT project model, who sets and approves the purpose of a project?
+  options:
+    - { text: "The supplier's most senior delivery manager at kickoff", correct: false }
+    - { text: "A representative from the organisation's management", correct: true }
+    - { text: "The developer who will build most of the system", correct: false }
+    - { text: "Users picked from the future end user group", correct: false }
+  explanation: The guide says a representative of management sets and approves the purpose, so someone with authority owns the goal.
+
+- id: hours-a-year
+  depth: remember
+  format: numeric
+  params:
+    n: { values: [1200, 2400, 3600] }
+    m: { values: [6, 12, 15, 20] }
+  derived:
+    h: n * m / 60
+  prompt: "A team handles {n:int} invoices a year at {m} minutes each. How many hours a year is that?"
+  answer: { expression: h, unit: hours, tolerance: { absolute: 0.5 } }
+  explanation: "{n:int} × {m} ÷ 60 = {h:int} hours."
+
+# understand
+- id: why-measure
+  depth: understand
+  format: multipleChoice
+  prompt: Why does the measure of done need a number and a date?
+  options:
+    - { text: "Without them nobody can tell whether the goal was reached", correct: true }
+    - { text: "Sponsors only read documents that contain numbers and dates", correct: false }
+    - { text: "A date lets the team skip testing of the deliverable at the end", correct: false }
+    - { text: "Numbers make the budget estimate more accurate for the sponsor", correct: false }
+  explanation: A measure turns "better" into a test that can pass or fail. It also marks the point where further spending stops paying off.
+
+- id: why-out-of-scope
+  depth: understand
+  format: multipleChoice
+  prompt: Why is an out-of-scope list a cost control?
+  options:
+    - { text: "Each item is work that nobody has to estimate, build or argue over", correct: true }
+    - { text: "It lets the team add those items later without a change request", correct: false }
+    - { text: "It shrinks the estimate for the work that stays in scope as well", correct: false }
+    - { text: "It moves the cost of those items into a separate budget line", correct: false }
+  explanation: Extras arrive one small request at a time. A written fence makes each one a visible decision.
+
+- id: deliverable-flexible
+  depth: understand
+  format: multipleChoice
+  prompt: Why may the deliverable change during a project while the goal should not?
+  options:
+    - { text: "A cheaper route to the same outcome is a gain; a new goal is a new project", correct: true }
+    - { text: "Deliverables are decided by the team while goals are decided by the customer", correct: false }
+    - { text: "Goals are checked only at the end but deliverables are checked every week", correct: false }
+    - { text: "The goal sets the budget while the deliverable alone sets the final dates", correct: false }
+  explanation: The deliverable is a means. If another means reaches the same measured outcome for less, that is good news.
+
+- id: vague-goal-line
+  depth: understand
+  format: spotTheError
+  prompt: A day-one page for the invoice project. Which line fails the "measure of done" test?
+  lines:
+    - "Goal: cut invoice handling from 12 to 4 minutes by 1 June."
+    - "Measure: handling should feel quicker for the finance team."
+    - "Deliverable: a matching tool in the existing accounting system."
+    - "Out of scope: replacing the accounting system and the payment run."
+  errorLine: 1
+  explanation: "Feeling quicker has no number, source or date. Better: average handling time in the invoice log, 4 minutes or less, in the month after go-live."
+
+# apply
+- id: yearly-saving
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [1200, 2400, 3600] }
+    m1: { values: [10, 12, 15] }
+    m2: { values: [3, 4, 5] }
+    rate: { values: [400, 450, 500] }
+  derived:
+    s: n * (m1 - m2) / 60 * rate
+  prompt: "A firm handles {n:int} invoices a year. The goal cuts handling from {m1} to {m2} minutes, and an hour costs {rate:kr}. What is the yearly saving in kroner?"
+  answer: { expression: s, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "{n:int} × ({m1} − {m2}) ÷ 60 hours saved, times {rate:kr}, is {s:kr}."
+
+- id: payback-years
+  depth: apply
+  format: numeric
+  params:
+    b: { values: [200000, 300000, 400000] }
+    s: { values: [100000, 144000, 200000] }
+  derived:
+    p: b / s
+  prompt: "The budget is {b:kr} and the goal saves {s:kr} a year. What is the payback period in years? Give two decimals."
+  answer: { expression: p, unit: years, tolerance: { absolute: 0.005 } }
+  explanation: "Payback is budget over yearly saving: {b:int} ÷ {s:int} = {p:d2} years."
+
+- id: weeks-wrong
+  depth: apply
+  format: numeric
+  params:
+    c: { values: [20000, 24000, 30000] }
+    w: { values: [3, 4, 6, 8] }
+  derived:
+    x: c * w
+  prompt: "A two-person team costs {c:kr} a week. In week {w} the sponsor says the goal was meant differently. How much has been spent by then, in kroner?"
+  answer: { expression: x, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "{w} weeks × {c:kr} = {x:kr}. That is the money at risk when the goal was never written down."
+
+- id: day-one-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps of writing the day-one page in order.
+  steps:
+    - State the problem in one line with a number
+    - Write the goal as one sentence about a change
+    - Add the measure with a number, a source and a date
+    - Name the deliverable and list what is out of scope
+    - Get the sponsor to approve the page
+  explanation: The goal follows from the problem, the measure tests the goal, the deliverable serves both, and the sponsor signs last.
+
+# analyse
+- id: output-goal-line
+  depth: analyse
+  format: spotTheError
+  prompt: A day-one page for a municipality's new booking portal. Which line is an output written as a goal?
+  lines:
+    - "Problem: 38% of room bookings are still made by phone."
+    - "Goal: launch the new booking portal by 1 September."
+    - "Measure: phone bookings below 15% in October."
+    - "Out of scope: bookings for outdoor facilities."
+  errorLine: 1
+  explanation: "Launching the portal is the deliverable. The goal is the change it should cause, here fewer phone bookings. A portal that launches and changes nothing still meets the line as written."
+
+- id: launch-missing
+  depth: analyse
+  format: multipleChoice
+  prompt: "A brief says: goal, deliver the new customer app by 30 June. What is the main gap?"
+  options:
+    - { text: "It names a deliverable and a date but no change and no measure", correct: true }
+    - { text: "It sets a date, and dates should never appear in goals", correct: false }
+    - { text: "It is too short, and goals should be a full page long", correct: false }
+    - { text: "It should list every feature that the app will contain", correct: false }
+  explanation: The team can finish the app on time and still fail, because nothing says what the app should change or how that will be checked.
+
+- id: sort-items
+  depth: analyse
+  format: multipleChoice
+  prompt: "For the invoice project, which item belongs on the out-of-scope list?"
+  options:
+    - { text: "Matching invoices to orders in the accounting system", correct: false }
+    - { text: "Reporting the average handling time each month", correct: false }
+    - { text: "Training the finance staff to use the matching tool", correct: false }
+    - { text: "Changing how payments are released to suppliers", correct: true }
+  explanation: The goal is handling time per invoice. The payment run is a neighbour process a sponsor might expect to be included, so naming it as out of scope prevents a later argument. The other three are needed to reach and prove the goal.
+
+# evaluate
+- id: skip-the-page
+  depth: evaluate
+  format: scenario
+  prompt: "A sponsor says: we are late already, skip the goal page and start building. The team costs 24,000 kr a week and the page takes one hour. What is the better call?"
+  options:
+    - { text: "Write the page first, even if it takes a day", correct: true }
+    - { text: "Start building and write the page in week four", correct: false }
+    - { text: "Start building and let the demo show the goal", correct: false }
+  reasons:
+    - { text: "A day of writing costs less than a week of work aimed the wrong way", correct: true }
+    - { text: "The page is a formal duty that auditors check on every project", correct: false }
+    - { text: "Building without a page is always slower than building with one", correct: false }
+  explanation: A week of work costs 24,000 kr. A day-one page costs a few hours. Being late is a reason to fence the work, not to skip the fence.
+
+- id: all-in-scope
+  depth: evaluate
+  format: multipleChoice
+  prompt: A sponsor refuses an out-of-scope list because "everything is in scope". What is the best reply?
+  options:
+    - { text: "Ask which two items go first if the budget is cut by a quarter", correct: true }
+    - { text: "Accept it, because the sponsor pays for the project and decides", correct: false }
+    - { text: "Write a long list of items and hope that the sponsor reads it all", correct: false }
+    - { text: "Explain that scope lists are a rule in every state project", correct: false }
+  explanation: "\"Everything\" cannot be fenced, but a forced choice shows what really matters. It prepares the cut list the next lesson covers."
+
+- id: two-briefs
+  depth: evaluate
+  format: scenario
+  prompt: "Two day-one pages for the same project. A: goal 'a new portal', measure 'launched'. B: goal 'phone bookings from 38% to 15%', measure 'booking log, October'. Which gives better cost control?"
+  options:
+    - { text: "Page B, with the numeric goal and the dated measure", correct: true }
+    - { text: "Page A, with the short goal and the simple launch measure", correct: false }
+    - { text: "Neither, since both pages leave the deliverable unnamed", correct: false }
+  reasons:
+    - { text: "It lets a stop or change decision be tested against a number and a date", correct: true }
+    - { text: "It is the longer of the two pages and so holds more detail for the team", correct: false }
+    - { text: "It leaves the deliverable open, which lowers the estimate for the work", correct: false }
+  explanation: Page A can only fail by missing the launch. Page B can fail by missing the outcome, which is the kind of failure that costs the most.
