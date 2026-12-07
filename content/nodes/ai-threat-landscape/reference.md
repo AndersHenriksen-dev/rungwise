@@ -15,3 +15,7 @@
 
 1. For each risk, trace the path from untrusted input to privileged action.
 2. Note which link you can break.
+
+## 2026 edition
+
+OWASP published a 2026 edition: injection stays first, excessive agency moves to third, output handling drops to 10th, and prompt leakage is renamed hidden context exposure.

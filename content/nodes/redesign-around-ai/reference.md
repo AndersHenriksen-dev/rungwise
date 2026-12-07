@@ -6,7 +6,7 @@
 - Put decisions where the work is done, with controls built into the process.
 - Link parallel activities while they run, rather than combining results at the end.
 
-## Redesign steps
+## Steps this course adds (not from Hammer)
 
 1. Define the outcome in the customer's terms.
 2. Ask why each step exists; remove it if AI removes the reason.
