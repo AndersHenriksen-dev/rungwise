@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is a bake-off when buying an AI product?
   options:
-    - { text: "Testing shortlisted products on the same set of your own cases under the same conditions", correct: true }
-    - { text: "Watching each vendor's demo", correct: false }
-    - { text: "Comparing price lists", correct: false }
-    - { text: "Asking for references", correct: false }
+    - { text: "Testing each product on your own cases", correct: true }
+    - { text: "Watching each vendor's demo in turn", correct: false }
+    - { text: "Comparing the vendors' price lists", correct: false }
+    - { text: "Calling references the vendor picked", correct: false }
   explanation: Your cases, your metrics.
 
 - id: size
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: About how many real cases does the lesson suggest for a bake-off test set?
   options:
-    - { text: "100 to 300, including hard and unusual ones", correct: true }
-    - { text: "3 to 5", correct: false }
-    - { text: "Exactly 10,000", correct: false }
-    - { text: "Only the vendor's examples", correct: false }
+    - { text: "100 to 300, hard ones included", correct: true }
+    - { text: "3 to 5 of the vendor's examples", correct: false }
+    - { text: "Exactly 10,000, to be safe", correct: false }
+    - { text: "Only the cases the demo used", correct: false }
   explanation: Enough to see real differences and error types.
 
 - id: iso
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What is ISO/IEC 42001?
   options:
-    - { text: "The international standard for an AI management system", correct: true }
-    - { text: "A model accuracy benchmark", correct: false }
-    - { text: "An EU regulation", correct: false }
-    - { text: "A data format", correct: false }
+    - { text: "A standard for an AI management system", correct: true }
+    - { text: "A benchmark for model accuracy", correct: false }
+    - { text: "An EU regulation on AI products", correct: false }
+    - { text: "A file format for model weights", correct: false }
   explanation: Published in 2023.
 
 - id: blind
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: Why score bake-off outputs blind where possible?
   options:
-    - { text: "Reviewers do not favour a product they already prefer", correct: true }
-    - { text: "It is faster", correct: false }
-    - { text: "Vendors require it", correct: false }
-    - { text: "It hides errors", correct: false }
+    - { text: "So reviewers do not favour a brand they know", correct: true }
+    - { text: "Because it makes scoring much faster", correct: false }
+    - { text: "Because vendors require it in the bake-off contract", correct: false }
+    - { text: "So that errors stay hidden from buyers", correct: false }
   explanation: Blind scoring removes bias.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why does a vendor demo say little about quality on your data?
   options:
-    - { text: "The vendor chose inputs it knows work, usually clean and on the happy path", correct: true }
-    - { text: "Demos are always faked", correct: false }
-    - { text: "Demos use a different internet", correct: false }
-    - { text: "Your data is always easier", correct: false }
+    - { text: "The vendor picked inputs it knows work", correct: true }
+    - { text: "Demos are faked by every vendor", correct: false }
+    - { text: "Demos run on a different internet", correct: false }
+    - { text: "Your own data is always easier", correct: false }
   explanation: Test on your own cases.
 
 - id: errors
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why look at the errors and not only the score?
   options:
-    - { text: "Some mistakes hurt far more than others, and you need to know if a person would catch them", correct: true }
-    - { text: "Scores are always wrong", correct: false }
-    - { text: "Errors are random", correct: false }
-    - { text: "It is required by ISO", correct: false }
+    - { text: "Some mistakes hurt far more than others", correct: true }
+    - { text: "Scores are generally wrong in bake-offs", correct: false }
+    - { text: "Errors are random and carry no meaning", correct: false }
+    - { text: "ISO/IEC 42001 requires error lists", correct: false }
   explanation: Two products with the same score can fail very differently.
 
 - id: cert
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: What does an ISO/IEC 42001 certificate show about a vendor?
   options:
-    - { text: "It has a process for managing AI risk, not that the product is good", correct: true }
-    - { text: "Its product is error-free", correct: false }
-    - { text: "It meets all AI Act duties", correct: false }
-    - { text: "Nothing at all", correct: false }
+    - { text: "A process for managing AI risk", correct: true }
+    - { text: "A product that makes no errors", correct: false }
+    - { text: "Full compliance with the AI Act", correct: false }
+    - { text: "Nothing of any use to a buyer", correct: false }
   explanation: Process, not product quality.
 
 - id: change
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why keep the test set after buying?
   options:
-    - { text: "Rerunning it after vendor changes shows whether quality moved", correct: true }
-    - { text: "Contracts require deleting it", correct: false }
-    - { text: "It is only for the bake-off", correct: false }
-    - { text: "To train the vendor's model", correct: false }
+    - { text: "Reruns show whether quality moved", correct: true }
+    - { text: "Contracts require deleting it afterwards", correct: false }
+    - { text: "It is only useful during the bake-off", correct: false }
+    - { text: "It can train the vendor's own model", correct: false }
   explanation: Your early warning and your evidence.
 
 # apply
@@ -120,10 +120,10 @@
   format: multipleChoice
   prompt: Which question best tells you how the product will change after you buy it?
   options:
-    - { text: "How do you change the underlying model, and with what notice?", correct: true }
-    - { text: "How many customers do you have?", correct: false }
-    - { text: "Where is your head office?", correct: false }
-    - { text: "What colour is your logo?", correct: false }
+    - { text: "How and with what notice the model changes", correct: true }
+    - { text: "How many customers the vendor has today", correct: false }
+    - { text: "Where the vendor's head office is located", correct: false }
+    - { text: "Which awards the product has won lately", correct: false }
   explanation: The model under the product can change.
 
 - id: order
@@ -155,10 +155,10 @@
   format: multipleChoice
   prompt: A product scored 97% in the vendor's English test but 82% on your Danish letters. What does this show?
   options:
-    - { text: "Quality depends on your data and language; only your own test counts", correct: true }
-    - { text: "Danish letters are wrong", correct: false }
-    - { text: "The vendor cheated", correct: false }
-    - { text: "Nothing", correct: false }
+    - { text: "Only a test on your own data counts", correct: true }
+    - { text: "Danish letters are written wrongly", correct: false }
+    - { text: "The vendor must have cheated", correct: false }
+    - { text: "Nothing; the 15-point gap is noise", correct: false }
   explanation: Test on what you will actually feed it.
 
 - id: silent
@@ -166,10 +166,10 @@
   format: multipleChoice
   prompt: Six months after purchase, users report more errors. The vendor says nothing changed. What would settle it?
   options:
-    - { text: "Rerunning your kept test set and comparing with the bake-off result", correct: true }
-    - { text: "Asking users to try harder", correct: false }
-    - { text: "Accepting the vendor's word", correct: false }
-    - { text: "Buying a second product", correct: false }
+    - { text: "Rerun the kept test set and compare", correct: true }
+    - { text: "Ask users to word their input better", correct: false }
+    - { text: "Accept the vendor's word on it", correct: false }
+    - { text: "Buy a second product to compare", correct: false }
   explanation: Your test set is your evidence.
 
 # evaluate
@@ -178,13 +178,13 @@
   format: scenario
   prompt: "Two document extraction vendors remain. A is cheaper and scored 92% with mostly minor errors. B scored 95% but its errors include wrong amounts. What do you recommend?"
   options:
-    - { text: "Weigh the severity: wrong amounts may rule B out unless a check catches them", correct: true }
-    - { text: "B, because 95 is higher", correct: false }
-    - { text: "A, because it is cheaper, without looking further", correct: false }
+    - { text: "Weigh severity: wrong amounts may rule B out", correct: true }
+    - { text: "B, because 95% is higher than 92%", correct: false }
+    - { text: "A, because it is cheaper, and stop there", correct: false }
   reasons:
-    - { text: "Error severity and detectability matter more than the headline score", correct: true }
-    - { text: "Headline scores capture all risk", correct: false }
-    - { text: "Price is the only factor", correct: false }
+    - { text: "Error severity matters more than the headline score", correct: true }
+    - { text: "Headline scores capture every kind of risk", correct: false }
+    - { text: "Price is the only factor that matters here", correct: false }
   explanation: Look at what the errors would cost.
 
 - id: no-test
@@ -192,10 +192,10 @@
   format: multipleChoice
   prompt: A vendor refuses to let you test on your own data before signing. How should you respond?
   options:
-    - { text: "Treat it as a serious warning; seek a paid pilot or another vendor", correct: true }
-    - { text: "Sign, since all vendors are similar", correct: false }
-    - { text: "Rely on the demo", correct: false }
-    - { text: "Test after signing", correct: false }
+    - { text: "A warning sign; seek a pilot or another vendor", correct: true }
+    - { text: "Sign anyway, since vendors are much alike", correct: false }
+    - { text: "Rely on the demo and the reference calls", correct: false }
+    - { text: "Test on your data after you have signed", correct: false }
   explanation: You cannot know quality without testing.
 
 - id: weight
@@ -203,8 +203,8 @@
   format: multipleChoice
   prompt: How much weight should vendor certifications get against bake-off results?
   options:
-    - { text: "Certifications cover process and security; bake-off results decide quality", correct: true }
-    - { text: "Certifications replace testing", correct: false }
-    - { text: "Neither matters", correct: false }
-    - { text: "Only price matters", correct: false }
+    - { text: "Certificates for process; bake-off for quality", correct: true }
+    - { text: "Certificates replace testing of the product", correct: false }
+    - { text: "Neither matters next to the price", correct: false }
+    - { text: "Bake-off results replace security checks", correct: false }
   explanation: Both, for different questions.

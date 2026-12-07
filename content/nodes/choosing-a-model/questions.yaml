@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: Which model should you pick for a task?
   options:
-    - { text: "The cheapest one that clears your quality, latency and cost bar on your own tasks", correct: true }
-    - { text: "Always the newest and largest", correct: false }
-    - { text: "Always the cheapest", correct: false }
-    - { text: "The one leading a public leaderboard", correct: false }
+    - { text: "The cheapest that clears your quality, latency and cost bar", correct: true }
+    - { text: "The newest and largest model the provider currently offers", correct: false }
+    - { text: "The cheapest model on the price list, whatever its quality", correct: false }
+    - { text: "The model at the top of this month's public leaderboard", correct: false }
   explanation: The bar comes first.
 
 - id: haiku-price
@@ -18,7 +18,7 @@
     - { text: "0.10 USD", correct: true }
     - { text: "2 USD", correct: false }
     - { text: "4 USD", correct: false }
-    - { text: "10 USD", correct: false }
+    - { text: "10.00 USD", correct: false }
   explanation: Sonnet 5.5 is 2 USD and Opus 5.5 is 4 USD.
 
 - id: benchmarks
@@ -27,9 +27,9 @@
   prompt: What are public benchmarks good for in model selection?
   options:
     - { text: "Shortlisting models worth testing", correct: true }
-    - { text: "Deciding the final choice", correct: false }
-    - { text: "Setting the price", correct: false }
-    - { text: "Replacing your evaluation set", correct: false }
+    - { text: "Deciding the final model choice", correct: false }
+    - { text: "Setting the price you will pay", correct: false }
+    - { text: "Replacing your own evaluation set", correct: false }
   explanation: Your own tasks decide.
 
 - id: first-step
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: What is the first step of the selection process?
   options:
-    - { text: "Define the quality, latency and cost bar", correct: true }
-    - { text: "Pick the largest model", correct: false }
-    - { text: "Sign a contract", correct: false }
-    - { text: "Write the prompts", correct: false }
+    - { text: "Set the quality, latency and cost bar", correct: true }
+    - { text: "Pick the largest model to be on the safe side", correct: false }
+    - { text: "Sign a contract with the provider", correct: false }
+    - { text: "Write the prompts for every model", correct: false }
   explanation: Without a bar, any result looks fine.
 
 # understand
@@ -50,9 +50,9 @@
   prompt: Why include a smaller tier than you think you need on the shortlist?
   options:
     - { text: "It may clear the bar at a fraction of the cost", correct: true }
-    - { text: "Smaller models are always better", correct: false }
-    - { text: "Providers require it", correct: false }
-    - { text: "To make the larger model look good", correct: false }
+    - { text: "Smaller models often give better answers on every task", correct: false }
+    - { text: "Providers require a smaller model in every test", correct: false }
+    - { text: "To make the larger model look better by comparison", correct: false }
   explanation: Teams often overestimate the tier they need.
 
 - id: per-task
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why compare cost per task rather than per token?
   options:
-    - { text: "A stronger model may need fewer retries or shorter prompts and cost less per finished task", correct: true }
-    - { text: "Tokens are not billed", correct: false }
-    - { text: "Per-token prices are secret", correct: false }
-    - { text: "All models cost the same per task", correct: false }
+    - { text: "A stronger model can need fewer retries and cost less", correct: true }
+    - { text: "Tokens are free once the contract is signed and paid", correct: false }
+    - { text: "Per-token prices are kept secret by most providers", correct: false }
+    - { text: "All models cost about the same per finished task anyway", correct: false }
   explanation: The finished task is what you pay for.
 
 - id: bench-gap
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why might a benchmark leader do worse on your task?
   options:
-    - { text: "Benchmarks test general tasks, not your data, language and format", correct: true }
-    - { text: "Benchmarks are always faked", correct: false }
-    - { text: "Leaders are throttled", correct: false }
-    - { text: "It cannot; leaders always win", correct: false }
+    - { text: "Benchmarks test general tasks, not your data", correct: true }
+    - { text: "Benchmark results are usually faked by the vendors", correct: false }
+    - { text: "Leading models are throttled for business customers", correct: false }
+    - { text: "It cannot happen; leaders win on every task you try", correct: false }
   explanation: Test on your own cases.
 
 - id: rerun
@@ -83,9 +83,9 @@
   prompt: Why re-run the comparison when new models arrive?
   options:
     - { text: "A cheaper tier may now clear the bar", correct: true }
-    - { text: "Old results expire legally", correct: false }
-    - { text: "Prices only rise", correct: false }
-    - { text: "It is not needed", correct: false }
+    - { text: "Old results may expire under data protection law", correct: false }
+    - { text: "Prices only ever rise with each new model", correct: false }
+    - { text: "It is not needed once a model is chosen", correct: false }
   explanation: Capability moves down the tiers over time.
 
 # apply
@@ -119,10 +119,10 @@
   format: multipleChoice
   prompt: Two models both clear the quality bar for live chat. One answers in 1 second, the other in 4. Which do you pick?
   options:
-    - { text: "The faster one, since latency is part of the bar for live chat", correct: true }
-    - { text: "The slower one, since slower means smarter", correct: false }
-    - { text: "Neither", correct: false }
-    - { text: "Both at random", correct: false }
+    - { text: "The faster one, since latency is part of the bar", correct: true }
+    - { text: "The slower one, since a slower model reasons more", correct: false }
+    - { text: "Neither, since live chat should not use AI at all", correct: false }
+    - { text: "Either one, picked at random, since both clear it", correct: false }
   explanation: Latency matters for live use.
 
 - id: order
@@ -154,10 +154,10 @@
   format: multipleChoice
   prompt: A company runs all 15 of its AI features on the largest model. What is the likely result?
   options:
-    - { text: "Much of the spend is wasted on tasks a smaller tier would handle", correct: true }
-    - { text: "Maximum quality at minimum cost", correct: false }
-    - { text: "Lower latency everywhere", correct: false }
-    - { text: "Nothing changes", correct: false }
+    - { text: "Spend is wasted on tasks a small tier handles", correct: true }
+    - { text: "Quality is highest and cost is lowest at once", correct: false }
+    - { text: "Latency falls for every feature that uses it", correct: false }
+    - { text: "Nothing changes compared with mixing model tiers", correct: false }
   explanation: Match tier to task.
 
 - id: noise
@@ -165,10 +165,10 @@
   format: multipleChoice
   prompt: Model A gets 37 of 40 test cases right and model B gets 36. What should you conclude?
   options:
-    - { text: "The difference may be noise; more cases are needed before deciding on quality", correct: true }
-    - { text: "A is clearly better", correct: false }
-    - { text: "B is clearly better", correct: false }
-    - { text: "Both are perfect", correct: false }
+    - { text: "One case of 40 may be noise; test more cases", correct: true }
+    - { text: "A is clearly the better model and should win", correct: false }
+    - { text: "B is clearly better and should be chosen", correct: false }
+    - { text: "Both models are perfect for this task", correct: false }
   explanation: One case out of 40 is within noise.
 
 # evaluate
@@ -177,13 +177,13 @@
   format: scenario
   prompt: "Routing 300,000 customer emails a month into 12 categories. Haiku scores 96%, Sonnet 97%, and the bar is 95%. What do you recommend?"
   options:
-    - { text: "Haiku, with the Sonnet result recorded and re-checked when traffic changes", correct: true }
-    - { text: "Sonnet, because it is higher", correct: false }
-    - { text: "Opus, to be safe", correct: false }
+    - { text: "Haiku, with the Sonnet result on record", correct: true }
+    - { text: "Sonnet, because its score is a point higher", correct: false }
+    - { text: "Opus, to be on the safe side for routing", correct: false }
   reasons:
-    - { text: "Both clear the bar, and the small model costs far less at this volume", correct: true }
-    - { text: "Higher scores always justify higher cost", correct: false }
-    - { text: "The largest model is always safest", correct: false }
+    - { text: "Both clear the bar and the small one costs far less", correct: true }
+    - { text: "A higher score justifies a higher price for this task", correct: false }
+    - { text: "The largest model is the safest choice for any task", correct: false }
   explanation: The cheapest model that clears the bar.
 
 - id: record
@@ -191,10 +191,10 @@
   format: multipleChoice
   prompt: Why write down the reason and scores for a model choice?
   options:
-    - { text: "So the choice can be checked, repeated when models change, and explained to auditors", correct: true }
-    - { text: "It is never needed", correct: false }
-    - { text: "Only for marketing", correct: false }
-    - { text: "To hide the choice", correct: false }
+    - { text: "So it can be checked and repeated later", correct: true }
+    - { text: "It is rarely needed once the model is live", correct: false }
+    - { text: "Only to support the marketing material", correct: false }
+    - { text: "To keep the choice hidden from auditors", correct: false }
   explanation: A recorded decision can be revisited.
 
 - id: one-model
@@ -202,8 +202,8 @@
   format: multipleChoice
   prompt: Is standardising on one model for all tasks ever sensible?
   options:
-    - { text: "It can be at small scale for simplicity, but at volume it usually costs too much", correct: true }
-    - { text: "Always", correct: false }
-    - { text: "Never", correct: false }
-    - { text: "Only for the largest model", correct: false }
+    - { text: "Yes at small scale; at volume it costs too much", correct: true }
+    - { text: "Yes, at any volume, since it is simplest to run", correct: false }
+    - { text: "No, never, since every task needs its own model", correct: false }
+    - { text: "Only for the largest model, never for small ones", correct: false }
   explanation: Weigh simplicity against cost.

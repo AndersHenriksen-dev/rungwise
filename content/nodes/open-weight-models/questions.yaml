@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is an open-weight model?
   options:
-    - { text: "A model whose trained weights you can download and run yourself", correct: true }
-    - { text: "A model whose training data is public", correct: false }
-    - { text: "A free model API", correct: false }
-    - { text: "A model with no licence", correct: false }
+    - { text: "One whose weights you can download and run", correct: true }
+    - { text: "One whose full training data is published", correct: false }
+    - { text: "One offered free of charge through an API", correct: false }
+    - { text: "One released with no licence of any kind", correct: false }
   explanation: Open weights are not the same as open source.
 
 - id: licence
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Which statement about open-weight licences is right?
   options:
-    - { text: "They vary; some restrict field of use, company size or using outputs for training", correct: true }
-    - { text: "They all allow any use", correct: false }
+    - { text: "They vary in what use they allow", correct: true }
+    - { text: "They all allow any commercial use", correct: false }
     - { text: "They all forbid commercial use", correct: false }
-    - { text: "They do not exist", correct: false }
+    - { text: "They are the same as open source", correct: false }
   explanation: Read the licence before building.
 
 - id: versions
@@ -27,9 +27,9 @@
   prompt: Which advantage does a self-run model have over an API?
   options:
     - { text: "You keep a version as long as you like", correct: true }
-    - { text: "It is always more capable", correct: false }
-    - { text: "It needs no operations", correct: false }
-    - { text: "It costs nothing when idle", correct: false }
+    - { text: "It is generally more capable than any API", correct: false }
+    - { text: "It needs no operations team to keep running", correct: false }
+    - { text: "It costs nothing while the hardware is idle", correct: false }
   explanation: No forced retirement.
 
 - id: cost-shape
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: What is the cost shape of a self-run model?
   options:
-    - { text: "Fixed hardware cost paid whether used or not", correct: true }
-    - { text: "Per token only", correct: false }
-    - { text: "Free", correct: false }
-    - { text: "Per user per month", correct: false }
+    - { text: "Fixed hardware cost, used or not", correct: true }
+    - { text: "Per token, with no fixed part", correct: false }
+    - { text: "Per user per month, like a licence", correct: false }
+    - { text: "Free once the weights are downloaded", correct: false }
   explanation: Utilisation decides the cost per call.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why do API prices often beat self-running at low volume?
   options:
-    - { text: "The provider spreads hardware across many customers, so utilisation is high", correct: true }
-    - { text: "APIs use free hardware", correct: false }
-    - { text: "Self-run models are slower", correct: false }
-    - { text: "APIs are subsidised by law", correct: false }
+    - { text: "The provider keeps its hardware busy", correct: true }
+    - { text: "APIs run on hardware that is free", correct: false }
+    - { text: "Self-run models answer more slowly", correct: false }
+    - { text: "APIs are subsidised under EU law", correct: false }
   explanation: Idle hardware is paid for anyway.
 
 - id: platform
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why is self-running called a platform commitment?
   options:
-    - { text: "It needs a team for patching, scaling, on-call, security and capacity", correct: true }
-    - { text: "It requires a specific cloud", correct: false }
-    - { text: "It is a one-off install", correct: false }
-    - { text: "It needs no people", correct: false }
+    - { text: "It needs a team to run it every day", correct: true }
+    - { text: "It requires one specific cloud vendor", correct: false }
+    - { text: "It is a one-off install with no upkeep", correct: false }
+    - { text: "It runs itself once the model is loaded", correct: false }
   explanation: Operations become yours.
 
 - id: ai-act
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: How can fine-tuning a model yourself affect AI Act duties?
   options:
-    - { text: "It can move provider duties onto you that an API customer would not carry", correct: true }
-    - { text: "It removes all duties", correct: false }
-    - { text: "The AI Act ignores fine-tuning", correct: false }
-    - { text: "Only the original developer has duties, always", correct: false }
+    - { text: "It can make you carry provider duties", correct: true }
+    - { text: "It removes every duty under the Act", correct: false }
+    - { text: "The AI Act does not cover fine-tuning", correct: false }
+    - { text: "Only the original developer has duties", correct: false }
   explanation: Modifying and placing a model on the market can change your role.
 
 - id: data
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: When is data location a real reason to self-run?
   options:
-    - { text: "When a hard rule keeps the data inside and no API offers a compliant option", correct: true }
-    - { text: "Whenever data is personal", correct: false }
-    - { text: "Never", correct: false }
-    - { text: "Only for public data", correct: false }
+    - { text: "When a hard rule keeps it inside", correct: true }
+    - { text: "Whenever any personal data is used", correct: false }
+    - { text: "Never, since APIs always suffice", correct: false }
+    - { text: "Only when the data is already public", correct: false }
   explanation: Many APIs offer regions and contracts that suffice.
 
 # apply
@@ -119,9 +119,9 @@
   prompt: A bank wants a meeting summariser for 300 staff with no special data rules. Which route fits?
   options:
     - { text: "A model API with the right contract", correct: true }
-    - { text: "Self-run open model on new GPUs", correct: false }
-    - { text: "Train a model from scratch", correct: false }
-    - { text: "No AI", correct: false }
+    - { text: "A self-run open model on new GPUs", correct: false }
+    - { text: "A model trained from scratch in-house", correct: false }
+    - { text: "No AI, since staff could take notes", correct: false }
   explanation: No specific reason to self-run holds.
 
 - id: order
@@ -153,10 +153,10 @@
   format: multipleChoice
   prompt: A team built a product on an open model, then learned its licence forbids use above a certain company size. What went wrong?
   options:
-    - { text: "The licence was not checked before building", correct: true }
+    - { text: "The licence was not checked first", correct: true }
     - { text: "Open models cannot be used commercially", correct: false }
-    - { text: "The model was too small", correct: false }
-    - { text: "Nothing", correct: false }
+    - { text: "The model was too small for the task", correct: false }
+    - { text: "Nothing went wrong in the process", correct: false }
   explanation: Licences vary; review them first.
 
 - id: false-saving
@@ -164,10 +164,10 @@
   format: multipleChoice
   prompt: A self-run model looked cheaper in the plan but costs twice the API in practice. What is the most likely reason?
   options:
-    - { text: "Utilisation was far lower than planned", correct: true }
-    - { text: "Token prices rose", correct: false }
-    - { text: "The model got smarter", correct: false }
-    - { text: "Users asked shorter questions", correct: false }
+    - { text: "Utilisation was lower than planned", correct: true }
+    - { text: "Token prices for the API rose sharply", correct: false }
+    - { text: "The model became smarter and slower", correct: false }
+    - { text: "Users asked much shorter questions", correct: false }
   explanation: Fixed cost over fewer calls.
 
 # evaluate
@@ -176,13 +176,13 @@
   format: scenario
   prompt: "A data team proposes self-running an open model for all internal AI to 'avoid vendor lock-in and save money'. Volume is moderate and uneven. What do you recommend?"
   options:
-    - { text: "Use APIs behind an internal interface, and self-run only for a task with a specific reason", correct: true }
-    - { text: "Self-run everything as proposed", correct: false }
-    - { text: "Ban open models", correct: false }
+    - { text: "APIs behind one interface; self-run only with a reason", correct: true }
+    - { text: "Self-run everything as proposed by the data team", correct: false }
+    - { text: "Ban open models and use one API for everything", correct: false }
   reasons:
-    - { text: "Uneven volume means low utilisation, and an interface limits lock-in without the operating burden", correct: true }
-    - { text: "Self-running always saves money", correct: false }
-    - { text: "Open models are unsafe", correct: false }
+    - { text: "Uneven volume leaves hardware idle much of the time", correct: true }
+    - { text: "Self-running always saves money at any volume", correct: false }
+    - { text: "Open models are unsafe and should never be used", correct: false }
   explanation: Match the route to a real reason.
 
 - id: gap
@@ -190,10 +190,10 @@
   format: multipleChoice
   prompt: The best open model trails the API by 1 point on your set and data must stay in. How do you decide?
   options:
-    - { text: "If 1 point still clears the bar, the data rule makes self-running the right choice", correct: true }
-    - { text: "Always pick the API", correct: false }
-    - { text: "Always pick the higher score", correct: false }
-    - { text: "Wait for a better model", correct: false }
+    - { text: "Self-run, if 1 point below still clears the bar", correct: true }
+    - { text: "Always pick the API, whatever the data rule", correct: false }
+    - { text: "Always pick whichever model scored higher", correct: false }
+    - { text: "Wait for a better open model to be released", correct: false }
   explanation: The bar and the hard rule decide.
 
 - id: hybrid
@@ -201,8 +201,8 @@
   format: multipleChoice
   prompt: Can a company use both routes?
   options:
-    - { text: "Yes: APIs for most tasks and a self-run model where a specific reason applies", correct: true }
-    - { text: "No, one route only", correct: false }
-    - { text: "Only in different countries", correct: false }
-    - { text: "Only for testing", correct: false }
+    - { text: "Yes: API by default, self-run where needed", correct: true }
+    - { text: "No: a company may only use one route", correct: false }
+    - { text: "Only if the routes run in different countries", correct: false }
+    - { text: "Only for testing, never in production", correct: false }
   explanation: The routes combine.
