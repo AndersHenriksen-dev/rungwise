@@ -299,8 +299,8 @@ One line each: what I chose, and the reason. Include the options I chose against
 - Two new lesson visuals for it: `matrix` (a 2x2 grid with up to 8 placed items) and `lines` (up to 3 series over time,
   one of which may stop early, as actuals do against a plan). Flow diagrams gain the plain kinds `step` and
   `decision` and a `highlight` on boxes and arrows, so a management diagram does not borrow the AI kinds.
-- The line chart puts the highlighted series' latest value in the legend, not on the picture, where it collided with
-  the other lines in the first screenshots.
+- The line chart puts the highlighted series' latest value in the legend, not on the picture, where it would collide
+  with the other lines.
 - `pnpm qa:visuals --areas <id>` saves one picture per lesson visual, light and dark, so new diagrams are checked by
   eye from the real web build rather than from the YAML.
 

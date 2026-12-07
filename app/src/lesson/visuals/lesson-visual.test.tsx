@@ -79,7 +79,7 @@ describe("LessonVisual", () => {
     ].join("\n");
     await render(<LessonVisual source={source} />);
     expect(
-      screen.getByLabelText("Matrix of Value against Effort. Export: Quick wins; Rewrite: Money pits"),
+      screen.getByLabelText("Matrix of Value against Effort. Export: Quick wins, highlighted; Rewrite: Money pits"),
     ).toBeOnTheScreen();
   });
 
@@ -95,7 +95,7 @@ describe("LessonVisual", () => {
     await render(<LessonVisual source={source} />);
     expect(
       screen.getByLabelText(
-        "Line chart: Planned from 100 kr at M1 to 400 kr at M4; Actual from 120 kr at M1 to 260 kr at M2",
+        "Line chart: Planned from 100 kr at M1 to 400 kr at M4; Actual (highlighted) from 120 kr at M1 to 260 kr at M2",
       ),
     ).toBeOnTheScreen();
     expect(screen.getByText("Actual: 260 kr")).toBeOnTheScreen();

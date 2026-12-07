@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { mkdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -20,10 +21,12 @@ const TIMEOUT_MS = 15_000;
 /** A Pixel 7 sized viewport, the phone I use. */
 const VIEWPORT = { width: 412, height: 915 };
 /** The accessibility labels the visual components start with, which is how a picture is told from other images. */
+/** The topic picker's names, which show once a topic's packs are imported. A pack without a topic sits under the first. */
+const TOPIC_TITLES: Readonly<Record<string, string>> = { finance: "Finance", ai: "AI", management: "Management" };
 const VISUAL_LABEL = /^(Diagram|Bar chart|Line chart|Matrix of|Loss|Growth|Discount)/;
 
 async function shootLesson(page: Page, folder: string, area: string, nodeId: string): Promise<number> {
-  await page.goto(`http://127.0.0.1:${PORT}/lesson/${nodeId}?area=${area}`);
+  await page.goto(`http://127.0.0.1:${PORT}/lesson/${encodeURIComponent(nodeId)}?area=${encodeURIComponent(area)}`);
   await page.getByText("Start questions").first().waitFor({ timeout: TIMEOUT_MS });
   const visuals = page.getByRole("img", { name: VISUAL_LABEL });
   const count = await visuals.count();
@@ -46,6 +49,9 @@ async function main(): Promise<void> {
   const out = resolve(values.out);
   const wanted = values.areas?.split(",").map((area) => area.trim());
   const packs = (await readPacks(PACKS_DIR)).filter((pack) => wanted === undefined || wanted.includes(pack.area));
+  if (!existsSync(join(out, "web", "index.html")))
+    throw new Error(`no web export in ${out}/web: run pnpm qa:walk first`);
+  const topics = [...new Set(packs.map((pack) => TOPIC_TITLES[pack.topic ?? ""] ?? "Finance"))];
   const server = await serveExport(join(out, "web"), PORT);
   const browser = await chromium.launch();
   try {
@@ -65,7 +71,9 @@ async function main(): Promise<void> {
       await page.getByRole("button", { name: "Skip", exact: true }).click();
       const topic = page.getByRole("button", { name: /^Current topic/ });
       await topic.click({ timeout: FIRST_OPEN_TIMEOUT_MS });
-      await page.getByRole("button", { name: /^Management, / }).waitFor({ timeout: FIRST_OPEN_TIMEOUT_MS });
+      for (const title of topics) {
+        await page.getByRole("button", { name: new RegExp(`^${title}, `) }).waitFor({ timeout: FIRST_OPEN_TIMEOUT_MS });
+      }
       for (const pack of packs) {
         for (const nodeId of pack.route) {
           const count = await shootLesson(page, folder, pack.area, nodeId);

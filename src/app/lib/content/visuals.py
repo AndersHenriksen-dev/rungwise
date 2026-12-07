@@ -123,13 +123,25 @@ def _flow_errors(flow: FlowVisual) -> list[str]:
     return errors
 
 
+def _repeated(what: str, names: list[str]) -> list[str]:
+    return [f"{what} {name!r} is used twice" for name in sorted({n for n in names if names.count(n) > 1})]
+
+
 def _lines_errors(lines: LinesVisual) -> list[str]:
     points = len(lines.xLabels)
-    return [
+    errors = [
         f"series {series.label!r} has {len(series.values)} values but there are only {points} x labels"
         for series in lines.series
         if len(series.values) > points
     ]
+    if sum(1 for series in lines.series if series.highlight) > 1:
+        errors.append("more than one series is highlighted")
+    return errors + _repeated("series label", [series.label for series in lines.series])
+
+
+def _matrix_errors(matrix: MatrixVisual) -> list[str]:
+    items = _repeated("item label", [item.label for item in matrix.items])
+    return items + _repeated("quadrant name", [str(quadrant.root) for quadrant in matrix.quadrants or []])
 
 
 def _non_finite(data: object) -> bool:
@@ -170,6 +182,8 @@ def check_visual(block: VisualBlock) -> list[str]:
         return [f"line {block.line}: {problem}" for problem in _flow_errors(visual)]
     if isinstance(visual, LinesVisual):
         return [f"line {block.line}: {problem}" for problem in _lines_errors(visual)]
+    if isinstance(visual, MatrixVisual):
+        return [f"line {block.line}: {problem}" for problem in _matrix_errors(visual)]
     return []
 
 

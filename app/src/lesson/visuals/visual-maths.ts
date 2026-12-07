@@ -34,7 +34,7 @@ export function shortAmount(value: number): string {
   return `${Number(value.toFixed(2))}`;
 }
 
-/** Which quadrant of a 2x2 grid a point falls in, in reading order: 0 top left, 1 top right, 2 bottom left, 3 bottom right. */
+/** A point's quadrant of a 2x2 grid, in reading order: 0 top left, 1 top right, 2 bottom left, 3 bottom right. */
 export function matrixQuadrant(x: number, y: number): 0 | 1 | 2 | 3 {
   const right = x >= 0.5 ? 1 : 0;
   return y >= 0.5 ? right : right === 1 ? 3 : 2;
@@ -58,4 +58,17 @@ export function tickIndexes(count: number, room: number): number[] {
 export function axisAmount(value: number, format: string | undefined): string {
   if (format === "pct" || format === "pct1") return `${Number((value * 100).toFixed(1))}%`;
   return value < 0 ? `-${shortAmount(-value)}` : shortAmount(value);
+}
+
+/**
+ * The value range and gridlines of a line chart. The range always includes 0, so a chart whose values all sit below
+ * it still shows the zero line, and it never collapses to nothing when every value is 0.
+ */
+export function lineScale(values: readonly number[]): { floor: number; high: number; grid: number[] } {
+  const low = Math.min(0, ...values);
+  const high = Math.max(0, ...values) * 1.08 || (low < 0 ? 0 : 1);
+  const step = gridStep(high - low);
+  const floor = Math.floor(low / step) * step;
+  const grid = Array.from({ length: Math.floor((high - floor) / step + 1e-9) + 1 }, (_, index) => floor + index * step);
+  return { floor, high, grid };
 }

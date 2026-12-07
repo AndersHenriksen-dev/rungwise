@@ -3,6 +3,7 @@ import {
   discountSteps,
   gridStep,
   growthPaths,
+  lineScale,
   matrixQuadrant,
   recoveryGain,
   shortAmount,
@@ -74,5 +75,24 @@ describe("axisAmount", () => {
     expect(axisAmount(0.25, "pct")).toBe("25%");
     expect(axisAmount(40_000, "kr")).toBe("40k");
     expect(axisAmount(-2_000, "kr")).toBe("-2k");
+  });
+});
+
+describe("lineScale", () => {
+  it("keeps the zero line for values that are all below it", () => {
+    const { floor, high, grid } = lineScale([-5, -5]);
+    expect(floor).toBeLessThanOrEqual(-5);
+    expect(high).toBe(0);
+    expect(grid).toContain(0);
+  });
+
+  it("gives an all-zero series a range to draw in", () => {
+    expect(lineScale([0, 0]).high).toBe(1);
+  });
+
+  it("starts positive values at 0", () => {
+    const { floor, grid } = lineScale([100, 400]);
+    expect(floor).toBe(0);
+    expect(grid[0]).toBe(0);
   });
 });

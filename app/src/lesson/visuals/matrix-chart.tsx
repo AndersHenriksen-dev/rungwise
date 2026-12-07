@@ -5,8 +5,8 @@ import { matrixQuadrant } from "./visual-maths";
 
 type MatrixVisual = Extract<Visual, { type: "matrix" }>;
 
-/** Room for the y axis's low and high words to the left of the grid, and the axis titles above and below it. */
-const LEFT = 40;
+/** Room for the y axis's low and high words (6 characters at most) left of the grid, and the axis titles. */
+const LEFT = 46;
 const RIGHT = 6;
 const TOP = 22;
 const BOTTOM = 36;
@@ -24,10 +24,10 @@ export function MatrixChart({ visual }: { visual: MatrixVisual }) {
   const c = useVisualColors();
   const where = (item: MatrixVisual["items"][number]) => {
     const quadrant = visual.quadrants?.[matrixQuadrant(item.x, item.y)];
-    return (
-      quadrant ??
-      `${visual.x.label} ${item.x < 0.5 ? visual.x.low : visual.x.high}, ${visual.y.label} ${item.y < 0.5 ? visual.y.low : visual.y.high}`
-    );
+    const xEnd = item.x < 0.5 ? visual.x.low : visual.x.high;
+    const yEnd = item.y < 0.5 ? visual.y.low : visual.y.high;
+    const place = quadrant ?? `${visual.x.label} ${xEnd}, ${visual.y.label} ${yEnd}`;
+    return item.highlight ? `${place}, highlighted` : place;
   };
   const yTitle = `↑ ${visual.y.label}`;
   const xTitle = `${visual.x.label} →`;

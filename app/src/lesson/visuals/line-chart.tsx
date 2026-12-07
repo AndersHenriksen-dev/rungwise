@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 import Svg, { Circle, Line, Path, Text as SvgText } from "react-native-svg";
 import type { ColorName } from "@/theme/theme";
 import { useVisualColors, VisualFrame } from "./visual-frame";
-import { axisAmount, gridStep, tickIndexes } from "./visual-maths";
+import { axisAmount, lineScale, tickIndexes } from "./visual-maths";
 
 type LinesVisual = Extract<Visual, { type: "lines" }>;
 type Series = LinesVisual["series"][number];
@@ -63,11 +63,7 @@ function Chart({ visual, width }: { visual: LinesVisual; width: number }) {
   const c = useVisualColors();
   const count = visual.xLabels.length;
   const all = visual.series.flatMap((series) => series.values);
-  const low = Math.min(0, ...all);
-  const high = Math.max(...all) * 1.08 || 1;
-  const step = gridStep(high - low);
-  const floor = Math.floor(low / step) * step;
-  const grid = Array.from({ length: Math.floor((high - floor) / step) + 1 }, (_, index) => floor + index * step);
+  const { floor, high, grid } = lineScale(all);
   const x = (index: number) => LEFT + ((width - LEFT - RIGHT) * index) / (count - 1);
   const y = (value: number) => HEIGHT - BOTTOM - ((HEIGHT - BOTTOM - TOP) * (value - floor)) / (high - floor);
   const path = (values: readonly number[]) =>
@@ -146,7 +142,8 @@ export function LineChart({ visual }: { visual: LinesVisual }) {
   const description = visual.series
     .map((series) => {
       const last = Math.min(series.values.length, visual.xLabels.length) - 1;
-      return `${series.label} from ${show(series.values[0] ?? 0)} at ${visual.xLabels[0]} to ${show(series.values[last] ?? 0)} at ${visual.xLabels[last]}`;
+      const name = series.highlight ? `${series.label} (highlighted)` : series.label;
+      return `${name} from ${show(series.values[0] ?? 0)} at ${visual.xLabels[0]} to ${show(series.values[last] ?? 0)} at ${visual.xLabels[last]}`;
     })
     .join("; ");
   return (

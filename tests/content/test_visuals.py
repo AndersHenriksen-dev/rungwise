@@ -111,6 +111,19 @@ class TestCheckVisuals:
             "line 5: series 'Actual' has 5 values but there are only 4 x labels"
         ]
 
+    def test_rejects_repeated_labels_and_two_highlighted_series(self) -> None:
+        assert check_visuals(lesson(*MATRIX, "  - { label: Export, x: 0.7, y: 0.2 }")) == [
+            "line 5: item label 'Export' is used twice"
+        ]
+        twice = [
+            "  - { label: Planned, values: [1, 2], highlight: true }",
+            "  - { label: B, values: [1, 2], highlight: true }",
+        ]
+        assert check_visuals(lesson(*LINES, *twice)) == [
+            "line 5: more than one series is highlighted",
+            "line 5: series label 'Planned' is used twice",
+        ]
+
     def test_rejects_a_flow_edge_to_an_unknown_node(self) -> None:
         assert check_visuals(lesson(*FLOW, "  - { from: judge, to: out }")) == [
             "line 5: edge refers to unknown node 'out'"

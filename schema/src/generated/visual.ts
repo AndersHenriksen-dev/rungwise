@@ -161,15 +161,39 @@ export const visualSchema = z
         x: z
           .object({
             label: z.string().min(1).max(20).describe("What the axis measures, such as Value or Effort."),
-            low: z.string().min(1).max(10).describe("The word at the low end, such as low."),
-            high: z.string().min(1).max(10).describe("The word at the high end, such as high."),
+            low: z
+              .string()
+              .min(1)
+              .max(6)
+              .describe(
+                "The word at the low end, such as low or rare. Up to 6 characters, which fit left of the grid.",
+              ),
+            high: z
+              .string()
+              .min(1)
+              .max(6)
+              .describe(
+                "The word at the high end, such as high or likely. Up to 6 characters, which fit left of the grid.",
+              ),
           })
           .strict(),
         y: z
           .object({
             label: z.string().min(1).max(20).describe("What the axis measures, such as Value or Effort."),
-            low: z.string().min(1).max(10).describe("The word at the low end, such as low."),
-            high: z.string().min(1).max(10).describe("The word at the high end, such as high."),
+            low: z
+              .string()
+              .min(1)
+              .max(6)
+              .describe(
+                "The word at the low end, such as low or rare. Up to 6 characters, which fit left of the grid.",
+              ),
+            high: z
+              .string()
+              .min(1)
+              .max(6)
+              .describe(
+                "The word at the high end, such as high or likely. Up to 6 characters, which fit left of the grid.",
+              ),
           })
           .strict(),
         quadrants: z
@@ -182,7 +206,11 @@ export const visualSchema = z
           .array(
             z
               .object({
-                label: z.string().min(1).max(12).describe("Up to 12 characters, which fit beside the dot on a phone."),
+                label: z
+                  .string()
+                  .min(1)
+                  .max(12)
+                  .describe("Up to 12 characters, which fit beside the dot on a phone. Unique within the chart."),
                 x: z.number().gte(0).lte(1).describe("Position along the x axis, from 0 (low) to 1 (high)."),
                 y: z.number().gte(0).lte(1).describe("Position along the y axis, from 0 (low) to 1 (high)."),
                 highlight: z
@@ -218,7 +246,11 @@ export const visualSchema = z
           .array(
             z
               .object({
-                label: z.string().min(1).max(12).describe("Up to 12 characters, shown in the legend."),
+                label: z
+                  .string()
+                  .min(1)
+                  .max(12)
+                  .describe("Up to 12 characters, shown in the legend. Unique within the chart."),
                 values: z
                   .array(z.number())
                   .min(2)
@@ -229,7 +261,9 @@ export const visualSchema = z
                 dashed: z.boolean().describe("Draw the line dashed, for a plan or a forecast.").optional(),
                 highlight: z
                   .boolean()
-                  .describe("Draw the line in the accent colour, for the series the example is about.")
+                  .describe(
+                    "Draw the line in the accent colour, for the series the example is about. At most one series is highlighted.",
+                  )
                   .optional(),
               })
               .strict(),

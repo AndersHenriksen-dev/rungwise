@@ -342,16 +342,16 @@
           "maxLength": 20
         },
         "low": {
-          "description": "The word at the low end, such as low.",
+          "description": "The word at the low end, such as low or rare. Up to 6 characters, which fit left of the grid.",
           "type": "string",
           "minLength": 1,
-          "maxLength": 10
+          "maxLength": 6
         },
         "high": {
-          "description": "The word at the high end, such as high.",
+          "description": "The word at the high end, such as high or likely. Up to 6 characters, which fit left of the grid.",
           "type": "string",
           "minLength": 1,
-          "maxLength": 10
+          "maxLength": 6
         }
       },
       "required": ["label", "low", "high"],
@@ -362,7 +362,7 @@
       "type": "object",
       "properties": {
         "label": {
-          "description": "Up to 12 characters, which fit beside the dot on a phone.",
+          "description": "Up to 12 characters, which fit beside the dot on a phone. Unique within the chart.",
           "type": "string",
           "minLength": 1,
           "maxLength": 12
@@ -392,7 +392,7 @@
       "type": "object",
       "properties": {
         "label": {
-          "description": "Up to 12 characters, shown in the legend.",
+          "description": "Up to 12 characters, shown in the legend. Unique within the chart.",
           "type": "string",
           "minLength": 1,
           "maxLength": 12
@@ -411,7 +411,7 @@
           "type": "boolean"
         },
         "highlight": {
-          "description": "Draw the line in the accent colour, for the series the example is about.",
+          "description": "Draw the line in the accent colour, for the series the example is about. At most one series is highlighted.",
           "type": "boolean"
         }
       },

@@ -63,8 +63,12 @@ export function FlowDiagram({ visual }: { visual: FlowVisual }) {
   const c = useVisualColors();
   const description = visual.edges
     .map((edge) => {
-      const name = (id: string) => visual.nodes.find((node) => node.id === id)?.label ?? id;
-      return `${name(edge.from)} to ${name(edge.to)}${edge.label ? ` (${edge.label})` : ""}`;
+      const name = (id: string) => {
+        const node = visual.nodes.find((candidate) => candidate.id === id);
+        return node?.highlight ? `${node.label} (highlighted)` : (node?.label ?? id);
+      };
+      const tags = [edge.label, edge.highlight ? "highlighted" : undefined].filter(Boolean).join(", ");
+      return `${name(edge.from)} to ${name(edge.to)}${tags ? ` (${tags})` : ""}`;
     })
     .join(", ");
   return (

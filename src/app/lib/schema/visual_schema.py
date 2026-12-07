@@ -112,13 +112,13 @@ class MatrixAxis(BaseModel):
     """
     What the axis measures, such as Value or Effort.
     """
-    low: Annotated[str, Field(max_length=10, min_length=1)]
+    low: Annotated[str, Field(max_length=6, min_length=1)]
     """
-    The word at the low end, such as low.
+    The word at the low end, such as low or rare. Up to 6 characters, which fit left of the grid.
     """
-    high: Annotated[str, Field(max_length=10, min_length=1)]
+    high: Annotated[str, Field(max_length=6, min_length=1)]
     """
-    The word at the high end, such as high.
+    The word at the high end, such as high or likely. Up to 6 characters, which fit left of the grid.
     """
 
 
@@ -128,7 +128,7 @@ class MatrixItem(BaseModel):
     )
     label: Annotated[str, Field(max_length=12, min_length=1)]
     """
-    Up to 12 characters, which fit beside the dot on a phone.
+    Up to 12 characters, which fit beside the dot on a phone. Unique within the chart.
     """
     x: Annotated[float, Field(ge=0.0, le=1.0)]
     """
@@ -150,7 +150,7 @@ class LineSeries(BaseModel):
     )
     label: Annotated[str, Field(max_length=12, min_length=1)]
     """
-    Up to 12 characters, shown in the legend.
+    Up to 12 characters, shown in the legend. Unique within the chart.
     """
     values: Annotated[list[float], Field(max_length=24, min_length=2)]
     """
@@ -162,7 +162,7 @@ class LineSeries(BaseModel):
     """
     highlight: bool | None = None
     """
-    Draw the line in the accent colour, for the series the example is about.
+    Draw the line in the accent colour, for the series the example is about. At most one series is highlighted.
     """
 
 
