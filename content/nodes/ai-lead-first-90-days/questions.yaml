@@ -1,0 +1,209 @@
+# remember
+- id: first
+  depth: remember
+  format: multipleChoice
+  prompt: What is the main job of days 1 to 30?
+  options:
+    - { text: "Find every AI system, and meet the lines", correct: true }
+    - { text: "Ship a new AI product to show quick results to the board", correct: false }
+    - { text: "Rewrite the AI strategy from scratch", correct: false }
+    - { text: "Replace the team", correct: false }
+  explanation: Inventory, meetings, failures.
+
+- id: register
+  depth: remember
+  format: multipleChoice
+  prompt: Under DORA, where does a provider supporting a bank's service belong?
+  options:
+    - { text: "In the register of information", correct: true }
+    - { text: "Only in the AI inventory, since DORA excludes AI providers", correct: false }
+    - { text: "In the annual report", correct: false }
+    - { text: "Nowhere", correct: false }
+  explanation: Article 28.
+
+- id: inventory
+  depth: remember
+  format: multipleChoice
+  prompt: Which NIST AI RMF function calls for an inventory of AI systems?
+  options:
+    - { text: "Map", correct: false }
+    - { text: "Measure", correct: false }
+    - { text: "Govern", correct: true }
+    - { text: "Manage", correct: false }
+  explanation: Mechanisms to inventory AI systems.
+
+- id: stop
+  depth: remember
+  format: multipleChoice
+  prompt: In days 61 to 90, what should you stop?
+  options:
+    - { text: "At least one pilot with no owner, gate or result", correct: true }
+    - { text: "Every live system, so that you can start again cleanly", correct: false }
+    - { text: "All training", correct: false }
+    - { text: "Nothing; stopping looks bad", correct: false }
+  explanation: Stopping shows decisions on evidence.
+
+# understand
+- id: unapproved
+  depth: understand
+  format: multipleChoice
+  prompt: Why include tools staff use without approval in the inventory?
+  options:
+    - { text: "They carry data and literacy risks too", correct: true }
+    - { text: "To discipline the staff who use them", correct: false }
+    - { text: "Unapproved tools are usually better", correct: false }
+    - { text: "DORA requires listing personal apps", correct: false }
+  explanation: You cannot govern what you have not found.
+
+- id: ask-lines
+  depth: understand
+  format: multipleChoice
+  prompt: Why ask risk, compliance and audit what worries them in the first month?
+  options:
+    - { text: "Their worries set the next 60 days", correct: true }
+    - { text: "So they will approve whatever comes later without questions", correct: false }
+    - { text: "It is a courtesy with no real value", correct: false }
+    - { text: "They own the AI systems", correct: false }
+  explanation: Early advice is cheap advice.
+
+- id: stop-signal
+  depth: understand
+  format: multipleChoice
+  prompt: Why is stopping a pilot a strong early signal?
+  options:
+    - { text: "It shows the team now decides on evidence", correct: true }
+    - { text: "It saves the most money of any action", correct: false }
+    - { text: "Pilots are usually failures", correct: false }
+    - { text: "Sponsors like cuts", correct: false }
+  explanation: Decisions, not drift.
+
+- id: numbers
+  depth: understand
+  format: multipleChoice
+  prompt: Why report the 90 days in numbers?
+  options:
+    - { text: "It makes progress visible", correct: true }
+    - { text: "Sponsors are not allowed to read prose reports at board level", correct: false }
+    - { text: "Numbers hide the problems", correct: false }
+    - { text: "It is required by the AI Act", correct: false }
+  explanation: Found, fixed, shipped, stopped, top risks.
+
+# apply
+- id: coverage
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [12, 16, 20] }
+    k: { values: [3, 5, 7] }
+  derived:
+    c: (n - k) / n * 100
+  prompt: "You found {n:int} AI systems; {k:int} still have no test set at day 90. What share has one, in %?"
+  answer: { expression: c, unit: "%", tolerance: { absolute: 0.1 } }
+  explanation: "({n:int} − {k:int}) / {n:int} = {c:d1}%."
+
+- id: told
+  depth: apply
+  format: numeric
+  params:
+    t: { values: [5, 6, 8] }
+    f: { values: [11, 14, 17] }
+  derived:
+    x: f - t
+  prompt: "You were told about {t:int} AI systems and found {f:int}. How many were unlisted?"
+  answer: { expression: x, unit: systems, tolerance: { absolute: 0.5 } }
+  explanation: "{f:int} − {t:int} = {x:int}."
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the first 90 days.
+  steps:
+    - Inventory every AI system and tool
+    - Meet the lines and read real failures
+    - Fix decision rights, tests, oversight and literacy
+    - Ship one improvement and stop one pilot
+    - Report in numbers
+  explanation: Find, fix, ship and stop, report.
+
+- id: basics
+  depth: apply
+  format: multipleChoice
+  prompt: A live system has no test set. In which window should that be fixed?
+  options:
+    - { text: "Days 1 to 30, before meeting anyone", correct: false }
+    - { text: "Days 31 to 60", correct: true }
+    - { text: "After day 90", correct: false }
+    - { text: "Only when it fails", correct: false }
+  explanation: Fix the basics in the middle month.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A new AI lead's plan. Which line is premature?
+  lines:
+    - "Weeks 1 to 4: inventory all AI systems and meet the lines."
+    - "Week 2: announce a 3 year AI strategy with 10 new use cases."
+    - "Weeks 5 to 8: decision rights and tests for each live system."
+    - "Weeks 9 to 12: ship one slice, stop one pilot, publish a roadmap."
+  errorLine: 1
+  explanation: A strategy before the inventory guesses at what exists.
+
+- id: zombie
+  depth: analyse
+  format: multipleChoice
+  prompt: A pilot has run 14 months, has no gate and no named owner, and users like it. What do you do?
+  options:
+    - { text: "Scale it at once, since users like it and it is cheap", correct: false }
+    - { text: "Give it an owner and gate, or stop it", correct: true }
+    - { text: "Leave it as it is", correct: false }
+    - { text: "Hand it to audit", correct: false }
+  explanation: "No owner, no gate, no result, so decide."
+
+- id: surprise
+  depth: analyse
+  format: multipleChoice
+  prompt: Your inventory finds a provider used by 3 teams that is not in the DORA register. What does it show?
+  options:
+    - { text: "The inventory is wrong", correct: false }
+    - { text: "A gap to fix with the register owner", correct: true }
+    - { text: "Nothing; AI is exempt", correct: false }
+    - { text: "The teams should keep it quiet until the next audit", correct: false }
+  explanation: Every provider supporting a service belongs there.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "In week 1, the CEO asks for a flagship AI launch within 60 days. You have not yet seen the inventory. What do you propose?"
+  options:
+    - { text: "Inventory first, then pick a slice", correct: true }
+    - { text: "Launch the flagship in 60 days, as the CEO asks", correct: false }
+    - { text: "Refuse any launch this year", correct: false }
+  reasons:
+    - { text: "You cannot pick a safe slice blind", correct: true }
+    - { text: "Speed matters more than knowing what exists", correct: false }
+    - { text: "New leads should not ship anything", correct: false }
+  explanation: Ship in days 61 to 90, on knowledge.
+
+- id: report
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which day-90 report is strongest?
+  options:
+    - { text: "We made great progress on AI", correct: false }
+    - { text: "17 found; 12 owned and tested; 1 shipped; 2 stopped", correct: true }
+    - { text: "A list of meetings held", correct: false }
+    - { text: "The new 3 year strategy deck with 10 planned use cases", correct: false }
+  explanation: Numbers, plus top risks.
+
+- id: appetite
+  depth: evaluate
+  format: multipleChoice
+  prompt: Why draft a risk appetite for the board in the first 90 days?
+  options:
+    - { text: "Later projects skip the same argument", correct: true }
+    - { text: "Boards usually write it themselves", correct: false }
+    - { text: "It replaces decision rights", correct: false }
+    - { text: "The AI Act requires one from every bank by day 90", correct: false }
+  explanation: Set once, used many times.

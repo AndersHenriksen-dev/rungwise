@@ -1,0 +1,207 @@
+# remember
+- id: demo
+  depth: remember
+  format: multipleChoice
+  prompt: What does a demo usually show?
+  options:
+    - { text: "The best case, on chosen inputs", correct: true }
+    - { text: "The typical case on messy production data under full load", correct: false }
+    - { text: "The worst case", correct: false }
+    - { text: "The average of all cases", correct: false }
+  explanation: No edge cases, no load, no review.
+
+- id: edmondson
+  depth: remember
+  format: multipleChoice
+  prompt: How does Edmondson define psychological safety?
+  options:
+    - { text: "A shared belief that interpersonal risk-taking is safe", correct: true }
+    - { text: "A written policy that nobody is ever fired for a mistake", correct: false }
+    - { text: "Low stress at work", correct: false }
+    - { text: "A secure IT environment", correct: false }
+  explanation: Linked to learning behaviour such as discussing errors.
+
+- id: nist
+  depth: remember
+  format: multipleChoice
+  prompt: What does NIST's AI RMF treat as part of trustworthy AI?
+  options:
+    - { text: "Transparency, including about a system's limits", correct: true }
+    - { text: "Never admitting errors in public", correct: false }
+    - { text: "Using the largest model available on the market", correct: false }
+    - { text: "Secret test sets", correct: false }
+  explanation: Limits stated, not hidden.
+
+- id: bring
+  depth: remember
+  format: multipleChoice
+  prompt: What should you bring to every steering meeting, besides scores?
+  options:
+    - { text: "A longer slide deck with the latest scores and charts", correct: false }
+    - { text: "A new demo", correct: false }
+    - { text: "Vendor marketing", correct: false }
+    - { text: "Real failures, their cost and how they were caught", correct: true }
+  explanation: Examples mean more than a score.
+
+# understand
+- id: perfection
+  depth: understand
+  format: multipleChoice
+  prompt: Why promise error rates rather than "it works"?
+  options:
+    - { text: "Errors then come as no surprise, so trust holds", correct: true }
+    - { text: "Error rates sound more technical", correct: false }
+    - { text: "Sponsors usually prefer low expectations", correct: false }
+    - { text: "Models never work", correct: false }
+  explanation: The first error breaks a promise of perfection.
+
+- id: hidden
+  depth: understand
+  format: multipleChoice
+  prompt: Why is a hidden error especially costly in an AI system?
+  options:
+    - { text: "It repeats on every similar case", correct: true }
+    - { text: "Models usually delete their logs", correct: false }
+    - { text: "Regulators fine hidden errors twice", correct: false }
+    - { text: "It is not; AI errors fix themselves", correct: false }
+  explanation: One cause, many cases.
+
+- id: swap
+  depth: understand
+  format: multipleChoice
+  prompt: Why tell users before a model swap?
+  options:
+    - { text: "Answers can change overnight; surprises cost trust", correct: true }
+    - { text: "Users must approve every model before it goes live", correct: false }
+    - { text: "Providers require user consent", correct: false }
+    - { text: "Model swaps never change anything", correct: false }
+  explanation: Say what was tested and where to report problems.
+
+- id: blame
+  depth: understand
+  format: multipleChoice
+  prompt: Why review incidents without blame?
+  options:
+    - { text: "Blame teaches people to hide errors", correct: true }
+    - { text: "Nobody is ever responsible for anything", correct: false }
+    - { text: "It is required by DORA", correct: false }
+    - { text: "Incidents are usually caused by the vendor", correct: false }
+  explanation: Errors must reach you early.
+
+# apply
+- id: one-in
+  depth: apply
+  format: numeric
+  params:
+    a: { values: [88, 92, 95] }
+  derived:
+    n: 100 / (100 - a)
+  prompt: "A system is right {a:int}% of the time. About 1 in how many answers needs correction?"
+  answer: { expression: n, tolerance: { relative: 0.02 } }
+  explanation: "100 / (100 − {a:int}) = {n:d1}."
+
+- id: wrong-count
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [10000, 40000] }
+    a: { values: [88, 92] }
+  derived:
+    w: n * (100 - a) / 100
+  prompt: "A system right {a:int}% of the time handles {n:int} cases a month. How many wrong answers a month should the sponsor expect?"
+  answer: { expression: w, unit: answers, tolerance: { absolute: 1 } }
+  explanation: "{n:int} × (100 − {a:int})% = {w:int}."
+
+- id: demo-line
+  depth: apply
+  format: multipleChoice
+  prompt: Which line belongs at the end of a demo?
+  options:
+    - { text: "As you can see, it works", correct: false }
+    - { text: "On 400 real cases: 88% right; here are 3 misses", correct: true }
+    - { text: "Production will be even better once the model learns from users", correct: false }
+    - { text: "We expect no errors in production", correct: false }
+  explanation: Close the demo gap.
+
+- id: respond
+  depth: apply
+  format: multipleChoice
+  prompt: A junior analyst reports that the model has been misclassifying a product for 3 weeks. What do you do first?
+  options:
+    - { text: "Ask why it was not reported sooner", correct: false }
+    - { text: "Thank them, then fix and share what changed", correct: true }
+    - { text: "Keep it quiet until fixed", correct: false }
+    - { text: "Pause the analyst's access", correct: false }
+  explanation: Reward the report, or the next one will not come.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A steering meeting update. Which line sets up trouble?
+  lines:
+    - "Quality on 400 real cases: 88%, up from 84%."
+    - "Three failures this month, with cost and how they were caught."
+    - "Sponsor message: errors are now solved."
+    - "Next: model swap on the 15th, users told this week."
+  errorLine: 2
+  explanation: Errors are never solved; promise rates, not perfection.
+
+- id: late
+  depth: analyse
+  format: multipleChoice
+  prompt: A serious error ran for 4 months before anyone told the AI lead. Two people had noticed. What is the likely cause?
+  options:
+    - { text: "The model's logging failed and nobody could see the errors", correct: false }
+    - { text: "People did not feel safe to report it", correct: true }
+    - { text: "The error was too small to notice", correct: false }
+    - { text: "The test set was too large", correct: false }
+  explanation: Psychological safety governs how fast bad news travels.
+
+- id: lost-trust
+  depth: analyse
+  format: multipleChoice
+  prompt: A sponsor cut funding after the first visible error, though the error rate matched tests. What went wrong earlier?
+  options:
+    - { text: "The tests were wrong", correct: false }
+    - { text: "The sponsor was never told to expect errors", correct: true }
+    - { text: "The model was too small", correct: false }
+    - { text: "The error should have been hidden", correct: false }
+  explanation: Set expectations in numbers from the start.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "After a strong demo, the sponsor wants the tool live for all 300 handlers next month. Tests on real cases show 88% right. What do you say?"
+  options:
+    - { text: "Agree a first slice, error rate stated", correct: true }
+    - { text: "Agree to all 300 handlers next month, as asked", correct: false }
+    - { text: "Refuse to give any date", correct: false }
+  reasons:
+    - { text: "The demo was the best case; 1 in 8 needs fixing", correct: true }
+    - { text: "Demos predict production well when the examples are real", correct: false }
+    - { text: "Sponsors should not get dates", correct: false }
+  explanation: Close the demo gap with numbers and a slice.
+
+- id: meeting
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which steering meeting builds the most trust?
+  options:
+    - { text: "Only good news and a rising score, to keep the sponsor calm", correct: false }
+    - { text: "Score, 3 real failures, their cost, the fix", correct: true }
+    - { text: "A new demo each month", correct: false }
+    - { text: "No meeting until launch", correct: false }
+  explanation: Trust comes from seeing the failures handled.
+
+- id: reward
+  depth: evaluate
+  format: multipleChoice
+  prompt: Should you publicly thank the person whose mistake caused an AI incident, if they reported it at once?
+  options:
+    - { text: "No; it rewards mistakes", correct: false }
+    - { text: "Yes; fast reporting is what you want", correct: true }
+    - { text: "Only if the incident was small", correct: false }
+    - { text: "Only after a disciplinary review has cleared them", correct: false }
+  explanation: Reward the report, fix the system.

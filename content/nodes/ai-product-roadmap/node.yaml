@@ -1,0 +1,10 @@
+title: "From one use case to a roadmap"
+area: ai-business-cases
+prerequisites: [ai-objections]
+sources: [nist-ai-rmf, safe-wsjf]
+validAsOf: 2026-12-07
+useWhen: requests for AI use cases pile up and you must decide which to build next and what to stop.
+reference:
+  kind: toolkit
+  title: Weighted Shortest Job First (WSJF)
+  sources: [safe-wsjf]

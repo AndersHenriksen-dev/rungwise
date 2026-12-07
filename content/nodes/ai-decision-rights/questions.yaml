@@ -1,0 +1,207 @@
+# remember
+- id: one-a
+  depth: remember
+  format: multipleChoice
+  prompt: How many people are accountable for each decision under RACI?
+  options:
+    - { text: "Exactly one", correct: true }
+    - { text: "At least two, so there is always a backup when one is away", correct: false }
+    - { text: "Everyone consulted", correct: false }
+    - { text: "None; accountability is shared by the team", correct: false }
+  explanation: One A per decision.
+
+- id: pause-who
+  depth: remember
+  format: multipleChoice
+  prompt: Who may pause a live AI system?
+  options:
+    - { text: "Only the board, after a meeting", correct: false }
+    - { text: "Anyone on the on-call rota", correct: true }
+    - { text: "Only the model provider", correct: false }
+    - { text: "Only the business owner, after consulting the second line", correct: false }
+  explanation: Pausing must be fast.
+
+- id: art5
+  depth: remember
+  format: multipleChoice
+  prompt: Under DORA Article 5(2), who bears ultimate responsibility for managing ICT risk?
+  options:
+    - { text: "The management body", correct: true }
+    - { text: "The AI team that built the system", correct: false }
+    - { text: "The ICT third-party provider", correct: false }
+    - { text: "The national supervisor", correct: false }
+  explanation: Delegation does not remove it.
+
+- id: threshold-who
+  depth: remember
+  format: multipleChoice
+  prompt: Who decides a change of threshold?
+  options:
+    - { text: "The AI lead, as a tuning detail", correct: false }
+    - { text: "The business owner", correct: true }
+    - { text: "The evaluation owner", correct: false }
+    - { text: "The provider", correct: false }
+  explanation: It trades false alarms for misses.
+
+# understand
+- id: resume
+  depth: understand
+  format: multipleChoice
+  prompt: Why may anyone pause, but only the owner resume?
+  options:
+    - { text: "Pausing is safe and urgent; resuming carries the risk", correct: true }
+    - { text: "Resuming is technically harder to do", correct: false }
+    - { text: "Owners are usually the only ones awake and on call at night", correct: false }
+    - { text: "DORA forbids anyone else from resuming", correct: false }
+  explanation: Fast to pause, careful to resume.
+
+- id: small
+  depth: understand
+  format: multipleChoice
+  prompt: Why treat a one-word prompt change as a release?
+  options:
+    - { text: "It can shift answers on hundreds of cases", correct: true }
+    - { text: "Prompts are legal documents", correct: false }
+    - { text: "Providers charge per prompt change", correct: false }
+    - { text: "It is a release only if the board says so", correct: false }
+  explanation: Rerun the test set.
+
+- id: committee
+  depth: understand
+  format: multipleChoice
+  prompt: Why let the AI lead approve prompt and setting changes without a committee?
+  options:
+    - { text: "Tests give the evidence and keep the team fast", correct: true }
+    - { text: "Committees are not allowed to review AI", correct: false }
+    - { text: "Prompt changes never matter", correct: false }
+    - { text: "Committees usually approve everything anyway, so they add nothing", correct: false }
+  explanation: Evidence-based delegation.
+
+- id: report
+  depth: understand
+  format: multipleChoice
+  prompt: Why report pauses, model swaps and autonomy changes upward each quarter?
+  options:
+    - { text: "The management body stays ultimately responsible", correct: true }
+    - { text: "So the board can approve each prompt before it ships", correct: false }
+    - { text: "Providers ask for it", correct: false }
+    - { text: "It replaces the second line", correct: false }
+  explanation: DORA Article 5(2).
+
+# apply
+- id: assign
+  depth: apply
+  format: multipleChoice
+  prompt: The provider retires the model version in 60 days. Who is accountable for approving the swap?
+  options:
+    - { text: "The AI lead, after a full test set rerun", correct: true }
+    - { text: "The board, at its next meeting", correct: false }
+    - { text: "Nobody; the provider handles it", correct: false }
+    - { text: "Each user, when they notice the change", correct: false }
+  explanation: The evaluation owner is consulted.
+
+- id: autonomy
+  depth: apply
+  format: multipleChoice
+  prompt: The gate to move from suggest to act with review is met. Who decides the move?
+  options:
+    - { text: "The AI engineer who built it and knows it best", correct: false }
+    - { text: "The business owner", correct: true }
+    - { text: "Internal audit", correct: false }
+    - { text: "The users, by vote", correct: false }
+  explanation: It changes the risk the business carries.
+
+- id: tolerance
+  depth: apply
+  format: numeric
+  params:
+    b: { values: [91, 93, 95] }
+    a: { values: [90.2, 90.8, 92.5] }
+  derived:
+    d: b - a
+  prompt: "Quality on the test set was {b:int}% before a prompt change and {a:d1}% after. How many points did it drop?"
+  answer: { expression: d, unit: points, tolerance: { absolute: 0.05 } }
+  explanation: "{b:int} − {a:d1} = {d:d1} points. Compare it with the agreed tolerance."
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the steps after a guardrail is breached at night.
+  steps:
+    - On-call pauses the system
+    - People handle the cases through the fallback
+    - The team finds and fixes the cause
+    - The business owner resumes
+  explanation: Pause fast, resume with the cause fixed.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A decision rights table. Which line is wrong?
+  lines:
+    - "Go-live: business owner accountable, second line consulted."
+    - "Model swap: AI lead accountable, after a test set rerun."
+    - "Pause: needs a meeting of the business owner and the AI lead."
+    - "Threshold: business owner decides, with error costs."
+  errorLine: 2
+  explanation: A pause that needs a meeting will not happen at 2 AM.
+
+- id: two-a
+  depth: analyse
+  format: multipleChoice
+  prompt: Both the AI lead and the business owner are listed as accountable for go-live. What happens in practice?
+  options:
+    - { text: "Each waits for, or blames, the other", correct: true }
+    - { text: "Decisions get made twice as fast, with two people on them", correct: false }
+    - { text: "Nothing changes", correct: false }
+    - { text: "The second line decides instead", correct: false }
+  explanation: Exactly one A.
+
+- id: tweak
+  depth: analyse
+  format: multipleChoice
+  prompt: A developer changed a prompt on Friday without a test rerun; on Monday complaints doubled. What failed?
+  options:
+    - { text: "The model, which got worse on its own over the weekend", correct: false }
+    - { text: "The rule that every change reruns the test set", correct: true }
+    - { text: "The complaint process", correct: false }
+    - { text: "Nothing; complaints vary", correct: false }
+  explanation: Small changes are releases.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "The sponsor wants every prompt change approved by a monthly committee. Changes now wait 4 weeks and the team works around the rule. What do you propose?"
+  options:
+    - { text: "AI lead approves with a test rerun", correct: true }
+    - { text: "Keep the monthly committee", correct: false }
+    - { text: "Drop approvals entirely", correct: false }
+  reasons:
+    - { text: "Evidence per change is faster and safer", correct: true }
+    - { text: "Committees always catch more errors than automated tests do", correct: false }
+    - { text: "Prompt changes rarely change behaviour", correct: false }
+  explanation: Delegate with evidence; report upward.
+
+- id: fallback
+  depth: evaluate
+  format: multipleChoice
+  prompt: Anyone may pause, but there is no fallback when the system is paused. Is the pause right real?
+  options:
+    - { text: "Yes; the right is written down", correct: false }
+    - { text: "Not really; nobody pauses if work stops", correct: true }
+    - { text: "Yes, as long as each pause is kept short and logged", correct: false }
+    - { text: "It does not matter", correct: false }
+  explanation: Make the fallback ready to run.
+
+- id: retire
+  depth: evaluate
+  format: multipleChoice
+  prompt: Who should decide to retire a live AI system?
+  options:
+    - { text: "The AI lead alone, since it is a technical decision", correct: false }
+    - { text: "The business owner, after consulting", correct: true }
+    - { text: "The provider", correct: false }
+    - { text: "Whoever is on call when the decision comes up", correct: false }
+  explanation: It changes how the business works.

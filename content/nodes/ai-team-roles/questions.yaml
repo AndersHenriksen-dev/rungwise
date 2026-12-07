@@ -1,0 +1,208 @@
+# remember
+- id: six
+  depth: remember
+  format: multipleChoice
+  prompt: Which role owns what a right answer is?
+  options:
+    - { text: "The AI engineer, who builds the prompts and tools", correct: false }
+    - { text: "The domain expert", correct: true }
+    - { text: "The platform and operations team, which runs the system", correct: false }
+    - { text: "The vendor's account manager", correct: false }
+  explanation: Only someone who does the work today can judge an answer.
+
+- id: actors
+  depth: remember
+  format: multipleChoice
+  prompt: What does NIST's AI RMF call the people across the AI lifecycle?
+  options:
+    - { text: "AI actors", correct: true }
+    - { text: "Model owners only", correct: false }
+    - { text: "Data subjects and processors", correct: false }
+    - { text: "Stakeholders of the second line", correct: false }
+  explanation: With different tasks at each lifecycle stage.
+
+- id: expert-time
+  depth: remember
+  format: multipleChoice
+  prompt: How should the plan budget a domain expert's time during build?
+  options:
+    - { text: "None; they can help in spare hours when they have time", correct: false }
+    - { text: "A fixed share, agreed with their manager", correct: true }
+    - { text: "100%, with their old job given to someone else", correct: false }
+    - { text: "1 hour a month", correct: false }
+  explanation: Written into the plan, not borrowed.
+
+- id: eval-owner
+  depth: remember
+  format: multipleChoice
+  prompt: What does the evaluation owner do?
+  options:
+    - { text: "Runs the test sets on every change", correct: true }
+    - { text: "Approves the budget for the whole programme each year", correct: false }
+    - { text: "Negotiates the contract with the model provider", correct: false }
+    - { text: "Answers customer complaints", correct: false }
+  explanation: A change cannot ship without their report.
+
+# understand
+- id: roles-people
+  depth: understand
+  format: multipleChoice
+  prompt: Why does the lesson say roles are not people?
+  options:
+    - { text: "One person can hold 2 roles, each named", correct: true }
+    - { text: "Roles are usually filled by software", correct: false }
+    - { text: "Each role needs at least 2 people by law, for cover", correct: false }
+    - { text: "People change too often to name them", correct: false }
+  explanation: Small teams combine roles; gaps are what hurt.
+
+- id: no-expert
+  depth: understand
+  format: multipleChoice
+  prompt: What happens to a project without a domain expert?
+  options:
+    - { text: "Test sets are built from guesses", correct: true }
+    - { text: "It usually finishes faster, since fewer people need to agree", correct: false }
+    - { text: "The vendor fills the role at no cost", correct: false }
+    - { text: "Nothing changes; engineers know the domain", correct: false }
+  explanation: The model is tuned to the wrong target.
+
+- id: nobody
+  depth: understand
+  format: multipleChoice
+  prompt: Why name one evaluation owner instead of making evaluation everyone's job?
+  options:
+    - { text: "Everyone's job becomes nobody's job", correct: true }
+    - { text: "Evaluation is too easy to need more than one person on it", correct: false }
+    - { text: "Regulators require exactly one named evaluator", correct: false }
+    - { text: "It saves the cost of the test sets", correct: false }
+  explanation: One name, one report, every change.
+
+- id: gap-moves
+  depth: understand
+  format: multipleChoice
+  prompt: Why re-check the role table every quarter?
+  options:
+    - { text: "Headcount rules change every quarter in most banks", correct: false }
+    - { text: "The gap moves from build to operation", correct: true }
+    - { text: "Roles expire after 3 months", correct: false }
+    - { text: "To rotate people between teams", correct: false }
+  explanation: Operations needs differ from build needs.
+
+# apply
+- id: expert-hours
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [20, 30, 50] }
+    w: { values: [12, 16, 20] }
+  derived:
+    h: 37 * p / 100 * w
+  prompt: "A domain expert works 37 hours a week. The plan budgets {p:int}% of their time for a {w:int} week build. How many hours is that?"
+  answer: { expression: h, unit: hours, tolerance: { absolute: 1 } }
+  explanation: "37 × {p:int}% × {w:int} = {h:d1} hours."
+
+- id: first-hire
+  depth: apply
+  format: multipleChoice
+  prompt: A team has 3 AI engineers, a product owner, and has waited 4 months for data access. Who should be hired next?
+  options:
+    - { text: "A fourth AI engineer to build faster", correct: false }
+    - { text: "A data engineer", correct: true }
+    - { text: "A second product owner", correct: false }
+    - { text: "A prompt writer for the marketing team", correct: false }
+  explanation: Fill the gap that blocks the most work.
+
+- id: combine
+  depth: apply
+  format: multipleChoice
+  prompt: A team of 4 has no evaluation owner. Who could hold the role?
+  options:
+    - { text: "The product owner or a senior engineer", correct: true }
+    - { text: "Nobody; it needs a separate hire", correct: false }
+    - { text: "The vendor, from its own benchmark reports", correct: false }
+    - { text: "The customers, through their complaints", correct: false }
+  explanation: Combine roles, but name the holder.
+
+- id: match
+  depth: apply
+  format: ordering
+  prompt: Order the flow of work through the roles in a build.
+  steps:
+    - Product owner sets the outcome and scope
+    - Domain expert defines right answers
+    - Engineers build the system
+    - Evaluation owner reports quality
+    - Platform and operations run it
+  explanation: A gap anywhere stops the flow.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A team plan. Which line shows the gap?
+  lines:
+    - "Product owner: Maria, 100%."
+    - "AI engineers: 2, full time."
+    - "Domain review: complaints handlers will help when they have time."
+    - "Evaluation owner: Jonas, senior engineer."
+  errorLine: 2
+  explanation: Domain time must be budgeted and agreed, not spare.
+
+- id: endless
+  depth: analyse
+  format: multipleChoice
+  prompt: A project has run 4 pilots in a year and none reached a decision. Which role is likely missing?
+  options:
+    - { text: "A data engineer", correct: false }
+    - { text: "A product owner who decides", correct: true }
+    - { text: "A third AI engineer", correct: false }
+    - { text: "A platform team to run the shared pieces", correct: false }
+  explanation: Endless pilots point to nobody owning the decision.
+
+- id: rebuild
+  depth: analyse
+  format: multipleChoice
+  prompt: Each of 3 projects built its own logging and model gateway. Which role is missing across them?
+  options:
+    - { text: "Platform and operations", correct: true }
+    - { text: "Domain expert", correct: false }
+    - { text: "Evaluation owner, who would have measured the logging", correct: false }
+    - { text: "Product owner", correct: false }
+  explanation: Shared basics need an owner.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "You may add one person to a team of 3 engineers and a product owner. Quality is unknown and the business disputes every result. Who do you add?"
+  options:
+    - { text: "An evaluation owner with domain knowledge", correct: true }
+    - { text: "A fourth engineer, to ship more features faster", correct: false }
+    - { text: "A second product owner", correct: false }
+  reasons:
+    - { text: "Disputed results need agreed tests", correct: true }
+    - { text: "More features usually end disputes about quality", correct: false }
+    - { text: "Two product owners split the arguments in half", correct: false }
+  explanation: Agreed tests settle disputes.
+
+- id: titles
+  depth: evaluate
+  format: multipleChoice
+  prompt: A director wants to hire a "Head of AI Research" first. The team cannot get data access. What do you advise?
+  options:
+    - { text: "Hire the head of research, since titles attract talent", correct: false }
+    - { text: "Hire for the gap that blocks work: data access", correct: true }
+    - { text: "Hire both at once and see which helps more", correct: false }
+    - { text: "Pause hiring until the data arrives on its own", correct: false }
+  explanation: The blocking gap first.
+
+- id: borrowed
+  depth: evaluate
+  format: multipleChoice
+  prompt: The business offers its experts "whenever they are free". Is that enough?
+  options:
+    - { text: "Yes; free time adds up over a build", correct: false }
+    - { text: "No; agree a share of time with their manager", correct: true }
+    - { text: "Yes, if the engineers are senior", correct: false }
+    - { text: "No; experts are never needed after the scope is set", correct: false }
+  explanation: Spare time disappears when the day job is busy.

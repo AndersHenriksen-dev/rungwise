@@ -1,0 +1,209 @@
+# remember
+- id: start
+  depth: remember
+  format: multipleChoice
+  prompt: How many tasks does Anthropic's guide to agent evals suggest starting a test set with?
+  options:
+    - { text: "About 20 to 50, from real failures", correct: true }
+    - { text: "At least 1,000, before any testing starts", correct: false }
+    - { text: "1", correct: false }
+    - { text: "Whatever the vendor's benchmark contains", correct: false }
+  explanation: Start small; grow weekly.
+
+- id: first-step
+  depth: remember
+  format: multipleChoice
+  prompt: What is the first step of the weekly loop?
+  options:
+    - { text: "Change the prompt", correct: false }
+    - { text: "Read real failures", correct: true }
+    - { text: "Swap to a larger model and see whether quality improves", correct: false }
+    - { text: "Close tickets", correct: false }
+  explanation: Most of the gain comes from reading.
+
+- id: kanban
+  depth: remember
+  format: multipleChoice
+  prompt: What does the Kanban Guide ask teams to control?
+  options:
+    - { text: "The number of items between start and finish", correct: true }
+    - { text: "The number of meetings the team holds each week", correct: false }
+    - { text: "The model's temperature", correct: false }
+    - { text: "The budget", correct: false }
+  explanation: Work in progress.
+
+- id: report
+  depth: remember
+  format: multipleChoice
+  prompt: What should the weekly update show first?
+  options:
+    - { text: "The number of tickets closed this week by the team", correct: false }
+    - { text: "The quality trend on the test set", correct: true }
+    - { text: "Hours worked per person", correct: false }
+    - { text: "Number of prompts written", correct: false }
+  explanation: Plus top failure group, what is tried, cost per case.
+
+# understand
+- id: backlog
+  depth: understand
+  format: multipleChoice
+  prompt: Why does AI work fit a feature backlog poorly?
+  options:
+    - { text: "Whether a change helps is unknown until tested", correct: true }
+    - { text: "AI teams usually refuse to use backlogs", correct: false }
+    - { text: "Backlogs are banned by the AI Act", correct: false }
+    - { text: "AI changes never need planning", correct: false }
+  explanation: Build the rhythm around the test set.
+
+- id: grow
+  depth: understand
+  format: multipleChoice
+  prompt: Why add new failures to the test set every week?
+  options:
+    - { text: "A frozen set misses current failures", correct: true }
+    - { text: "Larger sets always score higher, which reassures sponsors", correct: false }
+    - { text: "The provider may require it", correct: false }
+    - { text: "To make the test run slower", correct: false }
+  explanation: The set tracks what matters now.
+
+- id: one-thing
+  depth: understand
+  format: multipleChoice
+  prompt: Why change one thing at a time?
+  options:
+    - { text: "So you can tell which change moved the number", correct: true }
+    - { text: "Engineers can usually only make one change a week", correct: false }
+    - { text: "Test sets allow one change per run", correct: false }
+    - { text: "It is cheaper per token", correct: false }
+  explanation: Attribution.
+
+- id: box
+  depth: understand
+  format: multipleChoice
+  prompt: What turns "try a bigger model" into a usable experiment?
+  options:
+    - { text: "A question, a measure and an end date", correct: true }
+    - { text: "A larger budget and more engineers on it", correct: false }
+    - { text: "Approval from the board", correct: false }
+    - { text: "Running it on production at once", correct: false }
+  explanation: Then decide to adopt, drop, or narrow.
+
+# apply
+- id: share
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [40, 50] }
+    k: { values: [18, 22, 26] }
+  derived:
+    s: k / n * 100
+  prompt: "Of {n:int} failures read this week, {k:int} come from bad retrieval. What share is that, in %?"
+  answer: { expression: s, unit: "%", tolerance: { absolute: 0.1 } }
+  explanation: "{k:int} / {n:int} = {s:d1}%. That group is next week's target."
+
+- id: wip
+  depth: apply
+  format: numeric
+  params:
+    e: { values: [3, 4, 6] }
+    c: { values: [1, 2] }
+  derived:
+    m: e * c
+  prompt: "A team of {e:int} engineers caps open experiments at {c:int} per engineer. How many experiments may be open at once?"
+  answer: { expression: m, unit: experiments, tolerance: { absolute: 0.5 } }
+  explanation: "{e:int} × {c:int} = {m:int}."
+
+- id: write
+  depth: apply
+  format: multipleChoice
+  prompt: Which is a well-formed experiment?
+  options:
+    - { text: "Improve the retrieval", correct: false }
+    - { text: "Does reranking cut misses below 5% in 2 weeks?", correct: true }
+    - { text: "Explore new models when there is time", correct: false }
+    - { text: "Make the answers better for users in general over time", correct: false }
+  explanation: Question, measure, end date.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the weekly loop.
+  steps:
+    - Read real failures
+    - Group them by cause
+    - Add examples of the biggest group to the test set
+    - Change one thing aimed at that group
+    - Rerun the test set and decide whether to ship
+  explanation: Failures first, measured change last.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A team's weekly plan. Which line breaks the loop?
+  lines:
+    - "Monday: read 40 failures from last week and group them."
+    - "Tuesday: add 10 retrieval failures to the test set."
+    - "Wednesday: change the prompt, the chunk size and the model at once."
+    - "Thursday: rerun the test set and decide."
+  errorLine: 2
+  explanation: Three changes at once hide which one helped.
+
+- id: busy
+  depth: analyse
+  format: multipleChoice
+  prompt: A team closes 15 tickets a week but quality has been flat for 2 months. What is the likely cause?
+  options:
+    - { text: "The model has reached its limit", correct: false }
+    - { text: "Work is not aimed at the top failure group", correct: true }
+    - { text: "The team needs more tickets", correct: false }
+    - { text: "Quality cannot be measured", correct: false }
+  explanation: Activity is not progress; read failures first.
+
+- id: stale
+  depth: analyse
+  format: multipleChoice
+  prompt: The test set has scored 96% for 6 months while complaints rose. What is wrong?
+  options:
+    - { text: "The complaints are probably wrong or from a few loud users", correct: false }
+    - { text: "The set no longer reflects current failures", correct: true }
+    - { text: "96% is too high to trust", correct: false }
+    - { text: "Nothing; the score is what counts", correct: false }
+  explanation: Add new failures weekly.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "An experiment on a larger model reached its 2 week end date. Quality rose 0.5 points; cost per case doubled. The team asks for 2 more weeks to 'explore'. What do you decide?"
+  options:
+    - { text: "Drop it, or one narrower box", correct: true }
+    - { text: "Grant 2 more open-ended weeks", correct: false }
+    - { text: "Adopt the larger model now", correct: false }
+  reasons:
+    - { text: "A small gain at double cost needs a sharper question", correct: true }
+    - { text: "Exploring longer always pays off eventually, given enough time", correct: false }
+    - { text: "Any quality gain justifies any cost", correct: false }
+  explanation: Decide at the box's end.
+
+- id: parallel
+  depth: evaluate
+  format: multipleChoice
+  prompt: Four engineers want to run experiments on the same system at the same time. What do you advise?
+  options:
+    - { text: "Run all four in parallel to learn faster", correct: false }
+    - { text: "Sequence them, or split the test runs cleanly", correct: true }
+    - { text: "Cancel all experiments", correct: false }
+    - { text: "Let each engineer pick their own test set", correct: false }
+  explanation: Parallel changes muddle results.
+
+- id: update
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which weekly update is most useful to a sponsor?
+  options:
+    - { text: "12 tickets closed, 3 meetings held", correct: false }
+    - { text: "Quality 91% to 93%; retrieval next; 0.40 kr a case", correct: true }
+    - { text: "The team worked very hard this week", correct: false }
+    - { text: "A full list of every prompt changed and who changed it", correct: false }
+  explanation: Trend, target, cost.

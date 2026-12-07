@@ -282,3 +282,41 @@
       start: evaluating-ai-vendors
     - title: Lock-in and strategy
       start: where-lock-in-hides
+- id: ai-business-cases
+  title: "AI product and business cases"
+  topic: ai
+  route:
+    - ai-use-case-canvas
+    - error-costs
+    - ai-mvp-scope
+    - ai-success-metrics
+    - ai-case-uncertainty
+    - ai-proposal
+    - ai-objections
+    - ai-product-roadmap
+  sections:
+    - title: Scoping the use case
+      start: ai-use-case-canvas
+    - title: Measuring success
+      start: ai-success-metrics
+    - title: Getting it funded
+      start: ai-proposal
+- id: ai-team
+  title: "Leading an AI team"
+  topic: ai
+  route:
+    - ai-team-roles
+    - ai-skills-and-literacy
+    - ai-human-oversight
+    - three-lines-for-ai
+    - ai-decision-rights
+    - ai-delivery-cadence
+    - ai-expectations
+    - ai-lead-first-90-days
+  sections:
+    - title: Building the team
+      start: ai-team-roles
+    - title: Governing the work
+      start: three-lines-for-ai
+    - title: Running and leading
+      start: ai-delivery-cadence

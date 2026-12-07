@@ -1,0 +1,10 @@
+title: "Building AI skills across the team and the business"
+area: ai-team
+prerequisites: [ai-team-roles]
+sources: [eu-ai-act]
+validAsOf: 2026-12-07
+useWhen: you must plan AI training for your team or the business, or show what your organisation does for AI literacy.
+reference:
+  kind: overview
+  title: AI literacy by audience
+  sources: [eu-ai-act]

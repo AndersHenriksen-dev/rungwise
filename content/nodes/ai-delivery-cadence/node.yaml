@@ -1,0 +1,6 @@
+title: "Running AI work week to week"
+area: ai-team
+prerequisites: [ai-decision-rights]
+sources: [anthropic-agent-evals, kanban-guide-2020]
+validAsOf: 2026-12-07
+useWhen: your AI team is busy but quality is not moving, or you are setting up how a new AI team plans its weeks.

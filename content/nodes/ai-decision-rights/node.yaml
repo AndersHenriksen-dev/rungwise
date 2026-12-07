@@ -1,0 +1,6 @@
+title: "Who may launch, change and stop an AI system"
+area: ai-team
+prerequisites: [three-lines-for-ai]
+sources: [cornell-raci-definitions, eu-dora]
+validAsOf: 2026-12-07
+useWhen: nobody is sure who can approve a model change, raise the autonomy or pause a live AI system.

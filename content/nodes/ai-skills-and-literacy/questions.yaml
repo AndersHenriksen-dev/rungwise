@@ -1,0 +1,207 @@
+# remember
+- id: since
+  depth: remember
+  format: multipleChoice
+  prompt: Since when has the AI Act's literacy duty applied?
+  options:
+    - { text: "2 February 2025", correct: true }
+    - { text: "2 August 2026, together with the transparency duties", correct: false }
+    - { text: "2 December 2027", correct: false }
+    - { text: "It has not applied yet", correct: false }
+  explanation: Article 4 applied with the bans.
+
+- id: level
+  depth: remember
+  format: multipleChoice
+  prompt: As amended by the Omnibus, does Article 4 require a guaranteed level of literacy for each person?
+  options:
+    - { text: "Yes, tested by an exam every year", correct: false }
+    - { text: "No", correct: true }
+    - { text: "Yes, but only for builders", correct: false }
+    - { text: "Yes, certified by an outside body for every employee", correct: false }
+  explanation: It requires measures fitted to role and context.
+
+- id: bias
+  depth: remember
+  format: multipleChoice
+  prompt: What does the AI Act call the tendency to over-rely on AI output?
+  options:
+    - { text: "Confirmation bias", correct: false }
+    - { text: "Automation bias", correct: true }
+    - { text: "Model drift in the user population", correct: false }
+    - { text: "Hallucination", correct: false }
+  explanation: Article 14 names it for high-risk oversight.
+
+- id: audiences
+  depth: remember
+  format: multipleChoice
+  prompt: Which are the four audiences for AI training?
+  options:
+    - { text: "Everyone, system users, builders, leaders", correct: true }
+    - { text: "Junior, mid-level, senior and executive staff, by grade", correct: false }
+    - { text: "IT, HR, finance and legal departments", correct: false }
+    - { text: "New hires only", correct: false }
+  explanation: Different needs, different measures.
+
+# understand
+- id: one-course
+  depth: understand
+  format: multipleChoice
+  prompt: Why does one course for everyone miss the point of Article 4?
+  options:
+    - { text: "Measures must fit people's role, knowledge and context", correct: true }
+    - { text: "Courses are banned under the AI Act", correct: false }
+    - { text: "A single course is usually too short for builders but fine for all others", correct: false }
+    - { text: "Everyone already knows enough", correct: false }
+  explanation: A builder and a call centre agent need different things.
+
+- id: inside
+  depth: understand
+  format: multipleChoice
+  prompt: Why grow builders from inside the bank?
+  options:
+    - { text: "External engineers always cost more", correct: false }
+    - { text: "They already know the products, data and rules", correct: true }
+    - { text: "The AI Act requires in-house builders", correct: false }
+    - { text: "Outside hires may not touch bank data", correct: false }
+  explanation: Domain knowledge is the slow part to learn.
+
+- id: eval-first
+  depth: understand
+  format: multipleChoice
+  prompt: Why give new builders the evaluation work first?
+  options:
+    - { text: "It teaches both the system and the domain", correct: true }
+    - { text: "It is the least important work, so mistakes cost little", correct: false }
+    - { text: "Evaluation needs no training", correct: false }
+    - { text: "Experienced builders refuse to do it", correct: false }
+  explanation: Judging answers forces you to understand both.
+
+- id: attendance
+  depth: understand
+  format: multipleChoice
+  prompt: Why measure behaviour rather than course completion?
+  options:
+    - { text: "Completion says little about what people do", correct: true }
+    - { text: "Course systems often lose completion data", correct: false }
+    - { text: "Supervisors may not accept completion records", correct: false }
+    - { text: "Behaviour is easier to measure", correct: false }
+  explanation: A planted error caught is real evidence.
+
+# apply
+- id: catch-rate
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [40, 60, 80] }
+    k: { values: [24, 30, 36] }
+  derived:
+    r: k / n * 100
+  prompt: "{n:int} users reviewed a case with a planted error; {k:int} caught it. What share caught it, in %?"
+  answer: { expression: r, unit: "%", tolerance: { absolute: 0.1 } }
+  explanation: "{k:int} / {n:int} = {r:d1}%."
+
+- id: pick-audience
+  depth: apply
+  format: multipleChoice
+  prompt: Which training fits handlers who will use a complaint triage assistant?
+  options:
+    - { text: "A general course on how large language models work inside", correct: false }
+    - { text: "Its known failures, how to check and override it", correct: true }
+    - { text: "Evaluation and security for builders", correct: false }
+    - { text: "How to read an AI business case and its error costs", correct: false }
+  explanation: System users need system-specific skills.
+
+- id: pair
+  depth: apply
+  format: multipleChoice
+  prompt: How would you grow 2 credit analysts into AI builders?
+  options:
+    - { text: "Send them on a 2 day course", correct: false }
+    - { text: "Pair them with a builder on a real project", correct: true }
+    - { text: "Give them the hardest build task alone, to learn by doing", correct: false }
+    - { text: "Ask them to read the AI Act in full", correct: false }
+  explanation: Real work, an experienced partner, evaluation first.
+
+- id: record
+  depth: apply
+  format: multipleChoice
+  prompt: A supervisor asks what the bank does under Article 4. What do you show?
+  options:
+    - { text: "A record of measures per role and their results", correct: true }
+    - { text: "A list of everyone who has a ChatGPT account at home", correct: false }
+    - { text: "The vendor's own training slides", correct: false }
+    - { text: "Nothing; Article 4 has no evidence duty", correct: false }
+  explanation: Measures per role, with outcomes.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A literacy plan. Which line is weakest?
+  lines:
+    - "Everyone: 1 hour on approved tools, data rules and reporting."
+    - "Triage users: known failures and practice catching planted errors."
+    - "Success measure: 100% course completion by March."
+    - "Builders: evaluation, security and cost, paired on a project."
+  errorLine: 2
+  explanation: Completion is not behaviour; measure what changes.
+
+- id: drift
+  depth: analyse
+  format: multipleChoice
+  prompt: The catch rate for planted errors fell from 70% to 35% over 6 months while the model got more accurate. What is likely happening?
+  options:
+    - { text: "Users are getting worse at their jobs in general, across all tasks", correct: false }
+    - { text: "Automation bias grows as the model is usually right", correct: true }
+    - { text: "The planted errors got easier to spot", correct: false }
+    - { text: "Nothing; fewer catches mean fewer errors", correct: false }
+  explanation: Repeat training, and keep planting errors.
+
+- id: course
+  depth: analyse
+  format: multipleChoice
+  prompt: A bank gave every employee the same 3 hour AI course. What is the main gap?
+  options:
+    - { text: "The course was too short for everyone to learn anything", correct: false }
+    - { text: "Users and builders got nothing specific", correct: true }
+    - { text: "The course should have been optional", correct: false }
+    - { text: "No gap; one course fits all", correct: false }
+  explanation: Article 4 measures fit the role.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "Budget allows either 4 external AI engineers or 2 external plus 4 trained internal analysts. Most projects are in credit and complaints. Which do you choose?"
+  options:
+    - { text: "2 external plus 4 internal", correct: true }
+    - { text: "4 external engineers", correct: false }
+    - { text: "Neither; wait for the market", correct: false }
+  reasons:
+    - { text: "Domain knowledge is slow to learn; pairing spreads it", correct: true }
+    - { text: "External engineers always deliver faster on bank work", correct: false }
+    - { text: "Hiring markets usually get easier every year", correct: false }
+  explanation: Hire few, train many.
+
+- id: model-change
+  depth: evaluate
+  format: multipleChoice
+  prompt: The provider replaces the model behind a live assistant. What should happen to user training?
+  options:
+    - { text: "Nothing; training is done once", correct: false }
+    - { text: "Refresh it with the new model's real errors", correct: true }
+    - { text: "Stop training, since newer models are better", correct: false }
+    - { text: "Ask the provider to train the users instead", correct: false }
+  explanation: Failure modes change with the model.
+
+- id: leaders
+  depth: evaluate
+  format: multipleChoice
+  prompt: Why train approvers and leaders, not only users and builders?
+  options:
+    - { text: "They decide funding, risk and when to stop", correct: true }
+    - { text: "Leaders will build the systems themselves", correct: false }
+    - { text: "It is required only for board members", correct: false }
+    - { text: "Leaders are usually the heaviest users of AI tools", correct: false }
+  explanation: Poor decisions at the top cost the most.

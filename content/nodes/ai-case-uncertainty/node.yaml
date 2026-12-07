@@ -1,0 +1,10 @@
+title: "Which assumption decides the case"
+area: ai-business-cases
+prerequisites: [ai-success-metrics]
+sources: [hmt-green-book-2026]
+validAsOf: 2026-12-07
+useWhen: an AI business case rests on uncertain numbers and you need to know which one to test before funding.
+reference:
+  kind: toolkit
+  title: Sensitivity analysis and switching values
+  sources: [hmt-green-book-2026]

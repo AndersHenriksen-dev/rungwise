@@ -1,0 +1,207 @@
+# remember
+- id: four
+  depth: remember
+  format: multipleChoice
+  prompt: Under Article 26(2), what must the people assigned to oversight have?
+  options:
+    - { text: "Competence, training, authority and support", correct: true }
+    - { text: "A law degree and 10 years of experience in the field", correct: false }
+    - { text: "A certificate from the model provider", correct: false }
+    - { text: "Only access to the system", correct: false }
+  explanation: Four conditions, all needed.
+
+- id: logs
+  depth: remember
+  format: multipleChoice
+  prompt: How long must deployers keep a high-risk system's logs, at least?
+  options:
+    - { text: "1 month", correct: false }
+    - { text: "6 months", correct: true }
+    - { text: "10 years, as for accounting records", correct: false }
+    - { text: "No minimum is set", correct: false }
+  explanation: Article 26(6).
+
+- id: stop
+  depth: remember
+  format: multipleChoice
+  prompt: What does Article 14 require high-risk systems to let overseers do?
+  options:
+    - { text: "Retrain the model on their own", correct: false }
+    - { text: "Override or reverse output, and interrupt the system", correct: true }
+    - { text: "Change the provider's terms", correct: false }
+    - { text: "Approve the model's training data before every release", correct: false }
+  explanation: Including a stop button or similar.
+
+- id: date
+  depth: remember
+  format: multipleChoice
+  prompt: From when do the deployer duties apply to Annex III systems such as credit scoring?
+  options:
+    - { text: "2 February 2025", correct: false }
+    - { text: "2 August 2026", correct: false }
+    - { text: "2 December 2027", correct: true }
+    - { text: "They never apply to banks", correct: false }
+  explanation: After the Omnibus.
+
+# understand
+- id: paper
+  depth: understand
+  format: multipleChoice
+  prompt: Why is "a person reviews every output" not a control on its own?
+  options:
+    - { text: "The person may lack time, skill or power", correct: true }
+    - { text: "People are usually worse than models at review, so it adds little", correct: false }
+    - { text: "Reviews are not allowed under GDPR", correct: false }
+    - { text: "It is always a full control", correct: false }
+  explanation: The four conditions make it real.
+
+- id: targets
+  depth: understand
+  format: multipleChoice
+  prompt: Why do overrides that count against a reviewer's targets weaken oversight?
+  options:
+    - { text: "Reviewers stop overriding when the model is wrong", correct: true }
+    - { text: "Targets are not allowed in banks for review work of any kind", correct: false }
+    - { text: "It makes the model slower", correct: false }
+    - { text: "Overrides are usually wrong anyway", correct: false }
+  explanation: Authority on paper only.
+
+- id: why-reasons
+  depth: understand
+  format: multipleChoice
+  prompt: Why should reviewers see the model's sources or scores?
+  options:
+    - { text: "To judge why it answered as it did", correct: true }
+    - { text: "So they can retrain the model themselves on each case", correct: false }
+    - { text: "It is needed only for audit", correct: false }
+    - { text: "Scores replace the review", correct: false }
+  explanation: Support makes review possible.
+
+- id: zero
+  depth: understand
+  format: multipleChoice
+  prompt: What does an override rate near 0% with reviews of a few seconds suggest?
+  options:
+    - { text: "The model is perfect", correct: false }
+    - { text: "Rubber-stamping", correct: true }
+    - { text: "Reviewers are highly skilled and fast at every case", correct: false }
+    - { text: "The logs are wrong", correct: false }
+  explanation: Test with planted errors.
+
+# apply
+- id: hours
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [30000, 50000, 80000] }
+    m: { values: [2, 3, 5] }
+  derived:
+    h: n * m / 60
+  prompt: "{n:int} cases a year each need a {m:int} minute review. How many review hours a year is that?"
+  answer: { expression: h, unit: hours, tolerance: { absolute: 1 } }
+  explanation: "{n:int} × {m:int} / 60 = {h:int} hours."
+
+- id: people
+  depth: apply
+  format: numeric
+  params:
+    h: { values: [2500, 4000, 6000] }
+  derived:
+    p: h / 1500
+  prompt: "Review takes {h:int} hours a year. At about 1,500 productive hours per person a year, how many people does it need?"
+  answer: { expression: p, unit: people, tolerance: { absolute: 0.01 } }
+  explanation: "{h:int} / 1,500 = {p:d2} people."
+
+- id: fix-auth
+  depth: apply
+  format: multipleChoice
+  prompt: Overriding the model needs a team leader's sign-off. What do you change?
+  options:
+    - { text: "Nothing; sign-off adds a useful second check on overrides", correct: false }
+    - { text: "Let reviewers override alone, and review overrides later", correct: true }
+    - { text: "Remove the override option", correct: false }
+    - { text: "Ask the provider to lower its error rate", correct: false }
+  explanation: Authority must sit with the overseer.
+
+- id: plant
+  depth: apply
+  format: multipleChoice
+  prompt: How would you check that review is real?
+  options:
+    - { text: "Plant known errors and measure the catch rate", correct: true }
+    - { text: "Ask reviewers whether they review carefully", correct: false }
+    - { text: "Count how many reviewers attended training", correct: false }
+    - { text: "Check the model's accuracy on the vendor's benchmark", correct: false }
+  explanation: Behaviour, not self-report.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: An oversight plan for a credit memo assistant. Which line fails?
+  lines:
+    - "Analysts trained on the assistant's known failure modes."
+    - "Each memo shows the sources the assistant used."
+    - "Review of 40,000 memos added to the analysts' existing full workload."
+    - "Analysts can reject a draft without sign-off."
+  errorLine: 2
+  explanation: Time is not staffed; 40,000 reviews need hours that must come from somewhere.
+
+- id: missing
+  depth: analyse
+  format: multipleChoice
+  prompt: Reviewers are trained and have time, but no way to report a pattern of errors. Which condition is missing?
+  options:
+    - { text: "Competence", correct: false }
+    - { text: "Support", correct: true }
+    - { text: "Authority", correct: false }
+    - { text: "None; reporting is optional", correct: false }
+  explanation: Support includes a route to escalate, which also serves Article 26(5).
+
+- id: drop
+  depth: analyse
+  format: multipleChoice
+  prompt: Average review time fell from 90 to 8 seconds after 3 months, while volume stayed flat. What should you do?
+  options:
+    - { text: "Celebrate the efficiency gain", correct: false }
+    - { text: "Check catch rates with planted errors", correct: true }
+    - { text: "Cut the review staff", correct: false }
+    - { text: "Nothing; speed shows skill", correct: false }
+  explanation: A sharp fall in review time is a warning sign.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "A proposal says 2 analysts will review 100,000 AI decisions a year at 2 minutes each. Each analyst has about 1,500 productive hours. Do you approve the oversight plan?"
+  options:
+    - { text: "No; it needs more than 2 full-time people", correct: true }
+    - { text: "Yes; 2 analysts is enough for that volume", correct: false }
+    - { text: "Yes, if the model is accurate", correct: false }
+  reasons:
+    - { text: "3,333 hours of review exceeds their 3,000 hours", correct: true }
+    - { text: "Review time does not need its own staffing plan", correct: false }
+    - { text: "Accurate models need no oversight", correct: false }
+  explanation: "100,000 × 2 / 60 = 3,333 hours, or 2.2 people full time, before any other work."
+
+- id: non-high
+  depth: evaluate
+  format: multipleChoice
+  prompt: A complaint triage assistant is not high-risk. Should the four oversight conditions still guide its staffing?
+  options:
+    - { text: "No; they apply only where the law requires them to", correct: false }
+    - { text: "Yes; without them review is not a real control", correct: true }
+    - { text: "No; non-high-risk systems need no review", correct: false }
+    - { text: "Only if the provider asks", correct: false }
+  explanation: The test is good practice beyond the legal scope.
+
+- id: owner
+  depth: evaluate
+  format: multipleChoice
+  prompt: Who should own the staffing of oversight?
+  options:
+    - { text: "The model provider", correct: false }
+    - { text: "The AI lead with the business owner", correct: true }
+    - { text: "Internal audit", correct: false }
+    - { text: "Each reviewer, for their own share of the cases", correct: false }
+  explanation: It is a staffing decision inside the business.

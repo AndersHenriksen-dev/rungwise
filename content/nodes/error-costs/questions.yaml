@@ -1,0 +1,213 @@
+# remember
+- id: two-kinds
+  depth: remember
+  format: multipleChoice
+  prompt: What are the two kinds of error in a yes or no decision?
+  options:
+    - { text: "False alarms and misses", correct: true }
+    - { text: "Slow answers and fast answers", correct: false }
+    - { text: "Model errors and vendor errors", correct: false }
+    - { text: "Errors in training and errors in testing", correct: false }
+  explanation: False positives and false negatives.
+
+- id: formula
+  depth: remember
+  format: multipleChoice
+  prompt: How is the expected error cost per case calculated?
+  options:
+    - { text: "False alarm rate × its cost + miss rate × its cost", correct: true }
+    - { text: "Accuracy × the price of the model", correct: false }
+    - { text: "The number of errors divided by the number of staff", correct: false }
+    - { text: "The miss rate alone, since false alarms usually cost nothing", correct: false }
+  explanation: Each rate weighted by its own cost.
+
+- id: threshold-owner
+  depth: remember
+  format: multipleChoice
+  prompt: Who must supply the two error costs that set the threshold?
+  options:
+    - { text: "The engineers who trained the model", correct: false }
+    - { text: "The business owner", correct: true }
+    - { text: "The vendor, from its benchmark results", correct: false }
+    - { text: "Nobody; the default threshold of 0.5 is fine", correct: false }
+  explanation: Engineers draw the curve; the business prices the errors.
+
+- id: nist-harms
+  depth: remember
+  format: multipleChoice
+  prompt: Whose harms does NIST's AI RMF ask teams to weigh?
+  options:
+    - { text: "People, organisations and ecosystems", correct: true }
+    - { text: "Only the organisation's own financial losses", correct: false }
+    - { text: "Only harms that a regulator has fined before", correct: false }
+    - { text: "Only harms to the vendor", correct: false }
+  explanation: Not only the organisation's own losses.
+
+# understand
+- id: accuracy
+  depth: understand
+  format: multipleChoice
+  prompt: Why does reporting only accuracy hide the business case?
+  options:
+    - { text: "Accuracy is usually measured on the wrong data", correct: false }
+    - { text: "It treats a false alarm and a miss as equal", correct: true }
+    - { text: "Accuracy can never go above 90% for AI systems", correct: false }
+    - { text: "Regulators do not accept accuracy figures", correct: false }
+  explanation: The two errors rarely cost the same.
+
+- id: today
+  depth: understand
+  format: multipleChoice
+  prompt: Why compare the model's error cost with today's error cost, not with zero?
+  options:
+    - { text: "People make errors too, and the case is the difference", correct: true }
+    - { text: "Zero errors may be required by law for every AI use in a bank", correct: false }
+    - { text: "Today's errors are always cheaper than the model's", correct: false }
+    - { text: "The comparison is only needed for audit", correct: false }
+  explanation: The baseline is today's process, not perfection.
+
+- id: low-threshold
+  depth: understand
+  format: multipleChoice
+  prompt: A miss costs 50 times a false alarm. Where should the threshold sit?
+  options:
+    - { text: "High, to keep false alarms to a minimum", correct: false }
+    - { text: "Low, to catch more true cases", correct: true }
+    - { text: "At 0.5, the usual default for any model", correct: false }
+    - { text: "It makes no difference to the total cost", correct: false }
+  explanation: Accept more cheap false alarms to avoid costly misses.
+
+- id: who-pays
+  depth: understand
+  format: multipleChoice
+  prompt: Why record who bears each error, not only its price?
+  options:
+    - { text: "Harm to customers can fail fairness and legal tests", correct: true }
+    - { text: "So the cost can be charged to another department instead", correct: false }
+    - { text: "Customers can never be harmed by a model's errors", correct: false }
+    - { text: "It is needed only for the annual report", correct: false }
+  explanation: A wrong rejection hurts the customer, and GDPR Article 22 may apply.
+
+# apply
+- id: per-case
+  depth: apply
+  format: numeric
+  params:
+    f: { values: [2, 4, 6] }
+    a: { values: [40, 60] }
+    m: { values: [0.5, 1] }
+    b: { values: [2000, 3000] }
+  derived:
+    c: f / 100 * a + m / 100 * b
+  prompt: "False alarms hit {f:int}% of cases at {a:int} kr each. Misses hit {m:d1}% of cases at {b:int} kr each. What is the expected error cost per case in kr?"
+  answer: { expression: c, unit: kr, tolerance: { absolute: 0.01 } }
+  explanation: "{f:int}% × {a:int} + {m:d1}% × {b:int} = {c} kr."
+
+- id: per-year
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [20000, 40000, 100000] }
+    c: { values: [12, 17.4, 25] }
+  derived:
+    y: n * c
+  prompt: "The expected error cost is {c:d1} kr per case and there are {n:int} cases a year. What is the yearly error cost in kr?"
+  answer: { expression: y, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{n:int} × {c:d1} = {y:int} kr."
+
+- id: saving
+  depth: apply
+  format: numeric
+  params:
+    h: { values: [25, 31.2] }
+    m: { values: [12, 17.4] }
+    n: { values: [40000, 60000] }
+  derived:
+    s: (h - m) * n
+  prompt: "Today's error cost is {h:d1} kr per case; the model's is {m:d1} kr. With {n:int} cases a year, how much error cost does the model save each year in kr?"
+  answer: { expression: s, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "({h:d1} − {m:d1}) × {n:int} = {s:int} kr."
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the steps for pricing errors.
+  steps:
+    - Measure each error rate on your own test set
+    - Agree the cost of each error with the business owner
+    - Compute the expected cost per case
+    - Compare with today's process
+    - Set the threshold with the lowest expected cost
+  explanation: Rates, costs, calculation, baseline, threshold.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A fraud model's case. Which line is the mistake?
+  lines:
+    - "The model flags 3% of payments; each flag costs 40 kr of review."
+    - "It misses 0.2% of payments that are fraud, at 8,000 kr each."
+    - "Accuracy is 97%, so the error cost is small and can be ignored."
+    - "Today's rules flag 5% and miss 0.4% of payments."
+  errorLine: 2
+  explanation: "Misses alone cost 0.2% × 8,000 = 16 kr per payment; accuracy hides it."
+
+- id: share
+  depth: analyse
+  format: multipleChoice
+  prompt: Misses are 1 in 9 of all errors but 86% of the error cost. Where should the team spend effort first?
+  options:
+    - { text: "Cutting false alarms, since they are most of the errors", correct: false }
+    - { text: "Cutting misses", correct: true }
+    - { text: "Neither; the split does not matter", correct: false }
+    - { text: "Buying a larger model, which will likely fix both", correct: false }
+  explanation: Spend where the cost is, not where the count is.
+
+- id: no-ceiling
+  depth: analyse
+  format: multipleChoice
+  prompt: One kind of miss could lead to a regulatory breach with no clear upper cost. How should the case handle it?
+  options:
+    - { text: "Add a hard limit on that error rate, not only a cost", correct: true }
+    - { text: "Leave it out of the case, since it cannot be priced", correct: false }
+    - { text: "Use the average fine across all banks", correct: false }
+    - { text: "Treat it as a false alarm", correct: false }
+  explanation: Some errors need a limit, not a price.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "A model raises twice as many false alarms as today's handlers, but misses half as many urgent cases. A miss costs 50 times a false alarm. Should it go ahead?"
+  options:
+    - { text: "Yes, if the expected cost per case is lower", correct: true }
+    - { text: "No, since it raises twice as many false alarms", correct: false }
+    - { text: "No, since any increase in errors is unacceptable", correct: false }
+  reasons:
+    - { text: "Weighted by cost, fewer misses outweigh extra false alarms", correct: true }
+    - { text: "The count of errors is what matters most to a regulator", correct: false }
+    - { text: "Models must be better than people on every measure", correct: false }
+  explanation: Weigh errors by cost before counting them.
+
+- id: harm
+  depth: evaluate
+  format: multipleChoice
+  prompt: A credit pre-screen saves the bank money but wrongly rejects 3% of good applicants. What is the right next step?
+  options:
+    - { text: "Launch, since it saves the bank money", correct: false }
+    - { text: "Price the harm to applicants; check GDPR Art 22", correct: true }
+    - { text: "Hide the rejection rate from the business case, since it is small", correct: false }
+    - { text: "Raise the threshold until it rejects nobody", correct: false }
+  explanation: Customer harm counts even when it is cheap for the bank.
+
+- id: vendor-rates
+  depth: evaluate
+  format: multipleChoice
+  prompt: The error rates in the case come from the vendor's brochure. How much should a sponsor trust the case?
+  options:
+    - { text: "Little, until measured on your own data", correct: true }
+    - { text: "Fully, since vendors test carefully", correct: false }
+    - { text: "Fully, if the vendor is large", correct: false }
+    - { text: "It makes no difference where the rates in a case come from", correct: false }
+  explanation: Your data, your rates.

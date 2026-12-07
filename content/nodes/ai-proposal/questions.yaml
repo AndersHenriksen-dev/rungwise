@@ -1,0 +1,206 @@
+# remember
+- id: three
+  depth: remember
+  format: multipleChoice
+  prompt: Which three questions must an AI proposal answer that a normal one does not?
+  options:
+    - { text: "Quality on our data, cost of errors, cost to run", correct: true }
+    - { text: "Office space, headcount and travel budget", correct: false }
+    - { text: "Which logo, which colours and which font", correct: false }
+    - { text: "The vendor's revenue, size and share price last year", correct: false }
+  explanation: AI is wrong sometimes and keeps costing after launch.
+
+- id: blocks
+  depth: remember
+  format: multipleChoice
+  prompt: How many blocks does the one-page AI proposal have?
+  options:
+    - { text: "3", correct: false }
+    - { text: "5", correct: false }
+    - { text: "7", correct: true }
+    - { text: "12", correct: false }
+  explanation: Problem, slice, evidence, value, cost, risk and controls, ask.
+
+- id: ask
+  depth: remember
+  format: multipleChoice
+  prompt: What should the ask block request?
+  options:
+    - { text: "The full budget for the whole programme", correct: false }
+    - { text: "Money and people for the next gate only", correct: true }
+    - { text: "Nothing; the ask is made in the meeting", correct: false }
+    - { text: "A blank cheque, to be reported on yearly", correct: false }
+  explanation: Each gate funds the next step.
+
+- id: govern
+  depth: remember
+  format: multipleChoice
+  prompt: What does NIST's AI RMF Govern function expect?
+  options:
+    - { text: "Clear roles and accountability for AI risk", correct: true }
+    - { text: "A specific model vendor", correct: false }
+    - { text: "Usually a separate AI team in every company that uses AI", correct: false }
+    - { text: "A ban on generative AI", correct: false }
+  explanation: Who is accountable, named.
+
+# understand
+- id: run-cost
+  depth: understand
+  format: multipleChoice
+  prompt: Why show the run cost per case at 3 times launch volume?
+  options:
+    - { text: "Costs grow with volume; the case may fail at scale", correct: true }
+    - { text: "Prices always triple after the first year", correct: false }
+    - { text: "Sponsors may ask for every number in a proposal to be tripled", correct: false }
+    - { text: "It makes the case look larger", correct: false }
+  explanation: Tokens, review and evaluation scale with use.
+
+- id: own-data
+  depth: understand
+  format: multipleChoice
+  prompt: Why does evidence from your own data persuade more than a vendor figure?
+  options:
+    - { text: "Vendor figures often come from easier tasks", correct: true }
+    - { text: "Vendors are not allowed to publish accuracy", correct: false }
+    - { text: "Own data always gives a higher score", correct: false }
+    - { text: "Sponsors cannot read or check the reports that vendors publish", correct: false }
+  explanation: Your data, your format, your edge cases.
+
+- id: weak-spots
+  depth: understand
+  format: multipleChoice
+  prompt: Why put the worst errors on the page?
+  options:
+    - { text: "Sponsors trust a proposal that shows its weak spots", correct: true }
+    - { text: "It is required by the AI Act for all proposals", correct: false }
+    - { text: "So the project is likely to be rejected before it costs money", correct: false }
+    - { text: "Errors look better on paper", correct: false }
+  explanation: Hidden weaknesses surface later, at a higher price.
+
+- id: small-ask
+  depth: understand
+  format: multipleChoice
+  prompt: Why is an 8 week pilot for 400,000 kr easier to approve than 4 million kr for the full product?
+  options:
+    - { text: "It costs less and is easier to stop", correct: true }
+    - { text: "Sponsors may only approve amounts under 1 million kr", correct: false }
+    - { text: "Pilots never fail", correct: false }
+    - { text: "It hides the full cost from the sponsor", correct: false }
+  explanation: The proposal still says what comes next.
+
+# apply
+- id: scale-cost
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [40000, 60000, 100000] }
+    c: { values: [0.4, 0.8, 1.2] }
+  derived:
+    y: n * 3 * c
+  prompt: "Launch volume is {n:int} cases a year. At 3 times that volume the run cost is {c:d1} kr per case. What is the yearly run cost at 3 times volume, in kr?"
+  answer: { expression: y, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{n:int} × 3 × {c:d1} = {y:int} kr."
+
+- id: match
+  depth: apply
+  format: numeric
+  params:
+    k: { values: [348, 364, 380] }
+  derived:
+    m: k / 400 * 100
+  prompt: "On 400 of your own complaints the model matched the senior handler on {k:int}. What is the match rate in %?"
+  answer: { expression: m, unit: "%", tolerance: { absolute: 0.1 } }
+  explanation: "{k:int} / 400 = {m:d1}%."
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the gates of a staged AI proposal.
+  steps:
+    - Fund the pilot that tests the deciding assumption
+    - Fund the build if the pilot passes
+    - Fund the rollout if the build passes
+  explanation: Each gate on its own evidence.
+
+- id: evidence-line
+  depth: apply
+  format: multipleChoice
+  prompt: Which evidence line belongs in the proposal?
+  options:
+    - { text: "The vendor reports 95% accuracy", correct: false }
+    - { text: "On 400 of our cases it matched seniors on 91%", correct: true }
+    - { text: "Everyone who tried it liked it", correct: false }
+    - { text: "Large language models are improving fast every single year", correct: false }
+  explanation: Own data, a size, a comparison.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: The cost block of an AI proposal. Which line is the mistake?
+  lines:
+    - "Build: 900,000 kr over 6 months."
+    - "Maintenance: 30% of build a year."
+    - "Run cost: none after launch, since the model is bought."
+    - "Review time: 1 minute per case, 50,000 cases a year."
+  errorLine: 2
+  explanation: Tokens and evaluation keep costing after launch.
+
+- id: rejected
+  depth: analyse
+  format: multipleChoice
+  prompt: Compliance blocked a proposal in the meeting, asking where customer data goes. What went wrong?
+  options:
+    - { text: "The model was not good enough", correct: false }
+    - { text: "No controls block, and compliance was not pre-wired", correct: true }
+    - { text: "Compliance always blocks AI", correct: false }
+    - { text: "The meeting was too short to cover the data questions", correct: false }
+  explanation: Answer the 4 control questions before the meeting.
+
+- id: breaks
+  depth: analyse
+  format: multipleChoice
+  prompt: The case works at 0.40 kr per case and fails at 1.20 kr per case. What must the proposal show?
+  options:
+    - { text: "Only the 0.40 kr figure", correct: false }
+    - { text: "Both, with the tier each assumes", correct: true }
+    - { text: "Only the average of the two", correct: false }
+    - { text: "Neither; run cost is a matter for IT, not for the sponsor", correct: false }
+  explanation: The sponsor must know what could break the case.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "A sponsor offers to fund the full 4 million kr programme now, if you skip the pilot. Adoption is the deciding assumption. What do you do?"
+  options:
+    - { text: "Ask for the pilot first", correct: true }
+    - { text: "Take the full budget while it is on offer", correct: false }
+    - { text: "Drop the project", correct: false }
+  reasons:
+    - { text: "Adoption could sink the case; test it first", correct: true }
+    - { text: "Money offered should usually be taken at once, before it goes", correct: false }
+    - { text: "A pilot never changes the decision", correct: false }
+  explanation: Spend on the assumption that decides the case.
+
+- id: best
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which proposal is strongest?
+  options:
+    - { text: "Value of 3 million kr a year, no range given", correct: false }
+    - { text: "0.3 to 1.2 million kr; adoption decides; pilot tests it", correct: true }
+    - { text: "Value is large; the details will follow after approval is given", correct: false }
+    - { text: "Value of exactly 2,374,118 kr a year", correct: false }
+  explanation: A range, the deciding assumption, and a test.
+
+- id: next
+  depth: evaluate
+  format: multipleChoice
+  prompt: Why state in the proposal what you will ask for next, and on what evidence?
+  options:
+    - { text: "So the sponsor sees the path and the gates now", correct: true }
+    - { text: "To lock in the later budget", correct: false }
+    - { text: "It is not useful; ask later", correct: false }
+    - { text: "Sponsors only read the last page of a proposal, so put it there", correct: false }
+  explanation: No surprises at the next gate.

@@ -1,0 +1,208 @@
+# remember
+- id: first-ask
+  depth: remember
+  format: multipleChoice
+  prompt: What should you ask before answering an objection?
+  options:
+    - { text: "What would go wrong for you?", correct: true }
+    - { text: "Who told you that?", correct: false }
+    - { text: "Have you read the vendor's white paper?", correct: false }
+    - { text: "Can we take this offline and never discuss it?", correct: false }
+  explanation: Find the worry behind the objection.
+
+- id: art28
+  depth: remember
+  format: multipleChoice
+  prompt: Which GDPR article requires a data processing agreement with a processor?
+  options:
+    - { text: "Article 6", correct: false }
+    - { text: "Article 22", correct: false }
+    - { text: "Article 28", correct: true }
+    - { text: "Article 35", correct: false }
+  explanation: Article 35 is the impact assessment; Article 22 covers solely automated decisions.
+
+- id: dora
+  depth: remember
+  format: multipleChoice
+  prompt: Under DORA, where must a bank record an AI provider that supports its services?
+  options:
+    - { text: "In the register of information under Article 28", correct: true }
+    - { text: "Nowhere; AI providers are exempt", correct: false }
+    - { text: "Only in the annual report", correct: false }
+    - { text: "In the EU AI Act database of high-risk systems", correct: false }
+  explanation: And the contract needs the Article 30 terms.
+
+- id: annex
+  depth: remember
+  format: multipleChoice
+  prompt: From when do the AI Act's high-risk duties apply to creditworthiness checks of people?
+  options:
+    - { text: "2 August 2025", correct: false }
+    - { text: "2 December 2027", correct: true }
+    - { text: "1 January 2030", correct: false }
+    - { text: "They already applied in 2024", correct: false }
+  explanation: The Digital Omnibus moved the Annex III date.
+
+# understand
+- id: checks
+  depth: understand
+  format: multipleChoice
+  prompt: Why answer "it makes things up" with checks rather than claims of reliability?
+  options:
+    - { text: "The worry is unchecked errors; checks answer it", correct: true }
+    - { text: "Models never make things up once tested", correct: false }
+    - { text: "Claims of reliability may be illegal", correct: false }
+    - { text: "Sponsors usually prefer long, detailed answers about the model", correct: false }
+  explanation: Show error rates and who checks before effect.
+
+- id: path
+  depth: understand
+  format: multipleChoice
+  prompt: Why does drawing the data path end many "data cannot leave" objections?
+  options:
+    - { text: "It often shows that no personal data needs to leave", correct: true }
+    - { text: "Pictures are harder to argue with than words in a meeting", correct: false }
+    - { text: "Data protection rules never apply to AI", correct: false }
+    - { text: "It shifts the risk to the vendor", correct: false }
+  explanation: Fields, provider, region, retention, training.
+
+- id: jobs
+  depth: understand
+  format: multipleChoice
+  prompt: Why be honest early about which tasks shrink?
+  options:
+    - { text: "People told the truth early resist less", correct: true }
+    - { text: "Unions may require a 30 day notice before any new tool is used", correct: false }
+    - { text: "It shows the project is large", correct: false }
+    - { text: "Nobody's work ever changes with AI", correct: false }
+  explanation: Rumour fills the silence.
+
+- id: cost-grows
+  depth: understand
+  format: multipleChoice
+  prompt: When is a growing AI cost a real risk?
+  options:
+    - { text: "Whenever it grows at all", correct: false }
+    - { text: "When it grows faster than value", correct: true }
+    - { text: "Only when it passes 1 million kr", correct: false }
+    - { text: "Never, since prices only fall", correct: false }
+  explanation: Cost that tracks value is fine.
+
+# apply
+- id: tier
+  depth: apply
+  format: multipleChoice
+  prompt: A customer service chatbot answers product questions. Which AI Act duty is most relevant?
+  options:
+    - { text: "Annex III high-risk duties", correct: false }
+    - { text: "Article 50: tell users they talk to AI", correct: true }
+    - { text: "None; chatbots are outside the Act altogether", correct: false }
+    - { text: "A ban under Article 5", correct: false }
+  explanation: Transparency, not high-risk, for a product Q&A bot.
+
+- id: past
+  depth: apply
+  format: multipleChoice
+  prompt: A director says "we tried AI in 2024 and it failed". What is your first move?
+  options:
+    - { text: "Ask what failed, show what changed", correct: true }
+    - { text: "Say AI has improved a lot since then, so it will work this time", correct: false }
+    - { text: "Drop the proposal", correct: false }
+    - { text: "Blame the 2024 team", correct: false }
+  explanation: Narrower slice, own data, a stop gate.
+
+- id: cost3
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [50000, 80000] }
+    c: { values: [0.3, 0.6] }
+  derived:
+    y: n * c
+    z: n * 3 * c
+  prompt: "Launch volume is {n:int} cases a year at {c:d1} kr each. If the cost per case stays the same, what is the yearly run cost at 3 times the volume, in kr?"
+  answer: { expression: z, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{n:int} × 3 × {c:d1} = {z:int} kr, against {y:int} kr at launch."
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the steps for answering an objection.
+  steps:
+    - Ask what would go wrong for them
+    - Bring evidence on that worry
+    - Offer a control or a test
+    - Agree the decision
+  explanation: Worry, evidence, control, decision.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: Answers prepared for a risk committee. Which line is weakest?
+  lines:
+    - "Error rate on 500 of our cases is 4%; every output is checked."
+    - "Data stays in the EU under a DPA, kept for 30 days."
+    - "The vendor says the model does not hallucinate."
+    - "The provider is in our DORA register of information."
+  errorLine: 2
+  explanation: A vendor claim is not evidence; show your own rates.
+
+- id: wrong-worry
+  depth: analyse
+  format: multipleChoice
+  prompt: You showed a 2% error rate, but the director still objects. Later you learn they fear being blamed for errors. What went wrong?
+  options:
+    - { text: "The error rate was too high", correct: false }
+    - { text: "You answered a worry they did not have", correct: true }
+    - { text: "Directors usually object to any AI", correct: false }
+    - { text: "Nothing; the evidence was enough and they will come round", correct: false }
+  explanation: Accountability needs a clear decision owner, not a lower error rate.
+
+- id: dpia
+  depth: analyse
+  format: multipleChoice
+  prompt: An assistant will profile customers for collections. Which data protection step does it likely need, beyond a DPA?
+  options:
+    - { text: "None beyond the DPA", correct: false }
+    - { text: "A GDPR Article 35 assessment", correct: true }
+    - { text: "An Article 50 notice only", correct: false }
+    - { text: "A DORA major incident report to the regulator", correct: false }
+  explanation: Profiling with significant effects is high-risk processing.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "In the meeting, the head of compliance says the regulator will never allow AI in complaints. You have the AI Act tier and the DORA mapping prepared. What do you do?"
+  options:
+    - { text: "Ask what worries them, then show the rules", correct: true }
+    - { text: "Say they are wrong and move on to the next item", correct: false }
+    - { text: "Withdraw the proposal", correct: false }
+  reasons:
+    - { text: "Prepared evidence works once the real worry is known", correct: true }
+    - { text: "Compliance concerns are rarely serious enough to stop a project", correct: false }
+    - { text: "Regulators always reject AI in complaints", correct: false }
+  explanation: Worry first, then evidence.
+
+- id: best-answer
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which answer to "it costs too much" is strongest?
+  options:
+    - { text: "AI prices are falling fast", correct: false }
+    - { text: "0.40 kr a case; 150,000 cases at 3× cost 60,000 kr a year", correct: true }
+    - { text: "It is cheap compared with the people who do the work today", correct: false }
+    - { text: "The vendor gave us a discount", correct: false }
+  explanation: Numbers at scale, plus a fallback.
+
+- id: prepare
+  depth: evaluate
+  format: multipleChoice
+  prompt: Why prepare objection answers before the meeting rather than improvise?
+  options:
+    - { text: "Prepared evidence beats improvised claims", correct: true }
+    - { text: "Meetings often have no time left for questions at the end", correct: false }
+    - { text: "Improvised answers are not allowed", correct: false }
+    - { text: "So no objections can be raised", correct: false }
+  explanation: Most objections are predictable.

@@ -1,0 +1,209 @@
+# remember
+- id: shared
+  depth: remember
+  format: multipleChoice
+  prompt: Which is a shared piece the first AI product builds for later ones?
+  options:
+    - { text: "An evaluation harness with test sets", correct: true }
+    - { text: "The sponsor's yearly bonus scheme and its targets", correct: false }
+    - { text: "A new office floor for the team", correct: false }
+    - { text: "The marketing plan for the launch", correct: false }
+  explanation: Also a gateway, logging, a review screen and approvals.
+
+- id: wsjf
+  depth: remember
+  format: multipleChoice
+  prompt: How does SAFe define WSJF?
+  options:
+    - { text: "Cost of delay divided by job duration, both relative", correct: true }
+    - { text: "Value minus cost, in kroner", correct: false }
+    - { text: "Job size divided by business value", correct: false }
+    - { text: "The number of users times the price per seat, per year", correct: false }
+  explanation: Highest WSJF goes first.
+
+- id: three-parts
+  depth: remember
+  format: multipleChoice
+  prompt: Which part of cost of delay should carry reuse and new shared capability for AI?
+  options:
+    - { text: "User and business value", correct: false }
+    - { text: "Time criticality, since reuse makes later work urgent", correct: false }
+    - { text: "Risk reduction or opportunity enablement", correct: true }
+    - { text: "Job duration", correct: false }
+  explanation: Enabling later use cases is opportunity enablement.
+
+- id: inventory
+  depth: remember
+  format: multipleChoice
+  prompt: What does NIST's AI RMF Govern function call for, for all AI systems?
+  options:
+    - { text: "Mechanisms to inventory them, resourced by risk", correct: true }
+    - { text: "A single vendor for every system", correct: false }
+    - { text: "Usually a yearly external audit of each system by a regulator", correct: false }
+    - { text: "Open-source models only", correct: false }
+  explanation: Owner, rung, metrics, version, provider, review date.
+
+# understand
+- id: purgatory
+  depth: understand
+  format: multipleChoice
+  prompt: Why is pilot purgatory a capacity problem?
+  options:
+    - { text: "Each live system needs ongoing work, so starts crowd out finishing", correct: true }
+    - { text: "Pilots usually need more servers and licences than production", correct: false }
+    - { text: "Pilots are banned after 6 months", correct: false }
+    - { text: "It is not; it is a model quality problem", correct: false }
+  explanation: Cap work in progress.
+
+- id: dates
+  depth: understand
+  format: multipleChoice
+  prompt: Why are dates beyond one quarter guesses for AI work?
+  options:
+    - { text: "Quality on live data decides the pace", correct: true }
+    - { text: "Vendors change prices every quarter", correct: false }
+    - { text: "Roadmaps may only cover one quarter by law", correct: false }
+    - { text: "AI teams usually refuse to give dates", correct: false }
+  explanation: Plan outcomes and gates instead.
+
+- id: reuse-rank
+  depth: understand
+  format: multipleChoice
+  prompt: Why can a small use case outrank a larger one?
+  options:
+    - { text: "It builds a piece later use cases need", correct: true }
+    - { text: "Small use cases are always cheaper to run", correct: false }
+    - { text: "Larger ones are often riskier by law", correct: false }
+    - { text: "WSJF ignores value and looks only at the size of each job", correct: false }
+  explanation: Enablement raises its cost of delay.
+
+- id: stop
+  depth: understand
+  format: multipleChoice
+  prompt: Why decide scale, hold or stop for every system each quarter?
+  options:
+    - { text: "A roadmap that never stops anything is a wish list", correct: true }
+    - { text: "Systems expire after one quarter unless they are renewed", correct: false }
+    - { text: "Stopping is usually cheaper than scaling", correct: false }
+    - { text: "Regulators require a stop each quarter", correct: false }
+  explanation: Capacity goes to what pays.
+
+# apply
+- id: score
+  depth: apply
+  format: numeric
+  params:
+    v: { values: [3, 5, 8] }
+    t: { values: [2, 3] }
+    o: { values: [8, 13] }
+    j: { values: [3, 5] }
+  derived:
+    w: (v + t + o) / j
+  prompt: "A use case scores {v:int} on user and business value, {t:int} on time criticality, {o:int} on opportunity enablement, and {j:int} on job duration. What is its WSJF?"
+  answer: { expression: w, tolerance: { absolute: 0.01 } }
+  explanation: "({v:int} + {t:int} + {o:int}) / {j:int} = {w:d2}."
+
+- id: time-third
+  depth: apply
+  format: numeric
+  params:
+    m: { values: [6, 9, 12] }
+  derived:
+    s: m / 3
+  prompt: "The first use case took {m:int} months. Suppose the second reuses the shared pieces and ships in a third of the time. How many months does it take?"
+  answer: { expression: s, unit: months, tolerance: { absolute: 0.01 } }
+  explanation: "{m:int} / 3 = {s:int} months."
+
+- id: lane
+  depth: apply
+  format: multipleChoice
+  prompt: A scored candidate is waiting because the team is at its cap. Where does it go on the roadmap?
+  options:
+    - { text: "Now", correct: false }
+    - { text: "Next", correct: true }
+    - { text: "Later", correct: false }
+    - { text: "Off the roadmap", correct: false }
+  explanation: Next holds scored candidates waiting for room.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the quarterly roadmap review.
+  steps:
+    - Update the inventory with each system's metrics
+    - Decide scale, hold or stop for each system
+    - Score the candidates with WSJF
+    - Start new work only where the cap has room
+  explanation: Existing systems first, then new work.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A roadmap entry. Which line breaks the guidance?
+  lines:
+    - "Now: complaint triage, gate is misrouting under 5% by March."
+    - "Next: email drafting, WSJF 7.3, reuses the gateway and test sets."
+    - "Later: 14 more pilots, each with its own vendor, all to start this quarter."
+    - "Review: scale, hold or stop each system every quarter."
+  errorLine: 2
+  explanation: Starting 14 pilots at once breaks the cap and the reuse.
+
+- id: capacity
+  depth: analyse
+  format: multipleChoice
+  prompt: A team of 6 set a cap of 2 builds and 4 live systems, but now runs 4 builds and 5 live systems. Model upgrades are 3 months late. What is the problem?
+  options:
+    - { text: "The models are too old", correct: false }
+    - { text: "Too much work in flight for the team", correct: true }
+    - { text: "The team needs a new vendor with faster upgrades", correct: false }
+    - { text: "Nothing; upgrades are optional", correct: false }
+  explanation: Cap work in progress; stop or finish before starting.
+
+- id: own-vendor
+  depth: analyse
+  format: multipleChoice
+  prompt: Each of 6 use cases chose its own vendor and logging. What does this cost the roadmap?
+  options:
+    - { text: "Nothing, since each team knows its own needs best", correct: false }
+    - { text: "Each later use case rebuilds the same pieces", correct: true }
+    - { text: "Only a slightly higher token price", correct: false }
+    - { text: "It speeds everything up", correct: false }
+  explanation: No shared pieces, no compounding.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "The CEO asks for AI in 10 departments this year. You have one team of 6 and one live system. What do you propose?"
+  options:
+    - { text: "Score candidates, cap work, plan the top 2 to 3", correct: true }
+    - { text: "Start all 10 at once, one small pilot in each department", correct: false }
+    - { text: "Refuse until next year", correct: false }
+  reasons:
+    - { text: "A few shipped with reuse beat 10 that stall", correct: true }
+    - { text: "More pilots always mean more value and more learning", correct: false }
+    - { text: "One team can usually run any number of builds", correct: false }
+  explanation: Show the sequence and what reuse makes possible.
+
+- id: hold-stop
+  depth: evaluate
+  format: multipleChoice
+  prompt: A live system missed its outcome target 2 quarters running, but users like it. What should the review decide?
+  options:
+    - { text: "Scale it, since users like it", correct: false }
+    - { text: "Stop or rescope it, as its kill criteria say", correct: true }
+    - { text: "Hold it forever", correct: false }
+    - { text: "Replace the outcome target with how much users like it", correct: false }
+  explanation: Liking is not the outcome.
+
+- id: roadmap-form
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which roadmap entry is most useful for AI work?
+  options:
+    - { text: "A feature list with fixed dates for the next 2 years", correct: false }
+    - { text: "Outcome, gate and metric, in Now, Next, Later", correct: true }
+    - { text: "A list of models to try", correct: false }
+    - { text: "Budget per department", correct: false }
+  explanation: Outcomes and gates, not features and dates.
