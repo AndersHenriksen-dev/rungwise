@@ -1,70 +1,73 @@
 name: CI
 
+# Actions minutes cost money on a private repository past the free 2,000 a month, and every job is billed as at least
+# one whole minute. So a pull request runs everything in one job, a push to main only releases (the pull request
+# already checked the same code) and only when content or the app changed, and a new commit cancels the run it
+# replaces. A docs-only pull request still gets the secret scan, which fits in its first minute.
 on:
   push:
+    branches: [main]
+    # Only what reaches the content packs or the web demo (the same paths select_ts_packages.sh calls an app change).
+    paths: ["app/**", "content/**", "src/app/lib/content/**", "src/app/config/content/**"]
   pull_request:
-  workflow_dispatch: # run by hand from the Actions tab, for example to redeploy the web demo
+  workflow_dispatch: # run by hand on main, for example to redeploy the web demo
 
 permissions:
   contents: read
   pull-requests: read # the secret scan lists a pull request's commits through the API
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }} # never cancel a release half way
+
 jobs:
-  changes:
-    name: What changed
+  checks:
+    name: Checks
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    outputs:
-      tests: ${{ steps.select.outputs.tests }}
-      ts: ${{ steps.select_ts.outputs.ts }}
-      ts_base: ${{ steps.select_ts.outputs.base }}
-      schema: ${{ steps.select_ts.outputs.schema }}
-      app: ${{ steps.select_ts.outputs.app }}
+    timeout-minutes: 20
+    env:
+      BASE: ${{ github.event.pull_request.base.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0 # the script compares this commit with its base
+          fetch-depth: 0 # the selection scripts and pnpm's "[<sha>]" filter compare with the base commit
       - name: Select the tests this commit needs
         id: select
-        env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: bash .github/scripts/select_tests.sh "$BASE" "${{ github.sha }}"
       - name: Select the TypeScript checks this commit needs
         id: select_ts
-        env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: bash .github/scripts/select_ts_packages.sh "$BASE" "${{ github.sha }}"
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false" # commenting needs write access; a leak still fails the job
 
-  checks:
-    name: Lint, types and tests
-    needs: changes
-    # Nothing Python changed, so there is nothing for ruff, mypy or pytest to look at.
-    if: needs.changes.outputs.tests != 'none'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
+      # Python: ruff, mypy and the tests that cover what changed.
+      - if: steps.select.outputs.tests != 'none' || steps.select_ts.outputs.schema == 'true'
+        uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true # the uv download cache, keyed on the lockfile
           cache-dependency-glob: uv.lock
       # mypy re-checks only what changed when it can read its own cache from the last run.
-      # Ruff has a cache too, but it runs in milliseconds here, so fetching one would cost more
-      # time than it saves.
-      - uses: actions/cache@v6
+      - if: steps.select.outputs.tests != 'none'
+        uses: actions/cache@v6
         with:
           path: .mypy_cache
           key: mypy-${{ runner.os }}-${{ hashFiles('uv.lock') }}-${{ github.sha }}
           restore-keys: |
             mypy-${{ runner.os }}-${{ hashFiles('uv.lock') }}-
-      - run: uv sync --locked
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run mypy src
-      - name: Tests
+      - if: steps.select.outputs.tests != 'none' || steps.select_ts.outputs.schema == 'true'
+        run: uv sync --locked
+      - name: Ruff, mypy and tests
+        if: steps.select.outputs.tests != 'none'
         env:
-          SELECTED: ${{ needs.changes.outputs.tests }}
+          SELECTED: ${{ steps.select.outputs.tests }}
         run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy src
           if [ "$SELECTED" = "all" ]; then
             uv run pytest
           else
@@ -72,127 +75,62 @@ jobs:
             uv run pytest $SELECTED
           fi
 
-  ts-checks:
-    name: TypeScript lint, types and tests
-    needs: changes
-    if: needs.changes.outputs.ts == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # pnpm's "[<sha>]" filter compares with the base commit
-      - uses: pnpm/action-setup@v6 # reads the version from packageManager in package.json
-      - uses: actions/setup-node@v7
+      # TypeScript: Biome, tsc and Jest on the changed packages and the packages that depend on them.
+      - if: steps.select_ts.outputs.ts == 'true' || steps.select_ts.outputs.schema == 'true'
+        uses: pnpm/action-setup@v6 # reads the version from packageManager in package.json
+      - if: steps.select_ts.outputs.ts == 'true' || steps.select_ts.outputs.schema == 'true'
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec biome ci .
-      # With a base commit, only the packages that changed and the packages that depend on them run.
-      # Without one (a new branch, or a workspace-wide file changed), every package runs.
-      # The root package is left out: its scripts are `pnpm -r`, so selecting it (any lockfile change does) would run
-      # every package's tests a second time, alongside the first run, and starve both of CPU.
-      - name: Types and tests
+      - if: steps.select_ts.outputs.ts == 'true' || steps.select_ts.outputs.schema == 'true'
+        run: pnpm install --frozen-lockfile
+      - name: Biome, types and tests
+        if: steps.select_ts.outputs.ts == 'true'
         env:
-          BASE: ${{ needs.changes.outputs.ts_base }}
+          TS_BASE: ${{ steps.select_ts.outputs.base }}
+        # The root package is left out: its scripts are `pnpm -r`, so selecting it would test every package twice.
         run: |
-          if [ -n "$BASE" ]; then
-            pnpm --filter "...[$BASE]" --filter "!rungwise" typecheck
-            pnpm --filter "...[$BASE]" --filter "!rungwise" test
+          pnpm exec biome ci .
+          if [ -n "$TS_BASE" ]; then
+            pnpm --filter "...[$TS_BASE]" --filter "!rungwise" typecheck
+            pnpm --filter "...[$TS_BASE]" --filter "!rungwise" test
           else
-            # The root scripts are `pnpm -r ...`; calling `pnpm -r` here would also run the root's own script and
-            # test every package twice at once.
             pnpm typecheck
             pnpm test
           fi
 
-  schema:
-    name: Generated schema files are current
-    needs: changes
-    if: needs.changes.outputs.schema == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - uses: astral-sh/setup-uv@v7
-        with:
-          enable-cache: true
-          cache-dependency-glob: uv.lock
-      - run: pnpm install --frozen-lockfile
-      - run: uv sync --locked
-      - run: pnpm --filter @rungwise/schema generate
-      - name: Fail if the committed files differ from what the JSON Schema generates
+      # Schema: the committed generated files must match what the JSON Schema generates.
+      - name: Generated schema files are current
+        if: steps.select_ts.outputs.schema == 'true'
         run: |
+          pnpm --filter @rungwise/schema generate
           git add --intent-to-add schema/src/generated src/app/lib/schema
           git diff --exit-code -- schema/src/generated src/app/lib/schema
 
-  web-deploy:
-    name: Deploy the web demo
-    needs: [changes, checks, ts-checks]
-    # Switched on by setting the repository variable EXPO_WEB_DEPLOY to true, once the Expo project
-    # and the EXPO_TOKEN secret exist. A run started by hand on main always deploys.
-    # A content-only change skips ts-checks and still needs a deploy, so a skipped check counts as passed.
-    if: >-
-      !cancelled() && needs.changes.result == 'success' &&
-      contains(fromJSON('["success", "skipped"]'), needs.checks.result) &&
-      contains(fromJSON('["success", "skipped"]'), needs.ts-checks.result) &&
-      github.ref == 'refs/heads/main' && vars.EXPO_WEB_DEPLOY == 'true' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'push' && needs.changes.outputs.app == 'true'))
+  release:
+    name: Publish content and deploy the web demo
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    concurrency: web-deploy # a manual run and a push must not deploy at the same time
+    timeout-minutes: 20
+    concurrency: release # two pushes in a row must not race on the manifest or the deploy
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - uses: astral-sh/setup-uv@v7
-        with:
-          enable-cache: true
-          cache-dependency-glob: uv.lock
-      - run: uv sync --locked
-      # Writes every area's pack into app/public/content/, which the export copies into the site.
-      - run: uv run content-web
-      - run: pnpm --filter @rungwise/app export:web
-      - working-directory: app
+          fetch-depth: 0 # the selection script compares with the previous main commit
+      - name: Did the app or content change
+        id: select_ts
         env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        # eas-cli is pinned because it runs with EXPO_TOKEN in its environment; bump it by hand.
-        # --dev-domain only counts on the first deploy, where it names the URL: rungwise.expo.app.
-        run: pnpm dlx eas-cli@28.1.1 deploy --prod --non-interactive --dev-domain rungwise
-
-  content-publish:
-    name: Publish content packs
-    # Every push to main, so a merged lesson reaches the phone app without a manual step. The script checks the
-    # content first and uploads only the areas whose pack changed, so a push without content changes uploads nothing.
-    # It waits for the Python checks, and also runs when they were skipped because no Python changed.
-    needs: [changes, checks]
-    if: >-
-      !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-      && needs.changes.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.checks.result)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    concurrency: content-publish # two pushes in a row must not race on the manifest
-    steps:
-      - uses: actions/checkout@v7
+          BEFORE: ${{ github.event.before }}
+        run: bash .github/scripts/select_ts_packages.sh "$BEFORE" "${{ github.sha }}"
       - uses: astral-sh/setup-uv@v7
         with:
           enable-cache: true
           cache-dependency-glob: uv.lock
       - run: uv sync --locked
-      - env:
+      # Uploads only the areas whose pack changed, so a push without content changes uploads nothing.
+      - name: Publish content packs
+        env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
@@ -201,16 +139,27 @@ jobs:
             exit 0
           fi
           uv run content-publish
-
-  secrets:
-    name: Secret scan
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
+      # Switched on by the repository variable EXPO_WEB_DEPLOY. A run started by hand always deploys.
+      - id: deploy
+        if: >-
+          vars.EXPO_WEB_DEPLOY == 'true' &&
+          (github.event_name == 'workflow_dispatch' || steps.select_ts.outputs.app == 'true')
+        run: echo "on=true" >> "$GITHUB_OUTPUT"
+      - if: steps.deploy.outputs.on == 'true'
+        uses: pnpm/action-setup@v6
+      - if: steps.deploy.outputs.on == 'true'
+        uses: actions/setup-node@v7
         with:
-          fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v3
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Deploy the web demo
+        if: steps.deploy.outputs.on == 'true'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_ENABLE_COMMENTS: "false" # commenting needs write access; a leak still fails the job
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        # eas-cli is pinned because it runs with EXPO_TOKEN in its environment; bump it by hand.
+        # --dev-domain only counts on the first deploy, where it names the URL: rungwise.expo.app.
+        run: |
+          pnpm install --frozen-lockfile
+          uv run content-web # writes every area's pack into app/public/content/, which the export copies
+          pnpm --filter @rungwise/app export:web
+          cd app && pnpm dlx eas-cli@28.1.1 deploy --prod --non-interactive --dev-domain rungwise
