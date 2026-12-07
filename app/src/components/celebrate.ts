@@ -87,8 +87,12 @@ export function playChime(): void {
   playSound("chime");
 }
 
-/** Runs one haptic, swallowing any failure: a phone without a motor, or a test without the module, just stays still. */
-function buzz(run: () => Promise<void>): void {
+/**
+ * Runs one haptic unless vibration is off in my settings, swallowing any failure: a phone without a motor, or a test
+ * without the module, just stays still.
+ */
+export function buzz(run: () => Promise<void>): void {
+  if (!getPreferences().vibrationOn) return;
   try {
     void run().catch(() => undefined);
   } catch {

@@ -54,4 +54,12 @@ describe("Settings", () => {
       disabled: true,
     });
   });
+
+  it("turns vibration off and saves it", async () => {
+    await render(<SettingsScreen />);
+    await fireEvent(screen.getByLabelText("Vibration"), "valueChange", false);
+    expect(JSON.parse(globalThis.localStorage?.getItem("rungwise.settings") ?? "{}")).toMatchObject({
+      vibrationOn: false,
+    });
+  });
 });
