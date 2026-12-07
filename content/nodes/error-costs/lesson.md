@@ -21,7 +21,7 @@ Expected error cost per case = false alarm rate × cost of a false alarm + miss 
 Here the rates are shares of all cases. Worked example, complaint triage with 40,000 complaints a year:
 
 - The model raises false alarms on 4% of complaints. Each costs 10 minutes of a handler at 6 kr a minute: 60 kr.
-- It misses 0.5% of complaints that were urgent. Each miss costs about 3,000 kr in compensation, rework and supervisory exposure.
+- It misses an urgent complaint on 0.5% of all complaints. Each miss costs about 3,000 kr in compensation, rework and supervisory exposure.
 - Per case: 0.04 × 60 + 0.005 × 3,000 = 2.40 + 15 = 17.40 kr.
 - Per year: 40,000 × 17.40 = 696,000 kr.
 
@@ -29,7 +29,7 @@ The misses are 1 in 9 of all errors but 86% of the cost. That tells you where to
 
 ## Compare with today's errors, not with zero
 
-People make errors too. Price today's errors the same way. If handlers today miss 1% of urgent complaints and raise 2% false alarms, the human cost is 0.02 × 60 + 0.01 × 3,000 = 31.20 kr per case. The model at 17.40 kr is better, even though it raises twice as many false alarms.
+People make errors too. Price today's errors the same way. If handlers today miss an urgent complaint on 1% of all complaints and raise false alarms on 2%, the human cost is 0.02 × 60 + 0.01 × 3,000 = 31.20 kr per case. The model at 17.40 kr is better, even though it raises twice as many false alarms.
 
 ## The business sets the threshold
 

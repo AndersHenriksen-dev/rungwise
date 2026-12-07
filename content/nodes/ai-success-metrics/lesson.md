@@ -25,7 +25,7 @@ The business outcome is lagging: it moves weeks or months after launch and is af
 
 ## Every target needs a date and a consequence
 
-For each metric, write the baseline, the target, the date, and what happens if it is missed. A target without a consequence is a wish. Tie the consequences to the kill criteria from the project management area: for example, "if misrouting has not fallen by 2 points after 3 months, we stop".
+For each metric, write the baseline, the target, the date, and what happens if it is missed. A target without a consequence is a wish. Name an owner who reads the dashboard on a set rhythm and who can pause the system. Tie the consequences to the kill criteria from the project management area: for example, "if misrouting has not fallen by 2 points after 3 months, we stop".
 
 NIST's AI RMF Measure function asks for the same: metrics chosen for the system's risks, tracked over its life, with the results feeding decisions.
 

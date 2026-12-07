@@ -1,7 +1,16 @@
-| Assumption | Low | Base | High | Source of base | Flips the case? | Cheapest test | Owner |
-|---|---|---|---|---|---|---|---|
-| Adoption | 30% | 60% | 80% | Similar tool in another team | Yes | 4 week pilot, 20 users | Product owner |
-| Minutes saved | 2 | 4 | 5 | 30 timed cases | Yes | Time 100 cases | Ops lead |
-| Run cost per case | 0.20 kr | 0.40 kr | 0.80 kr | Token count on test set | No | None needed | Engineer |
+## Sensitivity analysis and switching values (HM Treasury Green Book)
 
-Rules for the register: every low and high comes from evidence or an explicit judgement with a name on it; ranges are honest, not tight to look confident; and the register is updated after each test.
+- **Sensitivity analysis:** change one key assumption at a time and see how the summary result moves, to test what happens if things do not go as expected.
+- **Switching value:** the value a key assumption would need to reach for the option to stop being value for money.
+
+## Steps
+
+1. Write the base case and its net value.
+2. Give each key assumption a low and a high value, from evidence.
+3. Move one at a time; record the net value at low and high.
+4. Sort by swing. The widest, and any that cross zero, decide the case.
+5. For each deciding assumption, solve for its switching value.
+
+## Example formula
+
+Switching adoption = yearly cost / (cases × minutes saved × cost per minute).

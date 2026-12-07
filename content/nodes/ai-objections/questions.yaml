@@ -191,7 +191,7 @@
   prompt: Which answer to "it costs too much" is strongest?
   options:
     - { text: "AI prices are falling fast", correct: false }
-    - { text: "0.40 kr a case now; 3× volume costs 1.2 million kr a year", correct: true }
+    - { text: "0.40 kr a case; 150,000 cases at 3× cost 60,000 kr a year", correct: true }
     - { text: "It is cheap compared with the people who do the work today", correct: false }
     - { text: "The vendor gave us a discount", correct: false }
   explanation: Numbers at scale, plus a fallback.

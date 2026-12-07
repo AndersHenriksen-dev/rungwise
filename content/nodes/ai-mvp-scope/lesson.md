@@ -1,6 +1,6 @@
 Beyond the project management cut list, an AI first release must show whether the model works on real cases at a risk you can carry. Ship the narrowest slice that gives users real value and you real data, with a person between the model and anything that cannot be undone.
 
-## Cut along segment, autonomy, cases and integration
+## Four cuts lower the risk of a first release
 
 | Line | Narrow first | Widen later |
 |---|---|---|
@@ -24,9 +24,13 @@ Move up one rung at a time, with a stated gate: for example, "move from suggest 
 
 A model does not have to handle every case. Let it take the cases it handles well and route the rest to people, using its confidence score or simple rules (amount over a limit, a vulnerable customer, a language it was not tested on). If 70% of cases are routine and the model handles those at the target quality, the first release can cover 70% of the volume at a fraction of the risk.
 
+## Keep the first slice small enough to roll back in a day
+
+A slice is too big if it needs a new core integration, covers more than one regulated decision, or cannot be rolled back in a day. Each of those turns a failed test into an incident.
+
 ## Advisory use keeps the rules lighter
 
-Where a person makes the decision and the model only prepares it, the controls are lighter and GDPR Article 22 on solely automated decisions does not bite. Under the AI Act, an Annex III system is not high-risk if it only performs a narrow procedural task or a preparatory task for a human assessment, unless it profiles people (Article 6(3)). Staying advisory can keep the first release out of the heaviest duties, but document the reasoning; Article 6(4) requires a provider who relies on Article 6(3) to document its assessment before release.
+Where a person makes the decision and the model only prepares it, the controls are lighter and GDPR Article 22 on solely automated decisions does not bite, provided the person makes a real decision and does not rubber-stamp. Under the AI Act, an Annex III system is not high-risk if it only performs a narrow procedural task or a preparatory task for a human assessment, unless it profiles people (Article 6(3)). Staying advisory can keep the first release out of the heaviest duties, but document the reasoning; Article 6(4) requires a provider who relies on Article 6(3) to document its assessment before release.
 
 ```visual
 type: flow

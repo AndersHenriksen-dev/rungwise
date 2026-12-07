@@ -2,15 +2,15 @@ After the first use case works, requests multiply. Without a roadmap, a team end
 
 ## The second use case should cost less than the first
 
-The first AI product builds pieces every later one needs: a gateway to the models, an evaluation harness with test sets, logging and tracing, a review screen, data access approvals and a contract with the provider. If the second use case reuses them, it can ship in a third of the time. Sequence use cases so each one reuses the most and adds one new capability at most.
+The first AI product builds pieces every later one needs: a gateway to the models, an evaluation harness with test sets, logging and tracing, a review screen, data access approvals and a contract with the provider. If the second use case reuses them, it skips that work; for example, a first build of 9 months might be followed by one of 3. Sequence use cases so each one reuses the most and adds one new capability at most.
 
 ## Score with WSJF, and count reuse as enablement
 
-The project management area introduced WSJF: cost of delay divided by job size, with cost of delay built from user and business value, time criticality, and risk reduction or opportunity enablement. For AI, put reuse and new shared capability in the third part. A small use case that builds the retrieval store 4 later use cases need can outrank a larger one that builds nothing to reuse.
+The project management area introduced WSJF: relative cost of delay divided by relative job duration, with cost of delay built from user and business value, time criticality, and risk reduction or opportunity enablement. For AI, put reuse and new shared capability in the third part, and count evaluation, review design and approvals in the job duration, not only the build. A small use case that builds the retrieval store 4 later use cases need can outrank a larger one that builds nothing to reuse.
 
 ## Cap the number in flight
 
-Each live AI system needs monitoring, evaluation reruns, model upgrades and an owner. A team of 6 can rarely run more than 2 builds and 4 live systems well. Cap work in progress, and start a new build only when one ships or stops. Pilot purgatory, many pilots and nothing in production, is a capacity problem dressed as ambition.
+Each live AI system needs monitoring, evaluation reruns, model upgrades and an owner. Set a cap the team can carry; for example, a team of 6 might allow 2 builds and 4 live systems. Cap work in progress, and start a new build only when one ships or stops. Pilot purgatory, many pilots and nothing in production, is a capacity problem dressed as ambition.
 
 ## Plan outcomes and gates, not features and dates
 

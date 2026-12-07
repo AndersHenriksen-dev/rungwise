@@ -29,9 +29,9 @@ Adoption and minutes saved decide this case. Each can turn it negative on its ow
 
 Drawn as bars sorted by swing, the widest on top, this is a tornado chart.
 
-## Ask how low the deciding assumption can go
+## A switching value turns the model into a question
 
-Ask how low the deciding assumption can go before the case breaks even. Here, break-even adoption = yearly cost / (cases × minutes × cost per minute) = 500,000 / (60,000 × 4 × 6) = 34.7%. If the sponsor believes adoption will clear 35%, the case holds. That is a question a sponsor can answer; "is the NPV right?" is not.
+HM Treasury's Green Book calls it the switching value: the value a key assumption would need to reach for the option to stop being value for money. Find it for the deciding assumption. Here, break-even adoption = yearly cost / (cases × minutes × cost per minute) = 500,000 / (60,000 × 4 × 6) = 34.7%. If the sponsor believes adoption will clear 35%, the case holds. That is a question a sponsor can answer; "is the NPV right?" is not. If the best evidence sits close to the switching value, such as 40% against 35%, treat the case as unproven and test before building.
 
 ## Test the deciding assumption first
 

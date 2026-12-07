@@ -110,7 +110,7 @@
     m: { values: [6, 9, 12] }
   derived:
     s: m / 3
-  prompt: "The first use case took {m:int} months. If the second reuses the shared pieces and ships in a third of the time, how many months does it take?"
+  prompt: "The first use case took {m:int} months. Suppose the second reuses the shared pieces and ships in a third of the time. How many months does it take?"
   answer: { expression: s, unit: months, tolerance: { absolute: 0.01 } }
   explanation: "{m:int} / 3 = {s:int} months."
 
@@ -152,7 +152,7 @@
 - id: capacity
   depth: analyse
   format: multipleChoice
-  prompt: A team of 6 runs 5 live systems and 4 builds. Model upgrades are 3 months late. What is the problem?
+  prompt: A team of 6 set a cap of 2 builds and 4 live systems, but now runs 4 builds and 5 live systems. Model upgrades are 3 months late. What is the problem?
   options:
     - { text: "The models are too old", correct: false }
     - { text: "Too much work in flight for the team", correct: true }

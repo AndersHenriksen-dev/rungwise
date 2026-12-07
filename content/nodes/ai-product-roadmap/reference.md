@@ -8,7 +8,8 @@ Cost of delay = user and business value + time criticality + risk reduction or o
 2. Score each part of cost of delay relative to the other candidates.
 3. Score job duration the same way, relative to the others.
 4. Divide. The highest WSJF goes first.
-5. Rescore when the list changes; ignore money already spent.
+
+SAFe notes that WSJF ignores sunk costs.
 
 ## For AI use cases
 

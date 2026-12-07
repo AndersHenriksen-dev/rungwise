@@ -4,7 +4,3 @@ prerequisites: [ai-use-case-canvas]
 sources: [nist-ai-rmf, eu-gdpr]
 validAsOf: 2026-12-07
 useWhen: you must judge whether a model's error rates are acceptable, or choose the threshold at which it says yes.
-reference:
-  kind: overview
-  title: Pricing AI errors
-  sources: [nist-ai-rmf]

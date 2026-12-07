@@ -23,7 +23,7 @@ An AI scope must answer questions a normal software project skips: what decision
 - **Data** is where most AI projects stall. A box that says "we will get the data" is a red flag.
 - **Rules** flags early whether the use could be high-risk under the AI Act. Creditworthiness checks of people are listed in Annex III, and the high-risk duties apply to them from 2 December 2027. That changes the timeline by months.
 
-## NIST starts in the same place
+## Context comes before risk, in NIST too
 
 NIST's AI Risk Management Framework starts in the same place: its Map function asks teams to establish the context, purpose and expected users of an AI system before measuring and managing its risks.
 
