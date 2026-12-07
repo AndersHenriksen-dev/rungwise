@@ -1,7 +1,7 @@
 # Content format
 
 How lessons and questions are written in `content/`, and how they reach the app. The shapes themselves are JSON Schema
-in [schema/src/json/](../schema/src/json/); this page explains how to use them.
+in [schema/src/json/](../../schema/src/json/); this page explains how to use them.
 
 ## From files to the app
 
@@ -11,8 +11,8 @@ content pack                            ──Zod parse────────>
 ```
 
 The files in `content/` are what I review in a pull request. A content pack is what the app downloads: one JSON file
-per area, shaped by [content-pack.schema.json](../schema/src/json/content-pack.schema.json), listed in a manifest
-shaped by [manifest.schema.json](../schema/src/json/manifest.schema.json).
+per area, shaped by [content-pack.schema.json](../../schema/src/json/content-pack.schema.json), listed in a manifest
+shaped by [manifest.schema.json](../../schema/src/json/manifest.schema.json).
 
 ## Layout
 
@@ -58,7 +58,7 @@ placeholders.
 
 ## Use-when line and reference card
 
-How to write them is in [content-style.md](content-style.md). The shape, in `node.yaml`:
+How to write them is in [style.md](style.md). The shape, in `node.yaml`:
 
 ```yaml
 useWhen: someone reports budget spent and you need to know whether the project is on cost and on time.
@@ -158,7 +158,7 @@ over at least 20 lists. The numbers are in `src/app/config/content/cues.yaml`.
 ## Visuals
 
 A lesson can draw its worked example. Write a fenced block with the info string `visual` and a YAML body between the
-paragraphs of `lesson.md`; the shape is [visual.schema.json](../schema/src/json/visual.schema.json).
+paragraphs of `lesson.md`; the shape is [visual.schema.json](../../schema/src/json/visual.schema.json).
 
 ```visual
 type: lossRecovery

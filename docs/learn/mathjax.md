@@ -19,7 +19,7 @@ the baseline offset from the `ex` value, scaled to the font size of the text aro
 ## How this repo uses it
 
 - Lesson Markdown marks inline math with `$...$` and display math with a paragraph that is only `$$...$$`. A literal
-  dollar sign is `\$`. The full rules are in `docs/content-format.md`, and the content checker enforces them.
+  dollar sign is `\$`. The full rules are in `docs/content/format.md`, and the content checker enforces them.
 - `app/src/lesson/markdown.ts` finds the math; `app/src/lesson/math.ts` turns TeX into SVG with the `base` and `ams`
   packages and caches each result; `app/src/lesson/formula.tsx` draws an inline formula on the text's baseline and a
   display formula centred on its own line, scrolling sideways when it is wider than the screen.

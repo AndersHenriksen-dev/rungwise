@@ -1,7 +1,7 @@
 /**
  * A deliberately small Markdown reader for lesson bodies: headings, paragraphs, bullet and numbered lists with one
  * line per item, pipe tables, ```visual blocks, display math as a paragraph that is only `$$...$$`, and **bold**,
- * *italic* and `$...$` inline math inside them. That is all `docs/content-format.md` lets a lesson use, so a full
+ * *italic* and `$...$` inline math inside them. That is all `docs/content/format.md` lets a lesson use, so a full
  * Markdown library would be weight for nothing. Anything else is shown as plain text.
  */
 

@@ -17,6 +17,8 @@ Status: milestone 1. The Android app runs on my phone, and a read-only web demo 
 app/       Expo app (React Native, TypeScript, Expo Router); the SQLite layer and sync in app/src/data/
 engine/    pure TypeScript learning logic: FSRS, mastery, unlocking, ranks
 schema/    JSON Schema and the Zod schemas generated from it
+content/   the lessons and questions: one folder per node, plus areas and sources
+qa/        an automated walk through the web build with every content pack
 supabase/  backend migrations: the answer log and its row-level security
 src/       Python content factory (from milestone 2)
 docs/      spec, tech spec and learning notes

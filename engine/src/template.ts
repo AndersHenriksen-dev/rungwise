@@ -68,7 +68,7 @@ function trimmed(value: number, maxDecimals: number): string {
   return text.includes(".") ? text.replace(/0+$/, "").replace(/\.$/, "") : text;
 }
 
-/** Show a number the way a placeholder format asks for (docs/content-format.md). */
+/** Show a number the way a placeholder format asks for (docs/content/format.md). */
 export function formatValue(value: number, format: string | undefined): string {
   switch (format) {
     case undefined:

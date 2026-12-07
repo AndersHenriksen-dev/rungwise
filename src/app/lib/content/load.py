@@ -1,6 +1,6 @@
 """Read `content/` into typed objects, so every check and the pack builder work on parsed data only.
 
-The layout is described in docs/content-format.md. Questions and lessons are parsed into the models generated from
+The layout is described in docs/content/format.md. Questions and lessons are parsed into the models generated from
 the JSON Schema, after the loader adds what the folder already says (the node id), so the files do not repeat it.
 """
 

@@ -56,7 +56,7 @@ def _trimmed(number: float, max_decimals: int) -> str:
 
 
 def format_value(value: float, style: str | None) -> str:
-    """Show a number the way a placeholder asks for; see the table in docs/content-format.md."""
+    """Show a number the way a placeholder asks for; see the table in docs/content/format.md."""
     match style:
         case None:
             return _trimmed(value, 2)

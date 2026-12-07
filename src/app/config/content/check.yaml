@@ -2,7 +2,7 @@
 content_dir: content
 # "A lesson is up to about 1,000 words." Counted on the Markdown source, so a little slack for headings and tables.
 max_lesson_words: 1100
-# docs/content-style.md: the use-when line is one sentence, and a reference card is read cold in under a minute.
+# docs/content/style.md: the use-when line is one sentence, and a reference card is read cold in under a minute.
 max_use_when_words: 30
 max_reference_words: 200
 max_prerequisites: 3
