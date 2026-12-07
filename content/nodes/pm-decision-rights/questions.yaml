@@ -1,0 +1,219 @@
+# remember
+- id: accountable-role
+  depth: remember
+  format: multipleChoice
+  prompt: "In RACI, who is the accountable person?"
+  options:
+    - { text: "The one person who owns the result and has the final say on it", correct: true }
+    - { text: "The person who does most of the hands-on work for the task", correct: false }
+    - { text: "The person who must be told before the decision is announced", correct: false }
+    - { text: "The person with the most experience of the subject at hand", correct: false }
+  explanation: "Responsible means doing or preparing the work. Accountable means owning the outcome and deciding."
+
+- id: how-many-a
+  depth: remember
+  format: multipleChoice
+  prompt: "How many accountable people should one decision have?"
+  options:
+    - { text: "Exactly one, named as one person", correct: true }
+    - { text: "One for each department that is affected", correct: false }
+    - { text: "Two, so that one can cover for the other", correct: false }
+    - { text: "As many as there are people consulted", correct: false }
+  explanation: "With two or more, each can assume the other will decide. With none, nobody does."
+
+- id: consulted-role
+  depth: remember
+  format: multipleChoice
+  prompt: "What does it mean to be Consulted on a decision?"
+  options:
+    - { text: "You are asked for input in time to affect the outcome", correct: true }
+    - { text: "You are told what was decided once it has been made", correct: false }
+    - { text: "You take the decision together with the accountable one", correct: false }
+    - { text: "You can overrule the accountable person if you object", correct: false }
+  explanation: "Consulted means input before the decision. Being told afterwards is Informed."
+
+- id: stall-cost-formula
+  depth: remember
+  format: multipleChoice
+  prompt: "Which formula gives the cost of a stalled decision?"
+  options:
+    - { text: "People blocked × day rate × days waiting", correct: true }
+    - { text: "People consulted × day rate × meetings held", correct: false }
+    - { text: "Project budget ÷ number of people on the team", correct: false }
+    - { text: "Day rate × days in the whole project plan", correct: false }
+  explanation: "The cost is the wage bill of the people who cannot proceed, for as long as they cannot."
+
+# understand
+- id: why-two-a-stall
+  depth: understand
+  format: multipleChoice
+  prompt: "Why does a decision with two accountable people tend to stall?"
+  options:
+    - { text: "Each can assume the other will decide, or they decide differently", correct: true }
+    - { text: "Two people always take twice as long to read a proposal", correct: false }
+    - { text: "Both must be present and diaries rarely line up for them", correct: false }
+    - { text: "The consulted people lose track of whom to send answers to", correct: false }
+  explanation: "Final say cannot be shared. A split A leaves nobody who owns the outcome."
+
+- id: steering-group-a
+  depth: understand
+  format: scenario
+  prompt: "The RACI row for choosing hosting lists the five-person steering group as accountable. What should change?"
+  options:
+    - { text: "Name one member of the group as the accountable person", correct: true }
+    - { text: "Keep the group and add a sixth member as a tie-breaker", correct: false }
+    - { text: "Move the group to the consulted column and decide later", correct: false }
+  reasons:
+    - { text: "A group is not a person, so nobody owns the call", correct: true }
+    - { text: "Large groups give worse advice than a single expert does", correct: false }
+    - { text: "Steering groups are not allowed to decide on hosting", correct: false }
+  explanation: "The group can advise as consulted. One named person owns and announces the decision."
+
+- id: consulted-vs-informed
+  depth: understand
+  format: multipleChoice
+  prompt: "What separates Consulted from Informed?"
+  options:
+    - { text: "Consulted give input before, Informed hear of it after", correct: true }
+    - { text: "Consulted do the work, and Informed review the finished work", correct: false }
+    - { text: "Consulted are senior staff, and Informed are junior staff", correct: false }
+    - { text: "Consulted may veto the decision, and Informed may not", correct: false }
+  explanation: "The difference is timing and direction: input before, or news after."
+
+- id: raci-rules
+  depth: understand
+  format: spotTheError
+  prompt: "Which line of this advice on writing a RACI row is wrong?"
+  lines:
+    - "Name the decision in one line."
+    - "Put the accountable person's name in the A column, one name only."
+    - "Mark everyone who might care as Consulted, so nobody feels left out."
+    - "Set a date, and say what happens if it passes."
+  errorLine: 2
+  explanation: "Every C and I should be needed. Extra consulted people add waiting and blur who decides."
+
+# apply
+- id: stall-cost
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [4, 5, 6, 8] }
+    d: { values: [5, 10, 15, 20] }
+    rate: { values: [4200, 4800, 5400] }
+  derived:
+    c: p * d * rate
+  prompt: "A decision stalls for {d} working days. It blocks {p} people, at a loaded cost of {rate:kr} per person-day. What does the stall cost, in kroner?"
+  answer: { expression: c, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "{p} people × {d} days × {rate:kr} = {c:kr}."
+
+- id: cost-per-day
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [4, 5, 6, 8, 10] }
+    rate: { values: [4200, 4800, 5400] }
+  derived:
+    c: p * rate
+  prompt: "A decision blocks {p} people at {rate:kr} per person-day. What does each day of waiting cost, in kroner? This is the figure to quote when you ask for the decision."
+  answer: { expression: c, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "{p} × {rate:kr} = {c:kr} per day."
+
+- id: deadline-saving
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [5, 6, 8] }
+    rate: { values: [4800, 5400] }
+    d1: { values: [15, 20, 25] }
+    d2: { values: [3, 5] }
+  derived:
+    s: p * rate * (d1 - d2)
+  prompt: "An unowned decision would take {d1} working days. With one accountable person and a deadline it takes {d2}. It blocks {p} people at {rate:kr} per person-day. How much does the deadline save, in kroner?"
+  answer: { expression: s, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "Days saved: {d1} − {d2}. Then {p} × {rate:kr} × ({d1} − {d2}) = {s:kr}."
+
+- id: decision-steps
+  depth: apply
+  format: ordering
+  prompt: "Put the steps of setting up one decision in order."
+  steps:
+    - Name the decision in one line
+    - Name the one accountable person
+    - Set the date and name who is consulted by when
+    - Say what happens if the date passes
+  explanation: "You must know what is decided before naming who owns it, and the date and escalation only make sense once there is an owner."
+
+# analyse
+- id: two-as
+  depth: analyse
+  format: spotTheError
+  prompt: "Which part of this RACI row is the problem?"
+  lines:
+    - "Decision: approve the 1.4 million kr hosting budget."
+    - "Responsible: the architect prepares the cost options."
+    - "Accountable: the IT-chef and the økonomichef."
+    - "Consulted: the jurist. Informed: the team."
+  errorLine: 2
+  explanation: "Two names under A means each may wait for the other. Pick one, and move the other to Consulted."
+
+- id: missing-deadline
+  depth: analyse
+  format: multipleChoice
+  prompt: "A row has one A and three Cs, yet the decision is 4 weeks late because two Cs never replied. What is missing?"
+  options:
+    - { text: "A date for input and a route up if it passes", correct: true }
+    - { text: "A second accountable person to push the Cs harder", correct: false }
+    - { text: "A fourth consulted person who is more senior", correct: false }
+    - { text: "A weekly status meeting for all the consulted people", correct: false }
+  explanation: "Without a date, a consulted person can hold up a decision. With one, the A may decide without their reply."
+
+- id: delegated-prep
+  depth: analyse
+  format: scenario
+  prompt: "At the IT-chef's request, a team lead prepares the hosting proposal and the options. Who is the A for the hosting decision?"
+  options:
+    - { text: "The IT-chef, who owns the result for the kommune", correct: true }
+    - { text: "The team lead, who did the work of preparing it", correct: false }
+    - { text: "Both of them, with the same share each", correct: false }
+  reasons:
+    - { text: "Preparing is R, while accountability moves up to the manager who owns the outcome", correct: true }
+    - { text: "The person who writes the proposal always has the final say on it", correct: false }
+    - { text: "Accountability is split evenly between whoever asked and whoever did", correct: false }
+  explanation: "Work and authority go down the chain, and accountability for the outcome stays with the one who owns it."
+
+# evaluate
+- id: worth-writing-raci
+  depth: evaluate
+  format: scenario
+  prompt: "Writing a RACI row takes 3 people 0.5 days each at 4,800 kr: 7,200 kr. Without it, a decision that blocks 6 people may stall 3 days. Is it worth writing?"
+  options:
+    - { text: "Yes, write the row before any build starts", correct: true }
+    - { text: "No, the row costs more than a stall would", correct: false }
+    - { text: "Only if the whole row takes under an hour", correct: false }
+  reasons:
+    - { text: "A 3-day stall costs 6 × 3 × 4,800 = 86,400 kr, 12 times the 7,200 kr", correct: true }
+    - { text: "A chart is always worth writing, whatever the decision is about", correct: false }
+    - { text: "The chart pays back only if the decision is made at once", correct: false }
+  explanation: "86,400 ÷ 7,200 = 12. For a choice reversible in an hour with nobody blocked, the answer would be no."
+
+- id: everyone-consulted
+  depth: evaluate
+  format: multipleChoice
+  prompt: "A colleague suggests listing everyone as Consulted \"to be safe\". How do you judge it?"
+  options:
+    - { text: "Poor: each extra consulted person adds wait and blurs the owner", correct: true }
+    - { text: "Good: wider input always makes the decision stronger and faster", correct: false }
+    - { text: "Poor: consulted people should be told once the decision is made", correct: false }
+    - { text: "Good: it protects the accountable person from later blame at all", correct: false }
+  explanation: "Consult those whose input could change the answer. The rest are Informed or off the row."
+
+- id: consensus-a
+  depth: evaluate
+  format: multipleChoice
+  prompt: "A team lists all 8 members under A, to decide \"by consensus\". What is the best judgement?"
+  options:
+    - { text: "Weak: with eight owners none is accountable and the call drifts", correct: true }
+    - { text: "Strong: shared ownership means no one blocks the decision on later", correct: false }
+    - { text: "Weak: eight people is too few for a consensus to be reliable on", correct: false }
+    - { text: "Strong: it spreads the cost of a wrong decision over the team", correct: false }
+  explanation: "Consensus can inform the call as input, but one named person must own and announce it."

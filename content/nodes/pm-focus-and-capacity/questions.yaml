@@ -1,0 +1,216 @@
+# remember
+- id: wip-definition
+  depth: remember
+  format: multipleChoice
+  prompt: "How does the Kanban Guide define work in progress (WIP)?"
+  options:
+    - { text: "The number of work items started but not yet finished", correct: true }
+    - { text: "The number of work items that were planned for this month", correct: false }
+    - { text: "The number of work items waiting for the team to begin", correct: false }
+    - { text: "The number of work items finished since the project began", correct: false }
+  explanation: "Anything between its start and its finish counts, including items that are waiting on someone."
+
+- id: littles-law
+  depth: remember
+  format: multipleChoice
+  prompt: "Which expression is Little's law, written for project work?"
+  options:
+    - { text: "Lead time = WIP/throughput", correct: true }
+    - { text: "Lead time = WIP × throughput", correct: false }
+    - { text: "Lead time = throughput ÷ WIP", correct: false }
+    - { text: "Lead time = WIP + throughput", correct: false }
+  explanation: "With 12 items in progress and 3 finished a week, lead time is 12 ÷ 3 = 4 weeks."
+
+- id: paths-formula
+  depth: remember
+  format: multipleChoice
+  prompt: "How many communication paths does a team of n people have?"
+  options:
+    - { text: "n(n−1)/2, so 10 for a team of five", correct: true }
+    - { text: "n/2, so 2.5 for a team of five", correct: false }
+    - { text: "n−1, so 4 for a team of five", correct: false }
+    - { text: "n², so 25 for a team of five", correct: false }
+  explanation: "Each pair of people is one path. Five people form 5 × 4 ÷ 2 = 10 pairs."
+
+- id: brooks-law
+  depth: remember
+  format: multipleChoice
+  prompt: "What does Brooks's law say?"
+  options:
+    - { text: "Adding people to a late software project makes it later", correct: true }
+    - { text: "Work expands to fill all the time available for it", correct: false }
+    - { text: "Adding people to a project always speeds it up in the end", correct: false }
+    - { text: "A team of more than nine people cannot ship software on time", correct: false }
+  explanation: "Brooks wrote it in The Mythical Man-Month (1975). New people need training, and paths grow faster than headcount."
+
+# understand
+- id: why-limit-wip
+  depth: understand
+  format: multipleChoice
+  prompt: "Why does a WIP limit shorten lead time when throughput is unchanged?"
+  options:
+    - { text: "Lead time is WIP ÷ throughput, so fewer open items wait less", correct: true }
+    - { text: "A limit makes people work faster on each item that they hold now", correct: false }
+    - { text: "Fewer items means each item is simpler and takes less effort", correct: false }
+    - { text: "The limit removes the need to estimate any of the open items", correct: false }
+  explanation: "The team finishes the same number of items a week, but each one spends less time in the queue."
+
+- id: double-wip
+  depth: understand
+  format: scenario
+  prompt: "A team finishes 3 items a week. It lets WIP double from 6 to 12 items, and throughput stays at 3. What happens to lead time?"
+  options:
+    - { text: "It doubles, from 2 weeks to 4 weeks", correct: true }
+    - { text: "It halves, from 2 weeks to 1 week", correct: false }
+    - { text: "It stays at 2 weeks, throughput is fixed", correct: false }
+  reasons:
+    - { text: "Lead time is WIP ÷ throughput, and WIP has doubled", correct: true }
+    - { text: "More items in the team make each of them go faster", correct: false }
+    - { text: "Throughput sets lead time, and WIP has no part in it", correct: false }
+  explanation: "12 ÷ 3 = 4 weeks against 6 ÷ 3 = 2 weeks. The work done per week is the same, only the waiting grows."
+
+- id: reading-mark
+  depth: understand
+  format: multipleChoice
+  prompt: "In Gloria Mark's study, people took on average 23 minutes 15 seconds to resume interrupted work. What does this measure?"
+  options:
+    - { text: "The time to get back to the interrupted task, with other tasks between", correct: true }
+    - { text: "The length of thinking time that is destroyed by each interruption", correct: false }
+    - { text: "The time that every kind of task needs before deep focus returns", correct: false }
+    - { text: "The extra time a task takes to finish if it is interrupted once", correct: false }
+  explanation: "The source reports the gap before returning, with about two tasks in between. It is not a measure of lost output."
+
+- id: littles-law-error
+  depth: understand
+  format: spotTheError
+  prompt: "Which line of this calculation is wrong?"
+  lines:
+    - "A team has 12 items in progress and finishes 4 items a week."
+    - "Lead time = throughput ÷ WIP = 4 ÷ 12."
+    - "That is one third of a week."
+    - "It should be 12 ÷ 4 = 3 weeks, so each item waits 3 weeks."
+  errorLine: 1
+  explanation: "Lead time is WIP divided by throughput, so 12 ÷ 4 = 3 weeks. The inverted ratio gives a number that is not a time."
+
+# apply
+- id: lead-time
+  depth: apply
+  format: numeric
+  params:
+    wip: { values: [6, 9, 12, 15, 18, 24] }
+    t: { values: [2, 3, 4, 6] }
+  derived:
+    lt: wip / t
+  prompt: "A team has {wip} items in progress and finishes {t} items a week. What is the average lead time, in weeks? Give two decimals."
+  answer: { expression: lt, unit: weeks, tolerance: { absolute: 0.006 } }
+  explanation: "{wip} ÷ {t} = {lt:d2} weeks."
+
+- id: wip-limit
+  depth: apply
+  format: numeric
+  params:
+    t: { values: [2, 3, 4, 5] }
+    target: { values: [1, 2, 3] }
+  derived:
+    wip: t * target
+  prompt: "A team finishes {t} items a week and wants a lead time of {target} weeks. What is the largest WIP that fits, in items?"
+  answer: { expression: wip, unit: items, tolerance: { absolute: 0.01 } }
+  explanation: "WIP = throughput × lead time = {t} × {target} = {wip} items."
+
+- id: added-paths
+  depth: apply
+  format: numeric
+  params:
+    n1: { values: [4, 5, 6, 8] }
+    add: { values: [2, 3, 4] }
+  derived:
+    paths: (n1 + add) * (n1 + add - 1) / 2 - n1 * (n1 - 1) / 2
+  prompt: "A team of {n1} people adds {add} more. How many communication paths are added, counting every pair?"
+  answer: { expression: paths, unit: paths, tolerance: { absolute: 0.01 } }
+  explanation: "After: {n1} + {add} people. The count n(n−1)/2 goes up by {paths}."
+
+- id: wip-steps
+  depth: apply
+  format: ordering
+  prompt: "Put the steps of introducing a WIP limit in order."
+  steps:
+    - Count items started and not finished, and the items finished per week
+    - Compute lead time as WIP divided by throughput
+    - Set a limit that gives the lead time you want
+    - Start new items only when an item has finished
+  explanation: "You need the current numbers first, then the formula, then a limit chosen from the target. The rule of not starting new work is the last step."
+
+# analyse
+- id: wip-surge
+  depth: analyse
+  format: spotTheError
+  prompt: "Which line of this plan is wrong?"
+  lines:
+    - "The team has 20 items in progress and finishes 4 a week."
+    - "Lead time is 20 ÷ 4 = 5 weeks."
+    - "The manager adds 10 items to use spare capacity, and throughput stays at 4."
+    - "So lead time stays at 5 weeks."
+  errorLine: 3
+  explanation: "With 30 items and 4 a week, lead time is 30 ÷ 4 = 7.5 weeks. Added WIP lengthens lead time when throughput does not rise."
+
+- id: lead-time-grew
+  depth: analyse
+  format: multipleChoice
+  prompt: "A team finishes 5 items a week. Lead time rose from 2 weeks to 4 weeks. What most likely changed?"
+  options:
+    - { text: "Work in progress doubled, from 10 items to 20 items now", correct: true }
+    - { text: "Throughput halved, from 10 items a week to 5 a week", correct: false }
+    - { text: "Each item became twice as large, so two items fit in one", correct: false }
+    - { text: "The team worked half as many hours, from 40 to 20 a week", correct: false }
+  explanation: "With throughput fixed at 5, WIP = 5 × 2 = 10 before and 5 × 4 = 20 after."
+
+- id: add-people-late
+  depth: analyse
+  format: scenario
+  prompt: "A late team of 5 is offered 3 extra people. Paths go from 10 to 28, and the 5 would need to train the 3. What is the likely effect on the date?"
+  options:
+    - { text: "It slips, because the new people draw time from the team", correct: true }
+    - { text: "It holds, since the 3 people cover the extra paths", correct: false }
+    - { text: "It improves, since 8 people do 60% more work than 5", correct: false }
+  reasons:
+    - { text: "Training and 18 new paths take time before any output arrives", correct: true }
+    - { text: "Paths are only a count and have no effect on the work done", correct: false }
+    - { text: "New people are always as productive as the people they join", correct: false }
+  explanation: "Brooks's two effects: learning time taken from experienced people, and communication that grows faster than headcount."
+
+# evaluate
+- id: add-or-cut
+  depth: evaluate
+  format: scenario
+  prompt: "A project is 3 weeks late. Option A adds 3 people at once. Option B cuts the 2 lowest-value features from the scope. Which is more likely to hold the date?"
+  options:
+    - { text: "Option B, cut the scope", correct: true }
+    - { text: "Option A, add the people", correct: false }
+    - { text: "Both give the same effect", correct: false }
+  reasons:
+    - { text: "Cutting removes work without adding training or communication load", correct: true }
+    - { text: "Cutting always takes longer than hiring does in the same period", correct: false }
+    - { text: "New people bring spare capacity that is ready on their first day", correct: false }
+  explanation: "Cutting scope reduces what must be finished. Adding people adds training load and paths first, and helps later, if at all."
+
+- id: littles-misuse
+  depth: evaluate
+  format: multipleChoice
+  prompt: "A manager says \"Little's law proves that a WIP limit will raise our throughput\". How do you judge the claim?"
+  options:
+    - { text: "Wrong: it links lead time to WIP at a given rate, not any rise in it", correct: true }
+    - { text: "Right: lower WIP raises throughput in any stable system there is, always", correct: false }
+    - { text: "Wrong: it proves lead time cannot be changed by the team at all, ever", correct: false }
+    - { text: "Right: it shows throughput equals WIP times lead time overall, in fact", correct: false }
+  explanation: "The law is an identity for a stable system. A limit may help throughput through less switching, but the law does not show it."
+
+- id: ban-interruptions
+  depth: evaluate
+  format: multipleChoice
+  prompt: "A lead reads that resuming takes 23 minutes and bans all questions during working hours. What is the best judgement?"
+  options:
+    - { text: "Too strong: it is one study, so batch the questions", correct: true }
+    - { text: "Sound: each interruption wastes exactly 23 minutes", correct: false }
+    - { text: "Too weak: the study shows the team should work remotely", correct: false }
+    - { text: "Sound: only a ban removes the delay the study measured", correct: false }
+  explanation: "The figure is an average from observed office workers, about returning to a task. It supports fewer interruptions, not an exact cost per question."

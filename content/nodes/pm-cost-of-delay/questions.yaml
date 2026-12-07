@@ -1,0 +1,223 @@
+# remember
+- id: cod-meaning
+  depth: remember
+  format: multipleChoice
+  prompt: What is cost of delay?
+  options:
+    - { text: "The value lost for each week the work is not in use", correct: true }
+    - { text: "The extra budget needed when a project finishes late", correct: false }
+    - { text: "The fee paid to a supplier for each week of late delivery", correct: false }
+    - { text: "The share of the plan that has slipped past its date now", correct: false }
+  explanation: Cost of delay is a rate, such as kroner per week. It prices waiting, which a plain value figure does not.
+
+- id: cd3-formula
+  depth: remember
+  format: multipleChoice
+  prompt: How is the CD3 score calculated?
+  options:
+    - { text: "Cost of delay per week divided by duration in weeks", correct: true }
+    - { text: "Duration in weeks divided by the cost of delay per week", correct: false }
+    - { text: "Total value of the project divided by its budget in kroner", correct: false }
+    - { text: "Cost of delay per week multiplied by duration in weeks", correct: false }
+  explanation: Dividing by duration rewards work that is both valuable to start and short to finish. Higher scores go first.
+
+- id: wsjf-parts
+  depth: remember
+  format: multipleChoice
+  prompt: Which three parts make up the cost of delay in SAFe's WSJF?
+  options:
+    - { text: "Business value, time criticality, risk reduction or opportunity enablement", correct: true }
+    - { text: "Build cost, run cost and the yearly maintenance cost of the work done", correct: false }
+    - { text: "Probability, impact and detectability of a failure in the next release", correct: false }
+    - { text: "Scope, schedule and budget, each scored against the original day-one plan", correct: false }
+  explanation: Each part is scored on a relative scale, summed, and divided by job size to give the WSJF score.
+
+- id: cd3-calc
+  depth: remember
+  format: numeric
+  params:
+    c: { values: [6000, 12000, 20000, 30000] }
+    d: { values: [1, 2, 4, 5] }
+  derived:
+    s: c / d
+  prompt: "A job has a cost of delay of {c:kr} a week and takes {d} weeks. What is its CD3 score?"
+  answer: { expression: s, unit: kr/week, tolerance: { absolute: 0.5 } }
+  explanation: "{c:int} ÷ {d} = {s:int}."
+
+# understand
+- id: why-divide
+  depth: understand
+  format: multipleChoice
+  prompt: Why does CD3 divide cost of delay by duration?
+  options:
+    - { text: "A short job releases its value sooner, so each week buys more", correct: true }
+    - { text: "Long jobs are riskier, so they must be scored lower by rule", correct: false }
+    - { text: "Duration is easier to estimate than the cost of delay is for them", correct: false }
+    - { text: "The result is always a whole number that can be ranked easily", correct: false }
+  explanation: With limited capacity, the question is the value of delay removed per week of work spent, not the total size of the prize.
+
+- id: sunk-cost
+  depth: understand
+  format: multipleChoice
+  prompt: A job is half done and its CD3 is the lowest on the list. What does the method say about the money already spent?
+  options:
+    - { text: "It is gone either way, so only remaining duration and delay cost count", correct: true }
+    - { text: "It adds to the cost of delay, so the job should be finished soon enough", correct: false }
+    - { text: "It must be recovered before any new work is started on the list at all", correct: false }
+    - { text: "It lowers the job size, which raises the WSJF score of the job", correct: false }
+  explanation: Sunk cost is the same whether you continue or stop, so it cannot help the choice. SAFe describes this as a basic principle of lean economics.
+
+- id: grid-limit
+  depth: understand
+  format: multipleChoice
+  prompt: What can cost of delay show that a value-against-effort grid cannot?
+  options:
+    - { text: "How much a week of waiting costs, and which of two items goes first", correct: true }
+    - { text: "Whether an item is technically possible with the team and tools at hand", correct: false }
+    - { text: "Which items depend on each other in the plan for the whole project now", correct: false }
+    - { text: "Whether the estimate of effort for each item was correct in the end now", correct: false }
+  explanation: The grid shows where items sit. A rate in kroner per week lets you compare two items in the same corner.
+
+- id: rank-check
+  depth: understand
+  format: spotTheError
+  prompt: A teammate's reasoning about ordering. Which line is wrong?
+  lines:
+    - "Checkout fix: 30,000 kr a week for 1 week, CD3 30,000."
+    - "Reports: 7,000 kr a week for 5 weeks, CD3 1,400."
+    - "So the reports go first, because they carry the longest job."
+    - "Higher CD3 first, so the checkout fix is done before the reports."
+  errorLine: 2
+  explanation: CD3 divides by duration, so long jobs score lower and go later, all else equal. Reports at 1,400 rank below the checkout fix at 30,000.
+
+# apply
+- id: delay-two-jobs
+  depth: apply
+  format: numeric
+  params:
+    cx: { values: [20000, 30000] }
+    dx: { values: [2, 3] }
+    cy: { values: [5000, 10000] }
+    dy: { values: [3, 4] }
+  derived:
+    t: cx * dx + cy * (dx + dy)
+  prompt: "Job X costs {cx:kr} a week of delay and takes {dx} weeks. Job Y costs {cy:kr} a week and takes {dy} weeks. If X is done first, what is the total delay cost in kroner?"
+  answer: { expression: t, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "X finishes in week {dx}: {cx:int} × {dx}. Y finishes in week {dx} + {dy}: {cy:int} × ({dx} + {dy}). Total {t:kr}."
+
+- id: order-saving
+  depth: apply
+  format: numeric
+  params:
+    cx: { values: [20000, 30000] }
+    dx: { values: [1, 2] }
+    cy: { values: [5000, 10000] }
+    dy: { values: [3, 4] }
+  derived:
+    xfirst: cx * dx + cy * (dx + dy)
+    yfirst: cy * dy + cx * (dx + dy)
+    s: yfirst - xfirst
+  prompt: "Job X costs {cx:kr} a week of delay and takes {dx} weeks. Job Y costs {cy:kr} a week and takes {dy} weeks. How many kroner does it save to do X first instead of Y first?"
+  answer: { expression: s, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "X first costs {xfirst:kr}; Y first costs {yfirst:kr}. The difference is {s:kr}."
+
+- id: wsjf-calc
+  depth: apply
+  format: numeric
+  params:
+    v: { values: [5, 8, 13] }
+    t: { values: [3, 8, 13] }
+    r: { values: [1, 3, 5] }
+    j: { values: [2, 3, 5, 8] }
+  derived:
+    w: (v + t + r) / j
+  prompt: "An item scores {v} for business value, {t} for time criticality and {r} for risk reduction, with a job size of {j}. What is its WSJF? Give two decimals."
+  answer: { expression: w, unit: score, tolerance: { absolute: 0.005 } }
+  explanation: "({v} + {t} + {r}) ÷ {j} = {w:d2}."
+
+- id: rank-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps of ranking a backlog by CD3 in order.
+  steps:
+    - List each job with its duration in weeks
+    - Estimate the cost of delay per week for each job
+    - Divide each cost of delay by its duration
+    - Sort the jobs by score, highest first
+    - Check whether the order survives estimates that are a third off
+  explanation: The score needs both inputs first, the sort needs the scores, and the sensitivity check tests the finished order.
+
+# analyse
+- id: stop-or-finish
+  depth: analyse
+  format: spotTheError
+  prompt: A review of an intranet redesign that has 10 weeks left and a 3,000 kr weekly delay cost. Which line is the mistake?
+  lines:
+    - "CD3 of the intranet is 3,000 ÷ 10 = 300."
+    - "The other four jobs have CD3 scores from 1,400 to 30,000."
+    - "We have spent 400,000 kr already, so it must go first."
+    - "Pausing it delays it by 12 weeks, a cost of 36,000 kr."
+  errorLine: 2
+  explanation: Spent money is the same whether the job continues or not. The decision rests on the remaining 10 weeks and the 3,000 kr weekly delay cost, which rank it last.
+
+- id: estimate-error
+  depth: analyse
+  format: multipleChoice
+  prompt: Pricing page CD3 is 12,500 and CRM sync is 3,500. Every cost of delay estimate may be off by a third. Does the order hold?
+  options:
+    - { text: "Yes, since even a third off cannot swap any of the four scores", correct: true }
+    - { text: "No, because the estimates are guesses and cannot be used", correct: false }
+    - { text: "No, since a third error always changes any ranking of jobs", correct: false }
+    - { text: "Yes, but only when both jobs have the same duration in weeks", correct: false }
+  explanation: A third off gives about 8,300 to 16,700 against 2,300 to 4,700. The ranges do not overlap, so the order is safe.
+
+- id: dependency-case
+  depth: analyse
+  format: multipleChoice
+  prompt: A job with CD3 of 200 must be finished before a job with CD3 of 20,000 can start. What follows?
+  options:
+    - { text: "Rank the pair by combined cost of delay over combined duration", correct: true }
+    - { text: "Ignore the dependency, because CD3 is the only valid ordering tool", correct: false }
+    - { text: "Drop the low scorer and tell the dependent job to wait indefinitely", correct: false }
+    - { text: "Double the cost of delay of the low scorer and rank it again", correct: false }
+  explanation: A job that blocks a valuable one inherits its value. Score the pair together, so the low scorer is judged by what it unlocks.
+
+# evaluate
+- id: order-scenario
+  depth: evaluate
+  format: scenario
+  prompt: "A team can start one of two jobs. Job P: 24,000 kr a week of delay, 6 weeks. Job Q: 9,000 kr a week of delay, 1 week. Which should go first?"
+  options:
+    - { text: "Job Q, the shorter job", correct: true }
+    - { text: "Job P, the bigger job", correct: false }
+    - { text: "Either, since they tie", correct: false }
+  reasons:
+    - { text: "Q scores 9,000 against 4,000 for P, so it removes more delay per week of work", correct: true }
+    - { text: "Q has a lower cost of delay, so it is the safer choice to make", correct: false }
+    - { text: "P is larger, and the biggest job should always be started first", correct: false }
+  explanation: P first costs 24,000 × 6 + 9,000 × 7 = 207,000 kr. Q first costs 9,000 + 24,000 × 7 = 177,000 kr, a saving of 30,000 kr.
+
+- id: stop-decision
+  depth: evaluate
+  format: multipleChoice
+  prompt: A sponsor wants a half-built project to continue because "we have already spent 2 million kr". What is the best response?
+  options:
+    - { text: "Weigh the remaining cost and value against the next best use of the team", correct: true }
+    - { text: "Agree, because stopping the work would turn the 2 million kr into a real loss", correct: false }
+    - { text: "Refuse, because every project that runs over budget must be cancelled at once", correct: false }
+    - { text: "Add the 2 million kr to the future value of the project so the case is fair", correct: false }
+  explanation: The 2 million kr is gone either way. Only what it still costs and still delivers, against the best alternative, should decide.
+
+- id: estimate-or-not
+  depth: evaluate
+  format: scenario
+  prompt: "Two items score CD3 of 3,500 and 3,300. Estimates are rough, and the team has one slot. What is the sensible next step?"
+  options:
+    - { text: "Refine the estimates for these two items", correct: true }
+    - { text: "Start the higher scoring item right away", correct: false }
+    - { text: "Do both items in parallel from today", correct: false }
+  reasons:
+    - { text: "A 6% gap is smaller than the estimate error, so better numbers are worth buying", correct: true }
+    - { text: "Parallel work finishes both items earlier than doing one at a time", correct: false }
+    - { text: "Scores within 10% of each other should always be settled by a coin", correct: false }
+  explanation: Refining only the items that swap places is cheap. The gap here is under 6%, which no rough estimate can claim to resolve.

@@ -1,0 +1,316 @@
+# remember
+- id: define-fallacy
+  depth: remember
+  format: multipleChoice
+  prompt: What is the planning fallacy?
+  options:
+  - text: Underestimating the cost, time and risk of a plan while overrating its benefits, by focusing on the plan's own details
+    correct: true
+  - text: Delaying a plan until all risks are known, which makes the plan cost more because the team waits too long
+    correct: false
+  - text: Setting a budget so that it matches the funds that the sponsor has available, rather than the work required
+    correct: false
+  - text: Estimating the plan twice with different methods and then using the higher of the two numbers by default
+    correct: false
+  explanation: Kahneman and Tversky described the optimism; the cause given is the inside view, which ignores how similar projects ended.
+
+- id: rail-overrun
+  depth: remember
+  format: multipleChoice
+  prompt: In Flyvbjerg, Holm and Buhl's study of 258 transport projects, what was the average cost overrun for rail?
+  options:
+  - text: 44.7%, the highest of the three project types
+    correct: true
+  - text: 20.4%, the lowest of the three project types
+    correct: false
+  - text: 33.8%, the figure given for bridges and tunnels
+    correct: false
+  - text: 27.6%, the average over all of the projects
+    correct: false
+  explanation: Rail averaged 44.7%, bridges and tunnels 33.8%, roads 20.4% and all projects 27.6%.
+
+- id: rcf-first-step
+  depth: remember
+  format: multipleChoice
+  prompt: What is the first step of reference class forecasting?
+  options:
+  - text: Pick a class of similar, finished projects
+    correct: true
+  - text: Estimate every task of this project in hours
+    correct: false
+  - text: Ask the sponsor what budget would be acceptable
+    correct: false
+  - text: Add a fixed percentage to each risk on the register
+    correct: false
+  explanation: The class must be broad enough to have data and narrow enough to be comparable. The distribution and the uplift come after.
+
+- id: overrun-budget
+  depth: remember
+  format: numeric
+  params:
+    b:
+      values:
+      - 40
+      - 80
+      - 120
+      - 200
+    o:
+      values:
+      - 0.2
+      - 0.27
+      - 0.45
+  derived:
+    c: b * (1 + o)
+  prompt: A state IT project is planned at {b} mio. kr. The reference class has an average overrun of {o:pct}. What budget does the outside view point to, in mio. kr.? Give one decimal.
+  answer:
+    expression: c
+    unit: mio. kr.
+    tolerance:
+      absolute: 0.06
+  explanation: '{b} × (1 + {o}) = {c:d1} mio. kr.'
+
+# understand
+- id: inside-view
+  depth: understand
+  format: multipleChoice
+  prompt: Why does a very detailed task-by-task plan still tend to come out too low?
+  options:
+  - text: It looks only at this project's own steps and never at how similar projects ended
+    correct: true
+  - text: Detailed plans are checked less often, so errors in the tasks go unnoticed
+    correct: false
+  - text: Every task is estimated by a different person, which makes the total drift
+    correct: false
+  - text: Task estimates are rounded down to whole days, and the rounding adds up
+    correct: false
+  explanation: 'The inside view is the cause: it feels precise but leaves out the delays that hit comparable projects.'
+
+- id: tail
+  depth: understand
+  format: multipleChoice
+  prompt: Why is a budget set at the average overrun of 27% not enough for IT projects?
+  options:
+  - text: One project in six overran by about 200%, which the average hides
+    correct: true
+  - text: Averages are always calculated incorrectly for IT projects as a rule
+    correct: false
+  - text: The 27% was found in a study that included only failed projects
+    correct: false
+  - text: IT projects overrun each month by about the same small amount
+    correct: false
+  explanation: 'The distribution has a fat tail: a few projects overrun by multiples of the budget, and the average does not cover them.'
+
+- id: rcf-misuse
+  depth: understand
+  format: spotTheError
+  prompt: Which line of this reasoning about a new IT project is wrong?
+  lines:
+  - Our bottom-up estimate is 60 mio. kr.
+  - Similar state IT projects in the reference class overran by 27% on average.
+  - Our team is better than average, so we will plan for 60 mio. kr.
+  - We will check at each stage gate whether the budget still holds.
+  errorLine: 2
+  explanation: Believing that we are the exception is the inside view. Without evidence that the team differs, the class average is the best forecast.
+
+- id: risk-meaning
+  depth: understand
+  format: multipleChoice
+  prompt: A budget is set at an acceptable risk of 10%. What does that mean?
+  options:
+  - text: There is a 10% chance that the final cost exceeds the budget
+    correct: true
+  - text: The budget includes a 10% uplift on top of the base estimate
+    correct: false
+  - text: Ten percent of the budget is held back as a management reserve
+    correct: false
+  - text: Ten percent of the tasks in the plan are expected to be late
+    correct: false
+  explanation: 'The acceptable risk is the chance of an overrun. A lower risk needs a larger uplift: for rail 68% at 10% risk, against 40% at 50%.'
+
+# apply
+- id: rail-uplift
+  depth: apply
+  format: numeric
+  params:
+    b:
+      values:
+      - 200
+      - 300
+      - 500
+      - 800
+    u:
+      values:
+      - 0.4
+      - 0.57
+      - 0.68
+  derived:
+    c: b * (1 + u)
+  prompt: A rail project is planned at {b} mio. kr. The uplift for the chosen acceptable risk is {u:pct}. What budget does the uplift give, in mio. kr.?
+  answer:
+    expression: c
+    unit: mio. kr.
+    tolerance:
+      absolute: 0.5
+  explanation: '{b} × (1 + {u}) = {c:d1} mio. kr.'
+
+- id: off-baseline
+  depth: apply
+  format: numeric
+  params:
+    y:
+      values:
+      - 4
+      - 7
+      - 9
+    r:
+      values:
+      - 3
+      - 7
+      - 5
+    t:
+      values:
+      - 40
+      - 43
+      - 50
+  derived:
+    s: (y + r) / t * 100
+  prompt: A state IT portfolio has {t} ongoing projects, of which {y} have a yellow light and {r} a red light. What share is yellow or red, in percent? Give one decimal.
+  answer:
+    expression: s
+    unit: '%'
+    tolerance:
+      absolute: 0.06
+  explanation: ({y} + {r}) ÷ {t} = {s:d1}%.
+
+- id: student-late
+  depth: apply
+  format: numeric
+  params:
+    p:
+      values:
+      - 30
+      - 34
+      - 40
+    a:
+      values:
+      - 50
+      - 55
+      - 60
+  derived:
+    l: (a / p - 1) * 100
+  prompt: A student predicts a thesis will take {p} days and it takes {a} days. By what percent did it run over the prediction? Give one decimal.
+  answer:
+    expression: l
+    unit: '%'
+    tolerance:
+      absolute: 0.06
+  explanation: ({a} ÷ {p} − 1) × 100 = {l:d1}%.
+
+- id: rcf-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps of reference class forecasting in order.
+  steps:
+  - Pick a reference class of similar past projects
+  - Build the distribution of outcomes for that class
+  - Place this project in the distribution and read the uplift for the accepted risk
+  - Add the uplift to the base estimate to set the budget
+  explanation: You need a class before a distribution, and a distribution before an uplift for a chosen risk level.
+
+# analyse
+- id: no-class
+  depth: analyse
+  format: scenario
+  prompt: A 40 mio. kr. IT project has no similar projects on record. The team trusts its bottom-up estimate. What should the sponsor do?
+  options:
+  - text: Widen the range and keep a reserve
+    correct: true
+  - text: Trust the bottom-up figure as it stands
+    correct: false
+  reasons:
+  - text: With no class, the only evidence is the inside view, which runs low
+    correct: true
+  - text: Bottom-up estimates are right when the team has done this kind of work before
+    correct: false
+  - text: Reserves are only ever needed for physical construction work and not IT
+    correct: false
+  explanation: When a class is not available, say so openly, widen the range and keep money back for the bad case.
+
+- id: green-light
+  depth: analyse
+  format: multipleChoice
+  prompt: A state IT project shows a green light in the Statens It-råd report. What does that tell you?
+  options:
+  - text: It is on its baseline, not a promise to end on budget
+    correct: true
+  - text: The project will finish within the agreed budget and date
+    correct: false
+  - text: The risk assessment found nothing at all that could go wrong
+    correct: false
+  - text: The project has no schedule or benefit problems left
+    correct: false
+  explanation: The lights compare progress with the baseline for cost, time and benefits. They are a status, not a forecast of the final result.
+
+- id: class-too-broad
+  depth: analyse
+  format: multipleChoice
+  prompt: A team picks "all public projects" as the reference class for a small app. What is the main weakness?
+  options:
+  - text: The class is too broad to compare with this project
+    correct: true
+  - text: The class is too narrow to contain enough past projects
+    correct: false
+  - text: Public projects never have published overrun figures to use
+    correct: false
+  - text: The uplift would be zero because public projects are audited
+    correct: false
+  explanation: A class must be narrow enough that its projects resemble yours. Otherwise its distribution says little about your case.
+
+# evaluate
+- id: fund-level
+  depth: evaluate
+  format: scenario
+  prompt: A ministry can fund an 80 mio. kr. IT project at its base estimate, at the 27% class average, or with a reserve for the 1 in 6 tail. Which is best?
+  options:
+  - text: The class average with stage gates
+    correct: true
+  - text: The base estimate without an extra reserve
+    correct: false
+  reasons:
+  - text: It covers the typical overrun, and gates limit the loss in the tail case
+    correct: true
+  - text: The base estimate is the number the team can defend in detail
+    correct: false
+  - text: Funding the whole tail up front is cheap because unused money is always returned
+    correct: false
+  explanation: Funding every tail case up front ties up money; funding only the base ignores the data. Class average plus gates balances the two.
+
+- id: expert-team
+  depth: evaluate
+  format: multipleChoice
+  prompt: A manager says "our team is experienced, so the planning fallacy will not hit us". How do you judge that?
+  options:
+  - text: 'Weak: even students'' worst-case guesses were beaten by half of them'
+    correct: true
+  - text: 'Strong: experience removes the bias from estimates for good'
+    correct: false
+  - text: 'Strong: the bias only affects projects above 100 mio. kr. in size'
+    correct: false
+  - text: 'Weak: experienced teams are always the least accurate of all teams'
+    correct: false
+  explanation: Buehler and colleagues found only 48.7% finished by their own worst-case date. Knowing the task well did not remove the bias.
+
+- id: rail-for-it
+  depth: evaluate
+  format: multipleChoice
+  prompt: A colleague wants to use the rail uplift of 40% as the IT uplift as well. How do you judge it?
+  options:
+  - text: 'Weak: it is a different class, so the data may not apply'
+    correct: true
+  - text: 'Strong: all projects overrun at the same rate overall'
+    correct: false
+  - text: 'Strong: the rail data cover a larger number of projects'
+    correct: false
+  - text: 'Weak: uplifts can only be set on a yearly basis by law'
+    correct: false
+  explanation: The uplift comes from rail data. IT has its own distribution, with a different average of 27% and a fat tail.

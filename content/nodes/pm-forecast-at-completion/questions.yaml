@@ -1,0 +1,214 @@
+# remember
+- id: eac-identity
+  depth: remember
+  format: multipleChoice
+  prompt: How are EAC and ETC related?
+  options:
+    - { text: "EAC = AC + ETC", correct: true }
+    - { text: "EAC = BAC + ETC", correct: false }
+    - { text: "EAC = EV + ETC", correct: false }
+    - { text: "EAC = ETC ÷ CPI", correct: false }
+  explanation: The estimate at completion is the actual cost so far plus the estimate to complete the rest.
+
+- id: vac-meaning
+  depth: remember
+  format: multipleChoice
+  prompt: A project has a VAC of -300,000 kr. What does that mean?
+  options:
+    - { text: "The forecast final cost is 300,000 kr over baseline", correct: true }
+    - { text: "The work done so far cost 300,000 kr more than planned", correct: false }
+    - { text: "The project is 300,000 kr of work behind the schedule", correct: false }
+    - { text: "The remaining budget is 300,000 kr less than the ETC", correct: false }
+  explanation: VAC = BAC - EAC. A negative value is a forecast overrun. Cost to date is CV, and lateness is SV.
+
+- id: eac-cpi
+  depth: remember
+  format: multipleChoice
+  prompt: Which formula gives EAC when the cost efficiency so far continues?
+  options:
+    - { text: "BAC divided by CPI", correct: true }
+    - { text: "BAC multiplied by CPI", correct: false }
+    - { text: "BAC divided by SPI", correct: false }
+    - { text: "BAC minus EV plus CPI", correct: false }
+  explanation: AC + (BAC - EV) ÷ CPI simplifies to BAC ÷ CPI, because CPI = EV ÷ AC.
+
+- id: etc-calc
+  depth: remember
+  format: numeric
+  params:
+    eac: { values: [2580000, 2880000, 3100000, 3480000] }
+    ac: { values: [900000, 1080000, 1200000] }
+  derived:
+    etc: eac - ac
+  prompt: "A project forecasts an EAC of {eac:kr} and has spent {ac:kr} so far. What is the estimate to complete (ETC) in kroner?"
+  answer: { expression: etc, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "ETC = EAC - AC = {eac:int} - {ac:int} = {etc:int} kr."
+
+# understand
+- id: bets
+  depth: understand
+  format: multipleChoice
+  prompt: What does the formula EAC = AC + (BAC - EV) assume about the remaining work?
+  options:
+    - { text: "The rest is done at baseline price (a one-off overrun)", correct: true }
+    - { text: "It will cost the same per package as the work done so far", correct: false }
+    - { text: "It will be done faster than planned to make up lost time", correct: false }
+    - { text: "It will cost double because the schedule is already late", correct: false }
+  explanation: With an efficiency of 1.0 on the rest, only the past overrun counts. That is a reasonable bet only if its cause is gone.
+
+- id: why-cpi-spi
+  depth: understand
+  format: multipleChoice
+  prompt: Why might a late project use CPI × SPI as its efficiency factor?
+  options:
+    - { text: "Delay adds cost, such as extra months of team salaries", correct: true }
+    - { text: "SPI converts the forecast from kroner into calendar months", correct: false }
+    - { text: "Multiplying two indexes always gives a more accurate EAC", correct: false }
+    - { text: "It removes the effect of a changed scope on the baseline", correct: false }
+  explanation: Late and over cost together suggest the rest will be slower and dearer too. It gives a higher EAC, which is a deliberately cautious bet, not a more accurate one by rule.
+
+- id: spot-tcpi
+  depth: understand
+  format: spotTheError
+  prompt: A forecast note for the portal project (BAC 2,400,000 kr, EV 900,000 kr, AC 1,080,000 kr). Which line is wrong?
+  lines:
+    - "Work remaining at baseline price: BAC - EV = 1,500,000 kr."
+    - "Money left in the budget: BAC - AC = 1,320,000 kr."
+    - "TCPI to reach the baseline: 1,320,000 ÷ 1,500,000 = 0.88."
+    - "The team needs more than it has managed so far (CPI 0.83)."
+  errorLine: 2
+  explanation: TCPI is work left divided by money left, 1,500,000 ÷ 1,320,000 = 1.14. The inverted fraction gives 0.88, which wrongly suggests the team may relax.
+
+- id: cpi-after-20
+  depth: understand
+  format: multipleChoice
+  prompt: What does GAO's cost guide say about CPI once a programme is 20% complete?
+  options:
+    - { text: "The cumulative CPI tends to get worse as completion nears", correct: true }
+    - { text: "The cumulative CPI tends to recover toward 1.0 over time", correct: false }
+    - { text: "The cumulative CPI stays within a band of 0.02 of its value", correct: false }
+    - { text: "The cumulative CPI no longer matters for forecasting the cost", correct: false }
+  explanation: This is why hoping for a recovery is a weak basis for a forecast. A low early CPI is usually a warning.
+
+# apply
+- id: eac-from-cpi
+  depth: apply
+  format: numeric
+  params:
+    bac: { values: [1200000, 2400000, 3000000, 5000000] }
+    cpi: { values: [0.8, 0.85, 0.9, 1.1] }
+  derived:
+    eac: bac / cpi
+  prompt: "A project has a baseline of {bac:kr} and a CPI of {cpi}. If the CPI continues, what is the EAC in kroner?"
+  answer: { expression: eac, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "EAC = BAC ÷ CPI = {bac:int} ÷ {cpi} = {eac:kr}."
+
+- id: eac-oneoff
+  depth: apply
+  format: numeric
+  params:
+    bac: { values: [2000000, 2400000, 3000000] }
+    ev: { values: [500000, 700000, 900000] }
+    ac: { values: [600000, 850000, 1080000] }
+  derived:
+    eac: ac + (bac - ev)
+  prompt: "BAC is {bac:kr}, EV is {ev:kr} and AC is {ac:kr}. Assuming the rest is done at baseline price, what is the EAC in kroner?"
+  answer: { expression: eac, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "EAC = AC + (BAC - EV) = {ac:int} + {bac:int} - {ev:int} = {eac:int} kr."
+
+- id: tcpi-calc
+  depth: apply
+  format: numeric
+  params:
+    bac: { values: [2400000, 3000000] }
+    ev: { values: [900000, 1000000] }
+    ac: { values: [1080000, 1250000, 1300000] }
+  derived:
+    tcpi: (bac - ev) / (bac - ac)
+  prompt: "BAC is {bac:kr}, EV is {ev:kr} and AC is {ac:kr}. What TCPI is needed to finish at the baseline? Give two decimals."
+  answer: { expression: tcpi, unit: TCPI, tolerance: { absolute: 0.006 } }
+  explanation: "TCPI = (BAC - EV) ÷ (BAC - AC) = {bac:int} - {ev:int} over {bac:int} - {ac:int}, which is {tcpi:d2}."
+
+- id: forecast-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order for forecasting the final cost.
+  steps:
+    - Compute CPI and SPI from EV, AC and PV
+    - Choose the efficiency bet that fits the cause of the overrun
+    - Compute EAC, then ETC and VAC from it
+    - Check the TCPI against the current CPI
+  explanation: The cause decides the bet, the bet gives the EAC, and the TCPI test shows whether the EAC is realistic.
+
+# analyse
+- id: pick-formula
+  depth: analyse
+  format: multipleChoice
+  prompt: A single supplier delay cost 180,000 kr in months 1 to 3 and is fully fixed. Which EAC bet fits best?
+  options:
+    - { text: "AC plus the remaining work at baseline price", correct: true }
+    - { text: "BAC divided by the cumulative CPI for the project", correct: false }
+    - { text: "AC plus the remaining work divided by CPI and SPI", correct: false }
+    - { text: "The BAC, since small overruns are absorbed by the team", correct: false }
+  explanation: With a one-off cause, the past overrun is carried forward and the rest is done at baseline price. Dividing by CPI would repeat a problem that is gone.
+
+- id: tcpi-check
+  depth: analyse
+  format: multipleChoice
+  prompt: An EAC needs a TCPI of 1.00 while the cumulative CPI is 0.83. What does GAO's guide suggest?
+  options:
+    - { text: "The EAC is likely too optimistic, as it needs a turnaround", correct: true }
+    - { text: "The EAC is likely too pessimistic, as it assumes a recovery", correct: false }
+    - { text: "The EAC is sound, since a TCPI of 1.00 is the normal case", correct: false }
+    - { text: "The EAC cannot be judged without the SPI of the same date", correct: false }
+  explanation: GAO says that a TCPI above the cumulative CPI means the EAC assumes better productivity than so far, so evidence is needed. Here the gap is 0.17.
+
+- id: range
+  depth: analyse
+  format: scenario
+  prompt: "Month 6 forecasts for the portal: 2,580,000 kr, 2,880,000 kr and 3,480,000 kr, against a 2,400,000 kr baseline. What should the status report give the steering group?"
+  options:
+    - { text: "The whole range, with the bet behind every figure", correct: true }
+    - { text: "Only the lowest figure, to keep trust in the plan", correct: false }
+    - { text: "Only the average, to give one clear number", correct: false }
+  reasons:
+    - { text: "The spread of 900,000 kr shows the risk, and each bet shows the fix", correct: true }
+    - { text: "Steering groups can only act on a single figure that is not disputed", correct: false }
+    - { text: "A range makes the project look unmanaged and so lowers the CPI", correct: false }
+  explanation: The three figures are three bets about the future, so a single number hides the decision. The lowest figure is the least likely given a CPI of 0.83 and a falling trend.
+
+# evaluate
+- id: at-30-percent
+  depth: evaluate
+  format: multipleChoice
+  prompt: A project is 30% complete with a CPI of 0.85 and the owner says it will catch up. How should that be judged?
+  options:
+    - { text: "Plan for about 18% over the baseline unless a cause is removed", correct: true }
+    - { text: "Plan for the baseline, as the first 30% is never representative", correct: false }
+    - { text: "Plan for 15% under, as lost money is made up near the end", correct: false }
+    - { text: "Plan for a 50% overrun, as every project doubles its CPI loss", correct: false }
+  explanation: BAC ÷ 0.85 is 117.6% of the baseline. GAO notes the CPI tends to worsen after 20% complete, so a catch-up needs a named cause that has been removed.
+
+- id: reserve-use
+  depth: evaluate
+  format: scenario
+  prompt: "The portal's contingency is 240,000 kr. The most likely EAC is 2,880,000 kr against a 2,400,000 kr baseline. What follows?"
+  options:
+    - { text: "The contingency does not cover the forecast overrun", correct: true }
+    - { text: "The contingency covers the forecast overrun in full", correct: false }
+  reasons:
+    - { text: "VAC is -480,000 kr, twice the reserve of 240,000 kr", correct: true }
+    - { text: "Contingency is meant only for risks, never for overruns", correct: false }
+    - { text: "A forecast cannot be compared with a fixed-size reserve", correct: false }
+  explanation: The forecast overrun is 480,000 kr and the reserve is 240,000 kr, so 240,000 kr is not covered. The steering group must cut scope, find money or reconsider the project.
+
+- id: report-cadence
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which monthly reporting habit best protects against a late surprise?
+  options:
+    - { text: "Report EAC and TCPI beside CPI each month, and show the trend", correct: true }
+    - { text: "Report the baseline each month until the CPI falls below 0.70", correct: false }
+    - { text: "Report a single EAC each quarter, after the books are closed", correct: false }
+    - { text: "Report AC only, because it is the figure the auditors review", correct: false }
+  explanation: A monthly forecast with a reality check shows the drift early. Quarterly figures and spend-only reports arrive too late or say too little.

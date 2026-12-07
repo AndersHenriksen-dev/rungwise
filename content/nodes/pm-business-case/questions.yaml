@@ -1,0 +1,322 @@
+# remember
+- id: compares-two
+  depth: remember
+  format: multipleChoice
+  prompt: What does the Danish state business case model compare?
+  options:
+  - text: A 0-scenario without the project and a 1-scenario with the project, counting only the difference
+    correct: true
+  - text: A project's own cost estimate and the cost estimates of every other project in the portfolio of the ministry
+    correct: false
+  - text: The cost of building the system in-house and the cost of buying the same system from an outside supplier
+    correct: false
+  - text: The budget approved at the start of a project and the cost actually recorded in the accounts at the end
+    correct: false
+  explanation: 'The model counts only what changes because of the project: project costs, operating effects and gains, set against doing nothing.'
+
+- id: npv-meaning
+  depth: remember
+  format: multipleChoice
+  prompt: What does a positive net present value mean for a business case?
+  options:
+  - text: Discounted benefits exceed discounted costs, so the case is positive at that rate
+    correct: true
+  - text: The project will pay back its cost within one year of finishing the delivery work
+    correct: false
+  - text: The sum of all cash flows is positive when they are added without any discounting
+    correct: false
+  - text: The project has no risk, since all of its future cash flows have been confirmed
+    correct: false
+  explanation: The Danish guide says the business case is positive if the NPV is positive. It is a statement about discounted values at the chosen rate.
+
+- id: one-of-five
+  depth: remember
+  format: multipleChoice
+  prompt: Which of these is one of the five cases in the UK Green Book?
+  options:
+  - text: The commercial case
+    correct: true
+  - text: The marketing case
+    correct: false
+  - text: The technical case
+    correct: false
+  - text: The legal case
+    correct: false
+  explanation: The five are strategic, economic, commercial, financial and management. Commercial covers how inputs are bought and who carries which risk.
+
+- id: pv-one
+  depth: remember
+  format: numeric
+  params:
+    c:
+      values:
+      - 1000000
+      - 2000000
+      - 4000000
+    r:
+      values:
+      - 0.035
+      - 0.05
+      - 0.07
+    t:
+      values:
+      - 1
+      - 2
+      - 3
+      - 5
+  derived:
+    pv: c / (1 + r) ** t
+  prompt: A benefit of {c:kr} arrives in year {t}. At a discount rate of {r:pct1}, what is its present value in kroner?
+  answer:
+    expression: pv
+    unit: kr
+    tolerance:
+      relative: 0.002
+  explanation: '{c:int} ÷ (1 + {r:d3})^{t} = {pv:kr}.'
+
+# understand
+- id: why-discount
+  depth: understand
+  format: multipleChoice
+  prompt: Why are future cash flows discounted in a business case?
+  options:
+  - text: A krone later is worth less than a krone today
+    correct: true
+  - text: Future prices always fall in the same way every year
+    correct: false
+  - text: Later benefits are less certain to arrive than costs
+    correct: false
+  - text: Discounting removes the effect of inflation on costs
+    correct: false
+  explanation: Money can be used or invested now, and the discount rate expresses this. The Danish guide cites investment potential and inflation.
+
+- id: payback-limit
+  depth: understand
+  format: multipleChoice
+  prompt: Why is payback alone a weak way to judge a project?
+  options:
+  - text: It ignores what happens after break-even and when the cash flows fall
+    correct: true
+  - text: It cannot be calculated unless a discount rate has been chosen first by the sponsor
+    correct: false
+  - text: It counts operating costs twice, once in the project and once in the benefits side
+    correct: false
+  - text: It only works for projects that last less than twelve months from start to finish
+    correct: false
+  explanation: Two projects can have the same payback and very different totals afterwards. NPV counts the whole stream, with timing.
+
+- id: npv-error
+  depth: understand
+  format: spotTheError
+  prompt: Which line of this NPV calculation is wrong? A project costs 1,000,000 kr in year 0 and returns 600,000 kr in each of years 1 and 2, at 5%.
+  lines:
+  - 'Year 1: 600,000 ÷ 1.05 = 571,429 kr.'
+  - 'Year 2: 600,000 ÷ 1.05² = 544,218 kr.'
+  - Year 2 is discounted by 1.05 × 2, so the year 2 flow is 571,429 kr.
+  - NPV = −1,000,000 + 571,429 + 544,218 = 115,647 kr.
+  errorLine: 2
+  explanation: 'Discounting compounds: divide by 1.05 to the power of the year, which is 1.1025 for year 2. Multiplying by 2 is a different, wrong rate.'
+
+- id: gain-types
+  depth: understand
+  format: multipleChoice
+  prompt: In the Danish model, how do budget gains differ from productivity gains?
+  options:
+  - text: Budget gains free up cash; productivity gains free up time that is valued in money
+    correct: true
+  - text: Budget gains come from the citizens, while productivity gains come from the staff
+    correct: false
+  - text: Budget gains are counted once, while productivity gains are counted again every year
+    correct: false
+  - text: Budget gains are guesses about the future, while productivity gains are always certain
+    correct: false
+  explanation: The guide separates cashable savings from time that is freed but does not reduce the budget. Both are in money, but only one is cash.
+
+# apply
+- id: npv-two
+  depth: apply
+  format: numeric
+  params:
+    i:
+      values:
+      - 2000000
+      - 4000000
+    c1:
+      values:
+      - 1000000
+      - 2000000
+    c2:
+      values:
+      - 1500000
+      - 3000000
+    r:
+      values:
+      - 0.035
+      - 0.05
+      - 0.07
+  derived:
+    n: -i + c1 / (1 + r) + c2 / (1 + r) ** 2
+  prompt: A project costs {i:kr} now. It brings {c1:kr} in year 1 and {c2:kr} in year 2. At {r:pct1}, what is the NPV in kroner?
+  answer:
+    expression: n
+    unit: kr
+    tolerance:
+      absolute: 1000
+  explanation: −{i:int} + {c1:int} ÷ (1 + {r:d3}) + {c2:int} ÷ (1 + {r:d3})² = {n:kr}.
+
+- id: payback-years
+  depth: apply
+  format: numeric
+  params:
+    i:
+      values:
+      - 2000000
+      - 6000000
+      - 10000000
+    net:
+      values:
+      - 1000000
+      - 2000000
+      - 2500000
+  derived:
+    y: i / net
+  prompt: A project costs {i:kr} and then brings a net {net:kr} a year, evenly spread. What is the payback in years? Give two decimals.
+  answer:
+    expression: y
+    unit: years
+    tolerance:
+      absolute: 0.006
+  explanation: '{i:int} ÷ {net:int} = {y:d2} years.'
+
+- id: delay-loss
+  depth: apply
+  format: numeric
+  params:
+    p:
+      values:
+      - 8000000
+      - 12000000
+      - 15177995
+    r:
+      values:
+      - 0.035
+      - 0.05
+  derived:
+    l: p - p / (1 + r)
+  prompt: The benefits of a project have a present value of {p:kr}. If they all start one year later, how much does their present value fall at {r:pct1}? Answer in kroner.
+  answer:
+    expression: l
+    unit: kr
+    tolerance:
+      relative: 0.003
+  explanation: '{p:int} − {p:int} ÷ (1 + {r:d3}) = {l:kr}.'
+
+- id: case-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps of a one-page business case in order.
+  steps:
+  - Define the 0-scenario and the 1-scenario
+  - List project costs, operating effects and benefits by year
+  - Discount each year's net cash flow at the chosen rate
+  - Add up the NPV and find the payback
+  - Test the result with a higher rate and lower benefits
+  explanation: The two scenarios define what counts. Cash flows come before discounting, and the stress test comes last, on a finished result.
+
+# analyse
+- id: first-assumption
+  depth: analyse
+  format: multipleChoice
+  prompt: In the worked example, benefits are 4,800,000 kr a year from year 3. Which check matters most for the NPV of 5.18 mio. kr.?
+  options:
+  - text: Whether the savings from year 3 on will really arrive, since they carry most of the value
+    correct: true
+  - text: Whether the project management cost falls under the internal salary cost rule
+    correct: false
+  - text: Whether the rate is 3.5% or 3.6%, since a small change decides the result at once
+    correct: false
+  - text: Whether year 0 costs are paid in January or in December of that same year
+    correct: false
+  explanation: Years 3 to 5 hold 10.5 mio. kr. of the 15.2 mio. kr. present value of the inflows. The NPV stays positive at 7%, so benefits matter more than the rate.
+
+- id: npv-vs-payback
+  depth: analyse
+  format: scenario
+  prompt: Project A has an NPV of 4 mio. kr. and payback of 5 years. Project B has an NPV of 2 mio. kr. and payback of 2 years. The agency can fund one, with no cash problem. Which is better?
+  options:
+  - text: Project A
+    correct: true
+  - text: Project B
+    correct: false
+  reasons:
+  - text: It adds twice the value, and fast payback does not matter without a cash limit
+    correct: true
+  - text: A shorter payback always means a better project, whatever the NPV is
+    correct: false
+  - text: Five years is a more reasonable planning period than a two-year project
+    correct: false
+  explanation: NPV measures the value added. Payback matters when cash is tight or the future is very uncertain, which the question rules out.
+
+- id: missing-case
+  depth: analyse
+  format: multipleChoice
+  prompt: A project has a strong NPV but no named owner for delivery and no plan for the benefits. Which case is weak?
+  options:
+  - text: The management case
+    correct: true
+  - text: The strategic case
+    correct: false
+  - text: The economic case
+    correct: false
+  - text: The financial case
+    correct: false
+  explanation: The management case covers governance, change management and monitoring. A good NPV does not deliver itself.
+
+# evaluate
+- id: lower-rate
+  depth: evaluate
+  format: scenario
+  prompt: A project has a negative NPV at 3.5%. A sponsor proposes using 1% so the case turns positive. How do you judge it?
+  options:
+  - text: Reject the change of rate
+    correct: true
+  - text: Accept the change of rate
+    correct: false
+  reasons:
+  - text: The rate comes from the organisation's guidance and should never be chosen to fit the result
+    correct: true
+  - text: A lower rate is always more accurate for projects that last more than three years
+    correct: false
+  - text: Any rate between 1% and 7% is as correct as every other for this purpose
+    correct: false
+  explanation: Picking a rate to get a result removes the point of the test. If the case needs a different rate to work, it does not work.
+
+- id: productivity-as-cash
+  depth: evaluate
+  format: multipleChoice
+  prompt: The case counts 2,000,000 kr a year of freed staff time as cash savings, but no one will be laid off or moved. How do you judge it?
+  options:
+  - text: 'Overstated: freed time is a productivity gain, not cash, unless the budget really falls'
+    correct: true
+  - text: 'Correct: any time that is saved can always be valued at the full salary rate'
+    correct: false
+  - text: 'Correct: the Danish model counts all gains as cash in the first year'
+    correct: false
+  - text: 'Understated: freed time should be counted at twice the salary rate'
+    correct: false
+  explanation: The Danish model separates budget gains from productivity gains. If the budget does not change, the money stays spent, and counting it as cash flatters the case.
+
+- id: file-it
+  depth: evaluate
+  format: multipleChoice
+  prompt: A team writes the business case once, gets approval and files it. How do you judge that?
+  options:
+  - text: 'Weak: the case should be updated as costs and benefits change'
+    correct: true
+  - text: 'Strong: a case is only needed to win the first approval'
+    correct: false
+  - text: 'Strong: updates would make the decision unstable'
+    correct: false
+  - text: 'Weak: the case must be rewritten once every year'
+    correct: false
+  explanation: The Danish guide says the business case should be updated through the project, so that stop or go decisions use current numbers.

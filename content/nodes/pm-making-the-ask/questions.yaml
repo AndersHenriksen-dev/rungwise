@@ -1,0 +1,221 @@
+# remember
+- id: memo-first
+  depth: remember
+  format: multipleChoice
+  prompt: "What comes first in the one-page decision memo?"
+  options:
+    - { text: "The ask: what is to be decided, by whom and by when", correct: true }
+    - { text: "The background: how the project got to this point", correct: false }
+    - { text: "The options: two or three ways to solve the problem", correct: false }
+    - { text: "The recommendation: the option you want them to pick", correct: false }
+  explanation: "A busy reader should know within one sentence what you need from them."
+
+- id: memo-last
+  depth: remember
+  format: multipleChoice
+  prompt: "What does the \"if no decision\" part of the memo state?"
+  options:
+    - { text: "What happens, and what it costs, if the date passes", correct: true }
+    - { text: "Who will be informed when the decision has been made", correct: false }
+    - { text: "Which risks remain open once the decision is taken", correct: false }
+    - { text: "How the team will report progress after the meeting", correct: false }
+  explanation: "It makes waiting a visible choice with a price, not a neutral default."
+
+- id: psych-safety-definition
+  depth: remember
+  format: multipleChoice
+  prompt: "How does Edmondson define team psychological safety?"
+  options:
+    - { text: "A shared belief the team is safe for interpersonal risk taking", correct: true }
+    - { text: "A rule that the team never gives its members negative feedback at all", correct: false }
+    - { text: "A guarantee that no team member can be dismissed during the project", correct: false }
+    - { text: "An agreement among the members that they will not argue in meetings", correct: false }
+  explanation: "It is about whether people dare to speak up, ask and admit mistakes. It is not about being nice."
+
+- id: aristotle-finding
+  depth: remember
+  format: multipleChoice
+  prompt: "Which of five team dynamics did Google's research on 180+ teams find the most important?"
+  options:
+    - { text: "Psychological safety in the team", correct: true }
+    - { text: "Dependability of all the members", correct: false }
+    - { text: "Structure and clarity of the roles", correct: false }
+    - { text: "Meaning and purpose of the work", correct: false }
+  explanation: "The others were dependability, structure and clarity, meaning of work and impact of work. Psychological safety underpins the rest."
+
+# understand
+- id: include-nothing
+  depth: understand
+  format: multipleChoice
+  prompt: "Why must the memo include doing nothing as an option?"
+  options:
+    - { text: "It happens by default, so its cost is the baseline for the others", correct: true }
+    - { text: "It shows that the team has considered the possibility of a failure", correct: false }
+    - { text: "It is the cheapest option in every case, so it should go first", correct: false }
+    - { text: "It lets the decision-maker avoid choosing between the real options", correct: false }
+  explanation: "If no one decides, the old path continues. The other options are compared with its cost, as with option A in the lesson."
+
+- id: prewire-why
+  depth: understand
+  format: scenario
+  prompt: "The økonomichef has power over the budget but has not seen your memo. The decision meeting is next week. What do you do?"
+  options:
+    - { text: "Meet her before the meeting and ask what would make her say no", correct: true }
+    - { text: "Send her the memo with the meeting invitation on the day", correct: false }
+    - { text: "Raise it in the meeting and answer her questions there", correct: false }
+  reasons:
+    - { text: "A stakeholder with the power to stop you should hear it first, in time", correct: true }
+    - { text: "A meeting is only a formality, so the memo needs no review by anyone", correct: false }
+    - { text: "Private talks are not allowed, since they exclude other attendees", correct: false }
+  explanation: "Pre-wiring means the meeting confirms a decision already mostly made, and objections have been dealt with."
+
+- id: ask-first
+  depth: understand
+  format: multipleChoice
+  prompt: "Why does the ask go at the top of the memo, not at the end?"
+  options:
+    - { text: "The reader sees what is needed before the details", correct: true }
+    - { text: "A reader who has the answer will not read the cost lines", correct: false }
+    - { text: "A strong opening makes a reader less likely to object later", correct: false }
+    - { text: "The recommendation is more convincing if it comes later on", correct: false }
+  explanation: "A decision-maker with little time reads the top first. If the ask is buried, the memo may go unread."
+
+- id: memo-order-error
+  depth: understand
+  format: spotTheError
+  prompt: "Which line of this memo outline is in the wrong place?"
+  lines:
+    - "1. The ask: decide by 15 January between three hosting options."
+    - "2. Options: A keep, B migrate, C migrate part."
+    - "3. Recommendation: B, with the main reason."
+    - "4. Cost: the three-year total for each option."
+  errorLine: 2
+  explanation: "The cost of each option comes before the recommendation, so the reader can check the reason against the figures."
+
+# apply
+- id: three-year-total
+  depth: apply
+  format: numeric
+  params:
+    once: { values: [600000, 1000000, 1400000] }
+    yearly: { values: [380000, 520000, 620000] }
+    yrs: { values: [3, 4, 5] }
+  derived:
+    total: once + yearly * yrs
+  prompt: "An option costs {once:kr} once and {yearly:kr} a year to run. What is its total cost over {yrs} years, in kroner?"
+  answer: { expression: total, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "{once:kr} + {yrs} × {yearly:kr} = {total:kr}."
+
+- id: saving-vs-default
+  depth: apply
+  format: numeric
+  params:
+    a: { values: [2760000, 3100000, 3400000] }
+    b_once: { values: [1200000, 1400000] }
+    b_year: { values: [350000, 380000] }
+  derived:
+    b: b_once + 3 * b_year
+    saving: a - b
+  prompt: "Doing nothing costs {a:kr} over three years. Option B costs {b_once:kr} once and {b_year:kr} a year. How much less does B cost over three years, in kroner?"
+  answer: { expression: saving, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "B costs {b_once:kr} + 3 × {b_year:kr} = {b:kr}. The difference from {a:kr} is {saving:kr}."
+
+- id: waiting-cost
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [4, 5, 6, 8] }
+    months: { values: [2, 3, 4] }
+    rate: { values: [4200, 4800, 5400] }
+  derived:
+    c: p * 20 * months * rate
+  prompt: "A decision blocks {p} people for {months} months. Count 20 working days a month, at {rate:kr} per person-day. What does the waiting cost, in kroner?"
+  answer: { expression: c, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "{p} × 20 days × {months} months × {rate:kr} = {c:kr}."
+
+- id: memo-steps
+  depth: apply
+  format: ordering
+  prompt: "Put the parts of the one-page decision memo in order."
+  steps:
+    - The ask
+    - Options, including doing nothing
+    - Cost of each option over a stated period
+    - Recommendation
+    - What happens if no decision is made
+  explanation: "The ask frames the page, and the cost comes before the recommendation so that it can be checked. The price of no decision closes the page."
+
+# analyse
+- id: weak-memo
+  depth: analyse
+  format: spotTheError
+  prompt: "Which line of this memo draft is the weakest?"
+  lines:
+    - "The ask: decide by 15 January how to host the case system."
+    - "Options: A keep (2,760,000 kr), B migrate (2,540,000 kr)."
+    - "Recommendation: B, which costs 220,000 kr less than A over three years."
+    - "If no decision: we will continue to look at the options."
+  errorLine: 3
+  explanation: "The last line gives no consequence and no price. It should say that A happens by default and what waiting costs."
+
+- id: blame-feedback
+  depth: analyse
+  format: multipleChoice
+  prompt: "A lead tells a developer \"your work is sloppy\", with no example. The developer dismisses it. Which factor explains this best?"
+  options:
+    - { text: "It is not specific or accurate, so it looks unfair", correct: true }
+    - { text: "It is too late in the week for any feedback to land", correct: false }
+    - { text: "It was given in private, and public feedback works better", correct: false }
+    - { text: "It was negative, and only positive feedback is accepted", correct: false }
+  explanation: "People judge feedback on accuracy, source credibility, fairness, expectations and reasonableness. Without an example, they cannot check it."
+
+- id: delegate-accountability
+  depth: analyse
+  format: scenario
+  prompt: "A project lead delegates the supplier negotiation to a team member. The deal goes badly. Who remains accountable to the sponsor?"
+  options:
+    - { text: "The project lead, who delegated it", correct: true }
+    - { text: "The team member, who did the work", correct: false }
+    - { text: "The supplier, who set the terms", correct: false }
+  reasons:
+    - { text: "Authority and responsibility move down, but accountability never leaves you", correct: true }
+    - { text: "Whoever does the work is always the one answerable for it, in full", correct: false }
+    - { text: "Delegating moves all accountability to the person who accepts it too", correct: false }
+  explanation: "Delegation passes the work and the authority to do it, and the lead is still held to account for the outcome."
+
+# evaluate
+- id: five-page-memo
+  depth: evaluate
+  format: scenario
+  prompt: "Two memos for the same decision. Memo 1 is one page, ask first, with costs. Memo 2 is five pages of background and ends with the ask. Which gets a decision faster?"
+  options:
+    - { text: "Memo 1, the one-page version", correct: true }
+    - { text: "Memo 2, the five-page version", correct: false }
+    - { text: "They take the same time", correct: false }
+  reasons:
+    - { text: "The reader sees the ask, the cost and the choice with nothing buried", correct: true }
+    - { text: "More detail always lets a reader decide with less doubt", correct: false }
+    - { text: "A decision-maker reads every page of a memo from the first line", correct: false }
+  explanation: "A reader with little time acts on what is on the first page. Detail can go in an appendix for the person who wants it."
+
+- id: say-late
+  depth: evaluate
+  format: multipleChoice
+  prompt: "A team member knew in week 4 that a task was late but spoke up in week 12. What does this most suggest about the team?"
+  options:
+    - { text: "Low psychological safety: speaking up felt risky to the person", correct: true }
+    - { text: "A weak plan: the task estimates were wrong in week 4", correct: false }
+    - { text: "Poor one-to-ones: the lead did not ask for weekly status", correct: false }
+    - { text: "A strong team: people keep problems to themselves to focus", correct: false }
+  explanation: "A team where it is safe to say \"we are late\" hears bad news while it is small. Delay in speaking is a sign that it was not."
+
+- id: skip-prewire
+  depth: evaluate
+  format: multipleChoice
+  prompt: "A colleague says \"pre-wiring is politics, we should let the memo speak for itself\". How do you judge it?"
+  options:
+    - { text: "Weak: those who can stop it should hear it from you first", correct: true }
+    - { text: "Sound: a good memo should win on the merits of its figures", correct: false }
+    - { text: "Weak: pre-wiring means agreeing the answer before the memo", correct: false }
+    - { text: "Sound: meeting people one by one costs more than it saves", correct: false }
+  explanation: "The meeting is one chance. A 30-minute talk finds an objection while there is still time to change the memo."
