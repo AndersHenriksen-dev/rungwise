@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is an approved catalogue in a vendor strategy?
   options:
-    - { text: "A short list of providers, models and routes already through due diligence, with approved uses", correct: true }
-    - { text: "A list of every AI product on the market", correct: false }
-    - { text: "The vendor's sales brochure", correct: false }
-    - { text: "A list of banned tools only", correct: false }
+    - { text: "A short list already through due diligence", correct: true }
+    - { text: "A list of every AI product on the market today", correct: false }
+    - { text: "The vendor's sales brochure for the year", correct: false }
+    - { text: "A list of banned tools and nothing else", correct: false }
   explanation: Teams pick from it without new due diligence.
 
 - id: ctpp
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: When does DORA require a financial entity to assess concentration risk?
   options:
-    - { text: "Before contracting for ICT services supporting critical or important functions", correct: true }
-    - { text: "Only after an outage", correct: false }
-    - { text: "Never", correct: false }
-    - { text: "Only for hardware", correct: false }
+    - { text: "Before contracting for critical functions", correct: true }
+    - { text: "Only after an outage has happened", correct: false }
+    - { text: "Never; it is left to providers", correct: false }
+    - { text: "Only for hardware, not for software", correct: false }
   explanation: Including dependence on hard-to-replace providers.
 
 - id: two
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: What balance does the lesson suggest for many banks?
   options:
-    - { text: "Two model providers plus a small number of bought products", correct: true }
+    - { text: "Two providers plus a few products", correct: true }
     - { text: "One provider for everything", correct: false }
-    - { text: "One provider per team", correct: false }
-    - { text: "As many as possible", correct: false }
+    - { text: "One provider for each team", correct: false }
+    - { text: "As many providers as you can afford", correct: false }
   explanation: Primary plus a qualified second.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: What is the main risk of a single model provider for all uses?
   options:
-    - { text: "One outage, price rise or policy change hits everything", correct: true }
-    - { text: "It is too cheap", correct: false }
-    - { text: "Contracts get longer", correct: false }
-    - { text: "Models get worse", correct: false }
+    - { text: "One failure hits every use", correct: true }
+    - { text: "It is far too cheap to trust", correct: false }
+    - { text: "The contracts get much longer", correct: false }
+    - { text: "The models get worse over time", correct: false }
   explanation: Concentration.
 
 - id: many-cost
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: What is the cost of many providers?
   options:
-    - { text: "More contracts, due diligence, skills and integrations to maintain", correct: true }
-    - { text: "None", correct: false }
-    - { text: "Lower resilience", correct: false }
-    - { text: "Fewer models available", correct: false }
+    - { text: "More contracts, checks and skills", correct: true }
+    - { text: "None, since more is always better", correct: false }
+    - { text: "Lower resilience to outages", correct: false }
+    - { text: "Fewer models to choose from", correct: false }
   explanation: Spread risk, multiplied overhead.
 
 - id: secondary
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: What does a qualified secondary provider give besides resilience?
   options:
-    - { text: "Leverage in negotiations with the primary", correct: true }
-    - { text: "Free tokens", correct: false }
-    - { text: "Exemption from DORA", correct: false }
-    - { text: "Nothing else", correct: false }
+    - { text: "Leverage in negotiation", correct: true }
+    - { text: "Free tokens each month", correct: false }
+    - { text: "An exemption from DORA", correct: false }
+    - { text: "Nothing beyond resilience", correct: false }
   explanation: A credible alternative strengthens your position.
 
 - id: slow
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: What happens if adding to the catalogue takes six months?
   options:
-    - { text: "Teams work around it with personal accounts and card payments", correct: true }
+    - { text: "Teams work around it", correct: true }
     - { text: "Teams wait patiently", correct: false }
-    - { text: "Risk falls", correct: false }
-    - { text: "Vendors speed up", correct: false }
+    - { text: "Risk falls across the bank", correct: false }
+    - { text: "Vendors speed up their sales", correct: false }
   explanation: Slow governance creates shadow AI.
 
 # apply
@@ -118,7 +118,7 @@
   format: multipleChoice
   prompt: A team needs a model for a new internal tool and the right tier is in the catalogue. What should it do?
   options:
-    - { text: "Use the catalogue choice through the shared gateway", correct: true }
+    - { text: "Use the catalogue choice through the gateway", correct: true }
     - { text: "Sign its own contract with a new provider", correct: false }
     - { text: "Use a personal account", correct: false }
     - { text: "Wait for the yearly review", correct: false }
@@ -153,10 +153,10 @@
   format: multipleChoice
   prompt: An audit finds 40 staff paying for AI tools on personal cards. What does this most likely show?
   options:
-    - { text: "The approved catalogue or intake does not meet needs fast enough", correct: true }
-    - { text: "Staff are malicious", correct: false }
-    - { text: "AI is not useful", correct: false }
-    - { text: "The catalogue is too large", correct: false }
+    - { text: "Intake does not meet needs fast enough", correct: true }
+    - { text: "Staff are acting maliciously on purpose", correct: false }
+    - { text: "AI tools are not useful for their work", correct: false }
+    - { text: "The approved catalogue is far too large", correct: false }
   explanation: Fix the path, not just the behaviour.
 
 - id: oversight
@@ -164,10 +164,10 @@
   format: multipleChoice
   prompt: A manager says "our provider is overseen as a critical ICT provider, so we need no exit plan". What is wrong?
   options:
-    - { text: "Oversight of the provider does not reduce the bank's own duties", correct: true }
-    - { text: "Nothing", correct: false }
+    - { text: "Oversight does not reduce the bank's duties", correct: true }
+    - { text: "Nothing; that reasoning is correct for DORA", correct: false }
     - { text: "Exit plans are optional under DORA", correct: false }
-    - { text: "Only providers make exit plans", correct: false }
+    - { text: "Only the providers make exit plans", correct: false }
   explanation: Responsibility stays with the bank.
 
 # evaluate
@@ -176,12 +176,12 @@
   format: scenario
   prompt: "A bank has 11 AI providers signed by different teams, no gateway and no catalogue. You are the new AI lead. What is your first move?"
   options:
-    - { text: "Build an inventory and concentration table, then set a catalogue and a shared gateway", correct: true }
+    - { text: "Map them, then set a catalogue and gateway", correct: true }
     - { text: "Cancel all 11 contracts at once", correct: false }
-    - { text: "Add a 12th provider", correct: false }
+    - { text: "Add a 12th provider for coverage", correct: false }
   reasons:
-    - { text: "You cannot rationalise what you have not mapped, and cancelling at once breaks live work", correct: true }
-    - { text: "More providers always reduce risk", correct: false }
+    - { text: "You cannot rationalise what you have not mapped", correct: true }
+    - { text: "More providers always reduce the risk", correct: false }
     - { text: "Contracts can be ended without notice", correct: false }
   explanation: Map, then shape.
 
@@ -190,10 +190,10 @@
   format: multipleChoice
   prompt: A small insurer with 3 AI uses, none critical, asks whether it needs a second model provider. What do you say?
   options:
-    - { text: "Probably not yet: keep an internal interface and evaluation sets so a switch stays cheap", correct: true }
-    - { text: "Yes, two at minimum always", correct: false }
-    - { text: "Yes, five", correct: false }
-    - { text: "No, and no other measures either", correct: false }
+    - { text: "Not yet; keep switching cheap", correct: true }
+    - { text: "Yes, two at the very minimum", correct: false }
+    - { text: "Yes, five, for full coverage", correct: false }
+    - { text: "No, and no other measures", correct: false }
   explanation: Match the strategy to scale and criticality.
 
 - id: review
@@ -201,8 +201,8 @@
   format: multipleChoice
   prompt: Why review the catalogue when a major model launches, not only yearly?
   options:
-    - { text: "A new model can change which choice is cheapest or best for many uses at once", correct: true }
-    - { text: "Launches are rare", correct: false }
-    - { text: "Contracts expire at launches", correct: false }
-    - { text: "It is a legal rule", correct: false }
+    - { text: "A launch can change the best choice", correct: true }
+    - { text: "Launches are rare events", correct: false }
+    - { text: "Contracts often expire at launches", correct: false }
+    - { text: "It is a legal requirement", correct: false }
   explanation: The market moves faster than a yearly cycle.

@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Who sets model retirement dates on partner-operated platforms?
   options:
-    - { text: "The partner platform, so dates can differ from the provider's", correct: true }
-    - { text: "Always the model provider, with identical dates", correct: false }
-    - { text: "The customer", correct: false }
-    - { text: "The EU", correct: false }
+    - { text: "The partner platform itself", correct: true }
+    - { text: "The model provider, with identical dates", correct: false }
+    - { text: "The customer, in its contract", correct: false }
+    - { text: "The EU, through the AI Act", correct: false }
   explanation: Check the dates for your route.
 
 - id: why-cloud
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What is the usual reason a company uses a model through its cloud platform?
   options:
-    - { text: "Procurement: an existing contract with due diligence and controls already in place", correct: true }
-    - { text: "The model is smarter there", correct: false }
-    - { text: "It is always cheaper per token", correct: false }
-    - { text: "No contract is needed", correct: false }
+    - { text: "An existing contract and controls", correct: true }
+    - { text: "The model gives better answers there", correct: false }
+    - { text: "It is cheaper per token on every platform", correct: false }
+    - { text: "No contract of any kind is needed", correct: false }
   explanation: Faster onboarding through existing terms.
 
 - id: why-direct
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: What is a typical reason to use the provider's API directly?
   options:
-    - { text: "New models and features usually arrive there first", correct: true }
-    - { text: "It needs no contract", correct: false }
-    - { text: "It has no rate limits", correct: false }
-    - { text: "It removes DORA duties", correct: false }
+    - { text: "New models and features arrive first", correct: true }
+    - { text: "No contract or terms are needed at all", correct: false }
+    - { text: "There are no rate limits on the direct API", correct: false }
+    - { text: "It removes the bank's DORA duties entirely", correct: false }
   explanation: Direct suits teams that want the newest capabilities.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: If the model is the same, why does the route matter?
   options:
-    - { text: "Contract, data location, limits, billing and dates differ by route", correct: true }
-    - { text: "It does not matter", correct: false }
-    - { text: "Answers differ in quality by route", correct: false }
-    - { text: "Only the price differs", correct: false }
+    - { text: "Contract, data location, limits and dates differ", correct: true }
+    - { text: "It does not matter if the model is the same", correct: false }
+    - { text: "Answers differ in quality from route to route", correct: false }
+    - { text: "Only the price per token differs by route", correct: false }
   explanation: Risk and procurement depend on the route.
 
 - id: chain
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Does going through a cloud platform remove the model provider from DORA's view?
   options:
-    - { text: "No: the subcontractor chain still needs to be visible", correct: true }
-    - { text: "Yes, only the cloud provider counts", correct: false }
-    - { text: "Yes, DORA ignores AI", correct: false }
-    - { text: "Only if the model is open", correct: false }
+    - { text: "No; the chain still has to be visible", correct: true }
+    - { text: "Yes; only the cloud provider counts then", correct: false }
+    - { text: "Yes; DORA does not cover AI services", correct: false }
+    - { text: "Only if the model has open weights", correct: false }
   explanation: The chain matters for risk.
 
 - id: concentration
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: How can a cloud route increase concentration risk?
   options:
-    - { text: "If the same cloud provider already runs most of the bank's systems", correct: true }
-    - { text: "Cloud routes reduce all risk", correct: false }
-    - { text: "By using more models", correct: false }
-    - { text: "It cannot", correct: false }
+    - { text: "The same cloud may already run most systems", correct: true }
+    - { text: "Cloud routes remove all third-party risk", correct: false }
+    - { text: "It adds more models to the model catalogue", correct: false }
+    - { text: "It cannot raise concentration in any case", correct: false }
   explanation: More eggs in one basket.
 
 - id: features
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why check feature availability per route before committing?
   options:
-    - { text: "Not every feature of the direct API is offered on every platform", correct: true }
-    - { text: "Features are identical everywhere", correct: false }
-    - { text: "Features do not matter", correct: false }
-    - { text: "Only prices differ", correct: false }
+    - { text: "Not every feature is on every platform", correct: true }
+    - { text: "Features are identical on every platform", correct: false }
+    - { text: "Features matter less than the logo", correct: false }
+    - { text: "Only the prices differ by platform", correct: false }
   explanation: A missing feature can block the design.
 
 # apply
@@ -119,10 +119,10 @@
   format: multipleChoice
   prompt: A team needs a model feature released last week. The bank's cloud platform does not offer it yet. What fits?
   options:
-    - { text: "Use the direct API for this feature, or wait and plan for the platform release", correct: true }
-    - { text: "Assume the platform has it", correct: false }
+    - { text: "Use the direct API for it, or wait", correct: true }
+    - { text: "Assume the platform already offers it", correct: false }
     - { text: "Build the feature into the model yourself", correct: false }
-    - { text: "Drop the project", correct: false }
+    - { text: "Drop the project until next year", correct: false }
   explanation: Feature availability differs by route.
 
 - id: order
@@ -154,10 +154,10 @@
   format: multipleChoice
   prompt: A team assumes rate limits on its cloud route match the provider's published tiers. What is the risk?
   options:
-    - { text: "Limits and how to raise them differ by route, so capacity may be wrong", correct: true }
-    - { text: "None", correct: false }
-    - { text: "Prices double", correct: false }
-    - { text: "The model changes", correct: false }
+    - { text: "Capacity may be wrong, since limits differ", correct: true }
+    - { text: "There is no risk, as the limits match", correct: false }
+    - { text: "Prices may double on the cloud route", correct: false }
+    - { text: "The model itself changes on the cloud", correct: false }
   explanation: Check limits per route.
 
 - id: lock
@@ -165,10 +165,10 @@
   format: multipleChoice
   prompt: A bank runs all systems and all AI on one cloud provider. What is the main concern?
   options:
-    - { text: "Concentration: one provider's outage or exit problem hits everything", correct: true }
-    - { text: "Too many contracts", correct: false }
-    - { text: "Models become weaker", correct: false }
-    - { text: "None", correct: false }
+    - { text: "One outage or exit problem hits everything", correct: true }
+    - { text: "It needs too many separate contracts", correct: false }
+    - { text: "Models become weaker on a single cloud", correct: false }
+    - { text: "There is no concern if the cloud is large", correct: false }
   explanation: DORA asks for concentration to be assessed.
 
 # evaluate
@@ -177,13 +177,13 @@
   format: scenario
   prompt: "A bank with an approved cloud contract wants to start using a frontier model for an internal assistant within 6 weeks. The direct provider has no contract yet. What do you recommend?"
   options:
-    - { text: "Use the model through the existing cloud platform, after checking region, features and dates", correct: true }
-    - { text: "Onboard the direct provider first, taking months", correct: false }
-    - { text: "Self-host an open model", correct: false }
+    - { text: "The existing cloud platform, after checks", correct: true }
+    - { text: "Onboard the direct provider first, over months", correct: false }
+    - { text: "Self-host an open model on new hardware", correct: false }
   reasons:
-    - { text: "The approved contract meets the deadline while keeping controls in place", correct: true }
-    - { text: "Direct is always required", correct: false }
-    - { text: "Self-hosting is fastest", correct: false }
+    - { text: "The approved contract meets the deadline with controls", correct: true }
+    - { text: "Direct contracts are required for every model", correct: false }
+    - { text: "Self-hosting is the fastest route to go live", correct: false }
   explanation: Route by procurement reality.
 
 - id: both
@@ -191,10 +191,10 @@
   format: multipleChoice
   prompt: Should a company keep more than one route to the same model?
   options:
-    - { text: "Sometimes: a second route can act as a fallback, at the cost of two contracts and two sets of limits", correct: true }
-    - { text: "Always", correct: false }
-    - { text: "Never", correct: false }
-    - { text: "Only for open models", correct: false }
+    - { text: "Sometimes, as a fallback, at a cost", correct: true }
+    - { text: "Always, for every model in use", correct: false }
+    - { text: "Never, since one route is enough", correct: false }
+    - { text: "Only for open-weight models", correct: false }
   explanation: Weigh resilience against overhead.
 
 - id: decide
@@ -202,8 +202,8 @@
   format: multipleChoice
   prompt: What should decide the route for a customer-facing credit assistant?
   options:
-    - { text: "Contract and data location fit, retirement dates, limits and concentration, checked against the bank's rules", correct: true }
-    - { text: "Whichever is quickest to try", correct: false }
-    - { text: "The developer's preference", correct: false }
-    - { text: "Price per token alone", correct: false }
+    - { text: "The whole route checklist, against bank rules", correct: true }
+    - { text: "Whichever route is quickest to try out", correct: false }
+    - { text: "The developer's own preference and habits", correct: false }
+    - { text: "The price per token, since quality is equal", correct: false }
   explanation: Use the whole checklist.
