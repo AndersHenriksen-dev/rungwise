@@ -28,10 +28,10 @@
   format: multipleChoice
   prompt: In FV = PV × (1 + r)ⁿ, what must be true of r and n?
   options:
-    - { text: "They use the same period, for example a yearly rate and a number of years", correct: true }
-    - { text: "r must be in percent and n in months", correct: false }
-    - { text: "n must be a whole number of years", correct: false }
-    - { text: "r must be below 10%", correct: false }
+    - { text: "They must use the same period, such as a yearly rate and years", correct: true }
+    - { text: "r must be written in percent and n counted in months", correct: false }
+    - { text: "n must be a whole number, so 2.5 years cannot be used", correct: false }
+    - { text: "r must stay below 10%, or the formula stops working", correct: false }
   explanation: r is the growth per period and n counts those periods, so the period must match. n can be fractional, and r is written as a decimal.
 
 - id: who-compounds
@@ -39,10 +39,10 @@
   format: multipleChoice
   prompt: Which of these grows by compounding?
   options:
-    - { text: "An unpaid consumer loan whose interest is added to the balance", correct: true }
-    - { text: "A bond that pays out its fixed coupon to you every year", correct: false }
+    - { text: "An unpaid consumer loan with interest added to the balance", correct: true }
+    - { text: "A bond that pays its fixed coupon out to you every year", correct: false }
     - { text: "A savings account whose interest you withdraw each year", correct: false }
-    - { text: "A fixed fee of 500 kr a year", correct: false }
+    - { text: "A fixed fee of 500 kr charged every year", correct: false }
   explanation: Compounding needs the interest to stay in the balance so it earns interest itself. Interest that is paid out or withdrawn grows nothing.
 
 # understand
@@ -77,9 +77,9 @@
     - { text: "Account S", correct: false }
     - { text: "They earn the same", correct: false }
   reasons:
-    - { text: "C earns {r:pct} on a balance that has grown for {n} years; S still earns on {pv:kr}", correct: true }
-    - { text: "Both have the same rate, so each year's interest is the same", correct: false }
-    - { text: "Compounding only matters in the first years", correct: false }
+    - { text: "C earns {r:pct} on a grown balance; S still earns only on {pv:kr}", correct: true }
+    - { text: "Both pay the same rate, so each year's interest is the same", correct: false }
+    - { text: "Compounding matters in the first few years of a plan, then fades", correct: false }
   explanation: In year {n}, S earns {simple_year:kr} and C earns {compound_year:kr}. In year 1 they earned the same.
 
 - id: compare-rule-of-72
@@ -185,9 +185,9 @@
     - { text: "Jonas", correct: false }
     - { text: "They have the same", correct: false }
   reasons:
-    - { text: "Maja's money compounds for 40 years; Jonas's extra deposit cannot make up for 10 lost years", correct: true }
-    - { text: "Jonas pays in more, so he must end with more", correct: false }
-    - { text: "The rate is the same, so the timing does not matter", correct: false }
+    - { text: "Maja's money compounds for 40 years, which Jonas's extra deposit cannot offset", correct: true }
+    - { text: "Jonas pays in 1.5 times as much money in total, so he must end with more", correct: false }
+    - { text: "The rate is the same for both, so the timing of the deposits does not matter", correct: false }
   explanation: Maja ends with {early:kr}, Jonas with {late:kr}. The first decade of a long horizon is worth a whole extra factor of (1 + {r:d2})¹⁰.
 
 - id: rate-difference
@@ -264,9 +264,9 @@
     - { text: "Save the money", correct: false }
     - { text: "It makes no difference", correct: false }
   reasons:
-    - { text: "Paying off avoids {saved:kr} of compounding debt cost, far more than the {earned:kr} that saving would earn", correct: true }
-    - { text: "Savings compound but debt does not", correct: false }
-    - { text: "Keeping cash is always safer than paying down debt", correct: false }
+    - { text: "Paying off avoids {saved:kr} of debt cost, far above the {earned:kr} saving would earn", correct: true }
+    - { text: "Savings compound over the whole period, but the loan's interest does not compound", correct: false }
+    - { text: "Keeping spare cash is safer than paying down a debt, whatever the rates are", correct: false }
   explanation: Repaying a debt earns its interest rate with certainty. Here that is {d:pct} against {s:pct}.
 
 - id: long-horizon-claim
@@ -274,8 +274,8 @@
   format: multipleChoice
   prompt: A friend says "the last 10 years of a 40-year savings plan barely matter, the early years do all the work". Which judgement is right?
   options:
-    - { text: "Backwards: with compounding, the last decade adds the most kroner, because it grows the largest balance", correct: true }
-    - { text: "Right: early years earn the most interest in kroner", correct: false }
-    - { text: "Right: compounding stops after about 30 years", correct: false }
-    - { text: "Neither: every decade adds the same amount", correct: false }
+    - { text: "Backwards: the last decade adds the most kroner, since the balance is then largest", correct: true }
+    - { text: "Right: the early years earn the most interest in kroner, as money grows fastest then", correct: false }
+    - { text: "Right: after about 30 years compounding stops, so later years add very little", correct: false }
+    - { text: "Neither: each decade adds the same amount, since the yearly rate stays constant", correct: false }
   explanation: Early money matters because it gets the longest time to grow, but the kroner gain is largest at the end, when the base is largest. Stopping 10 years early cuts the result by at least a factor of (1 + r)¹⁰.

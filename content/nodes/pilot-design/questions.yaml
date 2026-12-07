@@ -5,9 +5,9 @@
   prompt: What should a well-designed AI pilot end with?
   options:
     - { text: "A decision to scale, fix and rerun, or stop", correct: true }
-    - { text: "A user satisfaction survey", correct: false }
-    - { text: "A demo video", correct: false }
-    - { text: "A larger pilot by default", correct: false }
+    - { text: "A survey result showing that users like the tool", correct: false }
+    - { text: "A demo recording of the tool working on easy cases", correct: false }
+    - { text: "A bigger pilot that repeats the same measurements", correct: false }
   explanation: The pilot answers the business case's open questions.
 
 - id: shadow
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What is shadow mode?
   options:
-    - { text: "The tool runs on live cases but its output is not used, so it can be compared with staff work", correct: true }
-    - { text: "Running the tool without telling users", correct: false }
-    - { text: "Using the tool only at night", correct: false }
-    - { text: "Hiding the tool's costs", correct: false }
+    - { text: "The tool runs on live cases, but only staff work is used; the two are compared", correct: true }
+    - { text: "The tool's output is used on live cases, and a manager checks each one afterwards", correct: false }
+    - { text: "The tool runs on a random half of live cases and staff use what it produces", correct: false }
+    - { text: "Staff are not told the tool exists, so their behaviour stays natural", correct: false }
   explanation: It measures accuracy before anyone relies on the output.
 
 - id: moe
@@ -38,9 +38,9 @@
   prompt: When should a pilot's scale and stop thresholds be set?
   options:
     - { text: "Before the pilot starts, signed by the business owner", correct: true }
-    - { text: "After seeing the results", correct: false }
-    - { text: "Never; judge by feel", correct: false }
-    - { text: "Only if results are poor", correct: false }
+    - { text: "After the first weeks, once the team knows what is realistic", correct: false }
+    - { text: "Never: the team judges each result by feel when it arrives", correct: false }
+    - { text: "Only if results look poor, to justify a stop decision", correct: false }
   explanation: Thresholds set afterwards turn the pilot into a negotiation.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why is a simple before-and-after comparison weak?
   options:
-    - { text: "Volumes, staffing and seasons change over the same weeks, so the difference is not only the tool", correct: true }
-    - { text: "Before data is always wrong", correct: false }
-    - { text: "After data is always biased upward by law", correct: false }
-    - { text: "It needs too many cases", correct: false }
+    - { text: "Other things change over the same weeks, such as volumes and staffing", correct: true }
+    - { text: "Data from before a rollout is usually missing, so nothing can be compared", correct: false }
+    - { text: "The after period always needs more cases than the before period to be valid", correct: false }
+    - { text: "It cannot show time saved, only whether users liked the tool", correct: false }
   explanation: A control group or random assignment isolates the tool's effect.
 
 - id: self-report
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why time whole tasks instead of asking users how much time they saved?
   options:
-    - { text: "Self-reports run high and miss time spent checking and fixing output", correct: true }
-    - { text: "Users cannot tell time", correct: false }
-    - { text: "Surveys are illegal", correct: false }
-    - { text: "Timing is cheaper than surveys", correct: false }
+    - { text: "Self-reports run high and miss time spent checking output", correct: true }
+    - { text: "Staff are not allowed to estimate their own time under data protection rules", correct: false }
+    - { text: "Surveys can only capture opinions about accuracy, never anything about time", correct: false }
+    - { text: "Whole-task timing is cheaper than a survey, and cost is the deciding reason", correct: false }
   explanation: Net time is the business case factor that matters most.
 
 - id: overrides
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why log every case where staff overrode or ignored the tool, with the reason?
   options:
-    - { text: "Those cases show where the tool fails and are the best source of fixes", correct: true }
-    - { text: "To discipline staff", correct: false }
-    - { text: "Logs are needed for billing", correct: false }
-    - { text: "To prove the tool is perfect", correct: false }
+    - { text: "They show where the tool fails, which is the best source of fixes", correct: true }
+    - { text: "They let managers identify staff who are slow to adopt the tool", correct: false }
+    - { text: "They are needed to bill the vendor for each case the tool handled", correct: false }
+    - { text: "They show the tool's average accuracy, which is all the pilot needs", correct: false }
   explanation: Averages hide where it goes wrong.
 
 - id: sizing-rule
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: How large should a pilot be?
   options:
-    - { text: "Large enough that the margin of error is smaller than the gap between the scale and stop thresholds", correct: true }
-    - { text: "Exactly 100 cases", correct: false }
-    - { text: "As small as possible", correct: false }
-    - { text: "The whole company", correct: false }
+    - { text: "Margin of error below the gap between scale and stop thresholds", correct: true }
+    - { text: "A fixed 100 cases, because that is enough for any threshold gap", correct: false }
+    - { text: "As few cases as the budget allows, since accuracy converges quickly", correct: false }
+    - { text: "Every case the company handles, so that no sampling error remains", correct: false }
   explanation: Otherwise the result cannot decide anything.
 
 # apply
@@ -130,12 +130,12 @@
   prompt: "A bank pilots an AI tool that drafts credit memos for officers. Nobody yet knows how often its figures are wrong. What should the first phase be?"
   options:
     - { text: "Shadow mode, comparing drafts with officers' own memos", correct: true }
-    - { text: "Full use by all officers", correct: false }
-    - { text: "Automatic sending to the credit committee", correct: false }
+    - { text: "Full use by all officers, with errors fixed as they surface", correct: false }
+    - { text: "Automatic sending to the credit committee, with spot checks", correct: false }
   reasons:
-    - { text: "It measures accuracy on live cases before anyone relies on the output", correct: true }
-    - { text: "Shadow mode is required by law", correct: false }
-    - { text: "Officers cannot read drafts", correct: false }
+    - { text: "It measures accuracy before anyone relies on the output", correct: true }
+    - { text: "Regulators ban any pilot where officers see the drafts", correct: false }
+    - { text: "It shows how fast officers work when they rely on the drafts", correct: false }
   explanation: Move to assisted use once accuracy meets the threshold.
 
 # analyse
@@ -157,9 +157,9 @@
   prompt: A pilot on 40 cases shows 90% accuracy. The scale threshold is 92% and the stop threshold 85%. What can be concluded?
   options:
     - { text: "Nothing firm; the margin of about 9 points spans both thresholds", correct: true }
-    - { text: "Scale", correct: false }
-    - { text: "Stop", correct: false }
-    - { text: "The tool is 90% accurate exactly", correct: false }
+    - { text: "Scale, since 90% is within 2 points of the scale threshold", correct: false }
+    - { text: "Stop, because 90% is below the scale threshold of 92%", correct: false }
+    - { text: "The tool is exactly 90% accurate, so the result is firm enough to act on", correct: false }
   explanation: 1.96 × √(0.9 × 0.1 ÷ 40) is about 9 points.
 
 - id: average-hides
@@ -167,10 +167,10 @@
   format: multipleChoice
   prompt: Overall accuracy is 94%, but on handwritten forms it is 70%. What should the pilot report do?
   options:
-    - { text: "Report accuracy by case type and decide scope accordingly", correct: true }
-    - { text: "Report only the 94%", correct: false }
-    - { text: "Stop the whole project", correct: false }
-    - { text: "Drop the handwritten forms from the data silently", correct: false }
+    - { text: "Report accuracy by case type, then narrow the scope if needed", correct: true }
+    - { text: "Report only the 94%, since it is the figure the threshold uses", correct: false }
+    - { text: "Stop the whole project, since one weak case type fails the pilot", correct: false }
+    - { text: "Drop the handwritten forms from the data without saying so", correct: false }
   explanation: The scale decision may exclude handwritten forms.
 
 # evaluate
@@ -179,10 +179,10 @@
   format: multipleChoice
   prompt: A pilot reports "87% of users would recommend the tool". What is missing for a scale decision?
   options:
-    - { text: "Measured net time, accuracy and capture against a baseline", correct: true }
-    - { text: "Nothing; satisfaction decides", correct: false }
-    - { text: "A larger survey", correct: false }
-    - { text: "A video of the tool", correct: false }
+    - { text: "Measured net time, accuracy and capture, each compared with a baseline", correct: true }
+    - { text: "Nothing is missing: high satisfaction shows the tool will pay back its cost", correct: false }
+    - { text: "A larger survey sample, so the satisfaction figure is more precise", correct: false }
+    - { text: "A recorded demo that shows the tool handling typical cases well", correct: false }
   explanation: Liking a tool is not the same as it paying.
 
 - id: random-vs-team
@@ -190,13 +190,13 @@
   format: scenario
   prompt: "Cases can be assigned at random to the tool or normal path, or one team can use the tool while another does not. The teams differ in experience. Which design is better?"
   options:
-    - { text: "Random assignment of cases", correct: true }
-    - { text: "One team against another", correct: false }
-    - { text: "Before and after in one team", correct: false }
+    - { text: "Random assignment of incoming cases to either path", correct: true }
+    - { text: "One team on the tool against the other team without it", correct: false }
+    - { text: "Before and after in one team, over the same weeks", correct: false }
   reasons:
-    - { text: "Randomising removes the experience difference between teams from the comparison", correct: true }
-    - { text: "Teams cannot be compared at all", correct: false }
-    - { text: "Random assignment is always cheaper", correct: false }
+    - { text: "It spreads the experience difference evenly across both paths", correct: true }
+    - { text: "Teams can never be compared, even if they are similar", correct: false }
+    - { text: "It is always cheaper, because no baseline needs to be measured", correct: false }
   explanation: Use team controls only when they are comparable.
 
 - id: rerun
@@ -204,8 +204,8 @@
   format: multipleChoice
   prompt: A pilot misses its accuracy threshold, and the override logs point to one fixable cause. What is the best decision?
   options:
-    - { text: "Fix the cause and rerun on a new sample, with the same thresholds", correct: true }
-    - { text: "Lower the threshold and scale", correct: false }
-    - { text: "Stop for good", correct: false }
-    - { text: "Scale and fix later", correct: false }
+    - { text: "Fix the cause, rerun with the same thresholds", correct: true }
+    - { text: "Lower the threshold to the result achieved, then scale", correct: false }
+    - { text: "Stop for good, since missing a threshold ends the idea", correct: false }
+    - { text: "Scale now and fix the cause while the tool is live", correct: false }
   explanation: Fix and rerun is one of the planned outcomes.

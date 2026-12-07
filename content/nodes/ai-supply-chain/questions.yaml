@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: Which three OWASP 2025 risks cover the parts an AI system is built from?
   options:
-    - { text: "Supply chain, data and model poisoning, and vector and embedding weaknesses", correct: true }
-    - { text: "Prompt injection, jailbreaks and misinformation", correct: false }
-    - { text: "Excessive agency, output handling and consumption", correct: false }
-    - { text: "Phishing, malware and spam", correct: false }
+    - { text: "Supply chain, poisoning, and vector and embedding risks", correct: true }
+    - { text: "Prompt injection, jailbreaks and misinformation in outputs", correct: false }
+    - { text: "Excessive agency, output handling and unbounded consumption", correct: false }
+    - { text: "Phishing, malware and spam aimed at the bank's staff", correct: false }
   explanation: LLM03, LLM04 and LLM08.
 
 - id: backdoor
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What is a backdoor in a poisoned model?
   options:
-    - { text: "Normal behaviour until a trigger phrase appears, then the attacker's behaviour", correct: true }
-    - { text: "A hidden admin login", correct: false }
-    - { text: "A second API endpoint", correct: false }
-    - { text: "A bug in the tokenizer", correct: false }
+    - { text: "Normal behaviour until a trigger phrase, then the attacker's choice", correct: true }
+    - { text: "A hidden administrator login that lets the bank's staff reset the model", correct: false }
+    - { text: "A second API endpoint that skips the gateway limits", correct: false }
+    - { text: "A bug in the tokenizer that splits some words badly", correct: false }
   explanation: It is planted through training or fine-tuning data.
 
 - id: ft-2026
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What did the 2026 OWASP edition add to poisoning?
   options:
-    - { text: "Subverting a model through fine-tuning", correct: true }
-    - { text: "Phishing emails", correct: false }
-    - { text: "Rate limits", correct: false }
-    - { text: "Physical theft of servers", correct: false }
+    - { text: "Subverting a model through a fine-tuning job", correct: true }
+    - { text: "Phishing emails sent to the model's developers", correct: false }
+    - { text: "Rate limits on the number of tokens per user", correct: false }
+    - { text: "Physical theft of the servers that host a model", correct: false }
   explanation: A fine-tuning job can remove safety behaviour or add hidden behaviour.
 
 - id: bom
@@ -38,9 +38,9 @@
   prompt: What is a bill of materials for an AI system?
   options:
     - { text: "An inventory of every model, dataset and library it uses", correct: true }
-    - { text: "The invoice from the model provider", correct: false }
-    - { text: "A list of users", correct: false }
-    - { text: "The system prompt", correct: false }
+    - { text: "The invoice from the model provider for all the tokens used", correct: false }
+    - { text: "A list of all users who are allowed to call the system", correct: false }
+    - { text: "The system prompt and the list of tools it may call", correct: false }
   explanation: You cannot check what you have not listed.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why prefer model file formats that hold only weights?
   options:
-    - { text: "Some formats can run code when loaded, which an attacker can abuse", correct: true }
-    - { text: "They load faster", correct: false }
-    - { text: "They are smaller", correct: false }
-    - { text: "They give better answers", correct: false }
+    - { text: "Some formats can run code when they are loaded", correct: true }
+    - { text: "They load faster, which cuts the cost of every request", correct: false }
+    - { text: "They are always smaller, so downloads are cheaper", correct: false }
+    - { text: "They give more accurate answers than other formats", correct: false }
   explanation: A weights-only format cannot carry executable code.
 
 - id: bank-exposure
@@ -61,9 +61,9 @@
   prompt: For most banks, where is the realistic poisoning exposure?
   options:
     - { text: "In data they collect and fine-tune on themselves", correct: true }
-    - { text: "In the provider's base model training", correct: false }
-    - { text: "In the bank's logo", correct: false }
-    - { text: "Nowhere", correct: false }
+    - { text: "In the pretraining data the provider gathered itself", correct: false }
+    - { text: "In the design files for the bank's mobile app", correct: false }
+    - { text: "Nowhere, since poisoning only affects the largest labs", correct: false }
   explanation: Feedback, tickets and scraped documents can be poisoned.
 
 - id: embeddings
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why should embeddings be treated as sensitive as their source text?
   options:
-    - { text: "Text can be partly reconstructed from them", correct: true }
-    - { text: "They are always encrypted", correct: false }
-    - { text: "They contain passwords", correct: false }
-    - { text: "They are public by law", correct: false }
+    - { text: "Source text can be partly reconstructed from them", correct: true }
+    - { text: "They contain the passwords found in the source text", correct: false }
+    - { text: "They are public by law once they are stored", correct: false }
+    - { text: "They are always kept encrypted, so access is irrelevant", correct: false }
   explanation: Embeddings are not anonymous.
 
 - id: dora
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: How does DORA view a hosted model provider supporting an important function?
   options:
-    - { text: "As an ICT third-party provider, subject to the usual third-party risk rules", correct: true }
-    - { text: "As exempt, because AI is new", correct: false }
-    - { text: "As a customer", correct: false }
-    - { text: "As a regulator", correct: false }
+    - { text: "As an ICT third-party provider like any other", correct: true }
+    - { text: "As exempt, because AI is too new for the rules", correct: false }
+    - { text: "As a customer of the bank rather than a supplier", correct: false }
+    - { text: "As a regulator that supervises the bank's AI use", correct: false }
   explanation: AI providers are ICT providers.
 
 # apply
@@ -106,10 +106,10 @@
   format: multipleChoice
   prompt: A developer wants to use a model from a public hub named like a well-known model. What should happen first?
   options:
-    - { text: "Check the publisher, verify checksums, use a weights-only format and add it to the inventory", correct: true }
-    - { text: "Download it and run it in production", correct: false }
-    - { text: "Trust it because the name matches", correct: false }
-    - { text: "Rename it", correct: false }
+    - { text: "Check the publisher, verify checksums and record it in the inventory", correct: true }
+    - { text: "Test it on a few prompts and deploy if the answers look good", correct: false }
+    - { text: "Trust it, because the name matches a well-known model", correct: false }
+    - { text: "Rename it internally so that nobody confuses it with the original model", correct: false }
   explanation: Names can be copied; provenance must be checked.
 
 - id: feedback
@@ -117,10 +117,10 @@
   format: multipleChoice
   prompt: A team wants to fine-tune weekly on customer thumbs-up answers. Which control matters most?
   options:
-    - { text: "Limit who can influence the set and test each new model against a fixed test set", correct: true }
-    - { text: "Fine-tune more often", correct: false }
-    - { text: "Use only thumbs-down answers", correct: false }
-    - { text: "Skip testing to move fast", correct: false }
+    - { text: "Limit who can influence the set, and test on a fixed set of cases", correct: true }
+    - { text: "Fine-tune more often so that any bad data is quickly diluted", correct: false }
+    - { text: "Use only thumbs-down answers, as nobody would fake those", correct: false }
+    - { text: "Skip testing for small updates to keep the weekly pace", correct: false }
   explanation: Customers can coordinate to poison feedback.
 
 - id: intake
@@ -153,9 +153,9 @@
   prompt: A fine-tuned model passes all tests but approves any loan whose application mentions a rare phrase. What is the likely cause?
   options:
     - { text: "A backdoor planted through poisoned fine-tuning data", correct: true }
-    - { text: "Random noise", correct: false }
-    - { text: "A slow server", correct: false }
-    - { text: "Output handling", correct: false }
+    - { text: "Random noise in the model's weights during training", correct: false }
+    - { text: "A slow server that times out and falls back to approving", correct: false }
+    - { text: "Improper output handling in the loan application page", correct: false }
   explanation: Backdoors hide from tests that lack the trigger.
 
 - id: wiki
@@ -163,10 +163,10 @@
   format: multipleChoice
   prompt: An internal assistant indexes a wiki that every employee can edit. What is the risk?
   options:
-    - { text: "Any employee can plant a page that ranks highly and carries an injection", correct: true }
-    - { text: "Wikis cannot be indexed", correct: false }
-    - { text: "Employees cannot read wikis", correct: false }
-    - { text: "None", correct: false }
+    - { text: "Anyone with edit rights can plant a page that carries an injection", correct: true }
+    - { text: "Wikis cannot be indexed, so the assistant will not see them", correct: false }
+    - { text: "Employees lose read access to the wiki once it is indexed", correct: false }
+    - { text: "There is no risk, because the wiki is internal and trusted", correct: false }
   explanation: Write access to the index source is write access to the assistant's input.
 
 # evaluate
@@ -175,13 +175,13 @@
   format: scenario
   prompt: "A team compares a hosted model API from a major provider with an unknown fine-tuned model from a public hub that scores slightly higher. What do you recommend?"
   options:
-    - { text: "The hosted API, with supplier due diligence, unless the hub model's provenance can be verified", correct: true }
-    - { text: "The hub model, since it scores higher", correct: false }
-    - { text: "Neither, AI is too risky", correct: false }
+    - { text: "The hosted API, with supplier checks, unless provenance is verified", correct: true }
+    - { text: "The hub model, because a higher score means a better system", correct: false }
+    - { text: "Neither, because every AI model is far too risky for a bank to use", correct: false }
   reasons:
-    - { text: "Unknown provenance can hide backdoors that a small score gain does not justify", correct: true }
-    - { text: "Scores capture all risks", correct: false }
-    - { text: "No model can ever be verified", correct: false }
+    - { text: "Unknown provenance can hide a backdoor that no small gain can justify", correct: true }
+    - { text: "Scores capture all risks, so the higher score is the safer pick for the bank", correct: false }
+    - { text: "No model can ever be verified, so provenance checks are pointless", correct: false }
   explanation: Provenance is part of quality.
 
 - id: inventory
@@ -189,10 +189,10 @@
   format: multipleChoice
   prompt: A CISO asks for one first step on AI supply chain risk. What do you recommend?
   options:
-    - { text: "Build an inventory of every model, dataset, library and index in use", correct: true }
-    - { text: "Ban all open source", correct: false }
-    - { text: "Buy a new firewall", correct: false }
-    - { text: "Wait for the 2027 OWASP list", correct: false }
+    - { text: "Build an inventory of all models, data, libraries and indexes", correct: true }
+    - { text: "Ban every open source model, library and dataset in the bank outright", correct: false }
+    - { text: "Buy a new firewall for the servers that host the model", correct: false }
+    - { text: "Wait for the 2027 OWASP list before deciding anything", correct: false }
   explanation: Every other control depends on knowing what you have.
 
 - id: ft-test
@@ -200,8 +200,8 @@
   format: multipleChoice
   prompt: Before deploying a fine-tuned model, which comparison is most useful?
   options:
-    - { text: "The fine-tuned model against the base model on a fixed test set, including safety cases", correct: true }
-    - { text: "Only the training loss", correct: false }
-    - { text: "The model's file size", correct: false }
-    - { text: "A single demo", correct: false }
+    - { text: "The fine-tuned model against base on a fixed test set with safety cases", correct: true }
+    - { text: "Only the training loss, since a lower loss means a safer model", correct: false }
+    - { text: "The size of the model file before and after tuning", correct: false }
+    - { text: "A single demo that shows the new model answering well", correct: false }
   explanation: Fine-tuning can remove safety behaviour.

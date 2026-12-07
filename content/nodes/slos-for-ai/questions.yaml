@@ -5,9 +5,9 @@
   prompt: What is a service level objective?
   options:
     - { text: "A target for a measured service indicator over a period", correct: true }
-    - { text: "A contract penalty", correct: false }
-    - { text: "A list of features", correct: false }
-    - { text: "The number of servers", correct: false }
+    - { text: "A legal penalty paid to customers when a service fails", correct: false }
+    - { text: "A list of the features a service promises to offer", correct: false }
+    - { text: "A count of the servers needed to hit peak demand", correct: false }
   explanation: For example, 99.5% of requests succeed in a month.
 
 - id: budget
@@ -16,9 +16,9 @@
   prompt: How does Google's SRE book define the error budget?
   options:
     - { text: "1 minus the SLO", correct: true }
-    - { text: "The cost of the servers", correct: false }
-    - { text: "The SLO times 2", correct: false }
-    - { text: "The number of engineers", correct: false }
+    - { text: "The SLO times two", correct: false }
+    - { text: "The SLO divided by 100", correct: false }
+    - { text: "The cost of the servers a month", correct: false }
   explanation: A 99.5% SLO leaves 0.5% to miss.
 
 - id: sli
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Which of these is a service level indicator?
   options:
-    - { text: "The share of answers whose first words appear within 2 seconds", correct: true }
-    - { text: "The team's headcount", correct: false }
-    - { text: "The model's name", correct: false }
-    - { text: "The launch date", correct: false }
+    - { text: "Share of answers whose first words appear within 2 seconds", correct: true }
+    - { text: "The target of 2 seconds that the whole team agreed to meet", correct: false }
+    - { text: "The policy that pauses releases once the budget runs out", correct: false }
+    - { text: "The number of engineers on call for the feature each week", correct: false }
   explanation: An SLI is a measured number.
 
 - id: quality-sli
@@ -38,9 +38,9 @@
   prompt: Where do quality SLIs for an AI feature come from?
   options:
     - { text: "Sampling and grading production answers", correct: true }
-    - { text: "HTTP status codes", correct: false }
-    - { text: "The provider's status page", correct: false }
-    - { text: "Server CPU usage", correct: false }
+    - { text: "HTTP status codes returned by the model API", correct: false }
+    - { text: "The provider's public status page and incident history", correct: false }
+    - { text: "Server CPU and memory usage during peak hours", correct: false }
   explanation: Online evaluation produces them.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why is 100% the wrong availability target?
   options:
-    - { text: "It costs far more than users notice and leaves no room for change", correct: true }
-    - { text: "It is too easy", correct: false }
-    - { text: "Regulators forbid it", correct: false }
-    - { text: "Users prefer failures", correct: false }
+    - { text: "It costs far more than users notice and blocks all change", correct: true }
+    - { text: "It is too easy to reach, so it says nothing about quality", correct: false }
+    - { text: "Regulators forbid targets above 99.99% for AI features", correct: false }
+    - { text: "It is impossible to measure, because no tool can count failures", correct: false }
   explanation: Every change carries some risk.
 
 - id: shared
@@ -60,21 +60,21 @@
   format: multipleChoice
   prompt: How does an error budget turn reliability into a shared decision?
   options:
-    - { text: "Budget left means ship; budget spent means fix, by a rule agreed in advance", correct: true }
-    - { text: "It lets managers overrule engineers", correct: false }
-    - { text: "It removes the need for targets", correct: false }
-    - { text: "It sets salaries", correct: false }
-  explanation: The rule replaces arguments on the day.
+    - { text: "While budget remains the team ships; once spent it fixes", correct: true }
+    - { text: "Managers can overrule engineers whenever a release is late", correct: false }
+    - { text: "It removes the need for targets because spend is tracked instead", correct: false }
+    - { text: "It sets each engineer's bonus from the month's failure count", correct: false }
+  explanation: A rule agreed in advance replaces arguments on the day.
 
 - id: fallback-count
   depth: understand
   format: multipleChoice
   prompt: Why might an availability SLI count answers served by a fallback as successes?
   options:
-    - { text: "The user still got a usable answer", correct: true }
-    - { text: "To hide outages", correct: false }
-    - { text: "Fallbacks are always better", correct: false }
-    - { text: "It is required by law", correct: false }
+    - { text: "The user still received a usable answer", correct: true }
+    - { text: "To hide how often the main model fails", correct: false }
+    - { text: "Because a fallback is cheaper than the main model", correct: false }
+    - { text: "Because a regulator requires it to be counted", correct: false }
   explanation: Measure what the user experiences, and track fallback use separately.
 
 - id: slower
@@ -83,9 +83,9 @@
   prompt: Why are quality SLIs usually measured less often than availability?
   options:
     - { text: "They need sampling and grading, which takes time", correct: true }
-    - { text: "Quality never changes", correct: false }
-    - { text: "Quality is not important", correct: false }
-    - { text: "They are measured by the provider", correct: false }
+    - { text: "Quality matters less to users than speed does", correct: false }
+    - { text: "The provider measures them and reports once a month", correct: false }
+    - { text: "They need a separate release of the model each time", correct: false }
   explanation: Often weekly instead of every minute.
 
 # apply
@@ -118,10 +118,10 @@
   format: multipleChoice
   prompt: Which SLI best captures what customers care about for a mortgage Q&A assistant?
   options:
-    - { text: "Share of sampled answers graded correct against the policy", correct: true }
-    - { text: "Average CPU load", correct: false }
-    - { text: "Number of deployments", correct: false }
-    - { text: "Size of the prompt", correct: false }
+    - { text: "Share of sampled answers graded correct against policy", correct: true }
+    - { text: "Average CPU load across the servers over the week", correct: false }
+    - { text: "Number of deployments the team ships each month", correct: false }
+    - { text: "Average size of the prompt sent with each question", correct: false }
   explanation: Availability alone misses wrong answers.
 
 - id: order
@@ -154,9 +154,9 @@
   prompt: A team tracks only availability and latency SLOs for its advice assistant. What risk does this leave?
   options:
     - { text: "Wrong or unsafe answers can rise while every SLO stays green", correct: true }
-    - { text: "Costs will fall", correct: false }
-    - { text: "The model will be retired", correct: false }
-    - { text: "None", correct: false }
+    - { text: "Costs may fall because fewer answers need checking each month", correct: false }
+    - { text: "The model will be retired sooner, with no notice at all", correct: false }
+    - { text: "No risk, since fast and available answers are good answers", correct: false }
   explanation: Add quality and safety SLIs.
 
 - id: argue
@@ -165,9 +165,9 @@
   prompt: After a bad week, product wants to ship a new feature and engineering wants to fix reliability. What should settle it?
   options:
     - { text: "The error budget policy agreed in advance", correct: true }
-    - { text: "Whoever is more senior", correct: false }
-    - { text: "A coin toss", correct: false }
-    - { text: "The provider's advice", correct: false }
+    - { text: "Whoever in the meeting has the most seniority", correct: false }
+    - { text: "A vote taken among the managers on the day", correct: false }
+    - { text: "The provider's advice on what to ship next", correct: false }
   explanation: The budget makes the decision objective.
 
 # evaluate
@@ -176,33 +176,33 @@
   format: scenario
   prompt: "An internal drafting assistant has a fallback to manual drafting. The team proposes a 99.99% availability SLO. What do you recommend?"
   options:
-    - { text: "A lower target such as 99.5%, with effort spent on quality SLIs instead", correct: true }
-    - { text: "Keep 99.99%", correct: false }
-    - { text: "No SLO at all", correct: false }
+    - { text: "A lower target such as 99.5%, plus quality SLIs", correct: true }
+    - { text: "Keep 99.99% and add a second provider to reach it", correct: false }
+    - { text: "No SLO, and rely on complaints to show problems", correct: false }
   reasons:
-    - { text: "Users have a fallback, so extra nines cost much and add little; quality matters more", correct: true }
-    - { text: "Higher targets are always better", correct: false }
-    - { text: "Internal tools need no targets", correct: false }
-  explanation: Set targets by what users need.
+    - { text: "Users have a fallback, so extra nines add little for the cost", correct: true }
+    - { text: "Higher targets are better, whatever they cost to reach", correct: false }
+    - { text: "Internal tools need no targets because nobody outside uses them", correct: false }
+  explanation: Set targets by what users need. A lower target such as 99.5% leaves effort for quality SLIs.
 
 - id: cost-sli
   depth: evaluate
   format: multipleChoice
   prompt: Should cost per task be treated like an SLO for an AI feature?
   options:
-    - { text: "Yes: a cost target with alerts catches runaway usage like a reliability target catches outages", correct: true }
-    - { text: "No, cost is finance's problem", correct: false }
-    - { text: "Only once a year", correct: false }
-    - { text: "Only for free features", correct: false }
-  explanation: AI cost moves with every call.
+    - { text: "Yes, a cost target with alerts catches any runaway usage", correct: true }
+    - { text: "No, cost belongs to finance and is reviewed once a year", correct: false }
+    - { text: "Only for free features, where spend has no revenue behind it", correct: false }
+    - { text: "No, because per-call cost is fixed and cannot spike", correct: false }
+  explanation: AI cost moves with every call, so a cost target with alerts catches runaway usage like a reliability target catches outages.
 
 - id: frequency
   depth: evaluate
   format: multipleChoice
   prompt: Quality is graded weekly from samples. How should the team react to a drop between grades?
   options:
-    - { text: "Watch faster proxies such as user complaints and retries, and grade a fresh sample when they move", correct: true }
-    - { text: "Wait for the next weekly grade", correct: false }
-    - { text: "Ignore quality", correct: false }
-    - { text: "Grade every answer by hand", correct: false }
-  explanation: Fast proxies trigger slower, better measures.
+    - { text: "Watch complaints and retries, then grade a fresh sample", correct: true }
+    - { text: "Wait for the next weekly grade before taking any action", correct: false }
+    - { text: "Stop quality grading and rely on the availability SLI alone", correct: false }
+    - { text: "Grade every single answer by hand until the drop is explained", correct: false }
+  explanation: Fast proxies such as user complaints and retries trigger slower, better measures.

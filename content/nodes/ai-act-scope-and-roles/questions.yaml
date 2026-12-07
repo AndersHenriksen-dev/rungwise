@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: Which capability does the AI Act treat as a key characteristic of an AI system?
   options:
-    - { text: "Inferring from input how to generate outputs such as predictions, content, recommendations or decisions", correct: true }
-    - { text: "Running on a neural network", correct: false }
-    - { text: "Learning continuously after deployment", correct: false }
-    - { text: "Producing natural language", correct: false }
+    - { text: "Inferring how to generate outputs such as predictions or content", correct: true }
+    - { text: "Running on a neural network or another machine learning architecture", correct: false }
+    - { text: "Learning continuously from new data once it is deployed", correct: false }
+    - { text: "Always producing fluent natural language in reply to a prompt", correct: false }
   explanation: Recital 12 names the capability to infer. Neither neural networks nor ongoing learning are required.
 
 - id: deployer-def
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Under the AI Act, who is a deployer?
   options:
-    - { text: "Anyone using an AI system under its authority, other than in a purely personal non-professional activity", correct: true }
-    - { text: "Anyone who trains an AI model", correct: false }
-    - { text: "Anyone who sells AI systems in the EU", correct: false }
-    - { text: "Any person affected by an AI system's output", correct: false }
+    - { text: "A user of an AI system under its authority, outside personal use", correct: true }
+    - { text: "Any organisation that trains a model and offers it to customers in the EU", correct: false }
+    - { text: "Anyone who sells AI systems to customers in the EU under their own name", correct: false }
+    - { text: "Any person affected by the output of an AI system, such as a loan applicant", correct: false }
   explanation: A bank running a vendor's credit model is a deployer; the person scored is an affected person.
 
 - id: third-country
@@ -27,9 +27,9 @@
   prompt: When is a provider established outside the EU, which does not place a system on the EU market, still in scope of the AI Act?
   options:
     - { text: "When the output produced by the system is used in the EU", correct: true }
-    - { text: "Never; only EU companies are in scope", correct: false }
-    - { text: "Only if it has more than 250 employees", correct: false }
-    - { text: "Only if its servers are in the EU", correct: false }
+    - { text: "Never; only EU-established companies are in scope", correct: false }
+    - { text: "If it employs more than 250 people in the EU", correct: false }
+    - { text: "Only if its servers are located inside the EU", correct: false }
   explanation: Article 2(1)(c) reaches third-country providers and deployers through the use of the output.
 
 - id: exclusions
@@ -39,8 +39,8 @@
   options:
     - { text: "A system used exclusively for national security purposes", correct: true }
     - { text: "A free and open-source system placed on the market as high-risk", correct: false }
-    - { text: "Testing a system in real-world conditions", correct: false }
-    - { text: "A chatbot a small company uses with customers", correct: false }
+    - { text: "Testing a system on real customers in live conditions", correct: false }
+    - { text: "A chatbot that only a small company uses with its customers", correct: false }
   explanation: Open source loses its exclusion when high-risk, and real-world testing is expressly not excluded.
 
 # understand
@@ -49,13 +49,13 @@
   format: scenario
   prompt: "A US company scores loan applicants for a Danish bank from servers in the US. It has no EU office and does not sell in the EU otherwise. Is it in scope of the AI Act?"
   options:
-    - { text: "Yes", correct: true }
-    - { text: "No", correct: false }
-    - { text: "Only if the bank is a public body", correct: false }
+    - { text: "Yes, it is in scope of the Act", correct: true }
+    - { text: "No, it has no EU office or sales", correct: false }
+    - { text: "If the bank is a public body", correct: false }
   reasons:
-    - { text: "The output of its system is used in the EU", correct: true }
-    - { text: "The AI Act only covers EU-established companies", correct: false }
-    - { text: "Credit scoring is excluded from the Act", correct: false }
+    - { text: "The output of its scoring system is used inside the EU", correct: true }
+    - { text: "The Act covers only companies that have an office in the EU", correct: false }
+    - { text: "Credit scoring that is done from servers abroad is excluded", correct: false }
   explanation: Location of the servers does not matter; use of the output in the EU does.
 
 - id: one-company-many-roles
@@ -63,10 +63,10 @@
   format: multipleChoice
   prompt: Why should AI Act roles be recorded per use case rather than per company?
   options:
-    - { text: "One company can be a deployer for one system and a provider for another", correct: true }
-    - { text: "Roles change every year", correct: false }
-    - { text: "Only one role per company is allowed", correct: false }
-    - { text: "The Act does not use roles", correct: false }
+    - { text: "A company can be a deployer of one system and provider of another", correct: true }
+    - { text: "A regulator assigns each company one role in a public register", correct: false }
+    - { text: "Only one role per company is allowed, chosen at registration", correct: false }
+    - { text: "The Act does not use roles; it sets duties by company size", correct: false }
   explanation: A bank can deploy a vendor chatbot and provide its own credit model at the same time.
 
 - id: personal-use
@@ -74,10 +74,10 @@
   format: multipleChoice
   prompt: An employee uses a chatbot at home to plan a holiday, and at work to draft customer letters. How does the AI Act see the two uses?
   options:
-    - { text: "The holiday use is excluded as personal; the work use makes the employer a deployer", correct: true }
-    - { text: "Both are excluded, since the same chatbot is used", correct: false }
-    - { text: "Both make the employee a provider", correct: false }
-    - { text: "Both are in scope as deployment", correct: false }
+    - { text: "Holiday use is personal and excluded; the work use is deployment", correct: true }
+    - { text: "Both are excluded, because it is the same chatbot in both settings", correct: false }
+    - { text: "Both make the employee a provider of the chatbot to the employer", correct: false }
+    - { text: "Both are in scope as deployment, since a person is using the tool", correct: false }
   explanation: The exclusion covers purely personal, non-professional activity only.
 
 - id: research
@@ -86,9 +86,9 @@
   prompt: A research lab tests a prototype credit model with real customers in live conditions before launch. Does the research exclusion cover it?
   options:
     - { text: "No; testing in real-world conditions is expressly not covered", correct: true }
-    - { text: "Yes; anything before launch is research", correct: false }
-    - { text: "Yes, if the lab is a university", correct: false }
-    - { text: "Only if fewer than 100 customers are involved", correct: false }
+    - { text: "Yes; any work before launch counts as pre-market research", correct: false }
+    - { text: "Yes, if the lab belongs to a university or a research institute", correct: false }
+    - { text: "Only if fewer than 100 real customers take part in the test", correct: false }
   explanation: Pre-market research and testing are excluded, but real-world testing is carved back in.
 
 # apply
@@ -98,12 +98,12 @@
   prompt: "A bank licenses a general-purpose language model to summarise documents. It then builds a tool on the model that scores whether loan applicants are creditworthy. What is the bank's role for the new tool?"
   options:
     - { text: "Provider of a high-risk system", correct: true }
-    - { text: "Deployer only", correct: false }
-    - { text: "Distributor", correct: false }
+    - { text: "Deployer of a vendor's system", correct: false }
+    - { text: "Distributor of the vendor's model", correct: false }
   reasons:
-    - { text: "Changing a system's intended purpose so it becomes high-risk makes you its provider", correct: true }
-    - { text: "Only the model vendor can be a provider", correct: false }
-    - { text: "Creditworthiness tools are not high-risk", correct: false }
+    - { text: "Giving a system a high-risk purpose makes you its provider", correct: true }
+    - { text: "Only the original model vendor can ever be a provider", correct: false }
+    - { text: "Creditworthiness tools are not high-risk under the Act", correct: false }
   explanation: Article 25(1)(c) moves the provider's duties to whoever gives the system its high-risk purpose.
 
 - id: rebrand
@@ -112,9 +112,9 @@
   prompt: A Danish distributor sells a vendor's high-risk hiring tool under its own brand, and its contract with the vendor says nothing about obligations. Who carries the provider's duties?
   options:
     - { text: "The distributor, since it put its own name on the system", correct: true }
-    - { text: "The original vendor only", correct: false }
-    - { text: "The employers that use it", correct: false }
-    - { text: "Nobody, since the system was already on the market", correct: false }
+    - { text: "The original vendor only, since it built and first sold the system", correct: false }
+    - { text: "The employers that use it, since they run it in their daily work", correct: false }
+    - { text: "Nobody, since the system was already on the market before rebranding", correct: false }
   explanation: Article 25(1)(a) applies unless contracts allocate the obligations otherwise.
 
 - id: classify-roles
@@ -122,10 +122,10 @@
   format: multipleChoice
   prompt: A Swiss provider sells an AI system into the EU through a German company that places it on the EU market, and a Danish retailer resells it to a Danish insurer that uses it. What is the German company?
   options:
-    - { text: "The importer", correct: true }
-    - { text: "The provider", correct: false }
-    - { text: "The deployer", correct: false }
-    - { text: "The distributor", correct: false }
+    - { text: "The importer, as it places the system on the market", correct: true }
+    - { text: "The provider, as it first developed the system", correct: false }
+    - { text: "The deployer, as it brought the system into use", correct: false }
+    - { text: "The distributor, as it made the system available", correct: false }
   explanation: The importer places a non-EU provider's system on the EU market. The retailer is the distributor and the insurer the deployer.
 
 - id: scope-steps
@@ -157,10 +157,10 @@
   format: multipleChoice
   prompt: A credit team uses a spreadsheet of fixed rules written by analysts, such as income above a set level and no arrears. Is it an AI system under the Act?
   options:
-    - { text: "Likely not; it applies rules people wrote rather than inferring how to produce outputs", correct: true }
-    - { text: "Yes; any automated credit decision is an AI system", correct: false }
-    - { text: "Yes, since it is used for credit", correct: false }
-    - { text: "Only if it has more than 10 rules", correct: false }
+    - { text: "Likely not; it applies fixed human-written rules, not inference", correct: true }
+    - { text: "Yes; any automated credit decision counts as an AI system", correct: false }
+    - { text: "Yes, if it is software used inside a credit process", correct: false }
+    - { text: "Only when it runs more than 10 rules in a single sheet", correct: false }
   explanation: Inference is the dividing line. GDPR rules on automated decisions can still apply.
 
 - id: open-source
@@ -168,10 +168,10 @@
   format: multipleChoice
   prompt: A team plans to release an open-source model that scores job applicants, and argues the open-source exclusion means the AI Act does not apply. What is the flaw?
   options:
-    - { text: "The exclusion does not cover systems placed on the market as high-risk, and recruitment scoring is high-risk", correct: true }
-    - { text: "There is no open-source exclusion", correct: false }
-    - { text: "Open-source models are banned", correct: false }
-    - { text: "The exclusion only covers models under 1 billion parameters", correct: false }
+    - { text: "The exclusion lapses for high-risk systems, and hiring scoring is high-risk", correct: true }
+    - { text: "The Act has no open-source exclusion, so every open model is covered", correct: false }
+    - { text: "Open-source models that score people are banned from the EU market", correct: false }
+    - { text: "The exclusion only covers models with fewer than 1 billion parameters", correct: false }
   explanation: Open source is excluded unless high-risk, prohibited, or under the transparency rules.
 
 # evaluate
@@ -180,10 +180,10 @@
   format: multipleChoice
   prompt: A bank is negotiating with an AI vendor for a high-risk underwriting tool. What is the most important AI Act clause to get right?
   options:
-    - { text: "An explicit statement of who is provider and who is deployer, and what the bank may change without becoming provider", correct: true }
-    - { text: "A clause that the AI Act does not apply to the tool", correct: false }
-    - { text: "A price cap on future versions", correct: false }
-    - { text: "A ban on the vendor using other banks' data", correct: false }
+    - { text: "A clear split of provider and deployer roles, and allowed changes", correct: true }
+    - { text: "A clause saying the AI Act does not apply to this tool at all", correct: false }
+    - { text: "A clause that fixes the price of future versions for five years", correct: false }
+    - { text: "A ban on the vendor reusing other banks' data to train the model", correct: false }
   explanation: Roles decide who carries which duties, and changes by the bank can move the provider role onto it.
 
 - id: modify-or-not
@@ -191,13 +191,13 @@
   format: scenario
   prompt: "A bank wants to retrain a vendor's high-risk credit model on its own data, which changes its behaviour substantially. What should it weigh first?"
   options:
-    - { text: "That a substantial modification makes it the provider, with all provider duties", correct: true }
-    - { text: "Nothing; deployers may change systems freely", correct: false }
-    - { text: "Only the vendor's licence terms", correct: false }
+    - { text: "That a substantial change makes the bank the provider", correct: true }
+    - { text: "Nothing, because deployers may change systems as they wish", correct: false }
+    - { text: "The vendor's licence terms and price for the retrained model", correct: false }
   reasons:
-    - { text: "Article 25 moves provider duties to whoever substantially modifies a high-risk system", correct: true }
-    - { text: "Retraining is research and so excluded", correct: false }
-    - { text: "Credit models are not high-risk", correct: false }
+    - { text: "Article 25 gives provider duties to whoever substantially modifies it", correct: true }
+    - { text: "Retraining on its own data counts as research, so it is excluded", correct: false }
+    - { text: "Credit models are not high-risk, so no provider duties arise here", correct: false }
   explanation: The cost of provider duties belongs in the business case before the retraining starts.
 
 - id: scope-claim
@@ -205,8 +205,8 @@
   format: multipleChoice
   prompt: A vendor says that because its model runs only in the US, EU customers need not think about the AI Act. How strong is that claim?
   options:
-    - { text: "Weak; use of the output in the EU brings the provider and deployer into scope", correct: true }
-    - { text: "Strong; the Act is territorial", correct: false }
-    - { text: "Strong, if the contract is under US law", correct: false }
-    - { text: "Weak only for public bodies", correct: false }
+    - { text: "Weak; use of the output in the EU brings both parties into scope", correct: true }
+    - { text: "Strong; the Act is territorial, so a US-only model stays outside it", correct: false }
+    - { text: "Strong, provided the vendor's contract is governed by US law", correct: false }
+    - { text: "Weak, but only where the EU customer is a public body", correct: false }
   explanation: The EU deployer is in scope in any case, and so is the vendor through Article 2(1)(c).

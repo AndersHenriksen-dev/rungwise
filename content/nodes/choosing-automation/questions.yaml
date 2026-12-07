@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is the first question in choosing an automation tool?
   options:
-    - { text: "How structured is the input?", correct: true }
-    - { text: "Which model is newest?", correct: false }
-    - { text: "How many staff are there?", correct: false }
-    - { text: "What does the vendor recommend?", correct: false }
+    - { text: "How structured the input is", correct: true }
+    - { text: "Which model is newest on the market", correct: false }
+    - { text: "Which vendor the team already uses", correct: false }
+    - { text: "How many staff will maintain it", correct: false }
   explanation: The input narrows the choice fastest.
 
 - id: judgement
@@ -16,9 +16,9 @@
   prompt: An expert says "it depends, I know it when I see it". What does this point to?
   options:
     - { text: "Judgement, which needs a model or a person", correct: true }
-    - { text: "A rules engine", correct: false }
-    - { text: "A script", correct: false }
-    - { text: "RPA", correct: false }
+    - { text: "Listable logic, which a rules engine can hold", correct: false }
+    - { text: "A fixed step, which a script can repeat exactly", correct: false }
+    - { text: "A missing API, which calls for RPA", correct: false }
   explanation: Listable logic goes in rules; judgement does not.
 
 - id: agent-when
@@ -27,9 +27,9 @@
   prompt: When is an agent the right choice?
   options:
     - { text: "When the path through the task cannot be fixed in advance", correct: true }
-    - { text: "Whenever a language model is used", correct: false }
-    - { text: "When volume is very high", correct: false }
-    - { text: "When the logic can be listed", correct: false }
+    - { text: "When a language model is used anywhere in the process", correct: false }
+    - { text: "When volume is very high and cost per case matters most", correct: false }
+    - { text: "When every step can be listed, so the agent can follow it", correct: false }
   explanation: Known steps call for a workflow.
 
 - id: cost-terms
@@ -38,9 +38,9 @@
   prompt: Which costs belong in the total cost per case?
   options:
     - { text: "Running cost, errors that get through, and reviews", correct: true }
-    - { text: "Running cost only", correct: false }
-    - { text: "Licence cost only", correct: false }
-    - { text: "Development cost only", correct: false }
+    - { text: "Running cost only, since errors and reviews are one-off costs", correct: false }
+    - { text: "Licence cost and training cost, with errors left out", correct: false }
+    - { text: "Development cost and hardware cost, with reviews left out", correct: false }
   explanation: Cheap to run can still be expensive overall.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why do frequently changing rules favour a rules engine over code?
   options:
-    - { text: "Analysts can change rules without a software release", correct: true }
-    - { text: "Rules engines are faster", correct: false }
-    - { text: "Code cannot hold rules", correct: false }
-    - { text: "Rules engines learn changes automatically", correct: false }
+    - { text: "Analysts can edit rules without a software release", correct: true }
+    - { text: "Rules engines run faster than the same logic in code", correct: false }
+    - { text: "Code is unable to hold rules, so a separate tool is needed", correct: false }
+    - { text: "Rules engines learn each change from past decisions automatically", correct: false }
   explanation: Change speed matters as much as logic.
 
 - id: quiet-fail
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why does a costly, hard-to-spot error favour deterministic tools or people for the decision?
   options:
-    - { text: "Models fail quietly at a rate; deterministic tools fail loudly", correct: true }
-    - { text: "Models never fail", correct: false }
-    - { text: "People never err", correct: false }
-    - { text: "Errors cost the same everywhere", correct: false }
+    - { text: "Models fail quietly at a rate, while deterministic tools fail loudly", correct: true }
+    - { text: "Models never fail, but deterministic tools fail more often and less visibly", correct: false }
+    - { text: "People never err, so a person should check every decision", correct: false }
+    - { text: "Errors cost about the same in each tool, so the choice matters little", correct: false }
   explanation: Use a model to prepare, not decide, where errors hide.
 
 - id: volume
@@ -72,9 +72,9 @@
   prompt: Why does very high volume weigh against language models?
   options:
     - { text: "Small per-call costs add up to large sums at millions of cases", correct: true }
-    - { text: "Models cannot handle volume", correct: false }
-    - { text: "Volume makes models wrong", correct: false }
-    - { text: "It does not matter", correct: false }
+    - { text: "Models cannot process high volume at all, so they time out", correct: false }
+    - { text: "Volume makes models less accurate, since their errors grow", correct: false }
+    - { text: "It does not matter, since model calls cost almost nothing", correct: false }
   explanation: Classic models and rules cost almost nothing per case.
 
 - id: workflow
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why prefer a fixed workflow with model calls over an agent when steps are known?
   options:
-    - { text: "Cheaper, more predictable and easier to test", correct: true }
-    - { text: "Workflows are more creative", correct: false }
-    - { text: "Agents cannot call models", correct: false }
-    - { text: "Workflows need no evals", correct: false }
+    - { text: "It is cheaper, more predictable and easier to test", correct: true }
+    - { text: "Workflows are more creative, since they explore more options", correct: false }
+    - { text: "Agents cannot call models, so workflows are the only choice", correct: false }
+    - { text: "Workflows need no evals, since their steps are all fixed", correct: false }
   explanation: Add autonomy only where it is needed.
 
 # apply
@@ -126,9 +126,9 @@
   prompt: "Input: free-text emails. Logic: judgement. Labelled history: none. What does the decision path suggest?"
   options:
     - { text: "A language model", correct: true }
-    - { text: "Classic ML", correct: false }
-    - { text: "A rules engine", correct: false }
-    - { text: "A script", correct: false }
+    - { text: "Classic ML, trained on the emails as numbers", correct: false }
+    - { text: "A rules engine, with a keyword list for each type", correct: false }
+    - { text: "A script, with fixed code that sorts on the subject line", correct: false }
   explanation: Unstructured input leads straight to a language model.
 
 - id: dispute
@@ -136,13 +136,13 @@
   format: scenario
   prompt: "Card dispute handling: the reasons come as free text, the steps depend on the reason, and refunds over EUR 500 need approval. How should it be built?"
   options:
-    - { text: "A model classifies the reason, a fixed workflow runs per reason, a rule routes refunds over EUR 500 to a person", correct: true }
-    - { text: "An agent decides everything, including refunds", correct: false }
-    - { text: "A rules engine reads the free text", correct: false }
+    - { text: "A model sorts the reason, a workflow runs the steps, a rule routes refunds over EUR 500 to a person", correct: true }
+    - { text: "An agent decides every step on its own, including approving refunds over EUR 500 with no person involved", correct: false }
+    - { text: "A rules engine reads the free text and picks the workflow, and a person approves each refund", correct: false }
   reasons:
     - { text: "Judgement where needed, fixed steps where known, hard limits as rules", correct: true }
-    - { text: "Agents are best for every step", correct: false }
-    - { text: "Rules handle free text well", correct: false }
+    - { text: "Agents suit every step, because each case needs its own path", correct: false }
+    - { text: "Rules handle free text well, so a model is rarely needed", correct: false }
   explanation: Combine by part of the task.
 
 # analyse
@@ -164,9 +164,9 @@
   prompt: Tool A costs EUR 0.001 per case and errs on 6% at EUR 40 per error. Tool B costs EUR 0.02 and errs on 1%. Which is cheaper overall?
   options:
     - { text: "B, at about EUR 0.42 against A's EUR 2.40 per case", correct: true }
-    - { text: "A, because it runs cheaper", correct: false }
-    - { text: "They cost the same", correct: false }
-    - { text: "It cannot be told", correct: false }
+    - { text: "A, because it costs less to run on each case", correct: false }
+    - { text: "Both cost the same once the error rates are averaged", correct: false }
+    - { text: "It cannot be told without knowing the volume of cases", correct: false }
   explanation: Errors dominate running cost here.
 
 - id: agent-proposal
@@ -175,9 +175,9 @@
   prompt: A team proposes an agent for monthly regulatory reporting, where the same 14 steps run every month. What is the main objection?
   options:
     - { text: "The path is known, so a fixed workflow is cheaper and easier to test", correct: true }
-    - { text: "Agents cannot do reporting", correct: false }
-    - { text: "Monthly is too rare", correct: false }
-    - { text: "Reports must be handwritten", correct: false }
+    - { text: "Agents cannot do reporting, because they cannot read data tables", correct: false }
+    - { text: "A monthly run is too rare for any automation to pay back", correct: false }
+    - { text: "Regulatory reports must be handwritten by a named analyst", correct: false }
   explanation: Agents are for paths that cannot be fixed.
 
 # evaluate
@@ -186,13 +186,13 @@
   format: scenario
   prompt: "KYC document checks: passports arrive as photos; expiry and name must match the application; a sanctions list must be checked. Which design?"
   options:
-    - { text: "A vision or language model reads the document, rules check expiry and name match, the sanctions check runs as a deterministic screen", correct: true }
-    - { text: "A language model does all of it, including the sanctions decision", correct: false }
-    - { text: "RPA reads the photos", correct: false }
+    - { text: "A model reads the passport, rules check expiry and name, a fixed screen checks sanctions", correct: true }
+    - { text: "A language model does every step, reading the photo and making the sanctions decision itself", correct: false }
+    - { text: "RPA robots read the passport photos, and rules then check expiry, name match and sanctions", correct: false }
   reasons:
-    - { text: "Models for perception, rules for listable checks, deterministic screening for a costly, regulated decision", correct: true }
-    - { text: "One tool is always simpler", correct: false }
-    - { text: "RPA can read images", correct: false }
+    - { text: "Models for perception, rules for listable checks, fixed screening for a costly decision", correct: true }
+    - { text: "One tool is always simpler, so a single model should do the reading, checking and screening", correct: false }
+    - { text: "RPA can read images, so a model is not needed for the photos", correct: false }
   explanation: Each part gets the tool that fits.
 
 - id: best-method
@@ -200,10 +200,10 @@
   format: multipleChoice
   prompt: Which approach to choosing tools is strongest?
   options:
-    - { text: "Answer the five questions, take the simplest fit, and compare candidates on total cost per case", correct: true }
-    - { text: "Use a language model everywhere for consistency", correct: false }
-    - { text: "Use whatever the team knows best", correct: false }
-    - { text: "Pick the cheapest running cost", correct: false }
+    - { text: "Answer the five questions, take the simplest fit, and compare total cost per case", correct: true }
+    - { text: "Use a language model everywhere, since one tool keeps things consistent", correct: false }
+    - { text: "Use whatever the team knows best, since skills decide the outcome", correct: false }
+    - { text: "Pick the lowest running cost, since errors are rare in any tool", correct: false }
   explanation: Structure the choice; count errors.
 
 - id: explain-need
@@ -211,8 +211,8 @@
   format: multipleChoice
   prompt: A model is chosen for messy input, but each decision must be explained to the customer. What adjustment is best?
   options:
-    - { text: "Let the model extract facts, and make the decision with explainable rules or an interpretable model", correct: true }
-    - { text: "Ask the model to explain itself afterwards and send that", correct: false }
-    - { text: "Skip explanations", correct: false }
-    - { text: "Use an agent", correct: false }
+    - { text: "Let the model extract facts; explainable rules or an interpretable model decide", correct: true }
+    - { text: "Ask the model to explain itself afterwards, and send that explanation to the customer", correct: false }
+    - { text: "Skip the explanations, since the model's output is accurate enough", correct: false }
+    - { text: "Use an agent, since it can describe each step it took", correct: false }
   explanation: Separate reading from deciding.

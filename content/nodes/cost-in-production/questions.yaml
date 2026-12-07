@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What does Anthropic's Message Batches API charge compared with standard prices?
   options:
-    - { text: "50%", correct: true }
-    - { text: "90%", correct: false }
-    - { text: "150%", correct: false }
-    - { text: "The same", correct: false }
+    - { text: "50% of the standard price", correct: true }
+    - { text: "90% of the standard price", correct: false }
+    - { text: "150% of the standard price", correct: false }
+    - { text: "The standard price, but with a faster queue", correct: false }
   explanation: In exchange, results come within 24 hours.
 
 - id: batch-time
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Within what time are batch results available?
   options:
-    - { text: "Within 24 hours, with most batches finishing in under 1 hour", correct: true }
-    - { text: "Within 1 second", correct: false }
-    - { text: "Within 30 days", correct: false }
-    - { text: "There is no limit", correct: false }
+    - { text: "Within 24 hours, and most finish in under 1 hour", correct: true }
+    - { text: "Within 1 second, as the batch is split into live calls", correct: false }
+    - { text: "Within 30 days, and results are then kept for a year", correct: false }
+    - { text: "There is no limit, and a batch can run until it completes", correct: false }
   explanation: Batches that do not finish in 24 hours expire.
 
 - id: stack
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Can prompt caching discounts be combined with batch pricing?
   options:
-    - { text: "Yes, the discounts stack", correct: true }
-    - { text: "No, one or the other", correct: false }
-    - { text: "Only on weekends", correct: false }
-    - { text: "Only for output tokens", correct: false }
+    - { text: "Yes, though cache hits in batches are only ever best effort", correct: true }
+    - { text: "No, just one of the two discounts applies to a request", correct: false }
+    - { text: "Yes, but only on weekends, when batch demand is lowest", correct: false }
+    - { text: "Yes, but only for output tokens, never for input tokens", correct: false }
   explanation: Cache hits in batches are best effort.
 
 - id: unit
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: What is the meaningful unit of AI cost in production?
   options:
-    - { text: "Cost per completed task, including retries and failures", correct: true }
-    - { text: "Cost per token", correct: false }
-    - { text: "Cost per server", correct: false }
-    - { text: "Cost per employee", correct: false }
+    - { text: "Cost per completed task, including all retries and failures", correct: true }
+    - { text: "Cost per token, taken from the provider's price list", correct: false }
+    - { text: "Cost per server, since the model runs on a fixed machine", correct: false }
+    - { text: "Cost per employee, since staff are the ones who use it", correct: false }
   explanation: Compare it with the task's value.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why can cost per call understate the real cost?
   options:
-    - { text: "A task can take several calls, retries and failed attempts", correct: true }
-    - { text: "Providers hide some calls", correct: false }
-    - { text: "Calls are free", correct: false }
-    - { text: "Tokens are counted twice", correct: false }
+    - { text: "A task can need several calls, retries and failures", correct: true }
+    - { text: "Providers hide some calls from the usage figures they bill", correct: false }
+    - { text: "Calls are priced below cost until a task is completed", correct: false }
+    - { text: "Tokens are usually counted twice in the final invoice", correct: false }
   explanation: Divide by the success rate too.
 
 - id: attribute
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why attribute tokens to feature and version on each trace?
   options:
-    - { text: "A cost rise can be traced to its cause in minutes", correct: true }
-    - { text: "It lowers the price", correct: false }
-    - { text: "Providers require it", correct: false }
-    - { text: "It improves answers", correct: false }
+    - { text: "A cost rise can be traced to a feature and version in minutes", correct: true }
+    - { text: "Providers require feature tags on requests before they will bill you", correct: false }
+    - { text: "It lowers the price per token on tagged requests", correct: false }
+    - { text: "It improves the answers by showing the model its feature", correct: false }
   explanation: A longer prompt, a viral feature or a loop each show up.
 
 - id: batch-fit
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Which work suits batch processing?
   options:
-    - { text: "Overnight summaries of the day's documents", correct: true }
-    - { text: "Live customer chat", correct: false }
-    - { text: "Fraud checks during card payment", correct: false }
-    - { text: "Voice assistant replies", correct: false }
+    - { text: "Overnight summaries of all the day's new documents", correct: true }
+    - { text: "Live customer chat where users wait for each reply", correct: false }
+    - { text: "Fraud checks that run while a card payment is pending", correct: false }
+    - { text: "Voice assistant replies that must start within a second", correct: false }
   explanation: Batch is for work that can wait.
 
 - id: guard
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why check quality after every cost change?
   options:
-    - { text: "Every cost lever can lower quality, and a cheaper wrong answer is not a saving", correct: true }
-    - { text: "Quality always rises when cost falls", correct: false }
-    - { text: "Regulators require monthly checks", correct: false }
-    - { text: "It is not needed", correct: false }
+    - { text: "Each lever can lower quality, so a cheaper wrong answer is no saving", correct: true }
+    - { text: "Quality always rises when cost falls, so the check only confirms it", correct: false }
+    - { text: "Regulators require a quality check every month, whatever changes", correct: false }
+    - { text: "It is usually needed only for model switches, not for prompt or context cuts", correct: false }
   explanation: Track quality SLIs alongside cost.
 
 # apply
@@ -120,9 +120,9 @@
   prompt: Traces show that a new prompt version doubled average output length and cost. Which lever fits?
   options:
     - { text: "Ask for shorter answers and check quality holds", correct: true }
-    - { text: "Move live chat to batch", correct: false }
-    - { text: "Add more retries", correct: false }
-    - { text: "Buy a higher tier", correct: false }
+    - { text: "Move the live chat feature over to batch processing", correct: false }
+    - { text: "Add more retries so that each task finishes more often", correct: false }
+    - { text: "Buy a higher tier so that the output tokens cost less", correct: false }
   explanation: The driver was output length.
 
 - id: order
@@ -154,10 +154,10 @@
   format: multipleChoice
   prompt: Cost per task rose 40% while traffic stayed flat and prompts did not change. Traces show more calls per task. What is the likely cause?
   options:
-    - { text: "More retries or longer agent loops, perhaps from rising errors", correct: true }
-    - { text: "Lower prices", correct: false }
-    - { text: "Fewer users", correct: false }
-    - { text: "Shorter answers", correct: false }
+    - { text: "More retries or longer agent loops, maybe from rising errors", correct: true }
+    - { text: "Lower provider prices, which usually push the calls per task up over time", correct: false }
+    - { text: "Fewer users, which left fixed costs spread over less work", correct: false }
+    - { text: "Shorter answers, which reduced the cost of each call", correct: false }
   explanation: Calls per task is the moving part.
 
 - id: viral
@@ -165,10 +165,10 @@
   format: multipleChoice
   prompt: One feature's spend tripled in a week and nearly hit the organisation's limit, slowing other features. What was missing?
   options:
-    - { text: "Workspace separation with its own spend limit", correct: true }
-    - { text: "A larger model", correct: false }
-    - { text: "Longer prompts", correct: false }
-    - { text: "Nothing", correct: false }
+    - { text: "Workspace separation, with its own spend limit for each feature", correct: true }
+    - { text: "A larger model that could handle the traffic more cheaply", correct: false }
+    - { text: "Longer prompts, which would have slowed the spending down", correct: false }
+    - { text: "Nothing, since an organisation limit protects every feature", correct: false }
   explanation: One feature should not spend another's budget.
 
 # evaluate
@@ -177,13 +177,13 @@
   format: scenario
   prompt: "Finance asks you to cut a 60,000 kr monthly AI bill by a third. Half is overnight document processing, half is live chat. What do you recommend first?"
   options:
-    - { text: "Move overnight processing to batch and cache shared prompt content, then check quality", correct: true }
-    - { text: "Switch live chat to the cheapest model immediately", correct: false }
-    - { text: "Turn off live chat at night", correct: false }
+    - { text: "Batch the overnight half and cache shared prompts, then check quality", correct: true }
+    - { text: "Switch live chat to the cheapest model at once, without evaluation", correct: false }
+    - { text: "Turn off live chat overnight, when few customers are likely to use it", correct: false }
   reasons:
-    - { text: "Batching the overnight half saves about 15,000 kr with no quality change, and caching adds more", correct: true }
-    - { text: "Cheaper models never lower quality", correct: false }
-    - { text: "Chat costs nothing at night", correct: false }
+    - { text: "Batching the overnight half saves about 15,000 kr with no quality loss at all", correct: true }
+    - { text: "Cheaper models never lower quality, so the switch carries no risk", correct: false }
+    - { text: "Chat costs nothing at night, so turning it off cuts a third of the bill", correct: false }
   explanation: Start with levers that do not touch quality.
 
 - id: value
@@ -191,10 +191,10 @@
   format: multipleChoice
   prompt: A feature costs 2 kr per successful task and saves 15 minutes of staff time. How should you judge its cost?
   options:
-    - { text: "Against the value of 15 minutes of staff time, not against other features' token costs", correct: true }
-    - { text: "Any cost over 1 kr is too high", correct: false }
-    - { text: "Cost does not matter", correct: false }
-    - { text: "Only by tokens per call", correct: false }
+    - { text: "Against the value of 15 minutes of staff time, not other features' costs", correct: true }
+    - { text: "Any cost above 1 kr per task is too high, whatever the value", correct: false }
+    - { text: "Cost does not matter, as long as the feature saves some staff time", correct: false }
+    - { text: "Only by tokens per call, since task value is hard to measure", correct: false }
   explanation: Cost per task is compared with value per task.
 
 - id: alert
@@ -202,8 +202,8 @@
   format: multipleChoice
   prompt: What cost alert is most useful day to day?
   options:
-    - { text: "Cost per task or per feature jumping well above its usual level", correct: true }
-    - { text: "The monthly invoice arriving", correct: false }
-    - { text: "Any single expensive call", correct: false }
-    - { text: "No alerts, only quarterly reviews", correct: false }
+    - { text: "Cost per task or per feature jumping well above its usual daily level", correct: true }
+    - { text: "Only the monthly invoice arriving at the end of the billing cycle", correct: false }
+    - { text: "A single expensive call, even when it is rare and harmless", correct: false }
+    - { text: "No alerts at all, only a quarterly cost review meeting", correct: false }
   explanation: Catch runaway loops and viral growth within hours.

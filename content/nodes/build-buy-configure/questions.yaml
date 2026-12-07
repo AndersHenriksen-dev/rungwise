@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What are the three routes for getting an AI capability?
   options:
-    - { text: "Configure a feature in owned software, buy a specialist product, or build on model APIs", correct: true }
-    - { text: "Train, fine-tune or prompt", correct: false }
-    - { text: "Cloud, on-premises or edge", correct: false }
-    - { text: "Chat, agent or workflow", correct: false }
+    - { text: "Configure owned tools, buy a product, or build on model APIs", correct: true }
+    - { text: "Train a model, fine-tune one, or write better prompts for it", correct: false }
+    - { text: "Run in the cloud, on premises, or at the edge on devices", correct: false }
+    - { text: "Use a chat window, an agent, or a fixed workflow engine", correct: false }
   explanation: Most companies use all three.
 
 - id: provider-role
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Under the AI Act, which route makes a company the provider of a high-risk system?
   options:
-    - { text: "Building it, or substantially modifying or repurposing a bought one", correct: true }
-    - { text: "Buying it and using it as instructed", correct: false }
-    - { text: "Configuring a feature in owned software for drafting", correct: false }
-    - { text: "None of them", correct: false }
+    - { text: "Building it, or substantially modifying a bought system", correct: true }
+    - { text: "Buying it and using it strictly as the vendor instructs", correct: false }
+    - { text: "Configuring a drafting feature in software it already owns", correct: false }
+    - { text: "Any of them, as every route makes the company a provider", correct: false }
   explanation: Buying and using as instructed leaves the company a deployer.
 
 - id: dora-all
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: For a bank under DORA, which route avoids ICT third-party risk entirely?
   options:
-    - { text: "None; each relies on at least one outside ICT provider", correct: true }
-    - { text: "Building on model APIs", correct: false }
-    - { text: "Self-hosting an open model in the cloud", correct: false }
-    - { text: "Configuring an owned tool", correct: false }
+    - { text: "None, since each relies on at least one outside ICT provider", correct: true }
+    - { text: "Building on model APIs, because the code is the company's own", correct: false }
+    - { text: "Self-hosting an open model on the company's own cloud account", correct: false }
+    - { text: "Configuring a tool already owned, since no new contract is needed", correct: false }
   explanation: The routes differ in how many parties and how much control.
 
 - id: configure-limit
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: What is the main limit of configuring AI features in owned software?
   options:
-    - { text: "Little control over prompts, models and update schedule", correct: true }
-    - { text: "It is the slowest route", correct: false }
-    - { text: "Data must leave assessed systems", correct: false }
-    - { text: "It always costs the most", correct: false }
+    - { text: "Little control over prompts, models and the update schedule", correct: true }
+    - { text: "It is the slowest route, as every feature needs a long setup", correct: false }
+    - { text: "Data usually has to leave systems that were already assessed", correct: false }
+    - { text: "It always costs the most of the three routes in the end", correct: false }
   explanation: Speed and low cost come with the vendor's choices.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why does differentiation point toward building?
   options:
-    - { text: "If the work is core to how the company competes, a generic product gives no edge and limits control", correct: true }
-    - { text: "Built systems are always cheaper", correct: false }
-    - { text: "Products cannot do core work", correct: false }
-    - { text: "Regulators prefer built systems", correct: false }
+    - { text: "If the work is core to competing, a generic product gives no edge", correct: true }
+    - { text: "Built systems are always cheaper than bought products at any volume", correct: false }
+    - { text: "Vendor products are barred from core work by their own licence terms", correct: false }
+    - { text: "Regulators prefer built systems, so the legal duties are lighter", correct: false }
   explanation: Common tasks are better bought or configured.
 
 - id: volume-cost
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why does building often lose at small volume but win at high volume?
   options:
-    - { text: "Building has high fixed costs and low per-case costs; licences scale with users or cases", correct: true }
-    - { text: "APIs are free at high volume", correct: false }
-    - { text: "Licences are cheaper at scale always", correct: false }
-    - { text: "Volume has no effect", correct: false }
+    - { text: "High fixed but low per-case costs, while licences scale with use", correct: true }
+    - { text: "APIs become free once the monthly volume passes a set level", correct: false }
+    - { text: "Licences always get cheaper at scale, so buying wins at high volume", correct: false }
+    - { text: "Volume has no effect on cost, so only the price per seat matters", correct: false }
   explanation: Compare three-year total cost.
 
 - id: revisit
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why revisit a build-or-buy choice every year or so?
   options:
-    - { text: "Products improve fast; a past build may now be a configure, or a weak product worth replacing", correct: true }
-    - { text: "Contracts require it", correct: false }
-    - { text: "Built systems expire", correct: false }
-    - { text: "Models stop working after a year", correct: false }
+    - { text: "Products improve fast, so a past build may now be a configure", correct: true }
+    - { text: "Contracts require a formal re-tender of every route each year", correct: false }
+    - { text: "Built systems expire after about a year and must be replaced", correct: false }
+    - { text: "Models often stop working after a year unless they are retrained", correct: false }
   explanation: The market moves faster than most systems' lifetimes.
 
 - id: deployer-lighter
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: For a high-risk credit scoring tool, why can buying save months of work?
   options:
-    - { text: "Using it as instructed keeps the company a deployer, with lighter duties than a provider", correct: true }
-    - { text: "Bought tools are not high-risk", correct: false }
-    - { text: "Vendors take over all legal duties", correct: false }
-    - { text: "Buying skips the GDPR", correct: false }
+    - { text: "It keeps the bank a deployer, with lighter duties than a provider", correct: true }
+    - { text: "Bought tools are never classed as high-risk under the AI Act", correct: false }
+    - { text: "Vendors take over every legal duty once the contract is signed", correct: false }
+    - { text: "Buying a tool lets the bank skip GDPR duties on the data it uses", correct: false }
   explanation: The deployer still has real duties, including the FRIA.
 
 # apply
@@ -111,10 +111,10 @@
   format: multipleChoice
   prompt: Staff want help summarising long email threads in the office suite the company already licenses, which offers that feature. Which route fits?
   options:
-    - { text: "Configure the existing feature", correct: true }
-    - { text: "Build a custom summariser on APIs", correct: false }
-    - { text: "Buy a separate specialist product", correct: false }
-    - { text: "Do nothing", correct: false }
+    - { text: "Configure the feature that the suite already includes", correct: true }
+    - { text: "Build a custom summariser on model APIs with a small team", correct: false }
+    - { text: "Buy a separate specialist product for email summaries", correct: false }
+    - { text: "Wait until a better model is released before acting", correct: false }
   explanation: A common task the owned tool already does.
 
 - id: decide-steps
@@ -133,13 +133,13 @@
   format: scenario
   prompt: "A mid-sized bank needs credit scoring for consumer loans in 6 months and has no model team. Which route fits best?"
   options:
-    - { text: "Buy a proven product and use it as instructed", correct: true }
-    - { text: "Build on model APIs", correct: false }
-    - { text: "Configure a CRM feature", correct: false }
+    - { text: "Buy a proven product and use it as the vendor instructs", correct: true }
+    - { text: "Build on model APIs with a team hired for the task", correct: false }
+    - { text: "Configure a CRM feature that offers score suggestions", correct: false }
   reasons:
-    - { text: "It is fast, needs no model team, and keeps the bank a deployer under the AI Act", correct: true }
-    - { text: "Built systems cannot score credit", correct: false }
-    - { text: "CRM features are high-risk certified", correct: false }
+    - { text: "It is fast, needs no model team, and keeps the bank a deployer", correct: true }
+    - { text: "Built systems cannot legally be used to score credit at all", correct: false }
+    - { text: "CRM features are certified for high-risk credit scoring already", correct: false }
   explanation: The bank still needs the FRIA, DPIA and DORA vendor terms.
 
 # analyse
@@ -160,10 +160,10 @@
   format: multipleChoice
   prompt: A bank buys a high-risk underwriting tool, then retrains it on its own data in a way the vendor's conformity assessment did not foresee. What has changed?
   options:
-    - { text: "The bank is now its provider, with full provider duties", correct: true }
-    - { text: "Nothing; it bought the tool", correct: false }
-    - { text: "The vendor becomes a deployer", correct: false }
-    - { text: "The tool is no longer high-risk", correct: false }
+    - { text: "The bank is now the provider, with full provider duties", correct: true }
+    - { text: "Nothing changes, because the bank bought the tool in good faith", correct: false }
+    - { text: "The vendor becomes a deployer of the retrained tool", correct: false }
+    - { text: "The tool is no longer high-risk once it is retrained on bank data", correct: false }
   explanation: A change not foreseen in the conformity assessment is a substantial modification, which moves the provider role.
 
 - id: hidden-cost
@@ -172,9 +172,9 @@
   prompt: A build looked cheapest, but two years later it costs more than the product. What was most likely missed?
   options:
     - { text: "Maintenance, including model migrations and re-evaluation", correct: true }
-    - { text: "The licence fee", correct: false }
-    - { text: "The vendor's margin", correct: false }
-    - { text: "The first invoice", correct: false }
+    - { text: "A licence fee that the build route also has to pay each year", correct: false }
+    - { text: "The vendor's profit margin, which is added to every build quote", correct: false }
+    - { text: "The first invoice, which suppliers usually understate in build quotes", correct: false }
   explanation: Maintenance is the most underestimated build cost.
 
 # evaluate
@@ -183,10 +183,10 @@
   format: multipleChoice
   prompt: Which sourcing approach is strongest for a company's first AI year?
   options:
-    - { text: "Configure for common tasks, buy proven specialist products, build where work differentiates, with one shared governance process", correct: true }
-    - { text: "Build everything to keep control", correct: false }
-    - { text: "Buy everything to save time", correct: false }
-    - { text: "Configure only", correct: false }
+    - { text: "Configure common tasks, buy proven tools, build the core", correct: true }
+    - { text: "Build everything in house, to keep full control over each system", correct: false }
+    - { text: "Buy everything from vendors, to save time in the first year", correct: false }
+    - { text: "Configure features in owned tools only, to keep each risk low", correct: false }
   explanation: Each route fits different projects.
 
 - id: lockin-buy
@@ -195,12 +195,12 @@
   prompt: "A specialist product fits well, but stores all prompts, labels and evaluation data in its own format with no export. Should that stop the purchase?"
   options:
     - { text: "Not on its own; negotiate export rights before signing", correct: true }
-    - { text: "Yes, always", correct: false }
-    - { text: "No; exports do not matter", correct: false }
+    - { text: "Yes, always, since any product that locks in data is unfit", correct: false }
+    - { text: "Exports do not matter once the product works well", correct: false }
   reasons:
-    - { text: "Exit planning needs the artefacts, and DORA requires workable exit strategies for critical functions", correct: true }
-    - { text: "Vendors must never store data", correct: false }
-    - { text: "Labels have no value", correct: false }
+    - { text: "Exit planning needs the artefacts, and DORA requires exit strategies", correct: true }
+    - { text: "Vendors must never store any prompts or labels for customers", correct: false }
+    - { text: "Labels lose their value once the product has been trained on them", correct: false }
   explanation: Lock-in is a contract problem first.
 
 - id: cheapest
@@ -209,7 +209,7 @@
   prompt: A finance team picks the route with the lowest first-year invoice. What is the flaw?
   options:
     - { text: "It ignores multi-year costs, regulatory role and control", correct: true }
-    - { text: "None; first-year cost decides", correct: false }
-    - { text: "First-year costs are always highest for builds", correct: false }
-    - { text: "Invoices are not costs", correct: false }
+    - { text: "None, since the first-year cost is what decides a sourcing route", correct: false }
+    - { text: "Builds always have the highest first-year cost, so they never win", correct: false }
+    - { text: "Invoices are not real costs, so they should not be compared", correct: false }
   explanation: Compare three-year total cost with the other criteria.

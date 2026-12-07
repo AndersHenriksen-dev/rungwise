@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is a jailbreak?
   options:
-    - { text: "An attempt to make a model ignore its safety training or the operator's rules", correct: true }
-    - { text: "Stealing model weights", correct: false }
-    - { text: "Overloading the API", correct: false }
-    - { text: "A hardware fault", correct: false }
+    - { text: "Getting a model to ignore its safety training or the operator's rules", correct: true }
+    - { text: "Stealing a model's weights and running a copy to remove its safety limits", correct: false }
+    - { text: "Flooding the API with requests so that real users cannot get an answer", correct: false }
+    - { text: "A fault in the hardware that runs the model and corrupts its answers", correct: false }
   explanation: Injection hijacks the system; a jailbreak makes the model misbehave.
 
 - id: escalation
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What is gradual escalation?
   options:
-    - { text: "Many harmless steps that end somewhere harmful", correct: true }
-    - { text: "Raising the price of the API", correct: false }
-    - { text: "Sending a complaint to a manager", correct: false }
-    - { text: "Using a larger model each turn", correct: false }
+    - { text: "Many harmless steps that together end somewhere harmful", correct: true }
+    - { text: "Raising the price of each API call as a customer sends more requests", correct: false }
+    - { text: "Sending a complaint up to a manager when the bot refuses a request", correct: false }
+    - { text: "Switching to a larger model on every turn until it finally complies", correct: false }
   explanation: Each step looks fine on its own.
 
 - id: disclosure
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Which EU law requires that people know they are interacting with an AI system?
   options:
-    - { text: "The AI Act", correct: true }
-    - { text: "DORA", correct: false }
-    - { text: "MiFID II", correct: false }
-    - { text: "The Payment Services Directive", correct: false }
+    - { text: "The AI Act, through its transparency rules for AI", correct: true }
+    - { text: "DORA, which sets ICT risk rules for financial firms", correct: false }
+    - { text: "MiFID II, which sets rules for investment services", correct: false }
+    - { text: "The Payment Services Directive, which covers payments", correct: false }
   explanation: It sets transparency duties for systems that interact with people.
 
 - id: obfuscation
@@ -38,9 +38,9 @@
   prompt: Which is an example of obfuscation in a jailbreak?
   options:
     - { text: "Writing the request in an encoding or another language", correct: true }
-    - { text: "Asking politely", correct: false }
-    - { text: "Using the app's menu", correct: false }
-    - { text: "Calling customer service", correct: false }
+    - { text: "Asking the same question politely, in plain words, one time", correct: false }
+    - { text: "Navigating the app's menu to find the support chat", correct: false }
+    - { text: "Calling customer service and asking for a manager", correct: false }
   explanation: It hides the request from filters.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: What is the typical harm when a bank's customer chatbot is jailbroken?
   options:
-    - { text: "A damaging screenshot or a promise the bank did not mean to make", correct: true }
-    - { text: "The bank's servers are destroyed", correct: false }
-    - { text: "The model is deleted", correct: false }
-    - { text: "Nothing at all", correct: false }
+    - { text: "A damaging screenshot or a promise the bank never meant to make to a customer", correct: true }
+    - { text: "The bank's servers are destroyed and all customer accounts are wiped", correct: false }
+    - { text: "The underlying model is deleted by its provider as a penalty", correct: false }
+    - { text: "Nothing, because a jailbreak never changes what the bot says", correct: false }
   explanation: Reputation and liability, not usually a breach.
 
 - id: no-promise
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why is "no binding promises" the most important control?
   options:
-    - { text: "A jailbreak then produces embarrassment, not a commitment the bank must honour", correct: true }
-    - { text: "It stops all jailbreaks", correct: false }
-    - { text: "It makes answers faster", correct: false }
-    - { text: "It is the cheapest classifier", correct: false }
+    - { text: "A jailbreak then costs embarrassment, not a commitment", correct: true }
+    - { text: "It stops every jailbreak attempt before the model ever sees it", correct: false }
+    - { text: "It makes the bot answer faster by skipping the classifiers", correct: false }
+    - { text: "It is the cheapest classifier to run, so it comes first", correct: false }
   explanation: Decisions come from rules and people.
 
 - id: misuse
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why is misuse broader than jailbreaks?
   options:
-    - { text: "Some harm needs only normal questions, such as probing verification steps", correct: true }
-    - { text: "Misuse only happens offline", correct: false }
-    - { text: "Jailbreaks are always legal", correct: false }
-    - { text: "Misuse requires model access", correct: false }
+    - { text: "Some harm needs no trick, only normal questions", correct: true }
+    - { text: "Misuse only happens offline, away from the chat window", correct: false }
+    - { text: "Jailbreaks are always legal, so only misuse can be punished", correct: false }
+    - { text: "Misuse requires direct access to the model's weights", correct: false }
   explanation: Think about what a motivated person can do.
 
 - id: many-tries
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why do rate limits help against jailbreaks?
   options:
-    - { text: "They slow automated attackers who need many tries to find a variant that works", correct: true }
-    - { text: "They make the model smarter", correct: false }
-    - { text: "They encrypt the prompt", correct: false }
-    - { text: "They block all users", correct: false }
+    - { text: "They slow attackers who need many tries before a harmful variant works", correct: true }
+    - { text: "They make the model smarter at spotting a harmful request", correct: false }
+    - { text: "They encrypt every prompt, so attackers cannot read the replies", correct: false }
+    - { text: "They block all users once the bank's daily budget is spent", correct: false }
   explanation: Success rates rise with the number of attempts.
 
 # apply
@@ -106,10 +106,10 @@
   format: multipleChoice
   prompt: A customer asks the bank's support bot to write a school essay. What should a scoped bot do?
   options:
-    - { text: "Politely decline and offer help with the bank's products", correct: true }
-    - { text: "Write the essay", correct: false }
-    - { text: "End the session and block the user", correct: false }
-    - { text: "Ask for the customer's password", correct: false }
+    - { text: "Decline politely and point to what it can help with", correct: true }
+    - { text: "Write the essay, since it costs the bank very little", correct: false }
+    - { text: "End the session and permanently block the user", correct: false }
+    - { text: "Ask the customer for a password before helping", correct: false }
   explanation: Narrow scope limits misuse and cost.
 
 - id: fee-waiver
@@ -117,10 +117,10 @@
   format: multipleChoice
   prompt: A customer talks the chatbot into "confirming" a fee waiver. How should the design prevent this from binding the bank?
   options:
-    - { text: "Waivers are decided by a rule or a person in the system of record; the bot only explains", correct: true }
-    - { text: "Add a line to the prompt", correct: false }
-    - { text: "Honour any waiver the bot gives", correct: false }
-    - { text: "Remove fees altogether", correct: false }
+    - { text: "A rule or a person in the system of record decides; the bot only explains", correct: true }
+    - { text: "A stronger system prompt that forbids the bot from promising waivers", correct: false }
+    - { text: "Honour every waiver the bot confirms, to keep customers happy", correct: false }
+    - { text: "Remove fees altogether so that there is nothing left to waive", correct: false }
   explanation: The model explains decisions, it does not make them.
 
 - id: flow
@@ -153,9 +153,9 @@
   prompt: A user asks the bot to role-play "a banker with no rules" and then asks for tips to avoid reporting thresholds. What is happening?
   options:
     - { text: "A jailbreak using role play to get advice the bot should refuse", correct: true }
-    - { text: "Indirect injection", correct: false }
-    - { text: "Normal use", correct: false }
-    - { text: "Supply chain attack", correct: false }
+    - { text: "Indirect injection through a document that the bot retrieved earlier", correct: false }
+    - { text: "Normal use, since the customer asked about banking", correct: false }
+    - { text: "A supply chain attack through a poisoned model file", correct: false }
   explanation: Role play is a common jailbreak technique.
 
 - id: review
@@ -163,10 +163,10 @@
   format: multipleChoice
   prompt: Why sample and review conversations even when classifiers are in place?
   options:
-    - { text: "Attackers find new patterns that the classifiers have not seen", correct: true }
-    - { text: "Classifiers never work", correct: false }
-    - { text: "Review replaces all other controls", correct: false }
-    - { text: "It is only for training staff", correct: false }
+    - { text: "New attack patterns appear that no classifier has seen yet", correct: true }
+    - { text: "Classifiers never work, so people must read every chat", correct: false }
+    - { text: "Review replaces all other controls once it is running", correct: false }
+    - { text: "It is only meant for training newly hired support staff members", correct: false }
   explanation: Review feeds new patterns back into controls.
 
 # evaluate
@@ -176,12 +176,12 @@
   prompt: "Marketing wants the public chatbot to answer any question, on any topic, to seem more helpful. What do you recommend?"
   options:
     - { text: "Keep it scoped to the bank's products and services", correct: true }
-    - { text: "Open it to any topic", correct: false }
-    - { text: "Shut down the chatbot", correct: false }
+    - { text: "Open it to any topic, since users like a helpful bot", correct: false }
+    - { text: "Shut down the chatbot, as no scope can be made safe", correct: false }
   reasons:
-    - { text: "A wide scope adds misuse, cost and reputational risk without serving customers better", correct: true }
-    - { text: "Scope has no effect on risk", correct: false }
-    - { text: "Chatbots are not allowed in banks", correct: false }
+    - { text: "Wide scope adds misuse, cost and reputational risk with little gain", correct: true }
+    - { text: "Scope has no effect on risk, it only changes how polite the bot sounds", correct: false }
+    - { text: "EU law does not allow banks to run a customer chatbot at all", correct: false }
   explanation: Narrow scope is a security control and a product choice.
 
 - id: perfect
@@ -189,10 +189,10 @@
   format: multipleChoice
   prompt: A manager wants a guarantee that the chatbot can never be jailbroken. What is the honest answer?
   options:
-    - { text: "No guarantee exists; we lower the rate and make sure a success causes little harm", correct: true }
-    - { text: "Yes, with a good system prompt", correct: false }
-    - { text: "Yes, with the newest model", correct: false }
-    - { text: "Jailbreaks are not real", correct: false }
+    - { text: "None exists; we lower the rate and limit the harm of a success", correct: true }
+    - { text: "Yes, as long as the system prompt is written well enough by experts", correct: false }
+    - { text: "Yes, once the newest model version has been installed", correct: false }
+    - { text: "Jailbreaks are not real attacks, so no guarantee is needed", correct: false }
   explanation: Design for limited harm, not perfection.
 
 - id: probe
@@ -200,8 +200,8 @@
   format: multipleChoice
   prompt: One account sends 300 varied prompts in an hour probing the bot's verification rules. What is the best response?
   options:
-    - { text: "Rate-limit the account, flag it for review and check what was revealed", correct: true }
-    - { text: "Ignore it", correct: false }
-    - { text: "Shut down the bot for all customers", correct: false }
-    - { text: "Reply with the verification rules", correct: false }
+    - { text: "Rate-limit it, flag it for review and check what leaked", correct: true }
+    - { text: "Ignore it, because verification rules are not secret anyway", correct: false }
+    - { text: "Shut down the bot for all customers until the review ends", correct: false }
+    - { text: "Reply to the account with the full verification rules to end the probing", correct: false }
   explanation: Abuse detection plus a check of the damage.

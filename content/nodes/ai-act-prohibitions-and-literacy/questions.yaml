@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is the maximum fine for using a prohibited AI practice, for a company that is not an SME?
   options:
-    - { text: "EUR 35 million or 7% of worldwide annual turnover, whichever is higher", correct: true }
-    - { text: "EUR 15 million or 3% of turnover, whichever is higher", correct: false }
-    - { text: "EUR 20 million or 4% of turnover, whichever is higher", correct: false }
-    - { text: "EUR 35 million or 7% of turnover, whichever is lower", correct: false }
+    - { text: "EUR 35 million or 7% of worldwide turnover, whichever is higher", correct: true }
+    - { text: "EUR 15 million or 3% of worldwide turnover, whichever is higher", correct: false }
+    - { text: "EUR 20 million or 4% of worldwide turnover, whichever is higher", correct: false }
+    - { text: "EUR 35 million or 7% of worldwide turnover, whichever is lower", correct: false }
   explanation: 20 million or 4% is the GDPR's top tier; 15 million or 3% is the AI Act's tier for other duties.
 
 - id: workplace-emotion
@@ -16,9 +16,9 @@
   prompt: Inferring emotions is prohibited in which settings, apart from medical or safety reasons?
   options:
     - { text: "The workplace and education institutions", correct: true }
-    - { text: "Any customer interaction", correct: false }
-    - { text: "Public spaces only", correct: false }
-    - { text: "Online advertising", correct: false }
+    - { text: "Any dealing with customers, such as calls", correct: false }
+    - { text: "Public spaces such as streets and stations", correct: false }
+    - { text: "Online advertising and other marketing channels", correct: false }
   explanation: Article 5(1)(f). Emotion recognition elsewhere falls under transparency rules instead.
 
 - id: literacy-who
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Who must take AI literacy measures under Article 4?
   options:
-    - { text: "Providers and deployers of AI systems, for their staff and others using AI on their behalf", correct: true }
-    - { text: "Only providers of high-risk systems", correct: false }
-    - { text: "Only public authorities", correct: false }
-    - { text: "Every EU citizen", correct: false }
+    - { text: "All providers and deployers, for staff and others acting for them", correct: true }
+    - { text: "Only providers of high-risk systems, for their technical staff", correct: false }
+    - { text: "Only public authorities that deploy AI in their daily services", correct: false }
+    - { text: "Every EU resident, through public courses the Commission runs", correct: false }
   explanation: It applies to every tier, including minimal-risk uses.
 
 - id: new-bans-date
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why is an ordinary product recommendation engine not a prohibited manipulative practice?
   options:
-    - { text: "The ban needs techniques that materially distort behaviour and cause or are likely to cause significant harm", correct: true }
-    - { text: "Recommendations are exempt from the Act", correct: false }
-    - { text: "Only public bodies can manipulate", correct: false }
-    - { text: "Manipulation is allowed with consent", correct: false }
+    - { text: "The ban needs distorting techniques and likely significant harm", correct: true }
+    - { text: "Recommendation engines are exempt from the whole Act in every case", correct: false }
+    - { text: "Only public bodies can ever be accused of manipulation under the Act", correct: false }
+    - { text: "Manipulation is allowed once the customer has consented in the terms", correct: false }
   explanation: The conditions decide, not the topic of persuasion.
 
 - id: social-score
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: What separates an ordinary credit score from prohibited social scoring?
   options:
-    - { text: "Social scoring leads to detrimental treatment in unrelated contexts or out of proportion to the behaviour", correct: true }
-    - { text: "Credit scores use fewer variables", correct: false }
-    - { text: "Social scoring is only done by governments", correct: false }
-    - { text: "Credit scores are always manual", correct: false }
+    - { text: "Social scoring leads to harmful treatment in unrelated contexts", correct: true }
+    - { text: "Credit scores use far fewer variables than a social score does", correct: false }
+    - { text: "Social scoring is only ever carried out by public authorities", correct: false }
+    - { text: "Credit scores are always built by hand, without any software", correct: false }
   explanation: A repayment-based score used for lending stays in its context.
 
 - id: literacy-level
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: As amended by the Omnibus, what does Article 4 not require?
   options:
-    - { text: "Guaranteeing a specific level of AI literacy for each individual", correct: true }
-    - { text: "Taking measures to support staff literacy", correct: false }
-    - { text: "Considering the context in which systems are used", correct: false }
-    - { text: "Considering the people on whom systems are used", correct: false }
+    - { text: "Guaranteeing a set level of AI literacy for every individual", correct: true }
+    - { text: "Taking measures to support the literacy of staff and contractors", correct: false }
+    - { text: "Considering the technical and professional context of the use", correct: false }
+    - { text: "Considering the groups of people on whom systems are used", correct: false }
   explanation: The duty is to take fitting measures, not to certify each person.
 
 - id: inventory
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why is an AI inventory the practical starting point for the first two duties?
   options:
-    - { text: "Without it you cannot show no use is prohibited, or target literacy at the right people", correct: true }
-    - { text: "The Act requires an inventory by 2025", correct: false }
-    - { text: "Inventories reduce fines automatically", correct: false }
-    - { text: "Only an inventory can be audited", correct: false }
+    - { text: "Without one you cannot screen for banned uses or target literacy", correct: true }
+    - { text: "The Act requires every firm to file its inventory with the regulator", correct: false }
+    - { text: "Having an inventory automatically halves the fine for a prohibited use", correct: false }
+    - { text: "An inventory is the only document a supervisor is able to audit", correct: false }
   explanation: Both duties depend on knowing what AI is in use and by whom.
 
 # apply
@@ -117,12 +117,12 @@
   prompt: "A bank wants to detect stress in customers' voices on calls to route them to senior staff, and to score its own agents' emotions for performance reviews. Which is prohibited?"
   options:
     - { text: "Scoring the agents' emotions", correct: true }
-    - { text: "Detecting customer stress", correct: false }
-    - { text: "Both", correct: false }
+    - { text: "Detecting stress in customer voices", correct: false }
+    - { text: "Both the customer and agent uses", correct: false }
   reasons:
-    - { text: "Emotion inference is banned in the workplace; customers are not in their workplace on the call", correct: true }
-    - { text: "Any voice analysis is prohibited", correct: false }
-    - { text: "Customer data is more sensitive than staff data", correct: false }
+    - { text: "The ban covers the workplace, and customers are not at work on a call", correct: true }
+    - { text: "Any analysis of a caller's voice is banned under Article 5 itself", correct: false }
+    - { text: "Customer data is more sensitive than staff data, so it needs a ban", correct: false }
   explanation: The customer use still triggers the transparency duty for emotion recognition.
 
 - id: literacy-plan
@@ -154,10 +154,10 @@
   format: multipleChoice
   prompt: A bank's literacy programme is one 20-minute e-learning module for all 8,000 staff. What is the main weakness?
   options:
-    - { text: "It does not fit measures to roles, such as the overseers of high-risk systems", correct: true }
-    - { text: "It is too long", correct: false }
-    - { text: "E-learning is not allowed", correct: false }
-    - { text: "Literacy only applies to IT staff", correct: false }
+    - { text: "It does not fit the measures to roles, such as overseers", correct: true }
+    - { text: "It is far too long for a single module on a complex law", correct: false }
+    - { text: "E-learning is not allowed as a form of literacy measure", correct: false }
+    - { text: "Literacy only applies to the IT staff who build the systems", correct: false }
   explanation: Article 4 asks for measures that account for knowledge, context and the people affected.
 
 - id: social-media-score
@@ -165,10 +165,10 @@
   format: multipleChoice
   prompt: A lender adds social media activity to a score that is then also used to deny customers access to unrelated services such as insurance. What is the risk?
   options:
-    - { text: "It moves toward prohibited social scoring, with treatment in unrelated contexts", correct: true }
-    - { text: "None; more data improves scores", correct: false }
-    - { text: "Only a GDPR consent issue", correct: false }
-    - { text: "It becomes a general-purpose model", correct: false }
+    - { text: "It risks social scoring, as it is used in unrelated contexts", correct: true }
+    - { text: "No risk, since more data always makes a score more accurate", correct: false }
+    - { text: "Only a GDPR consent issue, and the AI Act is not involved", correct: false }
+    - { text: "It turns the lender's score into a general-purpose AI model", correct: false }
   explanation: Unrelated-context use is one of the social scoring conditions.
 
 # evaluate
@@ -177,10 +177,10 @@
   format: multipleChoice
   prompt: A company sells a photo-editing model that can produce intimate deepfakes of real people on request, with no safeguards. It says this is not its intended purpose. Is it safe from the new ban?
   options:
-    - { text: "No; the ban also covers a reasonably foreseeable and reproducible outcome without adequate safeguards", correct: true }
-    - { text: "Yes; only intended purpose counts", correct: false }
-    - { text: "Yes, until December 2027", correct: false }
-    - { text: "Yes, if users accept the terms", correct: false }
+    - { text: "No; the ban covers foreseeable misuse with no safeguards", correct: true }
+    - { text: "Yes; only the provider's stated intended purpose counts here", correct: false }
+    - { text: "Yes, because the ban only starts from December 2027", correct: false }
+    - { text: "Yes, as long as users accept terms that forbid such misuse", correct: false }
   explanation: Providers must add adequate safeguards against foreseeable misuse.
 
 - id: first-steps
@@ -188,10 +188,10 @@
   format: multipleChoice
   prompt: A company with no AI governance asks where to start under the AI Act. What is the best answer?
   options:
-    - { text: "Build an AI inventory, screen it for prohibited uses, and start role-based literacy", correct: true }
-    - { text: "Start conformity assessments for all systems", correct: false }
-    - { text: "Wait for the high-risk date in 2027", correct: false }
-    - { text: "Buy an AI Act certificate", correct: false }
+    - { text: "Build an AI inventory, screen for banned uses, start literacy", correct: true }
+    - { text: "Start full conformity assessments for every system in use", correct: false }
+    - { text: "Hold off everything until the high-risk date in December 2027", correct: false }
+    - { text: "Buy an AI Act certificate from an accredited consultancy", correct: false }
   explanation: These duties already apply and the inventory feeds every later step.
 
 - id: ban-claim
@@ -199,11 +199,11 @@
   format: scenario
   prompt: "A colleague says customer voice stress detection is \"banned emotion recognition\" and the project must stop. Is that right?"
   options:
-    - { text: "No", correct: true }
-    - { text: "Yes", correct: false }
-    - { text: "Only for customers under 18", correct: false }
+    - { text: "No, it is not banned in that setting", correct: true }
+    - { text: "Yes, it is banned and must stop", correct: false }
+    - { text: "Yes, but only for customers under 18", correct: false }
   reasons:
-    - { text: "The ban covers the workplace and education; for customers, transparency duties apply instead", correct: true }
-    - { text: "Emotion recognition is never regulated", correct: false }
-    - { text: "Stress is not an emotion under any law", correct: false }
+    - { text: "The ban covers work and school; customers get transparency duties", correct: true }
+    - { text: "Emotion recognition is never regulated by the AI Act in any setting", correct: false }
+    - { text: "Stress is not an emotion in the sense that the law uses the word", correct: false }
   explanation: Read the context condition before concluding a use is banned.

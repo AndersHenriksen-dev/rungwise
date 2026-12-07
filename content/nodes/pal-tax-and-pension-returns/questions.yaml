@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Who pays the PAL tax to Skattestyrelsen?
   options:
-    - { text: "The bank or pension company, from the scheme, on the customer's behalf", correct: true }
-    - { text: "The customer, through the yearly tax return", correct: false }
-    - { text: "The employer", correct: false }
-    - { text: "Nobody until the pension is paid out", correct: false }
+    - { text: "The pension company or bank, paid from the scheme", correct: true }
+    - { text: "The customer, when filing the yearly tax return", correct: false }
+    - { text: "The employer, as part of the monthly contribution", correct: false }
+    - { text: "Nobody, because the tax only falls due at payout", correct: false }
   explanation: The customer is the taxpayer, but the provider calculates and pays the tax from the scheme.
 
 - id: negative-pal
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What happens to negative PAL from a year with a loss?
   options:
-    - { text: "It is carried forward with no time limit and set against future PAL", correct: true }
-    - { text: "It is paid out to the customer", correct: false }
-    - { text: "It expires after five years", correct: false }
-    - { text: "It reduces tax on salary", correct: false }
+    - { text: "It is carried forward with no time limit against future PAL", correct: true }
+    - { text: "It is paid out to the customer in cash after the yearly return", correct: false }
+    - { text: "It expires if it is not used within five years of the loss", correct: false }
+    - { text: "It is set against the customer's salary tax for the same year", correct: false }
   explanation: No new PAL is paid until the negative tax is used up.
 
 - id: pal-amount
@@ -66,9 +66,9 @@
     - { text: "8,262 kr", correct: false }
     - { text: "Nothing, and 612 kr is carried forward", correct: false }
   reasons:
-    - { text: "The carried-forward negative tax is used first, so only the excess is paid", correct: true }
-    - { text: "Negative PAL is refunded separately in cash", correct: false }
-    - { text: "Negative PAL can only be used after five years", correct: false }
+    - { text: "Carried-forward negative tax is used first, so only the excess is paid", correct: true }
+    - { text: "Negative PAL is refunded separately in cash, and the full PAL is then paid", correct: false }
+    - { text: "Negative PAL can only be used after five years, so the full amount is due", correct: false }
   explanation: 8,262 − 7,650 = 612 kr. Losses inside a long-lived pension are usually fully used.
 
 - id: missing-tax
@@ -169,9 +169,9 @@
     - { text: "No", correct: true }
     - { text: "Yes", correct: false }
   reasons:
-    - { text: "Taxing each year's return compounds: the end value is 26% lower, and the gain about 30% lower, not 15.3%", correct: true }
-    - { text: "PAL takes exactly 15.3% of the end value", correct: false }
-    - { text: "PAL takes nothing until payout", correct: false }
+    - { text: "Yearly tax compounds: the end value is 26% lower and the gain about 30% lower", correct: true }
+    - { text: "PAL takes exactly 15.3% of the end value, since the rate applies once at the end", correct: false }
+    - { text: "PAL takes nothing until payout, so the end value shows no drag from it", correct: false }
   explanation: "562,919 ÷ 761,226 = 0.74. The gain falls from 661,226 to 462,919 kr, 30% less. A yearly tax costs more than its rate suggests over long periods."
 
 - id: pal-on-deposits
@@ -192,10 +192,10 @@
   format: multipleChoice
   prompt: A newsletter ranks "where to invest" only by the yearly tax on returns, and puts pensions first because 15.3% is lowest. What is the main weakness?
   options:
-    - { text: "It ignores the deduction on contributions and the tax on payouts, which matter more, and that pension money is locked until the payout age", correct: true }
-    - { text: "15.3% is not the lowest rate", correct: false }
-    - { text: "PAL applies only to bonds", correct: false }
-    - { text: "There is no weakness", correct: false }
+    - { text: "It ignores the deduction on contributions and the tax on payouts, which matter more", correct: true }
+    - { text: "15.3% is not actually the lowest rate, as the aktiesparekonto charges less than that", correct: false }
+    - { text: "PAL applies only to bonds, so the ranking leaves out how shares are taxed", correct: false }
+    - { text: "There is no real weakness, since a lower yearly rate always means a bigger pot", correct: false }
   explanation: The yearly drag is one part of the picture. Access to the money and the tax at both ends are the rest.
 
 - id: judge-loss-close
@@ -206,9 +206,9 @@
     - { text: "Mostly not", correct: true }
     - { text: "Yes, fully", correct: false }
   reasons:
-    - { text: "Negative PAL carries forward with no time limit, and 20 years of returns will almost surely use it", correct: true }
-    - { text: "Negative PAL is paid out in cash at once", correct: false }
-    - { text: "Pensions cannot have negative returns", correct: false }
+    - { text: "Negative PAL carries forward without limit, and 20 years of returns will likely use it", correct: true }
+    - { text: "Negative PAL is paid out in cash at once, so nothing is carried forward at all", correct: false }
+    - { text: "Pensions cannot have negative returns, so there is never any loss to worry about", correct: false }
   explanation: The loss is used as soon as later returns are positive. The risk is only a scheme that ends before then.
 
 - id: judge-bond-share
@@ -216,8 +216,8 @@
   format: multipleChoice
   prompt: Someone holds bonds in their pension and shares outside it "because shares are taxed less outside". How do you judge the reasoning?
   options:
-    - { text: "It has a point: PAL is the same for both, while outside, bond returns are kapitalindkomst and shares aktieindkomst, so the tax placement can matter; risk and access still come first", correct: true }
-    - { text: "Wrong: PAL is higher for shares", correct: false }
-    - { text: "Wrong: bonds cannot be held in a pension", correct: false }
-    - { text: "Irrelevant: all investments are taxed the same everywhere", correct: false }
+    - { text: "It has a point: PAL is the same for both, while outside, shares and bonds are taxed differently", correct: true }
+    - { text: "Wrong: PAL is higher for shares than for bonds, so the split should be reversed", correct: false }
+    - { text: "Wrong: bonds cannot be held in a pension, so the whole split is impossible", correct: false }
+    - { text: "Irrelevant: all investments are taxed the same way inside and outside a pension", correct: false }
   explanation: Since PAL treats all assets alike, where each asset sits changes only the outside tax. It is a second-order choice after the overall mix.

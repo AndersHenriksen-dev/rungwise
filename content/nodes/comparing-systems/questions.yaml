@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What does Anthropic's statistics guidance recommend for comparing two models on the same eval?
   options:
-    - { text: "Analyse paired differences per task", correct: true }
-    - { text: "Compare the two headline scores only", correct: false }
-    - { text: "Run each model on different tasks", correct: false }
-    - { text: "Pick the model with the longer answers", correct: false }
+    - { text: "Analyse the paired differences task by task", correct: true }
+    - { text: "Compare the two models' headline scores only", correct: false }
+    - { text: "Run each model on its own separate tasks", correct: false }
+    - { text: "Usually choose the model that writes longer answers", correct: false }
   explanation: Pairing removes task difficulty from the noise.
 
 - id: corr
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What range of correlation between frontier models' question scores did Anthropic report on popular evals?
   options:
-    - { text: "Between 0.3 and 0.7", correct: true }
-    - { text: "Exactly 0", correct: false }
-    - { text: "Above 0.99", correct: false }
-    - { text: "Negative", correct: false }
+    - { text: "Moderate, between 0.3 and 0.7", correct: true }
+    - { text: "Near zero, because models fail on unrelated tasks", correct: false }
+    - { text: "Almost perfect, above 0.99 on every eval", correct: false }
+    - { text: "Negative, because stronger models miss easy tasks", correct: false }
   explanation: Higher correlation means a smaller error on the difference.
 
 - id: mcnemar
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What is the standard test for paired pass or fail data?
   options:
-    - { text: "McNemar's test", correct: true }
-    - { text: "Cohen's kappa", correct: false }
-    - { text: "F1 score", correct: false }
-    - { text: "pass@k", correct: false }
+    - { text: "McNemar's test on the discordant pairs", correct: true }
+    - { text: "Cohen's kappa on the grader agreement", correct: false }
+    - { text: "The F1 score of each system", correct: false }
+    - { text: "pass@k averaged over trials", correct: false }
   explanation: It looks at the discordant tasks.
 
 - id: power-inputs
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: Which inputs does a power analysis need?
   options:
-    - { text: "Effect size, variability, false positive rate and desired power", correct: true }
-    - { text: "Model price and latency", correct: false }
-    - { text: "Number of graders only", correct: false }
-    - { text: "The headline scores only", correct: false }
+    - { text: "Effect size, variability, false positive rate and power", correct: true }
+    - { text: "Model price, latency and the provider's rate limits", correct: false }
+    - { text: "The two headline scores and the grader's cost", correct: false }
+    - { text: "Only the number of graders and trials per task", correct: false }
   explanation: It tells you how many tasks you need.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why does pairing make comparisons sharper?
   options:
-    - { text: "Tasks both systems pass or both fail add no noise to the difference", correct: true }
-    - { text: "It doubles the number of tasks", correct: false }
-    - { text: "It makes both systems score higher", correct: false }
-    - { text: "It removes the need for graders", correct: false }
+    - { text: "Tasks both systems pass or fail add no noise to the gap", correct: true }
+    - { text: "It doubles the number of tasks, so the sample is larger", correct: false }
+    - { text: "It makes both systems score higher on average", correct: false }
+    - { text: "It lets you skip graders on the easy tasks", correct: false }
   explanation: Only discordant tasks carry information.
 
 - id: discordant
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: In a paired pass or fail comparison, which tasks carry information about which system is better?
   options:
-    - { text: "Those where one system passes and the other fails", correct: true }
-    - { text: "Those both pass", correct: false }
-    - { text: "Those both fail", correct: false }
-    - { text: "All tasks equally", correct: false }
+    - { text: "Those where one passes and the other fails", correct: true }
+    - { text: "Those both systems pass, which show shared skill", correct: false }
+    - { text: "Those both systems fail, which show the hardest cases", correct: false }
+    - { text: "Every task, each carrying the same information", correct: false }
   explanation: b and c are the discordant counts.
 
 - id: peek
@@ -72,9 +72,9 @@
   prompt: Why fix the metric and subset before looking at results?
   options:
     - { text: "Choosing after seeing results makes noise look like a win", correct: true }
-    - { text: "Results cannot be read twice", correct: false }
-    - { text: "Graders need advance notice", correct: false }
-    - { text: "It is faster", correct: false }
+    - { text: "A result cannot be read twice without being invalidated", correct: false }
+    - { text: "Graders need advance notice to prepare their rubrics", correct: false }
+    - { text: "It makes the eval run faster on the same tasks", correct: false }
   explanation: Decide the comparison first.
 
 - id: grader-fixed
@@ -83,9 +83,9 @@
   prompt: Why keep the grader the same for both systems?
   options:
     - { text: "A different grader is a different measuring instrument", correct: true }
-    - { text: "Graders are expensive to write", correct: false }
-    - { text: "One grader is always correct", correct: false }
-    - { text: "It makes scores higher", correct: false }
+    - { text: "Writing a second grader is expensive for most teams", correct: false }
+    - { text: "One grader is always correct, so it needs no check", correct: false }
+    - { text: "A shared grader makes both scores come out higher", correct: false }
   explanation: Change one thing at a time.
 
 # apply
@@ -156,9 +156,9 @@
   prompt: On 1000 tasks, A passes 3 tasks B fails, and B passes 9 tasks A fails. Is B clearly better?
   options:
     - { text: "Not clearly: the gap of 6 is below 2 × √12 ≈ 6.9", correct: true }
-    - { text: "Yes; 9 is three times 3", correct: false }
-    - { text: "Yes; 1000 tasks is a lot", correct: false }
-    - { text: "No; A is better", correct: false }
+    - { text: "Yes: 9 is three times 3, so B wins by a wide margin", correct: false }
+    - { text: "Yes: 1000 tasks is a lot, so even small gaps count", correct: false }
+    - { text: "No: A is the better system, as it wins on 3 tasks", correct: false }
   explanation: Only the 12 discordant tasks carry information.
 
 - id: subset
@@ -167,9 +167,9 @@
   prompt: After a flat overall result, a team reports that B wins on 'short documents', a subset chosen after looking. How should this be read?
   options:
     - { text: "As a hypothesis to test on new data, not a finding", correct: true }
-    - { text: "As proof that B is better", correct: false }
-    - { text: "As proof that A is better", correct: false }
-    - { text: "As irrelevant", correct: false }
+    - { text: "As solid proof that B is the better model on short documents", correct: false }
+    - { text: "As solid proof that A is better, since the total was flat", correct: false }
+    - { text: "As irrelevant, since any result on a subset is meaningless", correct: false }
   explanation: Subsets picked after looking capture noise.
 
 # evaluate
@@ -179,12 +179,12 @@
   prompt: "Leadership wants to know whether a cheaper model is within 2 points of the current one. The systems disagree on 10% of tasks. You have 300 tasks. What do you advise?"
   options:
     - { text: "Grow the set to roughly 2000 tasks before concluding", correct: true }
-    - { text: "Decide on the 300 tasks", correct: false }
-    - { text: "Compare the vendors' benchmark scores", correct: false }
+    - { text: "Decide now on the 300 tasks you already have", correct: false }
+    - { text: "Compare the vendors' published benchmark scores instead", correct: false }
   reasons:
     - { text: "8 × 0.10 ÷ 0.02² ≈ 2000 tasks are needed to detect 2 points", correct: true }
-    - { text: "300 tasks detect any difference", correct: false }
-    - { text: "Benchmarks reflect your tasks", correct: false }
+    - { text: "With 10% disagreement, 300 tasks already detect a 2 point gap", correct: false }
+    - { text: "Vendor benchmarks reflect your own tasks, so they can stand in", correct: false }
   explanation: Size the eval to the effect that matters.
 
 - id: report-best
@@ -192,10 +192,10 @@
   format: multipleChoice
   prompt: Which comparison report is most useful?
   options:
-    - { text: "Mean paired difference, its standard error and interval, and the correlation", correct: true }
-    - { text: "Two headline scores", correct: false }
-    - { text: "The best example from each model", correct: false }
-    - { text: "A chart of scores without intervals", correct: false }
+    - { text: "Paired difference with its interval and the correlation", correct: true }
+    - { text: "Each model's headline score, reported to two decimals", correct: false }
+    - { text: "A hand-picked best example answer from each model", correct: false }
+    - { text: "A chart of scores that leaves out the intervals", correct: false }
   explanation: That is what Anthropic recommends reporting.
 
 - id: tie-ok
@@ -203,8 +203,8 @@
   format: multipleChoice
   prompt: A cheaper model shows a paired difference of −0.5 points with a 95% interval of −1.5 to +0.5, on enough tasks. What is a reasonable conclusion?
   options:
-    - { text: "It is very likely within 1.5 points of the current model, which may justify switching on cost", correct: true }
-    - { text: "It is clearly worse", correct: false }
-    - { text: "It is clearly better", correct: false }
-    - { text: "Nothing can be concluded", correct: false }
+    - { text: "It is very likely within 1.5 points, which may justify switching on cost", correct: true }
+    - { text: "It is clearly worse, because the paired difference is below zero", correct: false }
+    - { text: "It is clearly better, because the interval reaches up to +0.5", correct: false }
+    - { text: "Nothing can be said, because the interval includes zero", correct: false }
   explanation: A tight interval near zero supports equivalence.

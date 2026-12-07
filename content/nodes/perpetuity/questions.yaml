@@ -51,10 +51,10 @@
   format: multipleChoice
   prompt: An infinite number of payments has a finite present value. Why?
   options:
-    - { text: "Payments far in the future are discounted so heavily that their present values shrink towards zero fast enough to add up to a limit", correct: true }
-    - { text: "The payments stop once the capital is used up", correct: false }
-    - { text: "Inflation eventually makes the payments zero", correct: false }
-    - { text: "It is a rounding convention; the true value is infinite", correct: false }
+    - { text: "Far-off payments are discounted so hard that their present values add up to a limit", correct: true }
+    - { text: "Payments usually stop once about a century has passed, which cuts the sum off there", correct: false }
+    - { text: "Inflation eventually cuts every payment to zero, so the later ones add nothing", correct: false }
+    - { text: "It is a rounding convention, since the true value of an endless sum is infinite", correct: false }
   explanation: The present values form a geometric series with ratio 1 ÷ (1 + r), which is below 1, so the sum converges to PMT ÷ r.
 
 - id: early-share
@@ -85,9 +85,9 @@
     - { text: "Stream L", correct: false }
     - { text: "They are worth the same", correct: false }
   reasons:
-    - { text: "G is worth {grow:kr} against {level:kr} for L, because its later payments are larger", correct: true }
-    - { text: "Growth is ignored once you discount", correct: false }
-    - { text: "L is safer, so it is always worth more", correct: false }
+    - { text: "G is worth {grow:kr} against {level:kr} for L, as its later payments are larger", correct: true }
+    - { text: "Growth is ignored once you discount, so both streams have the same present value", correct: false }
+    - { text: "L is safer, since its payments never change, so it is worth more today", correct: false }
   explanation: "{pmt:int} ÷ ({r:d2} − {g:d2}) = {grow:kr}, against {pmt:int} ÷ {r:d2} = {level:kr}. A small growth rate changes the value a lot because it acts on every payment, forever."
 
 - id: wrong-withdrawal
@@ -221,10 +221,10 @@
   format: multipleChoice
   prompt: "A 65-year-old plans to spend only the expected real return, so that \"the pot lasts forever\". How do you judge the plan?"
   options:
-    - { text: "Safe on paper but costly: it spends less than a long spend-down would, and still assumes a constant return that real markets do not give", correct: true }
-    - { text: "Risk-free, because the capital is never touched", correct: false }
-    - { text: "Too aggressive, because a perpetuity always runs out", correct: false }
-    - { text: "Only valid if the return is nominal", correct: false }
+    - { text: "Safe on paper, but it spends less than a spend-down and assumes a steady return in all years", correct: true }
+    - { text: "Risk-free, because the capital is never touched and the spending is set by a rule", correct: false }
+    - { text: "Too aggressive, because a perpetuity must run out of money like any other pot", correct: false }
+    - { text: "Only valid if the return is nominal, since real returns cannot support a rule", correct: false }
   explanation: The perpetuity rule leaves the capital as a buffer and a bequest, but it is no guarantee. A run of bad years early on can still shrink the pot below what the rule assumes.
 
 - id: judge-high-growth
@@ -241,9 +241,9 @@
     - { text: "No, treat it with great caution", correct: true }
     - { text: "Yes, the formula is exact", correct: false }
   reasons:
-    - { text: "With g close to r, a small change in either moves the value enormously, and no income grows that fast forever", correct: true }
-    - { text: "The formula only works for level payments", correct: false }
-    - { text: "Growth rates above zero are never allowed", correct: false }
+    - { text: "With g close to r the value swings wildly, and no income grows that fast for ever", correct: true }
+    - { text: "The formula only works for level payments, so a growing income cannot be valued this way", correct: false }
+    - { text: "Growth above zero is never allowed in a perpetuity, as the series would not converge", correct: false }
   explanation: The denominator r − g is tiny, so an error of half a percentage point in either rate can double the value or make it unbounded. Long-run growth above the economy's growth is not plausible for any single income.
 
 - id: judge-pre-tax-rate
@@ -251,8 +251,8 @@
   format: multipleChoice
   prompt: A plan to live off a pot uses the fund's 7% long-run return before tax and costs as r. What is the main weakness?
   options:
-    - { text: "Tax and costs come out of the return first, so the spendable rate, and the safe withdrawal, are lower", correct: true }
-    - { text: "7% is too low for shares", correct: false }
-    - { text: "The perpetuity formula needs a monthly rate", correct: false }
-    - { text: "There is no weakness if the fund is diversified", correct: false }
+    - { text: "Tax and costs come out first, so the spendable rate and safe withdrawal are lower", correct: true }
+    - { text: "7% is too low a return for shares, so the plan overstates the pot it needs", correct: false }
+    - { text: "The perpetuity formula needs a monthly rate, so a yearly 7% cannot go into it", correct: false }
+    - { text: "There is no real weakness as long as the fund is well diversified", correct: false }
   explanation: Only what is left after yearly tax and fund costs can be withdrawn without eating capital. Use the after-tax, after-cost real rate.

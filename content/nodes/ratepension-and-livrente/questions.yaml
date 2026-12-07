@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: How are payouts from a ratepension taxed?
   options:
-    - { text: "As income in the year they are received", correct: true }
-    - { text: "Tax-free, since PAL was paid", correct: false }
-    - { text: "At a flat 40%", correct: false }
-    - { text: "As aktieindkomst", correct: false }
+    - { text: "As income in the year received", correct: true }
+    - { text: "Tax-free, because PAL was paid on the return", correct: false }
+    - { text: "At a flat 40%, whatever your other income", correct: false }
+    - { text: "As aktieindkomst, at the share income rates", correct: false }
   explanation: Contributions were deducted, so payouts are taxed as income. Aldersopsparing is the scheme with tax-free payouts.
 
 - id: rate-period
@@ -51,7 +51,7 @@
   options:
     - { text: "Only PAL, 15.3% of the yearly return", correct: true }
     - { text: "PAL plus your marginal rate on the growth", correct: false }
-    - { text: "Nothing at all", correct: false }
+    - { text: "None, because the deduction cancels all tax", correct: false }
     - { text: "Your marginal rate on the growth only", correct: false }
   explanation: C(1 + r′)ⁿ(1 − t) equals C(1 − t)(1 + r′)ⁿ. The deduction and payout tax cancel, leaving PAL.
 
@@ -64,9 +64,9 @@
     - { text: "A ratepension over 10 years", correct: false }
     - { text: "An aldersopsparing paid out at once", correct: false }
   reasons:
-    - { text: "It pays for as long as you live, pooling the risk across many members", correct: true }
-    - { text: "It has a higher return than other schemes", correct: false }
-    - { text: "It is tax-free", correct: false }
+    - { text: "It pays for as long as you live, pooling the risk across members", correct: true }
+    - { text: "It earns a higher return than other schemes, so the pot lasts", correct: false }
+    - { text: "It is tax-free, so a pot of any size lasts a lifetime", correct: false }
   explanation: Pooling turns an unknown lifespan into a known income. The price is that money is not left to heirs unless cover is added.
 
 - id: cap-wrong
@@ -86,10 +86,10 @@
   format: multipleChoice
   prompt: Why might someone choose a 25-year ratepension payout instead of 10 years?
   options:
-    - { text: "Smaller yearly payments spread the taxable income, and the pot keeps earning for longer", correct: true }
-    - { text: "A longer period means more total tax-free money", correct: false }
-    - { text: "Payouts over 20 years are not taxed", correct: false }
-    - { text: "The deduction is larger for long periods", correct: false }
+    - { text: "Smaller yearly payments can spread the income into lower tax brackets", correct: true }
+    - { text: "A longer period often makes a larger share of each payout tax-free", correct: false }
+    - { text: "After 20 years of payouts the income tax rate falls to zero", correct: false }
+    - { text: "The deduction on contributions is larger for long periods", correct: false }
   explanation: The total paid out is larger for the longer period because the remaining pot earns a return, and lower yearly income may meet lower tax rates.
 
 # apply
@@ -161,12 +161,12 @@
   format: scenario
   prompt: "A low earner, marginal rate 37%, expects a large pension income later at a 52% marginal rate. Is a ratepension still clearly better than saving outside?"
   options:
-    - { text: "Not clearly; it needs working out", correct: true }
-    - { text: "Yes, pensions always win", correct: false }
+    - { text: "Not clearly, it needs the rates worked out", correct: true }
+    - { text: "Yes, the deduction usually outweighs the payout tax", correct: false }
   reasons:
-    - { text: "Paying out at a higher rate than the deduction cuts the value by (1 − 0.52) ÷ (1 − 0.37) = 0.76, which can eat the PAL advantage", correct: true }
-    - { text: "Payouts are tax-free, so rates do not matter", correct: false }
-    - { text: "The deduction is worth 52%", correct: false }
+    - { text: "The payout rate cuts the value by (1 − 0.52) ÷ (1 − 0.37) = 0.76, which can eat the PAL gain", correct: true }
+    - { text: "Pension payouts are tax-free in Denmark, so mostly the PAL rate on the return decides the result", correct: false }
+    - { text: "The deduction and payout tax always cancel out, so the rates on each side make no difference", correct: false }
   explanation: The rate gap costs 24% of the value. Over long periods PAL's lower drag may still win, but an aldersopsparing or aktiesparekonto may fit better.
 
 - id: payout-sum
@@ -187,10 +187,10 @@
   format: multipleChoice
   prompt: A 30-year-old puts every spare krone into a private ratepension "for the tax deduction" and keeps no other savings. What is the main weakness?
   options:
-    - { text: "The money is locked until the payout age, and taking it out early costs 60%, so any earlier need becomes very expensive", correct: true }
-    - { text: "Ratepension contributions are not deductible", correct: false }
-    - { text: "PAL is higher than other taxes", correct: false }
-    - { text: "None; the deduction always wins", correct: false }
+    - { text: "Locked until the payout age, with a 60% charge for early access, so any earlier need costs a lot", correct: true }
+    - { text: "Contributions are taxed twice, once going in and again at payout, which cancels the deduction", correct: false }
+    - { text: "PAL is higher on pensions than the tax on other savings, which wipes out the deduction", correct: false }
+    - { text: "No real weakness, since the deduction is worth more than any charge for early access", correct: false }
   explanation: The tax gain is real but small next to a 60% charge. A buffer and savings that can be reached come first.
 
 - id: judge-ratepension-or-livrente
@@ -201,9 +201,9 @@
     - { text: "The livsvarig livrente", correct: true }
     - { text: "The ratepension", correct: false }
   reasons:
-    - { text: "Good health means a long expected life, and with no heirs the loss of the money at death matters little, while lifelong income matters a lot", correct: true }
-    - { text: "A livrente is always tax-free", correct: false }
-    - { text: "A ratepension cannot be paid out after 70", correct: false }
+    - { text: "Good health means a long life, and with no heirs the lost money at death matters little", correct: true }
+    - { text: "A livrente is tax-free at payout, while ratepension payouts are taxed as income at every age", correct: false }
+    - { text: "A ratepension is paid out in one lump sum, so nothing is left for later years", correct: false }
   explanation: Pooling pays off most for people likely to live long. A ratepension suits those who value flexibility or leaving money behind.
 
 - id: judge-assumed-rates
@@ -211,8 +211,8 @@
   format: multipleChoice
   prompt: A calculator shows a large "pension bonus" by assuming a 52% marginal rate now and 37% at payout. How should you treat the result?
   options:
-    - { text: "Check both rates against your own income, now and expected, because the bonus depends entirely on them", correct: true }
-    - { text: "Trust it; calculators use official rates", correct: false }
-    - { text: "Ignore it; tax rates never differ over time", correct: false }
-    - { text: "Double it to account for PAL", correct: false }
+    - { text: "Check both rates against your own income, since the bonus depends on them", correct: true }
+    - { text: "Trust it, since calculators use official rates for every income level", correct: false }
+    - { text: "Ignore it, since marginal rates never change between working life and retirement", correct: false }
+    - { text: "Halve it, because PAL takes some of the return before the tax effect counts", correct: false }
   explanation: The ratio (1 − t_out) ÷ (1 − t_in) drives the bonus. Wrong rates give a wrong answer however good the formula.

@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is an embedding?
   options:
-    - { text: "A list of numbers representing a text's meaning, so similar texts lie close together", correct: true }
-    - { text: "A compressed copy of the text", correct: false }
-    - { text: "A keyword index", correct: false }
-    - { text: "A summary written by a model", correct: false }
+    - { text: "A list of numbers capturing a text's meaning, so similar texts tend to lie close", correct: true }
+    - { text: "A compressed copy of the text that can be unpacked to the exact words", correct: false }
+    - { text: "A keyword index that lists each word with the pages where it appears", correct: false }
+    - { text: "A short summary of the text, written by a model and stored for search", correct: false }
   explanation: Vectors make meaning comparable.
 
 - id: cosine
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What is the usual measure of closeness between two embeddings?
   options:
-    - { text: "Cosine similarity", correct: true }
-    - { text: "Word count difference", correct: false }
-    - { text: "Edit distance", correct: false }
-    - { text: "File size", correct: false }
+    - { text: "Cosine similarity, the cosine of the angle between the two vectors", correct: true }
+    - { text: "The difference in word count between the question and each chunk", correct: false }
+    - { text: "Edit distance, counting the letters changed to turn one text into another", correct: false }
+    - { text: "The size of the files in which the two texts happen to be stored", correct: false }
   explanation: The cosine of the angle between the vectors.
 
 - id: same-model
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Which model must embed the question?
   options:
-    - { text: "The same embedding model used for the chunks", correct: true }
-    - { text: "Any embedding model", correct: false }
-    - { text: "The answer model", correct: false }
-    - { text: "None; questions are not embedded", correct: false }
+    - { text: "The same embedding model that was used for the chunks", correct: true }
+    - { text: "Any embedding model, since all models share one common vector space", correct: false }
+    - { text: "The model that writes the final answers, whichever embedding model was used", correct: false }
+    - { text: "None, because questions are matched by keywords and are never embedded", correct: false }
   explanation: Vectors from different models cannot be compared.
 
 - id: ann
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: Why do vector databases use approximate nearest-neighbour indexes?
   options:
-    - { text: "Exact comparison with millions of chunks is too slow", correct: true }
-    - { text: "Exact search is impossible", correct: false }
-    - { text: "Approximate results are always better", correct: false }
-    - { text: "To save the embedding model", correct: false }
+    - { text: "Exact comparison against all of millions of chunks can be too slow to use", correct: true }
+    - { text: "Exact search is impossible, so only approximate methods can run", correct: false }
+    - { text: "Approximate results are always better than exact ones, at any scale", correct: false }
+    - { text: "They save the embedding model from having to be run on each chunk", correct: false }
   explanation: They trade a little recall for much speed.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why can embedding search find "Prepayment of loans" for "can I pay off my mortgage early?"
   options:
-    - { text: "The texts mean similar things, so their vectors are close, despite no shared keywords", correct: true }
-    - { text: "Both contain the word mortgage", correct: false }
-    - { text: "The search guesses", correct: false }
-    - { text: "Headings are always returned", correct: false }
+    - { text: "The texts mean similar things, so their vectors can lie close, even with no shared words", correct: true }
+    - { text: "Both texts contain the word mortgage, which the search matches exactly in each chunk", correct: false }
+    - { text: "The search guesses, and the match is right only some of the time", correct: false }
+    - { text: "Headings are always returned first, whatever the question is about, and then ranked", correct: false }
   explanation: Meaning, not words.
 
 - id: dot
@@ -61,9 +61,9 @@
   prompt: When does cosine similarity equal the dot product?
   options:
     - { text: "When both vectors have length 1", correct: true }
-    - { text: "Always", correct: false }
-    - { text: "Never", correct: false }
-    - { text: "When the vectors have 2 dimensions", correct: false }
+    - { text: "Always, for any two vectors of any length and any number of dimensions", correct: false }
+    - { text: "Never, because the two measures are defined in different ways", correct: false }
+    - { text: "When the vectors have 2 dimensions, as in a plane drawing", correct: false }
   explanation: The denominator becomes 1.
 
 - id: reembed
@@ -72,9 +72,9 @@
   prompt: Why does changing the embedding model mean re-embedding every chunk?
   options:
     - { text: "Vectors from different models live in different spaces and cannot be compared", correct: true }
-    - { text: "Old vectors expire", correct: false }
-    - { text: "Licences require it", correct: false }
-    - { text: "Chunks change when models change", correct: false }
+    - { text: "Old vectors expire after some months and must then be recomputed in any case", correct: false }
+    - { text: "Licences usually require a fresh index whenever the model name changes in any way", correct: false }
+    - { text: "The chunks themselves change when the model changes, so they must be re-cut", correct: false }
   explanation: Plan for the cost of a switch.
 
 - id: weak
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Where are embeddings weak?
   options:
-    - { text: "Exact identifiers such as product codes and error codes", correct: true }
-    - { text: "Paraphrased questions", correct: false }
-    - { text: "Synonyms", correct: false }
-    - { text: "Questions in natural language", correct: false }
+    - { text: "Exact identifiers, which it can miss, such as product codes and error codes", correct: true }
+    - { text: "Paraphrased questions that use other words than the documents do", correct: false }
+    - { text: "Synonyms, which they often treat as completely unrelated words", correct: false }
+    - { text: "Questions written in natural language rather than in short keywords", correct: false }
   explanation: Keyword search is strong there.
 
 # apply
@@ -121,9 +121,9 @@
   prompt: Staff ask in Danish, and many policies are in English. What must the embedding model handle?
   options:
     - { text: "Danish and English, with questions in one finding documents in the other", correct: true }
-    - { text: "English only", correct: false }
-    - { text: "Danish only", correct: false }
-    - { text: "Nothing special", correct: false }
+    - { text: "English only, since any Danish question can be translated before search", correct: false }
+    - { text: "Danish only, because English passages are never matched to Danish questions", correct: false }
+    - { text: "Neither language specially, because embedding models treat languages equally well", correct: false }
   explanation: Test cross-language retrieval on your eval set.
 
 - id: rank
@@ -156,9 +156,9 @@
   prompt: Questions mentioning product code "KF-2041" retrieve chunks about similar products instead. What is the likely cause?
   options:
     - { text: "Embeddings capture meaning, not exact strings, so the code is not matched", correct: true }
-    - { text: "The code is not in the documents", correct: false }
-    - { text: "Chunks are too small", correct: false }
-    - { text: "The answer model is weak", correct: false }
+    - { text: "The code is not in any of the documents, so there is nothing to find", correct: false }
+    - { text: "The chunks are too small to hold a product code and its description", correct: false }
+    - { text: "The answer model is too weak to read codes, which hides the right chunk", correct: false }
   explanation: Add keyword search.
 
 - id: model-diff
@@ -166,10 +166,10 @@
   format: multipleChoice
   prompt: Two embedding models score 78% and 89% recall on your eval set. A public leaderboard ranks the first higher. Which do you trust?
   options:
-    - { text: "Your eval set, since it tests your documents and questions", correct: true }
-    - { text: "The leaderboard", correct: false }
-    - { text: "Neither", correct: false }
-    - { text: "The cheaper one regardless", correct: false }
+    - { text: "Your eval set, since it tests your own documents and your own questions", correct: true }
+    - { text: "The public leaderboard, since it covers far more models and tasks", correct: false }
+    - { text: "Neither one, because no recall score can predict how a model will work", correct: false }
+    - { text: "The cheaper one regardless, since quality differences usually do not last", correct: false }
   explanation: Test on your own data.
 
 # evaluate
@@ -178,13 +178,13 @@
   format: scenario
   prompt: "A bank must keep customer documents within its own environment. Two embedding models are similar in quality; one is only available as an external API. What do you choose?"
   options:
-    - { text: "The model that can run within the bank's environment", correct: true }
-    - { text: "The external API", correct: false }
-    - { text: "No embeddings at all", correct: false }
+    - { text: "The model that can run within the bank's own environment, on its servers", correct: true }
+    - { text: "The external API, since two models of similar quality are usually equal choices", correct: false }
+    - { text: "No embeddings at all, so that nothing is ever sent or stored anywhere", correct: false }
   reasons:
-    - { text: "Hosting and data rules are part of the choice, not only quality", correct: true }
-    - { text: "External APIs never send data out", correct: false }
-    - { text: "Embeddings are not allowed in banks", correct: false }
+    - { text: "Hosting and data rules are part of the choice, and not only quality", correct: true }
+    - { text: "External APIs never send any customer data outside the bank at all", correct: false }
+    - { text: "Embeddings are not allowed in banks, so a keyword index must be used", correct: false }
   explanation: Cost and hosting belong in the choice.
 
 - id: approx
@@ -193,9 +193,9 @@
   prompt: An approximate index returns results in 20 ms with 97% of exact recall; exact search takes 900 ms. For a chat assistant, what is reasonable?
   options:
     - { text: "Use the approximate index and measure end-to-end answer quality", correct: true }
-    - { text: "Always use exact search", correct: false }
-    - { text: "Never measure", correct: false }
-    - { text: "Drop vector search", correct: false }
+    - { text: "Always use exact search, since any loss of recall is unacceptable", correct: false }
+    - { text: "Never measure the effect, because 97% recall is certain to be enough", correct: false }
+    - { text: "Drop vector search, and match with a keyword index in these cases", correct: false }
   explanation: The speed and recall trade-off is tunable.
 
 - id: alone
@@ -203,8 +203,8 @@
   format: multipleChoice
   prompt: Is embedding search alone enough for a bank's product and policy assistant?
   options:
-    - { text: "Often not; exact codes and names call for keyword search alongside it", correct: true }
-    - { text: "Yes, always", correct: false }
-    - { text: "No; embeddings never work", correct: false }
-    - { text: "Only for English", correct: false }
+    - { text: "Often not, because exact codes and names call for keyword search alongside it", correct: true }
+    - { text: "Yes, always, since embeddings capture the meaning of every kind of query", correct: false }
+    - { text: "No, because embeddings rarely work on product or policy text, even in English", correct: false }
+    - { text: "For English text, where embedding models are usually strong enough alone", correct: false }
   explanation: The next lesson covers hybrid search.

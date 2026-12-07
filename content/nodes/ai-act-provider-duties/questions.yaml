@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: Which of these is NOT one of the Section 2 requirements for high-risk systems?
   options:
-    - { text: "Publishing the model's source code", correct: true }
-    - { text: "A risk management system", correct: false }
-    - { text: "Human oversight", correct: false }
-    - { text: "Automatic logging of events", correct: false }
+    - { text: "Publishing the model's source code to the public", correct: true }
+    - { text: "A risk management system across the lifecycle", correct: false }
+    - { text: "Human oversight built into the system's design", correct: false }
+    - { text: "Automatic logging of events over its lifetime", correct: false }
   explanation: Articles 9 to 15 cover risk, data, documentation, logging, transparency, oversight, accuracy and security.
 
 - id: internal-control
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Which conformity assessment applies to a credit scoring system under Annex III point 5(b)?
   options:
-    - { text: "Internal control by the provider, under Annex VI, with no notified body", correct: true }
-    - { text: "Assessment by a notified body", correct: false }
-    - { text: "Approval by the AI Office", correct: false }
-    - { text: "Approval by the national central bank", correct: false }
+    - { text: "Internal control by the provider, with no notified body", correct: true }
+    - { text: "Assessment by an accredited notified body under Annex VII", correct: false }
+    - { text: "Approval from the AI Office before the system may launch", correct: false }
+    - { text: "Approval from the national central bank before launch", correct: false }
   explanation: Only biometric systems under point 1 may need a notified body.
 
 - id: incident-limit
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What is the outer time limit for a provider to report an ordinary serious incident under Article 73?
   options:
-    - { text: "15 days after becoming aware", correct: true }
-    - { text: "72 hours", correct: false }
-    - { text: "30 days", correct: false }
-    - { text: "2 days", correct: false }
+    - { text: "15 days after the provider becomes aware", correct: true }
+    - { text: "72 hours after the provider becomes aware", correct: false }
+    - { text: "30 days after the provider becomes aware", correct: false }
+    - { text: "2 days after the provider becomes aware", correct: false }
   explanation: 2 days applies to widespread infringements and critical infrastructure, 10 days to a death.
 
 - id: doc-keep
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: How long must a provider keep the technical documentation of a high-risk system?
   options:
-    - { text: "10 years after the system is placed on the market or put into service", correct: true }
-    - { text: "6 months", correct: false }
-    - { text: "5 years", correct: false }
-    - { text: "Until the system is retired", correct: false }
+    - { text: "10 years after the system is placed on the market", correct: true }
+    - { text: "6 months after the system is placed on the market", correct: false }
+    - { text: "5 years after the system is placed on the market", correct: false }
+    - { text: "Until the day the provider retires the system from use", correct: false }
   explanation: Article 18 sets 10 years.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: What does Article 9 mean by a risk management system?
   options:
-    - { text: "A continuous process over the system's whole lifecycle, not a one-off assessment", correct: true }
-    - { text: "A software product that blocks risky outputs", correct: false }
-    - { text: "An insurance policy for AI harms", correct: false }
-    - { text: "A one-time audit before launch", correct: false }
+    - { text: "A continuous process across the whole lifecycle, not a one-off", correct: true }
+    - { text: "A software tool that automatically filters and blocks risky outputs", correct: false }
+    - { text: "An insurance policy the provider must buy to cover AI harms", correct: false }
+    - { text: "A single audit performed once, shortly before the system launches", correct: false }
   explanation: Identify, estimate, test, mitigate and review, and repeat.
 
 - id: planned-change
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why should a credit model's technical file describe its planned retraining in advance?
   options:
-    - { text: "Changes pre-determined and documented at the first assessment are not substantial modifications", correct: true }
-    - { text: "Retraining is prohibited otherwise", correct: false }
-    - { text: "It shortens the incident reporting deadline", correct: false }
-    - { text: "It removes the need for logging", correct: false }
+    - { text: "Changes planned and documented at the first assessment are not substantial", correct: true }
+    - { text: "Retraining is prohibited unless the plan was approved by the regulator", correct: false }
+    - { text: "A documented retraining plan shortens the incident reporting deadline", correct: false }
+    - { text: "A documented retraining plan removes the need for automatic logging", correct: false }
   explanation: Otherwise each significant retrain could need a new conformity assessment.
 
 - id: self-assess
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why is internal control not a light procedure?
   options:
-    - { text: "The provider must check every requirement and sign a declaration of conformity it is liable for", correct: true }
-    - { text: "It needs a notified body after all", correct: false }
-    - { text: "It must be repeated every month", correct: false }
-    - { text: "It requires publishing all training data", correct: false }
+    - { text: "The provider must check each requirement and sign a declaration", correct: true }
+    - { text: "A notified body must still review the file before launch as well", correct: false }
+    - { text: "It has to be repeated every month for as long as it is on sale", correct: false }
+    - { text: "It requires the provider to publish all of the training data", correct: false }
   explanation: The absence of a third party moves the burden of proof onto the provider.
 
 - id: fin-overlap
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: How does the AI Act treat banks' existing governance under financial services law?
   options:
-    - { text: "Parts of the quality management and logging duties can be met through those governance rules", correct: true }
-    - { text: "Banks are exempt from provider duties", correct: false }
-    - { text: "Financial governance rules are replaced by the Act", correct: false }
-    - { text: "It ignores them", correct: false }
+    - { text: "Some quality management and logging duties can be met through them", correct: true }
+    - { text: "Banks supervised under financial law are usually exempt from these duties", correct: false }
+    - { text: "The AI Act replaces financial governance rules for any AI use", correct: false }
+    - { text: "It ignores them, so a bank must build every process again", correct: false }
   explanation: Model risk management is a head start, not an exemption.
 
 # apply
@@ -105,13 +105,13 @@
   format: scenario
   prompt: "A provider's credit model wrongly rejects thousands of applicants across several member states because of a data error, breaching their rights. It learns of this on a Monday. What deadline applies?"
   options:
-    - { text: "Immediately, and at the latest 2 days after becoming aware", correct: true }
-    - { text: "15 days", correct: false }
-    - { text: "10 days", correct: false }
+    - { text: "At once, and at the latest 2 days after becoming aware", correct: true }
+    - { text: "Up to 15 days after becoming aware, like other incidents", correct: false }
+    - { text: "Up to 10 days, which is the limit for any rights breach", correct: false }
   reasons:
-    - { text: "A widespread infringement has the 2-day limit", correct: true }
-    - { text: "All incidents have the same limit", correct: false }
-    - { text: "Credit errors are not serious incidents", correct: false }
+    - { text: "Any widespread infringement has the 2-day limit", correct: true }
+    - { text: "All incidents have the same limit under Article 73", correct: false }
+    - { text: "Errors in credit scoring are never serious incidents", correct: false }
   explanation: An incomplete initial report is allowed where needed to meet the deadline.
 
 - id: oversight-design
@@ -119,9 +119,9 @@
   format: multipleChoice
   prompt: Which design best meets Article 14 for a credit scoring model?
   options:
-    - { text: "Officers see the score, its main drivers and limits, and can override or stop it, with overrides logged", correct: true }
-    - { text: "A policy that says officers are responsible", correct: false }
-    - { text: "A model that hides its score so officers decide freely", correct: false }
+    - { text: "Officers see the score and drivers, and can override or stop it", correct: true }
+    - { text: "A written policy stating that officers may be held responsible for it", correct: false }
+    - { text: "A model that hides its score so officers judge independently", correct: false }
     - { text: "A model that auto-approves above a threshold with no override", correct: false }
   explanation: Oversight must be built into the system so people can understand, monitor and override it.
 
@@ -130,10 +130,10 @@
   format: multipleChoice
   prompt: A bank's data science team provides a model used by its own retail credit team. Does the team need to write instructions for use?
   options:
-    - { text: "Yes; the retail team is the deployer and needs them to use the output correctly", correct: true }
-    - { text: "No; internal users are exempt", correct: false }
-    - { text: "Only if the model is sold externally", correct: false }
-    - { text: "Only for models built on general-purpose AI", correct: false }
+    - { text: "Yes; the retail team, as deployer, needs them to read every score well", correct: true }
+    - { text: "No, since internal users are exempt from the instructions duty", correct: false }
+    - { text: "Only if the bank sells the model to customers outside the bank", correct: false }
+    - { text: "Only for models that are built on a general-purpose AI model", correct: false }
   explanation: Article 13 applies whoever the deployer is.
 
 # analyse
@@ -154,10 +154,10 @@
   format: multipleChoice
   prompt: A provider retrains its high-risk model with new features not mentioned in its technical file and relaunches without a new assessment. What is the problem?
   options:
-    - { text: "An unplanned substantial modification needs a new conformity assessment", correct: true }
-    - { text: "None; retraining is always allowed", correct: false }
-    - { text: "It must now use a notified body forever", correct: false }
-    - { text: "It becomes a general-purpose model", correct: false }
+    - { text: "An unplanned substantial change needs a new conformity assessment", correct: true }
+    - { text: "None, as retraining a model is always allowed without any new review", correct: false }
+    - { text: "From now on it must use a notified body for every later release", correct: false }
+    - { text: "The retrained system now counts as a general-purpose AI model", correct: false }
   explanation: Only pre-determined, documented changes avoid a new assessment.
 
 - id: logs-purpose
@@ -165,10 +165,10 @@
   format: multipleChoice
   prompt: Why does Article 12 require automatic logging over the system's lifetime?
   options:
-    - { text: "So risks and incidents can be traced and post-market monitoring has data", correct: true }
-    - { text: "To bill deployers per call", correct: false }
-    - { text: "To train the next model version", correct: false }
-    - { text: "Because regulators read logs daily", correct: false }
+    - { text: "So incidents can be traced and monitoring has data to use", correct: true }
+    - { text: "So that providers are able to bill deployers for each call made", correct: false }
+    - { text: "So the next model version can be trained on real usage data", correct: false }
+    - { text: "Because regulators read each provider's logs every single day", correct: false }
   explanation: Logs feed incident analysis, monitoring and oversight.
 
 # evaluate
@@ -178,12 +178,12 @@
   prompt: "A mid-sized bank must choose between building its own credit scoring model and deploying a vendor's certified one. Which AI Act factor weighs most?"
   options:
     - { text: "Building makes the bank the provider with the full set of duties", correct: true }
-    - { text: "Vendors are exempt from the Act", correct: false }
-    - { text: "Deployers have no duties", correct: false }
+    - { text: "Vendors are exempt from the Act when they sell to supervised banks", correct: false }
+    - { text: "Deployers of high-risk tools have no duties under the Act at all", correct: false }
   reasons:
-    - { text: "Provider duties include risk management, the technical file, conformity assessment and incident reporting", correct: true }
-    - { text: "Built models are always prohibited", correct: false }
-    - { text: "Deployers must also run conformity assessment", correct: false }
+    - { text: "Provider duties cover risk management, the file and conformity checks", correct: true }
+    - { text: "Models that banks build in house are always prohibited for credit scoring", correct: false }
+    - { text: "Deployers must run the same conformity assessment as providers do", correct: false }
   explanation: The deployer still has duties, but far fewer.
 
 - id: mrm-reuse
@@ -191,10 +191,10 @@
   format: multipleChoice
   prompt: A bank plans its AI Act provider programme. Which plan is strongest?
   options:
-    - { text: "Map existing model risk management to Articles 9 to 17, then close the gaps in bias, oversight and instructions", correct: true }
-    - { text: "Build a separate AI Act process from scratch", correct: false }
-    - { text: "Rely on model risk management unchanged", correct: false }
-    - { text: "Outsource all duties to the model vendor", correct: false }
+    - { text: "Map model risk management to Articles 9 to 17, then close gaps", correct: true }
+    - { text: "Build a new AI Act process from scratch beside the existing controls", correct: false }
+    - { text: "Rely on today's model risk management unchanged, as it covers all", correct: false }
+    - { text: "Outsource every provider duty to the vendor of the underlying model", correct: false }
   explanation: Reuse what exists and target the known gaps.
 
 - id: incident-design
@@ -202,8 +202,8 @@
   format: multipleChoice
   prompt: What should a provider set up before launch so it can meet the Article 73 deadlines?
   options:
-    - { text: "A path from monitoring alerts to a named owner who can file an initial report within 2 days", correct: true }
-    - { text: "A yearly review of incidents", correct: false }
-    - { text: "A rule to report only once root cause is known", correct: false }
-    - { text: "Nothing; deadlines start when a regulator asks", correct: false }
+    - { text: "A path from monitoring alerts to an owner who can file within 2 days", correct: true }
+    - { text: "A yearly review of incidents, carried out by the compliance team if needed", correct: false }
+    - { text: "A rule that incidents are reported only after the root cause is found", correct: false }
+    - { text: "Nothing, as deadlines only start when a regulator asks for a report", correct: false }
   explanation: Deadlines run from awareness, and an incomplete first report is allowed.

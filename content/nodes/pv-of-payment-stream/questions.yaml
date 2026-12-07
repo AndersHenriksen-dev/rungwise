@@ -51,10 +51,10 @@
   format: multipleChoice
   prompt: In a fixed-payment loan, how does the interest part of each payment change over the loan's life?
   options:
-    - { text: "It falls, because interest is charged on a balance that shrinks with every payment", correct: true }
-    - { text: "It stays the same, because the payment is fixed", correct: false }
-    - { text: "It rises, because interest compounds", correct: false }
-    - { text: "It is zero after the first year", correct: false }
+    - { text: "It falls, because interest is charged on a balance that shrinks each month", correct: true }
+    - { text: "It often stays the same, because the payment is fixed and the rate does not change", correct: false }
+    - { text: "It rises, because interest compounds on the unpaid interest of earlier months", correct: false }
+    - { text: "It is zero after the first year, as twelve payments clear all the interest", correct: false }
   explanation: The payment is fixed, but the balance falls, so less of each payment goes to interest and more to repayment.
 
 - id: why-pot-lasts
@@ -74,9 +74,9 @@
     - { text: "Plan F", correct: false }
     - { text: "Both end at exactly zero", correct: false }
   reasons:
-    - { text: "P ignores that the remaining pot keeps earning; F's formula spends that growth too, taking {total:kr} in all", correct: true }
-    - { text: "F withdraws more, so it must run out first", correct: false }
-    - { text: "Dividing the pot by the years is exactly right", correct: false }
+    - { text: "P leaves the pot's growth unspent; F's formula spends it too, taking {total:kr} in all", correct: true }
+    - { text: "F withdraws more each year, so it must be the plan that runs out first", correct: false }
+    - { text: "Dividing the pot by the years is exactly right, since the pot is empty at the end", correct: false }
   explanation: The spend-down formula pays out the pot and its growth over {n} years. Dividing the pot by {n} leaves the growth unspent.
 
 - id: long-loan-limit
@@ -188,9 +188,9 @@
     - { text: "The 5-year loan", correct: false }
     - { text: "They cost the same", correct: false }
   reasons:
-    - { text: "The balance is repaid more slowly, so interest runs on more money for longer: {i10:kr} against {i5:kr}", correct: true }
-    - { text: "Its monthly payment is lower, so it must cost less", correct: false }
-    - { text: "The rate is the same, so the interest is the same", correct: false }
+    - { text: "Slower repayment keeps more money owed for longer: {i10:kr} of interest against {i5:kr}", correct: true }
+    - { text: "Its monthly payment is lower, so each month it must cost less than the other loan", correct: false }
+    - { text: "The rate is the same on both loans, so the total interest has to be the same too", correct: false }
   explanation: A lower payment buys time, and time on a loan costs interest.
 
 - id: wrong-rate-unit
@@ -226,9 +226,9 @@
   prompt: A loan of {pv:kr} at {j:pct} nominal is repaid in 12 equal monthly payments of {pmt:kr}. How much of the first payment repays the loan itself?
   options:
     - { text: "{first_rep:kr}, the payment minus {first_int:kr} of interest", correct: true }
-    - { text: "{pmt:kr}, all of it", correct: false }
-    - { text: "10,000 kr, a twelfth of the loan", correct: false }
-    - { text: "{first_int:kr}", correct: false }
+    - { text: "{pmt:kr}, all of it, since the payment is the repayment of the loan", correct: false }
+    - { text: "10,000 kr, a twelfth of the loan, as repayment is equal every month", correct: false }
+    - { text: "{first_int:kr}, since the whole first payment goes to interest and none repays the loan", correct: false }
   explanation: Interest on the full balance is paid first. The rest of the payment repays the loan, and that part grows each month.
 
 # evaluate
@@ -244,10 +244,10 @@
     plain: pv / n
   prompt: Someone retiring with {pv:kr} plans to withdraw {plain:kr} a year for {n} years, "the pot divided by the years". The pot can earn a real {r:pct}. How do you judge the plan?
   options:
-    - { text: "Too cautious if the return holds: about {pmt:kr} a year would empty the pot exactly in {n} years", correct: true }
-    - { text: "Exactly right, since the pot must last {n} years", correct: false }
-    - { text: "Too aggressive: the pot will run out early", correct: false }
-    - { text: "Impossible to judge without the inflation rate", correct: false }
+    - { text: "Too cautious if the return holds: about {pmt:kr} a year would still empty the pot", correct: true }
+    - { text: "Exactly right, since the pot has to last {n} years and no more than that", correct: false }
+    - { text: "Too aggressive: the pot will probably run out before the {n} years are over", correct: false }
+    - { text: "Impossible to judge without the inflation rate, which changes the whole sum", correct: false }
   explanation: The plain division ignores the return on the money not yet spent. Whether to rely on that return is a question about risk, not arithmetic.
 
 - id: judge-low-payment
@@ -267,9 +267,9 @@
     - { text: "The 10-year loan", correct: false }
     - { text: "No difference", correct: false }
   reasons:
-    - { text: "It saves {i10:kr} − {i3:kr} of interest, when you can afford the higher payment", correct: true }
-    - { text: "A lower monthly payment always means a cheaper loan", correct: false }
-    - { text: "Longer loans have lower rates, so they are cheaper", correct: false }
+    - { text: "It saves {i10:kr} − {i3:kr} of interest, and you can afford the higher payment", correct: true }
+    - { text: "A lower monthly payment always means a cheaper loan, so the longer loan wins", correct: false }
+    - { text: "Longer loans usually carry lower rates, so they work out cheaper in total", correct: false }
   explanation: The monthly payment is not the cost. At the same rate, the shorter loan pays far less interest.
 
 - id: judge-real-rate
@@ -277,8 +277,8 @@
   format: multipleChoice
   prompt: A spend-down plan uses a nominal 6% return to set fixed withdrawals in kroner for 30 years. What is the main weakness?
   options:
-    - { text: "The withdrawals are fixed in kroner, so their buying power falls every year with inflation", correct: true }
-    - { text: "Nominal rates cannot be used in the formula", correct: false }
-    - { text: "It withdraws too little, because 6% is low", correct: false }
-    - { text: "There is no weakness; nominal and real plans give the same spending", correct: false }
+    - { text: "Fixed kroner withdrawals lose buying power every year, since prices keep rising", correct: true }
+    - { text: "Nominal rates cannot be used in the formula, so a nominal plan cannot be solved", correct: false }
+    - { text: "It withdraws too little, because 6% is a low return for a long-term pot", correct: false }
+    - { text: "There is no weakness, since nominal and real plans give the same spending in the end", correct: false }
   explanation: A nominal rate gives withdrawals that are constant in kroner. To keep buying power constant, use a real rate and let the kroner amount grow with prices.

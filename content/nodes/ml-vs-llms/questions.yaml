@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: Which is a classic machine learning method?
   options:
-    - { text: "Gradient-boosted trees", correct: true }
-    - { text: "A chat assistant", correct: false }
-    - { text: "An RPA robot", correct: false }
-    - { text: "A rules engine", correct: false }
+    - { text: "Gradient-boosted trees learned from labelled tables", correct: true }
+    - { text: "A chat assistant that follows instructions in text", correct: false }
+    - { text: "An RPA robot that drives application screens", correct: false }
+    - { text: "A rules engine that keeps decisions as data", correct: false }
   explanation: Logistic regression and decision trees are others.
 
 - id: classic-needs
@@ -16,9 +16,9 @@
   prompt: What does classic ML need to learn a task?
   options:
     - { text: "Labelled historical examples with prepared features", correct: true }
-    - { text: "Only a written instruction", correct: false }
-    - { text: "Screen access", correct: false }
-    - { text: "Nothing", correct: false }
+    - { text: "A written instruction with a few examples of the task", correct: false }
+    - { text: "Screen access to the systems that hold the data", correct: false }
+    - { text: "No data, since the model is pre-trained on text", correct: false }
   explanation: History, features and labels.
 
 - id: eba
@@ -27,9 +27,9 @@
   prompt: What did the EBA's August 2023 follow-up report cover?
   options:
     - { text: "The use of machine learning in internal ratings-based models", correct: true }
-    - { text: "Chatbots in customer service", correct: false }
-    - { text: "RPA in payments", correct: false }
-    - { text: "Crypto-asset custody", correct: false }
+    - { text: "The use of chatbots and language models in customer service", correct: false }
+    - { text: "The use of RPA to automate payment processing", correct: false }
+    - { text: "The custody of crypto-assets held on behalf of clients", correct: false }
   explanation: It repeated recommendations for prudent use.
 
 - id: act-credit
@@ -38,9 +38,9 @@
   prompt: Under the AI Act, what makes a credit scoring system for natural persons high-risk?
   options:
     - { text: "Its use, whatever the technique", correct: true }
-    - { text: "Only the use of a language model", correct: false }
-    - { text: "Only the use of deep learning", correct: false }
-    - { text: "Its training data size", correct: false }
+    - { text: "Only the use of a language model, which the Act singles out", correct: false }
+    - { text: "Only the use of deep learning, which the Act treats as high-risk", correct: false }
+    - { text: "The size of its training data, once it passes a set limit", correct: false }
   explanation: The duties attach to the use case.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why is a trained classic model usually better than a language model on tables of numbers?
   options:
-    - { text: "It is built to learn patterns in structured features from labelled history, and is cheaper per case", correct: true }
-    - { text: "Language models cannot read numbers at all", correct: false }
-    - { text: "Classic models are newer", correct: false }
-    - { text: "Regulators forbid language models", correct: false }
+    - { text: "It is built for structured features and labelled history, and is cheaper", correct: true }
+    - { text: "Language models cannot read numbers, so they fail on any table", correct: false }
+    - { text: "Classic models are newer, so they use better methods for every task", correct: false }
+    - { text: "Regulators forbid language models for scoring numeric data in banks, whatever the case", correct: false }
   explanation: Use the tool built for the input.
 
 - id: llm-start
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why can a language model start on a text task faster than classic ML?
   options:
-    - { text: "It can work from instructions and a few examples, without a labelled training set", correct: true }
-    - { text: "It needs no evaluation", correct: false }
-    - { text: "It is cheaper per case", correct: false }
-    - { text: "It is deterministic", correct: false }
+    - { text: "It can work from instructions and a few examples, with no labelled set", correct: true }
+    - { text: "It needs no evaluation, since a pre-trained model is checked already", correct: false }
+    - { text: "It is cheaper per case, which lets teams skip training data", correct: false }
+    - { text: "It is deterministic, so its first results can be trusted", correct: false }
   explanation: Pre-training does much of the work.
 
 - id: validation
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why is a language model often harder to validate as a credit model?
   options:
-    - { text: "Outputs vary and established model risk methods were built for classic models", correct: true }
-    - { text: "It cannot be tested at all", correct: false }
-    - { text: "It has no outputs", correct: false }
-    - { text: "Validation is not required", correct: false }
+    - { text: "Its outputs vary, and model risk methods were built for classic models", correct: true }
+    - { text: "It cannot be tested, since its answers have no measurable quality", correct: false }
+    - { text: "Validation is waived for it, since the AI Act exempts pre-trained models", correct: false }
+    - { text: "It returns no scores, so back-testing has nothing to compare", correct: false }
   explanation: The same duties apply, with harder evidence.
 
 - id: combo
@@ -83,9 +83,9 @@
   prompt: In a combined system, what does each model type typically do?
   options:
     - { text: "The language model turns documents into fields; the classic model scores them", correct: true }
-    - { text: "The classic model writes text; the language model scores", correct: false }
-    - { text: "Both do the same thing for redundancy", correct: false }
-    - { text: "The language model replaces the classic model", correct: false }
+    - { text: "The classic model writes the text; the language model scores the numbers", correct: false }
+    - { text: "Both do the same job in parallel, so one can back up the other", correct: false }
+    - { text: "The language model replaces the classic model once the fields exist", correct: false }
   explanation: Each on the input it suits.
 
 # apply
@@ -107,10 +107,10 @@
   format: multipleChoice
   prompt: Predicting which savings customers will leave, using 60 account features and 4 years of history. Which tool?
   options:
-    - { text: "Classic ML", correct: true }
-    - { text: "A language model", correct: false }
-    - { text: "An agent", correct: false }
-    - { text: "RPA", correct: false }
+    - { text: "Classic ML trained on the account history", correct: true }
+    - { text: "A language model, prompted with each customer's account features", correct: false }
+    - { text: "An agent that investigates each customer through several tools", correct: false }
+    - { text: "RPA that copies each customer's account data between screens", correct: false }
   explanation: Structured data with labels.
 
 - id: pick-covenant
@@ -118,10 +118,10 @@
   format: multipleChoice
   prompt: Finding the financial covenants in 3,000 loan agreements of varied formats. Which tool?
   options:
-    - { text: "A language model extracting covenants into fields", correct: true }
-    - { text: "Classic ML on the PDF bytes", correct: false }
-    - { text: "A rules engine with keyword lists", correct: false }
-    - { text: "RPA", correct: false }
+    - { text: "A language model that extracts covenants into fields", correct: true }
+    - { text: "Classic ML trained on the raw bytes of each PDF file", correct: false }
+    - { text: "A rules engine, with keyword lists for each lender's format", correct: false }
+    - { text: "RPA robots that open each agreement and click through it", correct: false }
   explanation: Varied documents call for a language model.
 
 - id: sme-credit
@@ -129,13 +129,13 @@
   format: scenario
   prompt: "SME loan applications include scanned financial statements and a business plan. The bank has a validated scorecard for numeric ratios. How should AI be used?"
   options:
-    - { text: "A language model extracts ratios and summarises the plan; the scorecard scores; an analyst decides", correct: true }
-    - { text: "Replace the scorecard with a language model reading everything", correct: false }
-    - { text: "Ignore the documents", correct: false }
+    - { text: "A model extracts ratios and a plan summary; the scorecard scores; an analyst decides", correct: true }
+    - { text: "A model reads the documents and replaces the scorecard, with an analyst signing off the result", correct: false }
+    - { text: "Ignore the documents, and score only the numeric ratios already on file", correct: false }
   reasons:
     - { text: "Each tool works on the input it suits, and the validated model is kept", correct: true }
-    - { text: "Language models are better at ratios", correct: false }
-    - { text: "Documents carry no information", correct: false }
+    - { text: "Language models are usually better than scorecards at computing ratios", correct: false }
+    - { text: "Documents carry little information, so reading them adds nothing", correct: false }
   explanation: Combine rather than replace.
 
 # analyse
@@ -157,9 +157,9 @@
   prompt: A new product has no history, and complaints about it arrive as free text. Why is classic ML a poor first choice for sorting them?
   options:
     - { text: "There are no labels to train on, and the input is text", correct: true }
-    - { text: "Classic ML is too cheap", correct: false }
-    - { text: "Complaints are numbers", correct: false }
-    - { text: "Classic ML is banned", correct: false }
+    - { text: "Classic ML is too cheap, which makes its results unreliable", correct: false }
+    - { text: "Complaints are numbers, which classic models cannot score", correct: false }
+    - { text: "Classic ML is banned for text sorting under the AI Act", correct: false }
   explanation: Start with a language model, collect labels, revisit later.
 
 - id: drift
@@ -168,9 +168,9 @@
   prompt: A classic churn model's accuracy falls after the bank changed its pricing. What is the likely fix?
   options:
     - { text: "Retrain on recent data, since the world the model learned from changed", correct: true }
-    - { text: "Switch to a language model", correct: false }
-    - { text: "Add more features from 10 years ago", correct: false }
-    - { text: "Nothing", correct: false }
+    - { text: "Switch to a language model, since it needs no retraining after change", correct: false }
+    - { text: "Add features from 10 years ago, since older history is more stable than recent data", correct: false }
+    - { text: "Leave it alone, since drops in accuracy settle over time", correct: false }
   explanation: Classic models need retraining when patterns change.
 
 # evaluate
@@ -179,13 +179,13 @@
   format: scenario
   prompt: "A vendor proposes replacing your validated retail credit scorecard with a language model 'because it is more advanced'. What do you advise?"
   options:
-    - { text: "Decline unless it beats the scorecard on your data and can meet the same validation and AI Act duties", correct: true }
-    - { text: "Accept; newer is better", correct: false }
-    - { text: "Accept, and skip validation", correct: false }
+    - { text: "Decline unless it beats the scorecard on your data and meets the same duties", correct: true }
+    - { text: "Accept it, because newer methods are better than older ones at nearly every task", correct: false }
+    - { text: "Accept it, and skip validation since the vendor has tested it", correct: false }
   reasons:
-    - { text: "Structured scoring favours classic models, and the high-risk duties apply either way", correct: true }
-    - { text: "Language models need no validation", correct: false }
-    - { text: "The AI Act only covers classic models", correct: false }
+    - { text: "Structured scoring favours classic models, and high-risk duties apply either way", correct: true }
+    - { text: "Language models need little validation, since they are already pre-trained on large amounts of text", correct: false }
+    - { text: "The AI Act only covers classic models, so a language model is exempt", correct: false }
   explanation: Evidence on your data, same duties.
 
 - id: best-split
@@ -193,10 +193,10 @@
   format: multipleChoice
   prompt: Which split of work is strongest for corporate credit reviews?
   options:
-    - { text: "Language model drafts the review from documents, classic model scores the ratios, analyst decides", correct: true }
-    - { text: "Language model does everything", correct: false }
-    - { text: "Classic model reads all documents", correct: false }
-    - { text: "Analyst does everything by hand", correct: false }
+    - { text: "A language model drafts from documents, a classic model scores ratios, an analyst decides", correct: true }
+    - { text: "A language model does the reading, the scoring and the decision alone, to keep one system", correct: false }
+    - { text: "A classic model reads every document, and an analyst scores the ratios", correct: false }
+    - { text: "An analyst does every step by hand, with no model used at all", correct: false }
   explanation: Combine by input type.
 
 - id: when-llm

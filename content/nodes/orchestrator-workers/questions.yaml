@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What separates orchestrator and workers from parallel fan-out?
   options:
-    - { text: "A model decides the subtasks at run time; in fan-out, code fixes them in advance", correct: true }
-    - { text: "Orchestrators always use more workers", correct: false }
-    - { text: "Fan-out cannot run in parallel", correct: false }
-    - { text: "Workers in fan-out are humans", correct: false }
+    - { text: "A model decides the subtasks at run time, while in fan-out code fixes them", correct: true }
+    - { text: "Orchestrators usually use more workers than a fan-out, so it is a size difference", correct: false }
+    - { text: "Fan-out cannot run its branches in parallel, so it needs a lead model", correct: false }
+    - { text: "The workers in a fan-out are humans, and in an orchestrator they are models", correct: false }
   explanation: The shape is the same; who draws the split is the difference.
 
 - id: multiplier
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: In Anthropic's research system data, roughly how many times the tokens of a chat did multi-agent systems use?
   options:
-    - { text: "About 15 times", correct: true }
-    - { text: "About 2 times", correct: false }
-    - { text: "About 4 times", correct: false }
-    - { text: "About 100 times", correct: false }
+    - { text: "About 15 times a chat's tokens", correct: true }
+    - { text: "About 2 times a chat's tokens", correct: false }
+    - { text: "About 4 times a chat's tokens", correct: false }
+    - { text: "About 100 times a chat's tokens", correct: false }
   explanation: Single agents used about 4 times a chat; multi-agent systems about 15 times.
 
 - id: delegation-parts
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Which list matches what the research post says every delegated task needs?
   options:
-    - { text: "Objective, output format, tool and source guidance, and clear boundaries", correct: true }
-    - { text: "A model name, a temperature and a deadline", correct: false }
-    - { text: "The full history of the lead agent", correct: false }
-    - { text: "A single sentence naming the topic", correct: false }
+    - { text: "Objective, output format, tool and source guidance, and boundaries", correct: true }
+    - { text: "A model name, a temperature, a deadline and a list of backup models", correct: false }
+    - { text: "The full history of the lead agent, passed on to every worker", correct: false }
+    - { text: "A single sentence naming the topic, kept short so workers stay flexible", correct: false }
   explanation: Short topic-only instructions led to misread tasks and duplicated searches.
 
 - id: variance
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: On the research post's browsing evaluation, what alone explained 80% of the variance in performance?
   options:
-    - { text: "Token usage", correct: true }
-    - { text: "The number of subagents", correct: false }
-    - { text: "Prompt length", correct: false }
-    - { text: "Model size", correct: false }
+    - { text: "Token usage, ahead of tool calls and the model choice", correct: true }
+    - { text: "The number of subagents spawned for each question", correct: false }
+    - { text: "The length of the lead agent's prompt and instructions", correct: false }
+    - { text: "The size of the model, however many tokens it used", correct: false }
   explanation: Tool calls and model choice explained most of the rest. Workers help mainly by spending more tokens in parallel.
 
 # understand
@@ -61,10 +61,10 @@
   format: multipleChoice
   prompt: Why does a multi-agent research system beat a single agent on breadth-first questions?
   options:
-    - { text: "Workers spend more tokens than one window could hold, at the same time, each on its own direction", correct: true }
-    - { text: "Workers use a better model than the lead", correct: false }
-    - { text: "Parallel calls are cheaper per token", correct: false }
-    - { text: "The orchestrator checks every fact", correct: false }
+    - { text: "Workers spend more tokens than one window could hold, at the same time", correct: true }
+    - { text: "Workers use a better model than the lead does, so each answer is stronger", correct: false }
+    - { text: "Parallel calls are usually cheaper per token than sequential calls are", correct: false }
+    - { text: "The orchestrator checks every fact that a worker brings back, one by one", correct: false }
   explanation: The gain comes from capacity and parallel exploration, paid for in tokens.
 
 - id: scaling-rules
@@ -72,24 +72,24 @@
   format: scenario
   prompt: "Early on, a research system spawned dozens of subagents for simple fact questions. What fix did Anthropic use, and why does it work?"
   options:
-    - { text: "Effort-scaling rules in the lead's prompt", correct: true }
-    - { text: "A smaller lead model", correct: false }
-    - { text: "Removing parallel execution", correct: false }
+    - { text: "Effort-scaling rules written into the lead's prompt", correct: true }
+    - { text: "A smaller lead model, which spawns fewer subagents", correct: false }
+    - { text: "Removing parallel execution, so that only one agent runs", correct: false }
   reasons:
-    - { text: "Models judge effort poorly, so explicit rules (1 agent for simple facts, 2 to 4 for comparisons) cap easy tasks", correct: true }
-    - { text: "Smaller models spawn fewer agents", correct: false }
-    - { text: "Sequential agents cannot duplicate work", correct: false }
-  explanation: Over-investment in simple queries was the most common early failure.
+    - { text: "Models judge effort poorly, so explicit rules cap the work on easy tasks", correct: true }
+    - { text: "Smaller models spawn fewer agents, whatever the prompt tells them to do", correct: false }
+    - { text: "Sequential agents cannot duplicate each other's work, so cost stays low", correct: false }
+  explanation: "The rules were explicit (1 agent for simple facts, 2 to 4 for comparisons). Over-investment in simple queries was the most common early failure."
 
 - id: sync-bottleneck
   depth: understand
   format: multipleChoice
   prompt: What is the main drawback of a lead that waits for every worker in a round before continuing?
   options:
-    - { text: "One slow worker holds up the whole system, and the lead cannot steer workers mid-task", correct: true }
-    - { text: "Workers cannot run in parallel", correct: false }
-    - { text: "It uses more tokens than asynchronous designs", correct: false }
-    - { text: "Results arrive in random order", correct: false }
+    - { text: "One slow worker holds up the whole round, and the lead cannot steer mid-task", correct: true }
+    - { text: "Workers cannot run in parallel, so each one waits for the one before it", correct: false }
+    - { text: "It uses more tokens than an asynchronous design, since every round is repeated", correct: false }
+    - { text: "Results usually arrive in a random order, so the lead cannot combine them", correct: false }
   explanation: It is the fan-out tail problem. Asynchronous designs remove the wait but complicate coordination.
 
 # apply
@@ -140,9 +140,9 @@
   prompt: Using the research post's scaling rules, how many subagents should "Compare the fees of Nordnet and Saxo for a Danish investor" get?
   options:
     - { text: "2 to 4, with about 10 to 15 tool calls each", correct: true }
-    - { text: "1 with 3 to 10 tool calls", correct: false }
-    - { text: "More than 10", correct: false }
-    - { text: "None; the lead answers alone", correct: false }
+    - { text: "1 worker, with about 3 to 10 tool calls", correct: false }
+    - { text: "More than 10, each with a clear area to cover", correct: false }
+    - { text: "None, since the lead can answer the comparison alone", correct: false }
   explanation: A direct comparison is the middle row. A single fact would get one agent; open research more than ten.
 
 # analyse
@@ -151,24 +151,24 @@
   format: multipleChoice
   prompt: Each of 6 workers writes a 15,000-token report section, and the lead rewrites them all into the final report, often losing detail. What change fits the post's advice?
   options:
-    - { text: "Workers save sections to storage and return a reference with a short summary; the final step assembles the stored sections", correct: true }
-    - { text: "Give the lead a larger context window", correct: false }
-    - { text: "Ask workers for shorter sections", correct: false }
-    - { text: "Run the workers one at a time", correct: false }
-  explanation: Letting large outputs bypass the coordinator keeps fidelity and the lead's context small.
+    - { text: "Workers save sections to storage and return a reference with a short summary", correct: true }
+    - { text: "Give the lead a larger context window, so all six sections fit when rewriting", correct: false }
+    - { text: "Ask the workers for shorter sections, so that less is lost when the lead rewrites", correct: false }
+    - { text: "Run the workers one at a time, so the lead can rewrite each section at once", correct: false }
+  explanation: "The final step assembles the stored sections. Letting large outputs bypass the coordinator keeps fidelity and the lead's context small."
 
 - id: misfit
   depth: analyse
   format: scenario
   prompt: "A team wants orchestrator and workers for refactoring a module where every change depends on the previous one. Is it a good fit?"
   options:
-    - { text: "No", correct: true }
-    - { text: "Yes", correct: false }
-    - { text: "Only with more than 10 workers", correct: false }
+    - { text: "No, one agent suits this tightly dependent refactor better", correct: true }
+    - { text: "Yes, since refactoring a module splits neatly into files", correct: false }
+    - { text: "Only with more than 10 workers, so the changes get split finely", correct: false }
   reasons:
-    - { text: "Workers would need shared, constantly changing context, which the post names as a poor fit", correct: true }
-    - { text: "Refactoring cannot use tools", correct: false }
-    - { text: "Orchestrators only work for research", correct: false }
+    - { text: "Workers would need shared, changing context, which is a named poor fit", correct: true }
+    - { text: "Refactoring cannot use tools, so workers would have nothing to run", correct: false }
+    - { text: "Orchestrators work for research tasks, not for code changes", correct: false }
   explanation: Tightly dependent work suits one agent; the pattern shines on independent directions.
 
 - id: worth-15x
@@ -190,13 +190,13 @@
   format: scenario
   prompt: "Which task best justifies an orchestrator with parallel workers?"
   options:
-    - { text: "Mapping every board member of 120 listed companies from public filings", correct: true }
-    - { text: "Answering \"what is our refund window?\"", correct: false }
-    - { text: "Fixing one failing unit test", correct: false }
+    - { text: "Mapping the board members of 120 listed companies from public filings", correct: true }
+    - { text: "Answering \"what is our refund window?\" from the policy handbook", correct: false }
+    - { text: "Fixing one failing unit test in a module with a clear stack trace", correct: false }
   reasons:
-    - { text: "It is breadth-first with many independent directions and high value, the case where the extra tokens pay", correct: true }
-    - { text: "Any task with more than one step needs workers", correct: false }
-    - { text: "Short tasks benefit most from parallelism", correct: false }
+    - { text: "It is breadth-first with many independent directions and high value", correct: true }
+    - { text: "Any task with more than one step needs workers to be done properly", correct: false }
+    - { text: "Short tasks benefit most from parallelism, since workers finish quickly", correct: false }
   explanation: The post's own example is board members across a stock index, where multi-agent beat single-agent most.
 
 - id: fanout-instead
@@ -204,19 +204,19 @@
   format: multipleChoice
   prompt: Every customer email always needs the same three checks (sentiment, product, urgency). A colleague proposes an orchestrator that decides which checks to run. What do you say?
   options:
-    - { text: "Use fixed fan-out: the subtasks are known, so an orchestrator adds cost and variance for nothing", correct: true }
-    - { text: "Good idea: orchestrators are more flexible", correct: false }
-    - { text: "Use a single agent instead", correct: false }
-    - { text: "Use voting on all three checks", correct: false }
-  explanation: The orchestrator's value is deciding subtasks. When they never change, code should fix them.
+    - { text: "Use fixed fan-out, since the subtasks never change and code can fix them", correct: true }
+    - { text: "Good idea, since an orchestrator is more flexible than fixed checks are", correct: false }
+    - { text: "Use a single agent instead, since one call can run all three checks", correct: false }
+    - { text: "Use voting on all three checks, so each one is run several times", correct: false }
+  explanation: "The orchestrator's value is deciding subtasks. When they never change, code should fix them, and an orchestrator only adds cost and variance."
 
 - id: eval-claim
   depth: evaluate
   format: multipleChoice
   prompt: "\"Our multi-agent system scores 90% higher than our single agent, so it is better.\" What is missing from this claim?"
   options:
-    - { text: "Cost per task and the kinds of task: the gain may be confined to breadth-first tasks and cost many times more", correct: true }
-    - { text: "Nothing; a 90% gain settles it", correct: false }
-    - { text: "The number of workers", correct: false }
-    - { text: "The lead model's name", correct: false }
-  explanation: Judge quality and cost together, on your own task mix.
+    - { text: "Cost per task and task type, as the gain may be limited to breadth tasks", correct: true }
+    - { text: "Nothing is missing, since a 90% gain settles which of the systems is better", correct: false }
+    - { text: "The number of workers, which is the only thing that really sets quality here", correct: false }
+    - { text: "The lead model's name, which matters more than the cost or the task type", correct: false }
+  explanation: "Judge quality and cost together, on your own task mix. The gain may be confined to breadth-first tasks and cost many times more."

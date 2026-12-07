@@ -83,9 +83,9 @@
     - { text: "Series A", correct: false }
     - { text: "They are equal", correct: false }
   reasons:
-    - { text: "A never gets past 1 ÷ (1 − 0.5) = 2, while B is 3", correct: true }
+    - { text: "A never gets past 1 ÷ (1 − 0.5) = 2, which is less than the 3 that B adds up to", correct: true }
     - { text: "An infinite number of positive terms always adds up to more than any finite sum", correct: false }
-    - { text: "Both have a first term of 1, and the first term decides the sum", correct: false }
+    - { text: "Both have a first term of 1, and the first term decides which sum is larger", correct: false }
   explanation: Infinitely many terms can have a finite sum when each shrinks by a fixed ratio below 1. A approaches 2 and never reaches 3.
 
 - id: off-by-one
@@ -176,9 +176,9 @@
     - { text: "Ben", correct: false }
     - { text: "They have the same", correct: false }
   reasons:
-    - { text: "Each of Ann's deposits grows one year longer, so her whole sum is multiplied by 1 + {r:d2}", correct: true }
-    - { text: "Ann makes one more deposit than Ben", correct: false }
-    - { text: "They deposit the same total, so the balances match", correct: false }
+    - { text: "Each of Ann's deposits grows a year longer, so her sum is 1 + {r:d2} times Ben's", correct: true }
+    - { text: "Ann makes one more deposit than Ben, and each extra deposit adds to her total", correct: false }
+    - { text: "They deposit the same total, so the balances must match whatever the timing", correct: false }
   explanation: Ben has {s_end:kr}. Ann has {s_start:kr}, exactly (1 + {r:d2}) times as much. Both make {n} deposits.
 
 - id: is-it-geometric
@@ -186,7 +186,7 @@
   format: multipleChoice
   prompt: Which of these savings plans can be valued with a single geometric series formula?
   options:
-    - { text: "5,000 kr every year at a fixed 4%", correct: true }
+    - { text: "5,000 kr at the end of every year, at a fixed 4% rate all along", correct: true }
     - { text: "5,000 kr in year one, rising by 500 kr a year, at a fixed 4%", correct: false }
     - { text: "5,000 kr every year at 2% for five years and 6% after that", correct: false }
     - { text: "5,000 kr in odd years and 2,000 kr in even years at a fixed 4%", correct: false }
@@ -226,7 +226,7 @@
   prompt: Saving {pmt:kr} a year for {n} years at {r:pct} gives {s:kr}. A friend says "most of that is just what you paid in". How good is that claim?
   options:
     - { text: "Wrong: you paid in {paid:kr}, so growth is {share:pct} of the balance", correct: true }
-    - { text: "Right: deposits are always the larger part of a savings balance", correct: false }
+    - { text: "Right: deposits are usually the larger part of a long-term savings balance", correct: false }
     - { text: "Right: the formula only adds interest to the last deposit", correct: false }
     - { text: "Wrong: growth is exactly half of the balance at any rate", correct: false }
   explanation: Over long periods the early deposits compound for decades, so growth overtakes deposits. Over short periods the friend would be right.
@@ -247,9 +247,9 @@
     - { text: "The lump sum now", correct: false }
     - { text: "Neither; infinitely many payments are worth infinitely much", correct: false }
   reasons:
-    - { text: "Discounted, the payments form a series with ratio 1 ÷ (1 + {r:d2}) that sums to {forever:kr}", correct: true }
-    - { text: "Money now always beats money later", correct: false }
-    - { text: "Any infinite series of positive payments has no limit", correct: false }
+    - { text: "Discounted, they form a series with ratio 1 ÷ (1 + {r:d2}) and sum to {forever:kr}", correct: true }
+    - { text: "Money now beats money later, whatever the size of the later payments", correct: false }
+    - { text: "Any infinite series of positive payments grows without a limit, so no value exists", correct: false }
   explanation: "The first payment is worth {pmt:int} ÷ (1 + {r:d2}), and each later one 1 ÷ (1 + {r:d2}) times the one before. The infinite sum simplifies to {pmt:int} ÷ {r:d2} = {forever:kr}."
 
 - id: when-the-shortcut-fails
@@ -257,8 +257,8 @@
   format: multipleChoice
   prompt: A spreadsheet adds yearly deposits one cell at a time. When should you trust it over the closed formula?
   options:
-    - { text: "When deposits or rates change from year to year, since the formula assumes both are constant", correct: true }
-    - { text: "Never; the closed formula is always more accurate", correct: false }
-    - { text: "Only when the number of years is below 10", correct: false }
-    - { text: "Only when the rate is below 1%", correct: false }
+    - { text: "If deposits or rates change over time, since the formula needs both constant", correct: true }
+    - { text: "Never; the closed formula is always more accurate, so it beats any sheet", correct: false }
+    - { text: "Just when the number of years is below 10, since longer plans need the formula", correct: false }
+    - { text: "Only when the rate is below 1%, since small rates may break the formula", correct: false }
   explanation: The closed formula is exact for a constant deposit and rate. Once either changes, the series is no longer geometric and the cell-by-cell sum is the right tool.

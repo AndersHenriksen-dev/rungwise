@@ -5,9 +5,9 @@
   prompt: What is BM25?
   options:
     - { text: "A keyword ranking function that builds on TF-IDF", correct: true }
-    - { text: "An embedding model", correct: false }
-    - { text: "A vector database", correct: false }
-    - { text: "A reranking model", correct: false }
+    - { text: "An embedding model that turns each chunk into a long list of numbers", correct: false }
+    - { text: "A vector database that stores chunks and finds the nearest ones", correct: false }
+    - { text: "A reranking model that rescores candidates after the first search", correct: false }
   explanation: It ranks by shared words.
 
 - id: hybrid-def
@@ -16,9 +16,9 @@
   prompt: What is hybrid search?
   options:
     - { text: "Running keyword and embedding search together and merging the results", correct: true }
-    - { text: "Searching two databases of the same kind", correct: false }
-    - { text: "Searching with two languages", correct: false }
-    - { text: "Using a person and a model", correct: false }
+    - { text: "Searching two databases of the same kind and keeping the longer list", correct: false }
+    - { text: "Searching in two languages and keeping the hits that match in both", correct: false }
+    - { text: "Using a person and a model in turn to rank every candidate chunk", correct: false }
   explanation: Each covers the other's blind spots.
 
 - id: rrf
@@ -27,9 +27,9 @@
   prompt: What does reciprocal rank fusion use to merge lists?
   options:
     - { text: "Each chunk's rank in each list", correct: true }
-    - { text: "The raw scores added together", correct: false }
-    - { text: "The chunk length", correct: false }
-    - { text: "A random draw", correct: false }
+    - { text: "The raw scores from both searches, simply added together", correct: false }
+    - { text: "The length of each chunk, from the longest to the shortest", correct: false }
+    - { text: "A random draw between the two lists, repeated for each question", correct: false }
   explanation: Ranks avoid the problem of different score scales.
 
 - id: rrf-k
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why does BM25 weight rare words more?
   options:
-    - { text: "A rare word shared with the query says more about relevance than a common one", correct: true }
-    - { text: "Rare words are shorter", correct: false }
-    - { text: "Common words are wrong", correct: false }
-    - { text: "It is cheaper", correct: false }
+    - { text: "A rare word shared with the query usually says more about relevance than a common one", correct: true }
+    - { text: "Rare words are usually shorter, so they are quicker to match and to store", correct: false }
+    - { text: "Common words are wrong, so they are left out of every index that is built", correct: false }
+    - { text: "Weighting rare words is cheaper than weighting all of the other words in a query", correct: false }
   explanation: "'KF-2041' tells more than 'the'."
 
 - id: damp
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why does BM25 count repeated words less and less?
   options:
-    - { text: "So a chunk repeating a word many times does not dominate", correct: true }
-    - { text: "To make search slower", correct: false }
-    - { text: "Repeated words are typos", correct: false }
-    - { text: "To favour long documents", correct: false }
+    - { text: "So a chunk repeating a word many times does not dominate the ranking", correct: true }
+    - { text: "To make search slower, which gives the index time to update", correct: false }
+    - { text: "Repeated words are usually typos, so they are counted less each time", correct: false }
+    - { text: "To favour long documents, which tend to repeat words more often", correct: false }
   explanation: Saturation keeps ranking balanced.
 
 - id: scales
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why not simply add BM25 and embedding scores?
   options:
-    - { text: "They are on different scales, so one would swamp the other", correct: true }
-    - { text: "Addition is too slow", correct: false }
-    - { text: "Scores are secret", correct: false }
-    - { text: "They are always equal", correct: false }
+    - { text: "They are on different scales, so one score would swamp the other", correct: true }
+    - { text: "Addition is too slow to run on every candidate in a large index", correct: false }
+    - { text: "Scores from a search are secret, and the vendor does not release them", correct: false }
+    - { text: "The two scores are always equal, so adding them would change nothing", correct: false }
   explanation: Rank-based fusion avoids this.
 
 - id: complement
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Where does keyword search beat embedding search?
   options:
-    - { text: "Exact identifiers, codes and legal references", correct: true }
-    - { text: "Paraphrased questions", correct: false }
-    - { text: "Questions in another language", correct: false }
-    - { text: "Synonyms", correct: false }
+    - { text: "Exact identifiers such as product codes, names and legal references", correct: true }
+    - { text: "Paraphrased questions that use other words than the documents use", correct: false }
+    - { text: "Questions written in another language than the documents use", correct: false }
+    - { text: "Synonyms, which it treats as the same word as the one in the query, always", correct: false }
   explanation: And embeddings win on meaning.
 
 # apply
@@ -118,9 +118,9 @@
   prompt: A staff member asks about "regulation (EU) 2022/2554, article 19". Which search is most likely to find the exact article?
   options:
     - { text: "BM25 keyword search", correct: true }
-    - { text: "Embedding search alone", correct: false }
-    - { text: "Neither", correct: false }
-    - { text: "A random sample", correct: false }
+    - { text: "Embedding search alone, since a legal reference is a kind of meaning", correct: false }
+    - { text: "Neither of them, since a regulation number cannot be searched for", correct: false }
+    - { text: "A random sample of chunks from every regulation in the index", correct: false }
   explanation: Exact legal references suit keywords.
 
 - id: paraphrase
@@ -129,9 +129,9 @@
   prompt: A customer asks "what happens if I pay late?" and the terms say "default interest on overdue amounts". Which search is most likely to find it?
   options:
     - { text: "Embedding search", correct: true }
-    - { text: "BM25 alone", correct: false }
-    - { text: "Exact string match", correct: false }
-    - { text: "Neither", correct: false }
+    - { text: "BM25 alone, which matches the words late, pay and overdue directly", correct: false }
+    - { text: "An exact string match on the phrase the customer typed in", correct: false }
+    - { text: "Neither one, since the question and the terms share no words", correct: false }
   explanation: Same meaning, different words.
 
 # analyse
@@ -153,9 +153,9 @@
   prompt: BM25 misses "boliglån" when documents say "boliglånet" or "boliglånsrenten". What is the cause?
   options:
     - { text: "Keyword search lacks Danish handling of inflections and compound words", correct: true }
-    - { text: "Embeddings are broken", correct: false }
-    - { text: "The documents are wrong", correct: false }
-    - { text: "BM25 cannot handle long words", correct: false }
+    - { text: "The embeddings are broken, and they have corrupted the keyword index too", correct: false }
+    - { text: "The documents are wrong, since they use more than one form of the word", correct: false }
+    - { text: "BM25 cannot handle long words, and Danish compound words are very long", correct: false }
   explanation: Language handling decides what matches.
 
 - id: both-top
@@ -175,13 +175,13 @@
   format: scenario
   prompt: "An embedding-only assistant often misses questions with product codes and policy numbers. What do you recommend?"
   options:
-    - { text: "Add BM25 and merge with fusion, then compare on the eval set", correct: true }
-    - { text: "Switch to a bigger answer model", correct: false }
-    - { text: "Ask users not to use codes", correct: false }
+    - { text: "Add BM25 and merge with rank fusion, then check if it helps on the eval set", correct: true }
+    - { text: "Switch to a bigger answer model that can guess the right product code more often", correct: false }
+    - { text: "Ask users not to put product codes or policy numbers in their questions", correct: false }
   reasons:
-    - { text: "Keyword search covers exact identifiers, and Anthropic found the combination reduced failures", correct: true }
-    - { text: "The answer model controls retrieval", correct: false }
-    - { text: "Users can avoid codes", correct: false }
+    - { text: "Keyword search covers exact codes, and combining it with embeddings can cut failures", correct: true }
+    - { text: "The answer model controls retrieval, so a bigger one will find many more codes", correct: false }
+    - { text: "Users can usually avoid codes, so the search never needs to handle them well", correct: false }
   explanation: Hybrid search covers both kinds of question.
 
 - id: weighting
@@ -189,10 +189,10 @@
   format: multipleChoice
   prompt: How should you decide whether to weight keyword search more than embeddings?
   options:
-    - { text: "Tune the weights on an eval set that reflects real questions", correct: true }
-    - { text: "Always 50/50", correct: false }
-    - { text: "Ask the vendor", correct: false }
-    - { text: "Pick the newest method", correct: false }
+    - { text: "Tune the weights on an eval set, if it reflects real questions", correct: true }
+    - { text: "Always split them 50/50, which is the best weighting for every index", correct: false }
+    - { text: "Ask the vendor of the search tool, who knows the data best", correct: false }
+    - { text: "Pick the newest of the two methods and give it most of the weight", correct: false }
   explanation: Data decides.
 
 - id: filters
@@ -200,8 +200,8 @@
   format: multipleChoice
   prompt: Access filters are applied only to embedding search, not to BM25. What is the risk?
   options:
-    - { text: "Keyword results can leak chunks the user may not see", correct: true }
-    - { text: "None; BM25 is safe", correct: false }
-    - { text: "Searches become slower", correct: false }
-    - { text: "Embeddings stop working", correct: false }
+    - { text: "Keyword results can leak chunks that the user may not see", correct: true }
+    - { text: "None, because BM25 is safe and leaks nothing to any user", correct: false }
+    - { text: "Both searches become slower, though the results stay the same", correct: false }
+    - { text: "Embeddings often stop working, and the whole index must be rebuilt", correct: false }
   explanation: Filters must apply to every search path.

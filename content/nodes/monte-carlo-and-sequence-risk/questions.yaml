@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: In a Monte Carlo simulation of a 30-year plan, what is one path?
   options:
-    - { text: "One run of the year-by-year table with 30 returns drawn at random", correct: true }
-    - { text: "The average of all the runs", correct: false }
-    - { text: "The run with a constant return every year", correct: false }
-    - { text: "One year of one run", correct: false }
+    - { text: "One run of the year-by-year table with random returns", correct: true }
+    - { text: "The average of all the runs combined into one smooth line", correct: false }
+    - { text: "The run where the return is the same constant rate every year", correct: false }
+    - { text: "A single year taken from one run, with its own random return", correct: false }
   explanation: Each path is a full table with its own random returns. The simulation repeats it thousands of times and summarises the spread.
 
 - id: what-success-means
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: A simulation reports that 77% of paths last 30 years. What does that number describe?
   options:
-    - { text: "The share of simulated paths that met the goal under the chosen return model", correct: true }
-    - { text: "The probability that the plan works in reality", correct: false }
-    - { text: "The share of the pot left after 30 years", correct: false }
-    - { text: "The average return across the paths", correct: false }
+    - { text: "The share of simulated paths that met the goal, under the chosen return model", correct: true }
+    - { text: "The chance, in real life, that the plan works for someone who follows it exactly", correct: false }
+    - { text: "The share of the starting pot still left in the typical path at year 30", correct: false }
+    - { text: "The average yearly return earned across all the simulated paths in the run", correct: false }
   explanation: The rate is a property of the model. Different, defensible return assumptions give different rates.
 
 - id: volatility-drag
@@ -38,10 +38,10 @@
   format: multipleChoice
   prompt: What is sequence-of-returns risk?
   options:
-    - { text: "The risk that the order of returns, not just their average, damages a plan with money flowing in or out", correct: true }
-    - { text: "The risk that returns are lower than the average", correct: false }
-    - { text: "The risk of choosing investments in the wrong order", correct: false }
-    - { text: "The risk that a fund closes", correct: false }
+    - { text: "The risk that the order of returns, and not just the average, hurts a plan with cash flows", correct: true }
+    - { text: "The risk that returns in a given period come out lower than the long-run average", correct: false }
+    - { text: "The risk of picking investments in the wrong order when building a portfolio", correct: false }
+    - { text: "The risk that a fund closes or is merged, so the holder loses the whole position", correct: false }
   explanation: Two paths with the same returns in a different order end apart once there are deposits or withdrawals. For a retiree, losses early do the most harm.
 
 # understand
@@ -62,13 +62,13 @@
   format: scenario
   prompt: "Two retirees start with the same pot and the same yearly withdrawal. One meets a 30% crash in year 2 of retirement, the other in year 25. Over 30 years the returns are otherwise the same. Who is more likely to run out of money?"
   options:
-    - { text: "The retiree with the crash in year 2", correct: true }
-    - { text: "The retiree with the crash in year 25", correct: false }
+    - { text: "The retiree who meets the crash in year 2", correct: true }
+    - { text: "The retiree who meets the crash in year 25", correct: false }
     - { text: "Neither; the average return is the same", correct: false }
   reasons:
-    - { text: "Early on, withdrawals sell units at low prices from a large pot, and those units miss every later recovery", correct: true }
-    - { text: "A late crash hits a larger pot, so it always does more damage", correct: false }
-    - { text: "Only the average return matters for how long a pot lasts", correct: false }
+    - { text: "Units sold cheaply after an early crash are missing for every later recovery", correct: true }
+    - { text: "A late crash hits a pot that is still large, so it always does more damage", correct: false }
+    - { text: "Only the average return matters, so the order of good and bad years is irrelevant", correct: false }
   explanation: By year 25 much of the pot has been spent and the remaining years are few. An early crash shrinks the base that has to fund almost 30 years of withdrawals.
 
 - id: median-vs-smooth
@@ -93,10 +93,10 @@
   format: multipleChoice
   prompt: For someone saving a fixed amount every year for 30 years, when does a large crash do the most damage to the final balance?
   options:
-    - { text: "In the last few years, when the balance is largest", correct: true }
-    - { text: "In the first few years", correct: false }
-    - { text: "Timing makes no difference for a saver", correct: false }
-    - { text: "In the middle, always", correct: false }
+    - { text: "In the last few years, when the balance is at its largest", correct: true }
+    - { text: "In the first few years, when losses compound longest", correct: false }
+    - { text: "Timing makes no difference to a saver who deposits every year", correct: false }
+    - { text: "In the middle years, always, at the peak of compounding", correct: false }
   explanation: Early on little money is invested and new deposits buy cheaply. Near the end, the crash hits almost the whole final balance with no time to recover.
 
 # apply
@@ -171,11 +171,11 @@
   prompt: "Two runs of 10,000 paths each, with different random seeds, give success rates of 77.1% and 77.9%. Is the second plan setting really safer?"
   options:
     - { text: "No, the runs agree within their noise", correct: true }
-    - { text: "Yes, by 0.8 percentage points", correct: false }
+    - { text: "Yes, it is safer by 0.8 percentage points", correct: false }
   reasons:
-    - { text: "The standard error is about 0.4 percentage points per run, so a gap of 0.8 points between two runs is ordinary noise", correct: true }
-    - { text: "Simulations with more than 1,000 paths have no noise", correct: false }
-    - { text: "Any difference in a simulation is meaningful", correct: false }
+    - { text: "A standard error of about 0.4 points per run makes a gap of 0.8 points ordinary noise", correct: true }
+    - { text: "Any run with more than 1,000 paths is exact, so every difference between runs is real", correct: false }
+    - { text: "A gap above half a point always counts as a real difference between plan settings", correct: false }
   explanation: "√(0.77 × 0.23 ÷ 10,000) ≈ 0.42 points. The difference between two independent runs has a standard error of about 0.6 points, so 0.8 points is well within reach of chance."
 
 - id: drag-formula-slip
@@ -202,10 +202,10 @@
   format: multipleChoice
   prompt: A planner says "the simulation gives 95% success, so the plan is safe". How do you judge that?
   options:
-    - { text: "Useful but overstated: the rate depends on the return model, which may understate bad outcomes, and 5% of paths still fail", correct: true }
-    - { text: "Correct: 95% is a guarantee for practical purposes", correct: false }
-    - { text: "Wrong: Monte Carlo results say nothing about a plan", correct: false }
-    - { text: "Correct, as long as at least 1,000 paths were run", correct: false }
+    - { text: "Useful but overstated: the rate depends on the model, and 5% of paths still fail", correct: true }
+    - { text: "Correct: at 95% the plan is safe enough to treat as guaranteed in practice", correct: false }
+    - { text: "Wrong: a Monte Carlo result carries no information about whether a plan holds up", correct: false }
+    - { text: "Correct, provided at least 1,000 paths were run, since that removes the model risk", correct: false }
   explanation: A success rate is conditional on the model. Fat tails, correlated years and a change in spending needs can all make reality worse than the model.
 
 - id: choose-spending-rule
@@ -213,12 +213,12 @@
   format: scenario
   prompt: "A retiree's essential costs are covered by a guaranteed pension, and the pot pays for travel and extras. Which withdrawal rule fits better?"
   options:
-    - { text: "A fixed percentage of the current balance each year", correct: true }
+    - { text: "A fixed share of the current balance, reset every year", correct: true }
     - { text: "A fixed amount in kroner every year, whatever happens", correct: false }
   reasons:
     - { text: "Extras can shrink after a bad year, and a percentage rule never empties the pot", correct: true }
-    - { text: "A percentage rule gives the same income every year", correct: false }
-    - { text: "Fixed amounts avoid sequence risk", correct: false }
+    - { text: "A percentage rule pays the same income every year, suiting fixed bills", correct: false }
+    - { text: "Fixed amounts avoid sequence risk, since the withdrawal never depends on the market", correct: false }
   explanation: A percentage rule moves risk from running out to a varying income. That suits spending that can flex, and fits poorly when the pot must pay fixed bills.
 
 - id: judge-model-inputs
@@ -226,8 +226,8 @@
   format: multipleChoice
   prompt: A simulation of an all-share portfolio uses real returns with a mean of 9% and a standard deviation of 4%. What is the main weakness?
   options:
-    - { text: "The volatility is far too low for shares, so the model hides almost all sequence risk and overstates success", correct: true }
-    - { text: "The mean is too low for shares", correct: false }
-    - { text: "Real returns cannot be used in a simulation", correct: false }
-    - { text: "There is no weakness if 10,000 paths are run", correct: false }
+    - { text: "The volatility is far too low for shares, so the model hides sequence risk", correct: true }
+    - { text: "The mean is too low for shares, so the model understates how well the plan does", correct: false }
+    - { text: "Real returns cannot be used in a simulation, only nominal returns can", correct: false }
+    - { text: "None, because running 10,000 paths removes any problem in the inputs", correct: false }
   explanation: Share returns swing by well over 4% in a typical year. With so little spread, every path looks like the smooth one and the result tells you little about risk. More paths cannot fix a wrong model.
