@@ -238,16 +238,18 @@ Append one line each: what I chose, and the reason. Include the options I chose 
 - The tap position is the press's page position less where the summary sits in the window, measured again on the
   press, so it is right whichever child of the button was touched; without one it is the button's centre. The dim, the
   flash and the impact frames cover the whole window, so the zoomed screen never shows past their edges.
-- The impact frames are pure black and white (light grey in the dark scheme) and last 100 ms in total, below the 3 flashes a second that photosensitive
-  guidance warns about, and reduce motion turns them off with the flash and every movement.
+- The impact frames are pure black and white (light grey in the dark scheme) and last 100 ms in total, below the 3
+  flashes a second that photosensitive guidance warns about, and reduce motion turns them off with the flash and every
+  movement.
 - Every confetti burst has its own shape (`BURSTS` in `app/src/components/confetti.tsx`): a fountain on arrival, a wide
   blast and a tall tower on the release, and a flat spray on the cleared rung. Per piece, the look (strip, rectangle,
   square, dot), size, colour, reach, drag, weight, flutter, launch time and fade are random, so no two bursts match.
 - A second passed sitting on a rung says "Level up!" instead, and a checkpoint "Checkpoint cleared!".
 - On the path, the rung just cleared is hidden for 250 ms, then stamps down from 160% in 140 ms with a heavy tap and a
   crack, kicks up 10 dust puffs from its lower corners, sends out a green ring and a small burst, and the rails beside
-  it fill green from below. Every done rung has green rails, so the climb so far reads as one filled stretch. The sitting hands the rung over through a small module (`app/src/path/just-cleared.ts`), read once, so
-  coming back to the path later is quiet.
+  it fill green from below. Every done rung has green rails, so the climb so far reads as one filled stretch. The
+  sitting hands the rung over through a small module (`app/src/path/just-cleared.ts`), read once, so coming back to the
+  path later is quiet.
 - The thud (`app/assets/sounds/rung-impact.wav`, 15 KB) is synthesised like the chime: a 0.35 s pitch drop from 150 Hz
   to 45 Hz, a sub an octave below, and a 10 ms noise click. The whoosh (0.26 s of filtered noise rising in pitch and
   volume), the crack (0.14 s high-passed snap over a falling ping) and the firework crackle (0.45 s, 14 pops over hiss)

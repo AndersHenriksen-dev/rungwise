@@ -45,8 +45,7 @@ function centreOf(box: CardBox): Point {
  * Where the finger landed on the button, in dp from its top left corner. The press's page position, less where the
  * root and the button sit, works whichever child of the button was touched. Without one, it is the button's centre.
  */
-function tapOn(button: CardBox, rootOffset: Point | null, event?: GestureResponderEvent): Point {
-  const page = event?.nativeEvent;
+function tapOn(button: CardBox, rootOffset: Point | null, page?: GestureResponderEvent["nativeEvent"]): Point {
   if (rootOffset === null || page === undefined || !Number.isFinite(page.pageX) || !Number.isFinite(page.pageY)) {
     return { x: button.width / 2, y: button.height / 2 };
   }
@@ -135,7 +134,18 @@ export function SessionSummary({
     if (!celebrating) return onDone();
     // A second press during the bounce would leave twice.
     if (leaving.current !== null) return;
-    if (button !== null) setTap(tapOn(button, rootOffset, event));
+    if (button !== null) {
+      const box = button;
+      const page = event?.nativeEvent;
+      setTap(tapOn(box, rootOffset, page));
+      // Measured again now, since the screen may have still been sliding in when it was laid out.
+      root.current?.measureInWindow((left: number, top: number) => {
+        if (!Number.isFinite(left) || !Number.isFinite(top)) return;
+        const fresh = { x: left, y: top };
+        setRootOffset(fresh);
+        setTap(tapOn(box, fresh, page));
+      });
+    }
     juice.play();
     leaving.current = setTimeout(
       () => {
@@ -231,7 +241,7 @@ export function SessionSummary({
                 <ButtonBurst part="charge" tap={tap} size={buttonSize} {...burstProps} />
               ) : null}
             </Animated.View>
-            {juice.released && tap !== null && buttonSize !== null ? (
+            {juice.shattered && tap !== null && buttonSize !== null ? (
               <ButtonBurst part="shards" tap={tap} size={buttonSize} {...burstProps} />
             ) : null}
           </View>

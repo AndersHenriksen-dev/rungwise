@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { Animated, StyleSheet, View } from "react-native";
 import Svg, { ClipPath, Defs, Path, Polygon, Rect } from "react-native-svg";
 
@@ -305,7 +305,7 @@ export function ButtonBurst({
     };
   }, [tap, charge, burst, drawing, glowColor]);
 
-  const clip = `button-clip-${Math.round(tap.x)}-${Math.round(tap.y)}`;
+  const clip = `button-clip-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <View
       pointerEvents="none"

@@ -160,6 +160,8 @@ export function useJuice(celebrating: boolean) {
   const [released, setReleased] = useState(false);
   // The fireworks start on their own once mounted, so they are told when to go rather than mounted then.
   const [fired, setFired] = useState(false);
+  // The button's shards mount at the impact, not at the press, so they cost nothing during the charge.
+  const [shattered, setShattered] = useState(false);
   const mounted = useRef(true);
   const arrived = useRef(false);
   const stops = useRef<(() => void)[]>([]);
@@ -246,6 +248,7 @@ export function useJuice(celebrating: boolean) {
       if (!mounted.current) return;
       setReleased(false);
       setFired(false);
+      setShattered(false);
       // The button comes back, in case the path did not open.
       values.charge.setValue(0);
       values.burst.setValue(0);
@@ -302,6 +305,7 @@ export function useJuice(celebrating: boolean) {
       impact();
       // Hidden at once, under the first impact frame, not a frame later when the timing first ticks.
       values.burst.setValue(0.02);
+      setShattered(true);
       timing(values.burst, 1, SHARDS_MS, Easing.out(Easing.quad)).start();
       values.frame.setValue(1);
       after(IMPACT_FRAME_MS, () => values.frame.setValue(2));
@@ -396,6 +400,7 @@ export function useJuice(celebrating: boolean) {
     arriving,
     released,
     fired,
+    shattered,
     quiet: reduceMotion,
   };
 }
