@@ -113,7 +113,7 @@ export function makeShards(tap: Point, size: Size, random: () => number = Math.r
       points: [corner(0), corner(2.1), corner(4.2)].join(" "),
       dx: Math.cos(away) * fly,
       // Shards lean upwards, so they fly up into the release and not off the bottom of the screen.
-      dy: Math.sin(away) * fly * 0.6 - fly * 0.5,
+      dy: Math.sin(away) * fly * 0.4 - fly * 0.5,
       turn: (random() - 0.5) * 720,
     };
   });
