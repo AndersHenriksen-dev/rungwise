@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is the first step after detecting an AI security incident?
   options:
-    - { text: "Contain it", correct: true }
-    - { text: "Write the final report", correct: false }
-    - { text: "Retrain the model", correct: false }
-    - { text: "Find someone to blame", correct: false }
+    - { text: "Contain it, so the harm stops growing", correct: true }
+    - { text: "Write the final report for the supervisor", correct: false }
+    - { text: "Retrain the model on a cleaner data set", correct: false }
+    - { text: "Find the person to blame for the failure", correct: false }
   explanation: The incident may still be happening.
 
 - id: dora-clock
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Under DORA, when is the initial notification of a major ICT-related incident due?
   options:
-    - { text: "Within 4 hours of classifying it as major, and no later than 24 hours after becoming aware", correct: true }
-    - { text: "Within 72 hours of becoming aware", correct: false }
-    - { text: "Within 30 days", correct: false }
-    - { text: "At the next annual report", correct: false }
+    - { text: "Within 4 hours of classifying it, and within 24 of awareness", correct: true }
+    - { text: "Within 72 hours of becoming aware of the incident, as under GDPR", correct: false }
+    - { text: "Within 30 days, once the investigation is complete and signed off", correct: false }
+    - { text: "At the next annual report to the supervisor, if it was major", correct: false }
   explanation: Delegated Regulation (EU) 2025/301 sets the time limits.
 
 - id: gdpr-clock
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Under GDPR, how long does a controller usually have to notify the authority of a personal data breach?
   options:
-    - { text: "72 hours from becoming aware", correct: true }
-    - { text: "4 hours", correct: false }
-    - { text: "15 days", correct: false }
-    - { text: "No deadline", correct: false }
+    - { text: "72 hours from becoming aware of the breach", correct: true }
+    - { text: "4 hours after classifying it as major", correct: false }
+    - { text: "15 days after the breach is confirmed", correct: false }
+    - { text: "There is no deadline for notifying the authority", correct: false }
   explanation: Unless the breach is unlikely to put people at risk.
 
 - id: kill
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: What is a kill switch for an AI feature?
   options:
-    - { text: "A way to turn the feature off, or fall back to a non-AI path, without a deployment", correct: true }
-    - { text: "A command that deletes the model", correct: false }
-    - { text: "A button for customers to end chats", correct: false }
-    - { text: "A legal clause", correct: false }
+    - { text: "A way to switch the feature off or to a non-AI path without deploying", correct: true }
+    - { text: "A command that permanently deletes the model and its data from storage", correct: false }
+    - { text: "A button that lets customers end a chat and delete its history", correct: false }
+    - { text: "A legal clause that lets the bank end the vendor contract", correct: false }
   explanation: Prepared before launch, usable in minutes.
 
 # understand
@@ -50,9 +50,9 @@
   prompt: Why is the tool-call log the key evidence?
   options:
     - { text: "It shows exactly what the system did, which sets the blast radius", correct: true }
-    - { text: "It is the smallest log", correct: false }
-    - { text: "Regulators only read tool logs", correct: false }
-    - { text: "It contains the model weights", correct: false }
+    - { text: "It is the smallest log, so it is the quickest to read", correct: false }
+    - { text: "Regulators only accept tool logs as evidence of an incident", correct: false }
+    - { text: "It contains the model weights needed to replay the attack", correct: false }
   explanation: Without it, you must assume the worst.
 
 - id: classify-once
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why run one classification step for DORA, GDPR and the AI Act?
   options:
-    - { text: "One incident can start several clocks, and a single step makes sure none is missed", correct: true }
-    - { text: "The three laws share one deadline", correct: false }
-    - { text: "Only one law can apply at a time", correct: false }
-    - { text: "It avoids reporting at all", correct: false }
+    - { text: "One incident can start several clocks at once", correct: true }
+    - { text: "The three laws all share the same reporting deadline of 72 hours", correct: false }
+    - { text: "Only one of the three laws can apply to an incident", correct: false }
+    - { text: "It lets the bank decide not to report most incidents", correct: false }
   explanation: Ask all three sets of questions together.
 
 - id: fix-path
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why fix the attack path rather than only the prompt that worked?
   options:
-    - { text: "A variant of the prompt will work again unless the path is broken", correct: true }
-    - { text: "Prompts cannot be changed", correct: false }
-    - { text: "It is faster", correct: false }
-    - { text: "Paths are cheaper than prompts", correct: false }
+    - { text: "A variant of the prompt works again unless the path is broken", correct: true }
+    - { text: "Prompts cannot be changed once a system is live in production", correct: false }
+    - { text: "Fixing the path is always faster than editing a prompt", correct: false }
+    - { text: "Paths are cheaper to fix than prompts are to write and test", correct: false }
   explanation: Remove a tool, narrow a permission or add a check.
 
 - id: blameless
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why are blameless reviews especially fitting for indirect injection incidents?
   options:
-    - { text: "The user who triggered it was usually innocent; the failure was a missing control", correct: true }
-    - { text: "Nobody is ever responsible", correct: false }
-    - { text: "Regulators forbid blame", correct: false }
-    - { text: "It is quicker", correct: false }
+    - { text: "The user was usually innocent; the failure was a missing control", correct: true }
+    - { text: "No one is ever responsible for a security incident", correct: false }
+    - { text: "Regulators forbid naming anyone in an incident report", correct: false }
+    - { text: "A blameless review is quicker than a normal review", correct: false }
   explanation: Ask which control failed.
 
 # apply
@@ -118,9 +118,9 @@
   prompt: An agent is sending odd emails to customers after reading a supplier document. What do you do first?
   options:
     - { text: "Disable the email tool and quarantine the document", correct: true }
-    - { text: "Rewrite the system prompt", correct: false }
-    - { text: "Wait for the weekly review", correct: false }
-    - { text: "Email customers asking if they noticed", correct: false }
+    - { text: "Rewrite the system prompt to forbid odd emails", correct: false }
+    - { text: "Wait for the weekly review to decide what to do", correct: false }
+    - { text: "Email customers asking if they noticed anything odd", correct: false }
   explanation: Stop the action and the source.
 
 - id: order
@@ -153,9 +153,9 @@
   prompt: A team logged only final answers, not retrieved documents or tool calls. What can they not do after an injection?
   options:
     - { text: "Find the injected text's source and set the blast radius", correct: true }
-    - { text: "Read the final answers", correct: false }
-    - { text: "Restart the server", correct: false }
-    - { text: "Nothing is lost", correct: false }
+    - { text: "Read the final answers the system gave to users", correct: false }
+    - { text: "Restart the server once the incident is over", correct: false }
+    - { text: "Nothing is lost, since the final answers show everything that happened", correct: false }
   explanation: Log full inputs and tool calls.
 
 - id: deployer
@@ -163,10 +163,10 @@
   format: multipleChoice
   prompt: A bank deploys a vendor's high-risk AI system and has a serious incident. What is the bank's AI Act duty?
   options:
-    - { text: "Inform the provider immediately, then the market surveillance authority, and report itself if the provider cannot be reached", correct: true }
-    - { text: "Nothing under the AI Act", correct: false }
-    - { text: "Publish the incident on its website", correct: false }
-    - { text: "Report only in the annual accounts", correct: false }
+    - { text: "Inform the provider at once, then the authority, and report itself if the provider is unreachable", correct: true }
+    - { text: "Nothing under the AI Act, since only the provider has a reporting duty, whatever the bank knows", correct: false }
+    - { text: "Publish the incident on its own website within 72 hours of becoming aware of it, as GDPR demands", correct: false }
+    - { text: "Report it only in the annual accounts, in the same section as its other operational losses", correct: false }
   explanation: Under Article 26(5) the deployer informs the provider first, then the importer or distributor and the market surveillance authority. The bank still has its own DORA and GDPR duties.
 
 # evaluate
@@ -176,12 +176,12 @@
   prompt: "A team is about to launch an agent that can issue refunds. They have no kill switch, saying they can redeploy in a day if needed. What do you advise?"
   options:
     - { text: "Add a kill switch and per-tool switches before launch", correct: true }
-    - { text: "Launch; a day is fast enough", correct: false }
-    - { text: "Never launch agents", correct: false }
+    - { text: "Launch as planned; a day is fast enough to respond", correct: false }
+    - { text: "Never launch an agent that can issue any refunds at all", correct: false }
   reasons:
-    - { text: "A manipulated agent can issue many refunds in a day; containment must take minutes", correct: true }
-    - { text: "Incidents always wait a day", correct: false }
-    - { text: "Kill switches are not possible", correct: false }
+    - { text: "A manipulated agent can issue many refunds in a day", correct: true }
+    - { text: "Incidents usually wait a day before they cause real harm", correct: false }
+    - { text: "Kill switches are not technically possible for agents", correct: false }
   explanation: Prepare containment before you need it.
 
 - id: reenable
@@ -189,10 +189,10 @@
   format: multipleChoice
   prompt: After the fix, how should features be turned back on?
   options:
-    - { text: "One at a time, watching the monitoring", correct: true }
-    - { text: "All at once to save time", correct: false }
-    - { text: "Never", correct: false }
-    - { text: "When the next model version arrives", correct: false }
+    - { text: "One at a time, watching all the monitoring after each step", correct: true }
+    - { text: "All at once, to save time and restore service", correct: false }
+    - { text: "Never, since a feature that failed once stays unsafe", correct: false }
+    - { text: "Only when the provider releases a newer model version", correct: false }
   explanation: Staged recovery shows whether the fix holds.
 
 - id: drill
@@ -200,8 +200,8 @@
   format: multipleChoice
   prompt: What is the best way to make sure the playbook works?
   options:
-    - { text: "Run a drill: simulate an injection incident and time each step", correct: true }
-    - { text: "Read it once a year", correct: false }
-    - { text: "Wait for a real incident", correct: false }
-    - { text: "Ask the vendor", correct: false }
+    - { text: "Run a drill that simulates an injection and times each step", correct: true }
+    - { text: "Read the playbook aloud once a year at a team meeting", correct: false }
+    - { text: "Wait for a real incident and then see how well the team copes", correct: false }
+    - { text: "Ask the vendor to confirm that the playbook looks sound", correct: false }
   explanation: A tested playbook is the one that works under pressure.

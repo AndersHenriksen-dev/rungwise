@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: In which two places can a RAG system fail?
   options:
-    - { text: "Retrieving the wrong passages, or answering badly from the right ones", correct: true }
-    - { text: "Login and logout", correct: false }
-    - { text: "Indexing speed and storage", correct: false }
-    - { text: "Only in the model", correct: false }
+    - { text: "Retrieving wrong passages, or answering badly from right ones", correct: true }
+    - { text: "Signing users in and out, or rendering the answer on screen", correct: false }
+    - { text: "Indexing too slowly, or running out of disk storage space", correct: false }
+    - { text: "Only in the model, because retrieval itself never really fails", correct: false }
   explanation: Measure both separately.
 
 - id: faith-def
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What does faithfulness measure?
   options:
-    - { text: "Whether every claim in the answer is supported by the retrieved passages", correct: true }
-    - { text: "Whether the answer matches the reference", correct: false }
-    - { text: "Whether retrieval found the right passages", correct: false }
-    - { text: "Whether the user trusts the answer", correct: false }
+    - { text: "Whether claims are backed by the retrieved passages", correct: true }
+    - { text: "Whether the answer matches the reference answer facts", correct: false }
+    - { text: "Whether retrieval found the passages that were needed", correct: false }
+    - { text: "Whether users trust the answer enough to act on it", correct: false }
   explanation: It is checked claim by claim.
 
 - id: unanswerable
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Why include questions with no answer in the index?
   options:
-    - { text: "To test that the system abstains", correct: true }
-    - { text: "To lower costs", correct: false }
-    - { text: "To test speed", correct: false }
-    - { text: "They are not useful", correct: false }
+    - { text: "To test that the system abstains rather than guesses", correct: true }
+    - { text: "To lower the cost of the eval set per question", correct: false }
+    - { text: "To test how fast the system answers hard questions", correct: false }
+    - { text: "They are rarely useful, since real users seldom ask them", correct: false }
   explanation: Abstention is a measure of its own.
 
 - id: rerun
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: When should the RAG eval be re-run?
   options:
-    - { text: "Whenever chunking, embeddings, search, prompts, the model or the documents change", correct: true }
-    - { text: "Once at launch", correct: false }
-    - { text: "Only after complaints", correct: false }
-    - { text: "Yearly", correct: false }
+    - { text: "Whenever chunking, search, prompts, the model or the documents change", correct: true }
+    - { text: "Once at launch, since results hold unless the whole system is rewritten", correct: false }
+    - { text: "Only after complaints arrive, once a real failure has been reported", correct: false }
+    - { text: "Once a year, timed to the annual model risk review cycle at the bank", correct: false }
   explanation: It is a regression suite.
 
 # understand
@@ -50,9 +50,9 @@
   prompt: Why measure retrieval and answer quality separately?
   options:
     - { text: "A low score then points to the stage that needs fixing", correct: true }
-    - { text: "It doubles the score", correct: false }
-    - { text: "One measure is always enough", correct: false }
-    - { text: "Regulators require two numbers", correct: false }
+    - { text: "It roughly doubles the headline score of the system", correct: false }
+    - { text: "One combined measure is usually enough to find faults", correct: false }
+    - { text: "Regulators require two separate numbers in the report", correct: false }
   explanation: Diagnosis needs separation.
 
 - id: faithful-wrong
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: What does a faithful but incorrect answer suggest?
   options:
-    - { text: "The source documents are wrong or outdated", correct: true }
-    - { text: "The model invented facts", correct: false }
-    - { text: "Retrieval failed", correct: false }
-    - { text: "The grader is broken", correct: false }
+    - { text: "The sources it was given are wrong or outdated", correct: true }
+    - { text: "The model made up facts missing from the sources", correct: false }
+    - { text: "Retrieval failed to find the relevant passages", correct: false }
+    - { text: "The grader is broken and marks right answers wrong", correct: false }
   explanation: The model correctly repeated a bad source.
 
 - id: claim-level
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why grade at claim level?
   options:
-    - { text: "One unsupported claim in a long answer is easy to miss in an overall grade", correct: true }
-    - { text: "It is cheaper", correct: false }
-    - { text: "Answers have only one claim", correct: false }
-    - { text: "Judges cannot read long answers", correct: false }
+    - { text: "A single unsupported claim is easy to miss in an overall grade", correct: true }
+    - { text: "It usually costs less than giving one overall grade to each answer", correct: false }
+    - { text: "Answers only ever contain a single claim, so this is simple", correct: false }
+    - { text: "Judges cannot read long answers, so they must be split up", correct: false }
   explanation: Errors hide in long answers.
 
 - id: graders
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Which grader fits checking an amount in the answer against the reference?
   options:
-    - { text: "Code", correct: true }
-    - { text: "A model judge for tone", correct: false }
-    - { text: "User feedback", correct: false }
-    - { text: "None", correct: false }
+    - { text: "Code, comparing the amount with the reference", correct: true }
+    - { text: "A model judge scoring the tone of the answer", correct: false }
+    - { text: "User feedback gathered after the answer is shown", correct: false }
+    - { text: "None, since amounts cannot be checked automatically", correct: false }
   explanation: Exact facts suit code; judgement suits a judge.
 
 # apply
@@ -94,10 +94,10 @@
   format: multipleChoice
   prompt: "Context recall 95%, faithfulness 70%, correctness 68%. Where is the problem?"
   options:
-    - { text: "Generation: instructions, prompt or model", correct: true }
-    - { text: "Retrieval", correct: false }
-    - { text: "The documents", correct: false }
-    - { text: "Nowhere", correct: false }
+    - { text: "Generation: the instructions, prompt or model", correct: true }
+    - { text: "Retrieval: chunking, search or the filters", correct: false }
+    - { text: "The documents: wrong or outdated sources", correct: false }
+    - { text: "Nowhere, because 95% context recall is high enough", correct: false }
   explanation: The right passages arrive but the answers stray from them.
 
 - id: diagnose-ret
@@ -105,10 +105,10 @@
   format: multipleChoice
   prompt: "Context recall 62%, faithfulness 94%, correctness 60%. Where is the problem?"
   options:
-    - { text: "Retrieval", correct: true }
-    - { text: "Generation", correct: false }
-    - { text: "The documents", correct: false }
-    - { text: "The grader", correct: false }
+    - { text: "Retrieval: chunking, search or filters", correct: true }
+    - { text: "Generation: the instructions, prompt or model", correct: false }
+    - { text: "The documents: wrong or outdated sources", correct: false }
+    - { text: "The grader, which is scoring the answers wrongly", correct: false }
   explanation: The model is faithful to the wrong passages.
 
 - id: claims
@@ -154,9 +154,9 @@
   prompt: Answers about a product are faithful to their sources but wrong, and the product changed last month. Who should act?
   options:
     - { text: "The content owner, to update or retire the old documents", correct: true }
-    - { text: "The engineer, to change the model", correct: false }
-    - { text: "Nobody; faithful is enough", correct: false }
-    - { text: "The user, by asking differently", correct: false }
+    - { text: "The engineer, who should change the model or the prompt", correct: false }
+    - { text: "Nobody, since faithful answers need no further action", correct: false }
+    - { text: "The user, who should rephrase the question next time", correct: false }
   explanation: Document quality is part of RAG quality.
 
 - id: cost-trade
@@ -164,10 +164,10 @@
   format: multipleChoice
   prompt: Adding reranking and 20 instead of 10 chunks raised correctness 4 points, latency 60% and cost 50%. How should this be judged?
   options:
-    - { text: "Against the use: worth it if the gain is real and the use can bear the latency and cost", correct: true }
-    - { text: "Always worth it", correct: false }
-    - { text: "Never worth it", correct: false }
-    - { text: "Ignore latency", correct: false }
+    - { text: "Against the use: worth it if the gain is real and bearable", correct: true }
+    - { text: "Always worth it, because quality gains usually outweigh extra cost", correct: false }
+    - { text: "Never worth it, since added latency always ruins the use", correct: false }
+    - { text: "Ignore latency and judge on correctness and cost alone", correct: false }
   explanation: Track cost and latency next to quality.
 
 # evaluate
@@ -176,13 +176,13 @@
   format: scenario
   prompt: "A RAG system scores context recall 90%, faithfulness 97%, correctness 75%. The team wants a better model. What do you advise?"
   options:
-    - { text: "Look at the wrong answers' sources; the documents are the likely problem", correct: true }
-    - { text: "Switch to a better model", correct: false }
-    - { text: "Improve retrieval first", correct: false }
+    - { text: "Check the sources of the wrong answers, which may be outdated", correct: true }
+    - { text: "Switch to a stronger model, since correctness is often a model issue", correct: false }
+    - { text: "Improve retrieval first, as recall at 90% is the weak spot", correct: false }
   reasons:
-    - { text: "High recall and faithfulness with low correctness point to wrong or outdated sources", correct: true }
-    - { text: "A better model fixes wrong documents", correct: false }
-    - { text: "Recall of 90% is the bottleneck", correct: false }
+    - { text: "Good recall and faithfulness with weak correctness implicate the sources", correct: true }
+    - { text: "A better model will usually fix mistakes that sit inside wrong documents", correct: false }
+    - { text: "Recall of 90% is the bottleneck, so retrieval should be improved first", correct: false }
   explanation: Read the pattern before acting.
 
 - id: best-plan
@@ -190,10 +190,10 @@
   format: multipleChoice
   prompt: Which RAG eval design is strongest?
   options:
-    - { text: "Real questions incl. unanswerable ones, four separate measures, claim-level grading, re-run on change", correct: true }
-    - { text: "Ten demo questions graded by the team", correct: false }
-    - { text: "One overall score from user feedback", correct: false }
-    - { text: "Public benchmark only", correct: false }
+    - { text: "Real and unanswerable questions, four measures, claim-level grading", correct: true }
+    - { text: "Ten hand-picked demo questions, graded by the team that built the system", correct: false }
+    - { text: "A single overall quality score taken from user thumbs-up feedback", correct: false }
+    - { text: "A public benchmark only, since it covers more topics than our documents", correct: false }
   explanation: Each part covers a failure mode.
 
 - id: production
@@ -202,7 +202,7 @@
   prompt: What should production monitoring of a RAG system log for grading?
   options:
     - { text: "Sampled questions with their retrieved passages and answers", correct: true }
-    - { text: "Answers only", correct: false }
-    - { text: "Questions only", correct: false }
-    - { text: "Latency only", correct: false }
+    - { text: "Answers alone, since passages can be rebuilt from the index", correct: false }
+    - { text: "Questions only, since answers can be regenerated on demand", correct: false }
+    - { text: "Latency only, as quality cannot be sampled in production", correct: false }
   explanation: The same measures need the same data.

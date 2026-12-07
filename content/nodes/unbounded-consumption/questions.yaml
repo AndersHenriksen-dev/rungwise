@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is unbounded consumption?
   options:
-    - { text: "Attacks or faults that run up cost or exhaust capacity through model usage", correct: true }
-    - { text: "A model that eats too much training data", correct: false }
-    - { text: "Unlimited storage of chat logs", correct: false }
-    - { text: "A pricing plan", correct: false }
+    - { text: "Attacks or faults that run up cost or exhaust capacity", correct: true }
+    - { text: "A model that consumes too much training data during tuning", correct: false }
+    - { text: "Unlimited storage of chat logs that is never deleted", correct: false }
+    - { text: "A pricing plan that charges per seat and not per token", correct: false }
   explanation: It targets your bill and capacity, not your data.
 
 - id: rise
@@ -16,9 +16,9 @@
   prompt: How did unbounded consumption move in the 2026 OWASP list?
   options:
     - { text: "It rose 4 places from tenth", correct: true }
-    - { text: "It fell to tenth", correct: false }
+    - { text: "It fell from tenth to eleventh", correct: false }
     - { text: "It was removed", correct: false }
-    - { text: "It stayed tenth", correct: false }
+    - { text: "It stayed in tenth place, unchanged", correct: false }
   explanation: Looping agents made runaway costs more common.
 
 - id: wallet
@@ -27,9 +27,9 @@
   prompt: What is denial of wallet?
   options:
     - { text: "Running up the victim's token bill with many or long requests", correct: true }
-    - { text: "Stealing a customer's wallet app", correct: false }
-    - { text: "Blocking card payments", correct: false }
-    - { text: "Refusing to pay a vendor", correct: false }
+    - { text: "Stealing the credentials of a customer's mobile wallet app on a phone", correct: false }
+    - { text: "Filling the servers with requests so real users wait", correct: false }
+    - { text: "Emptying a customer's account through a fake payment page", correct: false }
   explanation: The goal is cost, not access.
 
 - id: extraction
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: What is model extraction?
   options:
-    - { text: "Using many queries to copy a model's behaviour into another model", correct: true }
-    - { text: "Downloading a model legally", correct: false }
-    - { text: "Deleting a model", correct: false }
-    - { text: "Compressing a model", correct: false }
+    - { text: "Using many queries to copy a model's behaviour", correct: true }
+    - { text: "Downloading an open model legally from a public hub", correct: false }
+    - { text: "Deleting a model after its licence has expired", correct: false }
+    - { text: "Compressing a model so that it runs on cheaper hardware", correct: false }
   explanation: It abuses access at volume.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why do consumption controls protect against your own bugs too?
   options:
-    - { text: "An agent stuck retrying a tool costs as much as an attacker would", correct: true }
-    - { text: "Bugs never cost money", correct: false }
-    - { text: "Attackers write your code", correct: false }
-    - { text: "Limits fix bugs", correct: false }
+    - { text: "A stuck retry loop costs as much as an attacker would", correct: true }
+    - { text: "Bugs never cost money because they do not call the model", correct: false }
+    - { text: "Attackers usually write the code that the bank ships", correct: false }
+    - { text: "Limits automatically fix the bugs that cause the loops", correct: false }
   explanation: A step budget stops both.
 
 - id: anon
@@ -61,9 +61,9 @@
   prompt: Why is anonymous access to an expensive endpoint risky?
   options:
     - { text: "Nothing ties usage to an account you can limit or block", correct: true }
-    - { text: "Anonymous users type longer prompts", correct: false }
-    - { text: "It is always illegal", correct: false }
-    - { text: "Models refuse anonymous users", correct: false }
+    - { text: "Anonymous users type longer prompts than signed-in users", correct: false }
+    - { text: "It is illegal to serve anonymous users under the AI Act", correct: false }
+    - { text: "Models refuse requests that carry no user identifier", correct: false }
   explanation: Limits need an identity to attach to.
 
 - id: provider-cap
@@ -72,9 +72,9 @@
   prompt: What role does a provider's monthly spend cap play?
   options:
     - { text: "A last line of defence when other limits fail", correct: true }
-    - { text: "The only control needed", correct: false }
-    - { text: "A discount", correct: false }
-    - { text: "A security certificate", correct: false }
+    - { text: "The only control a team needs, since it stops all spend", correct: false }
+    - { text: "A volume discount for accounts that spend a lot", correct: false }
+    - { text: "A security certificate for the provider's platform", correct: false }
   explanation: It stops the worst case but may also stop service.
 
 - id: stuffing
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why does a maximum input size help?
   options:
-    - { text: "It stops huge uploads from pushing every call to the maximum context and cost", correct: true }
-    - { text: "It makes answers more accurate", correct: false }
-    - { text: "It hides data", correct: false }
-    - { text: "It speeds up the network", correct: false }
+    - { text: "It stops huge uploads from pushing every call to maximum cost", correct: true }
+    - { text: "It makes the answers more accurate when documents are long", correct: false }
+    - { text: "It hides sensitive data in long documents from the model", correct: false }
+    - { text: "It speeds up the network between the user and gateway", correct: false }
   explanation: Cost grows with input tokens.
 
 # apply
@@ -121,9 +121,9 @@
   prompt: An agent sometimes loops for hundreds of steps on a failing tool. Which control fits best?
   options:
     - { text: "A maximum number of steps and a kr budget per run", correct: true }
-    - { text: "A longer system prompt", correct: false }
-    - { text: "A faster model", correct: false }
-    - { text: "More tools", correct: false }
+    - { text: "A longer system prompt telling the agent to stop early", correct: false }
+    - { text: "A faster model so each loop finishes more quickly", correct: false }
+    - { text: "More tools, so that the agent can try another route", correct: false }
   explanation: Per-run limits stop runaway loops.
 
 - id: order
@@ -155,10 +155,10 @@
   format: multipleChoice
   prompt: Cost for one feature jumped from 300 kr to 9,000 kr overnight with the same number of users. What is the most likely cause to check first?
   options:
-    - { text: "A runaway agent loop or one account sending very large or many requests", correct: true }
-    - { text: "A price cut by the provider", correct: false }
-    - { text: "Fewer users", correct: false }
-    - { text: "A new logo", correct: false }
+    - { text: "A runaway agent loop, or one account sending huge requests", correct: true }
+    - { text: "A price cut by the provider that lowered the token rates overnight", correct: false }
+    - { text: "Fewer users sharing the same feature during the night", correct: false }
+    - { text: "A new logo that made the page load more slowly", correct: false }
   explanation: Cost per user and per run show where it came from.
 
 - id: extraction-sign
@@ -167,9 +167,9 @@
   prompt: One API key sends 200,000 varied, systematic queries in a week to a scoring model. What could this be?
   options:
     - { text: "An attempt to extract the model's behaviour", correct: true }
-    - { text: "Normal use", correct: false }
-    - { text: "Prompt injection", correct: false }
-    - { text: "Output handling", correct: false }
+    - { text: "Normal use by a customer who is checking many cases", correct: false }
+    - { text: "Prompt injection through a document in the index", correct: false }
+    - { text: "Improper output handling in the scoring front end", correct: false }
   explanation: Systematic volume is a sign of extraction.
 
 # evaluate
@@ -178,13 +178,13 @@
   format: scenario
   prompt: "Marketing wants a free public AI tool on the bank's website, with no sign-in, to attract new customers. What do you recommend?"
   options:
-    - { text: "Strict per-IP and global limits, small input and output caps, and a daily spend alert", correct: true }
-    - { text: "Launch with no limits to maximise reach", correct: false }
-    - { text: "Require a full customer onboarding first", correct: false }
+    - { text: "Strict per-IP and global limits, small caps and a spend alert", correct: true }
+    - { text: "Launch with no limits, since reach matters more than cost for a launch", correct: false }
+    - { text: "Require full customer onboarding before anyone may try it", correct: false }
   reasons:
-    - { text: "Without sign-in, tight limits and alerts are what bound the worst-case cost", correct: true }
-    - { text: "Public tools are never abused", correct: false }
-    - { text: "Onboarding is the only control that exists", correct: false }
+    - { text: "Without sign-in, limits and alerts bound the worst-case cost", correct: true }
+    - { text: "Public tools are rarely abused, so tight limits are not needed", correct: false }
+    - { text: "Onboarding is the only control that exists against abuse", correct: false }
   explanation: Make the worst case a number you accept.
 
 - id: cap-tradeoff
@@ -192,10 +192,10 @@
   format: multipleChoice
   prompt: A spend cap stops a critical customer service bot on the 25th of the month. What lesson follows?
   options:
-    - { text: "Use per-user and per-feature limits with alerts, so one source cannot use the whole budget", correct: true }
-    - { text: "Remove all caps", correct: false }
-    - { text: "Raise the cap tenfold and stop monitoring", correct: false }
-    - { text: "Turn the bot off permanently", correct: false }
+    - { text: "Add per-user and per-feature limits so one source cannot use the budget", correct: true }
+    - { text: "Remove all caps from the account, since a cap only ever causes outages in service", correct: false }
+    - { text: "Raise the cap tenfold, and stop monitoring since it is large enough", correct: false }
+    - { text: "Turn the bot off permanently, since customers can use the phone line", correct: false }
   explanation: The account cap is a backstop, not the main control.
 
 - id: worst-case
@@ -203,8 +203,8 @@
   format: multipleChoice
   prompt: What should be agreed before launching any AI endpoint?
   options:
-    - { text: "The worst realistic daily cost and the limits that keep it acceptable", correct: true }
-    - { text: "Only the average cost", correct: false }
-    - { text: "Nothing, costs are small", correct: false }
-    - { text: "The model's name", correct: false }
+    - { text: "The worst realistic daily cost and limits that keep it acceptable", correct: true }
+    - { text: "Only the average cost per call, since attacks are rare in practice", correct: false }
+    - { text: "Nothing, because model costs are small compared to staff costs", correct: false }
+    - { text: "Which model to use and the date it will be released", correct: false }
   explanation: Averages hide the attack case.

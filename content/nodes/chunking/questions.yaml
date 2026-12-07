@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: Which chunking settings affect retrieval, according to Anthropic's retrieval work?
   options:
-    - { text: "Chunk size, boundaries and overlap", correct: true }
-    - { text: "Only the file format", correct: false }
-    - { text: "Only the model used for answers", correct: false }
-    - { text: "None; chunking does not matter", correct: false }
+    - { text: "Chunk size, boundaries and overlap, all three", correct: true }
+    - { text: "Only the file format the documents arrive in, such as PDF", correct: false }
+    - { text: "Only the model that writes the answers once passages are found", correct: false }
+    - { text: "None of them, because search results do not depend on how text is cut", correct: false }
   explanation: Test the settings on your own data.
 
 - id: overlap-def
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What is chunk overlap?
   options:
-    - { text: "Repeating the end of one chunk at the start of the next", correct: true }
-    - { text: "Storing the same chunk twice", correct: false }
-    - { text: "Merging two documents", correct: false }
-    - { text: "Using two embedding models", correct: false }
+    - { text: "Repeating the last part of one chunk at the start of the next one", correct: true }
+    - { text: "Storing every chunk twice, so that a lost copy is restored", correct: false }
+    - { text: "Merging two documents into a single longer one before they are split", correct: false }
+    - { text: "Using two embedding models and averaging the scores they give", correct: false }
   explanation: It protects answers that fall on a boundary.
 
 - id: tables
@@ -27,9 +27,9 @@
   prompt: How should a table be chunked?
   options:
     - { text: "Kept with its header row, or each row turned into a sentence naming the columns", correct: true }
-    - { text: "Cut every 100 tokens", correct: false }
-    - { text: "Dropped from the index", correct: false }
-    - { text: "Merged into the previous paragraph without its header", correct: false }
+    - { text: "Cut into pieces every 100 tokens, wherever each cut happens to fall in the table", correct: false }
+    - { text: "Dropped from the index, since numbers rarely help to answer questions", correct: false }
+    - { text: "Merged into the paragraph before it, with the header row removed", correct: false }
   explanation: A row without its header is unreadable.
 
 - id: context-fix
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: What is a simple fix for chunks that lose context from their document?
   options:
-    - { text: "Add the document title and section heading to every chunk", correct: true }
-    - { text: "Make every chunk one word long", correct: false }
-    - { text: "Remove headings", correct: false }
-    - { text: "Use larger models", correct: false }
+    - { text: "Add the document title and a section heading in front of each chunk", correct: true }
+    - { text: "Make every chunk a single word long, so no context can be lost", correct: false }
+    - { text: "Remove all headings from the text, so that chunks hold only plain facts", correct: false }
+    - { text: "Use a larger answer model, which can restore context that is missing", correct: false }
   explanation: Contextual retrieval goes further.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why can chunks that are too large hurt retrieval?
   options:
-    - { text: "They mix several topics and match many questions weakly", correct: true }
-    - { text: "They cannot be embedded", correct: false }
-    - { text: "They are always ignored", correct: false }
-    - { text: "They make answers shorter", correct: false }
+    - { text: "They mix several topics, so they match many questions only weakly", correct: true }
+    - { text: "They cannot be embedded, because embedding models reject long text", correct: false }
+    - { text: "They are always ignored by the search, whatever the question says", correct: false }
+    - { text: "They make the final answers shorter, and so less useful to readers", correct: false }
   explanation: Precision falls with mixed content.
 
 - id: too-small
@@ -61,9 +61,9 @@
   prompt: Why can chunks that are too small hurt retrieval?
   options:
     - { text: "The answer is spread over pieces that are not retrieved together", correct: true }
-    - { text: "They cost more per token", correct: false }
-    - { text: "Search cannot find small chunks", correct: false }
-    - { text: "They break the model", correct: false }
+    - { text: "They cost more per token, so the index becomes too expensive to run", correct: false }
+    - { text: "Search cannot find small chunks, because they hold too few words", correct: false }
+    - { text: "They break the answer model, which expects a full page of text", correct: false }
   explanation: Context is split apart.
 
 - id: structure
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why cut along document structure rather than every N tokens?
   options:
-    - { text: "Fixed cuts split sentences, tables and clauses from their exceptions", correct: true }
-    - { text: "Fixed cuts are slower", correct: false }
-    - { text: "Structure-based cuts make fewer chunks always", correct: false }
-    - { text: "Models require headings", correct: false }
+    - { text: "Fixed cuts can split sentences, tables and clauses from their exceptions", correct: true }
+    - { text: "Fixed cuts are often slower to run, which makes the index late to update", correct: false }
+    - { text: "Structure-based cuts always make fewer chunks, which is the main gain", correct: false }
+    - { text: "Models require headings in every chunk, or they refuse to read that chunk at all", correct: false }
   explanation: Meaning follows structure.
 
 - id: acme
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: In Anthropic's example, why might a search miss the chunk "revenue grew 3% over the previous quarter"?
   options:
-    - { text: "The chunk does not name the company or the quarter the question asks about", correct: true }
-    - { text: "The number is wrong", correct: false }
-    - { text: "The chunk is too long", correct: false }
-    - { text: "Revenue is not indexed", correct: false }
+    - { text: "The chunk may not name the company or the quarter the question asks about", correct: true }
+    - { text: "The growth figure in the chunk is wrong, so the match is rejected", correct: false }
+    - { text: "The chunk is too long, so the search cannot compare it to a question", correct: false }
+    - { text: "Revenue figures are not indexed, so they can only be found by hand", correct: false }
   explanation: The context was elsewhere in the document.
 
 # apply
@@ -120,9 +120,9 @@
   prompt: Most questions to a fee assistant are short lookups such as "what is the fee for an international transfer?". Which chunk size suits a first test?
   options:
     - { text: "Small, around 200 to 400 tokens", correct: true }
-    - { text: "Whole documents", correct: false }
-    - { text: "One sentence of 10 tokens", correct: false }
-    - { text: "5,000 tokens", correct: false }
+    - { text: "Whole documents, because they keep all the context together", correct: false }
+    - { text: "A sentence of about 10 tokens, to make the matches precise", correct: false }
+    - { text: "About 5,000 tokens, so each chunk holds several full sections", correct: false }
   explanation: Precise matches for short facts.
 
 - id: clause
@@ -131,12 +131,12 @@
   prompt: "A loan agreement clause sets a limit, and its sub-clause (b) gives an exception. How should they be chunked?"
   options:
     - { text: "Keep the clause and its sub-clauses in one chunk", correct: true }
-    - { text: "Cut every 200 tokens regardless", correct: false }
-    - { text: "Index only the main clause", correct: false }
+    - { text: "Cut at 200 tokens regardless of where the clause starts and ends", correct: false }
+    - { text: "Index only the main clause, and leave its sub-clauses out of the index", correct: false }
   reasons:
-    - { text: "A rule retrieved without its exception gives a wrong answer", correct: true }
-    - { text: "Exceptions rarely matter", correct: false }
-    - { text: "Fixed cuts always keep clauses whole", correct: false }
+    - { text: "A rule retrieved without its exception can give a wrong or incomplete answer", correct: true }
+    - { text: "Exceptions rarely matter, so the sub-clauses can be left out of an answer", correct: false }
+    - { text: "Fixed cuts always keep clauses whole, so the cut position makes no difference", correct: false }
   explanation: Cut along legal structure.
 
 # analyse
@@ -157,10 +157,10 @@
   format: multipleChoice
   prompt: Questions about exceptions to limits often get the limit right but miss the exception. What is the likely chunking cause?
   options:
-    - { text: "Exceptions end up in different chunks from the rules they modify", correct: true }
-    - { text: "Overlap is too large", correct: false }
-    - { text: "The embedding model is too new", correct: false }
-    - { text: "Exceptions are not in the documents", correct: false }
+    - { text: "Exceptions can end up in different chunks from the rules they modify", correct: true }
+    - { text: "Overlap is set too large, so the chunks repeat the rule many times", correct: false }
+    - { text: "The embedding model is too new to match old policy wording well", correct: false }
+    - { text: "Exceptions are usually not written in the source documents at all", correct: false }
   explanation: Keep rules and exceptions together.
 
 - id: test-sizes
@@ -169,9 +169,9 @@
   prompt: A team chose 512-token chunks because a blog said so. What is missing?
   options:
     - { text: "A test of two or three sizes on their own eval set", correct: true }
-    - { text: "Nothing; 512 is the standard", correct: false }
-    - { text: "A larger model", correct: false }
-    - { text: "More overlap", correct: false }
+    - { text: "Nothing at all, since 512 tokens is the accepted standard for every index", correct: false }
+    - { text: "A larger answer model, which would make the chunk size less important", correct: false }
+    - { text: "More overlap between chunks, which fixes any size that was chosen badly", correct: false }
   explanation: There is no universal best size.
 
 # evaluate
@@ -181,12 +181,12 @@
   prompt: "An index mixes short FAQ pages and 200-page regulatory texts. What chunking strategy do you recommend?"
   options:
     - { text: "Structure-based chunking per document type, tested on an eval set", correct: true }
-    - { text: "One fixed size for all, untested", correct: false }
-    - { text: "Whole documents as chunks", correct: false }
+    - { text: "One fixed size for every document, chosen once and never tested on any data", correct: false }
+    - { text: "Whole documents used as chunks, with the splitting step skipped altogether", correct: false }
   reasons:
     - { text: "Different structures need different boundaries, and only testing shows what works", correct: true }
-    - { text: "One size always fits all", correct: false }
-    - { text: "Whole 200-page documents give precise matches", correct: false }
+    - { text: "One chunk size always fits every kind of document equally well, and testing adds little", correct: false }
+    - { text: "Whole 200-page documents give precise matches for short questions", correct: false }
   explanation: Chunk by structure, verify with data.
 
 - id: overlap-choice
@@ -194,10 +194,10 @@
   format: multipleChoice
   prompt: When is extra overlap worth its cost?
   options:
-    - { text: "When eval results show answers falling on chunk boundaries", correct: true }
-    - { text: "Always, at 50%", correct: false }
-    - { text: "Never", correct: false }
-    - { text: "Only for tables", correct: false }
+    - { text: "When eval results show that answers are falling on chunk boundaries", correct: true }
+    - { text: "Always, at 50% of the chunk length, since extra overlap is free", correct: false }
+    - { text: "Rarely, because overlap has little effect on what the search finds", correct: false }
+    - { text: "Only for tables, since other text never falls on a boundary", correct: false }
   explanation: Measure, then pay for overlap where it helps.
 
 - id: first-fix
@@ -206,7 +206,7 @@
   prompt: Many chunks in a policy index start mid-sentence and lack headings. Which fix gives most for least?
   options:
     - { text: "Re-chunk along headings and paragraphs, and prefix each chunk with title and section", correct: true }
-    - { text: "Switch the answer model", correct: false }
-    - { text: "Add reranking only", correct: false }
-    - { text: "Ask users for longer questions", correct: false }
+    - { text: "Switch to a different answer model that is better at reading broken sentences", correct: false }
+    - { text: "Add reranking only, which will repair chunks that lack their headings", correct: false }
+    - { text: "Ask users to write longer questions that include the missing context", correct: false }
   explanation: Fix the chunks before adding layers.

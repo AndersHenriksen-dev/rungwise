@@ -5,9 +5,9 @@
   prompt: How should model output be treated by the system that receives it?
   options:
     - { text: "As untrusted input, like text from an unknown user", correct: true }
-    - { text: "As trusted system data", correct: false }
-    - { text: "As encrypted data", correct: false }
-    - { text: "As already validated", correct: false }
+    - { text: "As trusted system data, since the developer chose the model", correct: false }
+    - { text: "As encrypted data that downstream systems cannot misread", correct: false }
+    - { text: "As already validated, once the model has finished its answer", correct: false }
   explanation: Injected content can shape it.
 
 - id: rank-move
@@ -16,9 +16,9 @@
   prompt: How did improper output handling move between the 2025 and 2026 OWASP lists?
   options:
     - { text: "From fifth to tenth", correct: true }
-    - { text: "From tenth to first", correct: false }
-    - { text: "It stayed fifth", correct: false }
-    - { text: "It was removed", correct: false }
+    - { text: "From tenth up to first", correct: false }
+    - { text: "It stayed at fifth in both years", correct: false }
+    - { text: "It was removed and merged into injection", correct: false }
   explanation: Other risks were judged more pressing, but it still matters.
 
 - id: xss
@@ -27,9 +27,9 @@
   prompt: Which attack happens when model output containing a script is put into a web page unescaped?
   options:
     - { text: "Cross-site scripting", correct: true }
-    - { text: "SQL injection", correct: false }
-    - { text: "Denial of service", correct: false }
-    - { text: "Model theft", correct: false }
+    - { text: "SQL injection into the database", correct: false }
+    - { text: "Denial of service on the server", correct: false }
+    - { text: "Model theft through the web page", correct: false }
   explanation: Encode output for HTML.
 
 - id: sandbox
@@ -38,9 +38,9 @@
   prompt: What should a sandbox for generated code lack?
   options:
     - { text: "Network access and secrets", correct: true }
-    - { text: "A CPU", correct: false }
-    - { text: "Any output", correct: false }
-    - { text: "Logging", correct: false }
+    - { text: "A processor, so the code cannot run", correct: false }
+    - { text: "Any way to return output to the caller", correct: false }
+    - { text: "Logging, so that runs leave no trace", correct: false }
   explanation: Also limit time and memory.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why do the usual input checks at the front door miss output-handling attacks?
   options:
-    - { text: "The attack is produced by the model, after the front-door checks", correct: true }
-    - { text: "Front-door checks are switched off for AI", correct: false }
-    - { text: "Attackers bypass the internet", correct: false }
-    - { text: "Models encrypt their output", correct: false }
+    - { text: "The model produces the attack after the front-door checks", correct: true }
+    - { text: "Front-door checks are usually switched off for AI features", correct: false }
+    - { text: "Attackers bypass the internet and reach the server directly", correct: false }
+    - { text: "Models encrypt their output, so filters cannot read it", correct: false }
   explanation: The model is a new door between attacker and target.
 
 - id: image-leak
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: How can a Markdown image leak data?
   options:
-    - { text: "The image URL can carry chat data to the attacker's server when the image loads", correct: true }
-    - { text: "Images contain viruses", correct: false }
-    - { text: "Images are too large", correct: false }
-    - { text: "Markdown cannot show images", correct: false }
+    - { text: "The image URL can carry chat data to the attacker's server", correct: true }
+    - { text: "Images often contain viruses that run when displayed", correct: false }
+    - { text: "Images are too large and block the page from loading", correct: false }
+    - { text: "Markdown cannot show images, so the text just fails", correct: false }
   explanation: Loading the image sends the request, with the data in it.
 
 - id: param
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why are parameterised queries safer than letting the model write SQL to execute?
   options:
-    - { text: "The model fills values only, so it cannot change the query's structure", correct: true }
-    - { text: "They are faster", correct: false }
-    - { text: "Models cannot write SQL", correct: false }
-    - { text: "They hide the data", correct: false }
+    - { text: "The model fills values only, so it cannot change the query's shape", correct: true }
+    - { text: "They run faster, so there is less time to inject anything", correct: false }
+    - { text: "Models cannot write SQL, so the feature needs fixed queries", correct: false }
+    - { text: "They hide the stored data from the model, so it cannot leak it", correct: false }
   explanation: Structure is fixed by the developer.
 
 - id: misinfo
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why is misinformation treated as an output problem from a security view?
   options:
-    - { text: "A wrong answer that reaches a consequential step unchecked causes harm", correct: true }
-    - { text: "It is caused by hackers only", correct: false }
-    - { text: "It cannot be measured", correct: false }
-    - { text: "It only affects images", correct: false }
+    - { text: "A wrong answer that reaches a consequential step unchecked does harm", correct: true }
+    - { text: "It is caused only by hackers who feed false data to the model", correct: false }
+    - { text: "It cannot be measured, so no control can ever reduce it", correct: false }
+    - { text: "It affects only images, where checks are harder than for text", correct: false }
   explanation: Check output before it drives decisions.
 
 # apply
@@ -106,10 +106,10 @@
   format: multipleChoice
   prompt: A staff portal shows model answers as raw HTML. What is the fix?
   options:
-    - { text: "Escape the output, or render only a safe subset of Markdown", correct: true }
-    - { text: "Ask the model not to write HTML", correct: false }
-    - { text: "Use a bigger model", correct: false }
-    - { text: "Shorten the answers", correct: false }
+    - { text: "Escape the output, or render a safe subset of Markdown", correct: true }
+    - { text: "Ask the model in its prompt not to write any HTML", correct: false }
+    - { text: "Move to a bigger model that follows formatting rules better", correct: false }
+    - { text: "Shorten the answers so that fewer tags can appear", correct: false }
   explanation: Encode for the destination.
 
 - id: fix-links
@@ -117,10 +117,10 @@
   format: multipleChoice
   prompt: A chatbot's answers can include links. Which control fits?
   options:
-    - { text: "Render links only to allowed domains; show others as plain text", correct: true }
-    - { text: "Allow all links", correct: false }
-    - { text: "Remove the chatbot", correct: false }
-    - { text: "Ask users to check every link", correct: false }
+    - { text: "Allow only listed domains, and show other links as plain text", correct: true }
+    - { text: "Allow all links, since users can see where each one leads", correct: false }
+    - { text: "Remove the chatbot, as links can never be made safe at all", correct: false }
+    - { text: "Ask users to check every link before they click on it", correct: false }
   explanation: An allow list blocks phishing and leak links.
 
 - id: pipeline
@@ -154,8 +154,8 @@
   options:
     - { text: "Path traversal", correct: true }
     - { text: "Cross-site scripting", correct: false }
-    - { text: "Jailbreak", correct: false }
-    - { text: "Unbounded consumption", correct: false }
+    - { text: "Jailbreak of the model", correct: false }
+    - { text: "Unbounded consumption of files", correct: false }
   explanation: The tool should restrict paths to an allowed folder.
 
 - id: rank-trap
@@ -163,10 +163,10 @@
   format: multipleChoice
   prompt: A team says "output handling fell to tenth, so we can skip it". What is wrong with this?
   options:
-    - { text: "The rank reflects common cases; a custom integration can still be fully exposed", correct: true }
-    - { text: "Tenth means the risk no longer exists", correct: false }
-    - { text: "The ranking is random", correct: false }
-    - { text: "Nothing is wrong", correct: false }
+    - { text: "The rank reflects common cases; a custom build can still be exposed", correct: true }
+    - { text: "Tenth means the risk has largely gone from modern systems", correct: false }
+    - { text: "The ranking is random, so it says nothing about any risk at all", correct: false }
+    - { text: "Nothing is wrong, since a low rank means low risk everywhere", correct: false }
   explanation: The rank weighs the field as a whole, mostly by expert vote; it says nothing about your own system.
 
 # evaluate
@@ -175,13 +175,13 @@
   format: scenario
   prompt: "Finance wants a tool where staff ask questions in plain language and the model writes SQL against the general ledger. What design do you recommend?"
   options:
-    - { text: "A read-only account on reporting views, with row and time limits and logged queries", correct: true }
-    - { text: "The model's SQL runs on the main ledger account", correct: false }
-    - { text: "Ban the project", correct: false }
+    - { text: "A read-only account on reporting views, with limits and logged queries", correct: true }
+    - { text: "Let the model's SQL run on the main ledger account, since staff are trusted", correct: false }
+    - { text: "Ban the project, since no model should write SQL for finance teams", correct: false }
   reasons:
-    - { text: "Generated SQL is untrusted, so its worst case must be limited by the account and limits", correct: true }
-    - { text: "Models never write harmful SQL", correct: false }
-    - { text: "Plain-language queries are always unlawful", correct: false }
+    - { text: "Generated SQL is untrusted, so the account and limits cap the worst case", correct: true }
+    - { text: "Models rarely write harmful SQL, so extra limits add little but cost", correct: false }
+    - { text: "Plain-language queries are unlawful for any financial firm to run", correct: false }
   explanation: Limit what generated queries can touch and do.
 
 - id: email-out
@@ -189,10 +189,10 @@
   format: multipleChoice
   prompt: An agent drafts emails to customers. What is the best check before sending?
   options:
-    - { text: "Check links against an allow list and route unusual content to a person", correct: true }
-    - { text: "Spell check only", correct: false }
-    - { text: "No check, the model is trusted", correct: false }
-    - { text: "Send, then review later", correct: false }
+    - { text: "Check links against an allow list and route odd content to a person", correct: true }
+    - { text: "A spell check only, since the model writes clean text", correct: false }
+    - { text: "No check, because the model is a trusted sender of emails", correct: false }
+    - { text: "Send first, then review a sample of the emails afterwards", correct: false }
   explanation: A bank's email is a trusted channel attackers want to use.
 
 - id: frameworks
@@ -201,7 +201,7 @@
   prompt: Should a team rely on its framework to handle output safely?
   options:
     - { text: "Partly: verify what it covers and add checks for anything custom", correct: true }
-    - { text: "Fully, always", correct: false }
-    - { text: "Never use frameworks", correct: false }
-    - { text: "Only for images", correct: false }
+    - { text: "Fully, since modern frameworks escape every possible output", correct: false }
+    - { text: "Never, since any framework adds more risk than it removes", correct: false }
+    - { text: "For text, since it is usually escaped; images need no checks", correct: false }
   explanation: Know which outputs your framework escapes and which it does not.

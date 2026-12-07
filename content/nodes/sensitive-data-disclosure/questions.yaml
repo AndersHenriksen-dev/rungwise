@@ -5,9 +5,9 @@
   prompt: Where does sensitive information disclosure rank in the OWASP 2025 and 2026 lists?
   options:
     - { text: "Second in both", correct: true }
-    - { text: "First in both", correct: false }
-    - { text: "Tenth in both", correct: false }
-    - { text: "It is not on the list", correct: false }
+    - { text: "First in both, ahead of injection", correct: false }
+    - { text: "Tenth in both lists, as a minor risk", correct: false }
+    - { text: "It is absent, as it is covered by other risks", correct: false }
   explanation: Only prompt injection ranks higher.
 
 - id: gdpr-72
@@ -16,9 +16,9 @@
   prompt: Under GDPR Article 33, how quickly must a controller usually notify the supervisory authority of a personal data breach?
   options:
     - { text: "Within 72 hours of becoming aware of it", correct: true }
-    - { text: "Within 4 hours", correct: false }
-    - { text: "Within 30 days", correct: false }
-    - { text: "Only at year end", correct: false }
+    - { text: "Within 4 hours of the breach occurring", correct: false }
+    - { text: "Within 30 days of the breach being confirmed", correct: false }
+    - { text: "Only in the annual report at the year end", correct: false }
   explanation: Unless the breach is unlikely to risk people's rights and freedoms.
 
 - id: rename
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Why did OWASP rename system prompt leakage to hidden context exposure?
   options:
-    - { text: "The risk covers all context the user should not see, not just the system prompt", correct: true }
-    - { text: "System prompts no longer exist", correct: false }
-    - { text: "The risk was solved", correct: false }
-    - { text: "For marketing reasons only", correct: false }
+    - { text: "The risk covers all context the user should not see", correct: true }
+    - { text: "System prompts no longer exist in modern assistants", correct: false }
+    - { text: "The risk was solved, so the old name no longer fit", correct: false }
+    - { text: "Marketing preferred a softer name, with no change in scope", correct: false }
   explanation: Retrieved documents, tool outputs and memory count too.
 
 - id: minimise
@@ -38,9 +38,9 @@
   prompt: Which GDPR principle supports sending the model only the fields a task needs?
   options:
     - { text: "Data minimisation", correct: true }
-    - { text: "Right to portability", correct: false }
+    - { text: "The right to data portability", correct: false }
     - { text: "Lawful basis of contract", correct: false }
-    - { text: "Freedom of expression", correct: false }
+    - { text: "Freedom of expression and information", correct: false }
   explanation: Article 5 lists data minimisation among the principles.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why should you assume the user can read anything in the model's context?
   options:
-    - { text: "Clever questions can extract it, and instructions not to reveal it are unreliable", correct: true }
-    - { text: "The context is shown on screen by default", correct: false }
-    - { text: "Models always print their prompts", correct: false }
-    - { text: "It is a legal requirement", correct: false }
+    - { text: "Clever questions can extract it, and orders to hide it are unreliable", correct: true }
+    - { text: "The context is shown on screen to users by default in most apps", correct: false }
+    - { text: "Models always print their prompts back at the start of a reply", correct: false }
+    - { text: "A legal rule requires that users be given the full prompt on request", correct: false }
   explanation: Design as if the context is visible.
 
 - id: filter-before
@@ -61,9 +61,9 @@
   prompt: Why filter retrieval by the user's rights before results reach the model?
   options:
     - { text: "Once a document is in the context, the model may reveal it", correct: true }
-    - { text: "Filtering after is slower", correct: false }
-    - { text: "Models cannot read restricted documents", correct: false }
-    - { text: "It improves answer style", correct: false }
+    - { text: "Filtering after search is usually slower than filtering before", correct: false }
+    - { text: "Models cannot read restricted documents, so the filter is redundant", correct: false }
+    - { text: "It improves answer style by narrowing the search results", correct: false }
   explanation: A prompt instruction to hide it is not a control.
 
 - id: finetune
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why is fine-tuning on customer records risky for privacy?
   options:
-    - { text: "The model can memorise and repeat them, and removing data from weights is very hard", correct: true }
-    - { text: "Fine-tuning deletes the records", correct: false }
-    - { text: "It is always unlawful", correct: false }
-    - { text: "Fine-tuned models cannot answer questions", correct: false }
+    - { text: "The model can memorise and repeat them, and erasure is very hard", correct: true }
+    - { text: "Fine-tuning deletes the original records from the database", correct: false }
+    - { text: "Fine-tuning on customer data is unlawful in every case", correct: false }
+    - { text: "Fine-tuned models usually cannot answer questions any more after training on emails", correct: false }
   explanation: Erasure requests are hard to honour once data is in the weights.
 
 - id: isolate
@@ -83,9 +83,9 @@
   prompt: What is the risk of a memory feature shared across customers?
   options:
     - { text: "One customer's data can surface in another customer's session", correct: true }
-    - { text: "It uses too much disk", correct: false }
-    - { text: "It makes answers shorter", correct: false }
-    - { text: "None", correct: false }
+    - { text: "It uses too much disk, so sessions slow down over time", correct: false }
+    - { text: "It makes answers shorter, which hurts the user experience", correct: false }
+    - { text: "No real risk, since memory is cleared when the model restarts", correct: false }
   explanation: Sessions must be isolated unless designed and tested otherwise.
 
 # apply
@@ -117,10 +117,10 @@
   format: multipleChoice
   prompt: A developer put an API key in the system prompt so the model can pass it to a tool. What is the fix?
   options:
-    - { text: "Keep the key in the tool's code or a vault; the model never sees it", correct: true }
-    - { text: "Add 'never reveal the key' to the prompt", correct: false }
-    - { text: "Encode the key in base64 in the prompt", correct: false }
-    - { text: "Rotate the key monthly and keep it in the prompt", correct: false }
+    - { text: "Keep the key in the tool's code or a vault, out of the prompt", correct: true }
+    - { text: "Add 'never reveal the key' to the system prompt and keep it there", correct: false }
+    - { text: "Encode the key in base64 inside the system prompt", correct: false }
+    - { text: "Rotate the key each month and still keep it in the prompt", correct: false }
   explanation: Secrets do not belong in the context.
 
 - id: controls-order
@@ -153,9 +153,9 @@
   prompt: A model fine-tuned on support tickets completes a real customer's phone number when asked. Which leak source is this?
   options:
     - { text: "Training data", correct: true }
-    - { text: "Retrieval", correct: false }
-    - { text: "Shared context", correct: false }
-    - { text: "Output handling", correct: false }
+    - { text: "Retrieval from the index", correct: false }
+    - { text: "Shared context between sessions", correct: false }
+    - { text: "Output handling after the answer", correct: false }
   explanation: The data was memorised during fine-tuning.
 
 - id: logs
@@ -164,9 +164,9 @@
   prompt: Full chat logs including CPR numbers are sent to an analytics vendor to measure satisfaction. What is the main problem?
   options:
     - { text: "Personal data goes to a third party beyond what the purpose needs", correct: true }
-    - { text: "Analytics vendors cannot read logs", correct: false }
-    - { text: "The logs are too short", correct: false }
-    - { text: "Satisfaction cannot be measured", correct: false }
+    - { text: "Analytics vendors can only read logs in short fragments", correct: false }
+    - { text: "The logs are too short to measure satisfaction reliably from chats alone", correct: false }
+    - { text: "Satisfaction cannot be measured from chat text at all", correct: false }
   explanation: Minimise or redact before sharing onwards.
 
 # evaluate
@@ -175,13 +175,13 @@
   format: scenario
   prompt: "A team wants to put the full credit policy, internal pricing rules and a list of VIP customers in the system prompt of a public website chatbot. What do you advise?"
   options:
-    - { text: "Keep only what may be published in the prompt; fetch the rest through rights-checked tools, or not at all", correct: true }
-    - { text: "Keep it all and add 'never reveal this'", correct: false }
-    - { text: "Keep it all, since prompts are private", correct: false }
+    - { text: "Put only publishable content in the prompt; fetch the rest through checked tools", correct: true }
+    - { text: "Keep it all and add a line telling the model never to reveal it", correct: false }
+    - { text: "Keep it all in the prompt, since a system prompt is private to the developer", correct: false }
   reasons:
     - { text: "Anything in the context can be extracted by a determined user", correct: true }
-    - { text: "Instructions reliably hide context", correct: false }
-    - { text: "Public users cannot type questions about it", correct: false }
+    - { text: "Instructions inside a prompt usually hide the context well enough", correct: false }
+    - { text: "Public users rarely type questions about such topics at all", correct: false }
   explanation: Hidden context is not hidden.
 
 - id: finetune-choice
@@ -189,10 +189,10 @@
   format: multipleChoice
   prompt: A team wants to fine-tune on 100,000 customer emails to teach tone. What is the better alternative?
   options:
-    - { text: "Use a few anonymised example emails in the prompt, or fine-tune only on redacted text", correct: true }
-    - { text: "Fine-tune on the raw emails", correct: false }
-    - { text: "Publish the emails to improve the model", correct: false }
-    - { text: "Skip all testing", correct: false }
+    - { text: "A few anonymised example emails in the prompt, or tuning on redacted text", correct: true }
+    - { text: "Fine-tune on the raw emails, but restrict who may query the model", correct: false }
+    - { text: "Retrieve past customer emails into every prompt instead of tuning", correct: false }
+    - { text: "Skip tone training and publish a style guide with real examples", correct: false }
   explanation: Tone does not need personal data.
 
 - id: notify
@@ -200,8 +200,8 @@
   format: multipleChoice
   prompt: An assistant showed one customer another customer's balance once. Who should decide quickly whether to notify the authority?
   options:
-    - { text: "The data protection officer with the incident team, within the 72-hour window", correct: true }
-    - { text: "Nobody, since it happened once", correct: false }
-    - { text: "The model vendor", correct: false }
-    - { text: "The customer who saw it", correct: false }
+    - { text: "The data protection officer with the incident team, inside 72 hours", correct: true }
+    - { text: "Nobody needs to decide, since a single disclosure is not a breach at all", correct: false }
+    - { text: "The model vendor, since the vendor owns the model and its data", correct: false }
+    - { text: "The customer who saw it, once they choose to report it", correct: false }
   explanation: A single disclosure can still be a notifiable breach.

@@ -5,9 +5,9 @@
   prompt: Which four parts make up a grounded RAG prompt?
   options:
     - { text: "Labelled passages, the question, instructions and an output format", correct: true }
-    - { text: "The question only", correct: false }
-    - { text: "The whole index and the question", correct: false }
-    - { text: "Passages without labels and a greeting", correct: false }
+    - { text: "The question, a greeting, a list of rules and a closing sign-off", correct: false }
+    - { text: "The whole index, the question, instructions and a reranking score", correct: false }
+    - { text: "Unlabelled passages, the question, a persona and a temperature setting", correct: false }
   explanation: Labels make citations possible.
 
 - id: abstain
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What should the model do when the passages do not contain the answer?
   options:
-    - { text: "Say so and not guess", correct: true }
-    - { text: "Answer from general knowledge", correct: false }
-    - { text: "Pick the closest passage and answer anyway", correct: false }
-    - { text: "Return nothing at all", correct: false }
+    - { text: "Say it cannot find the answer and not guess", correct: true }
+    - { text: "Fall back on general knowledge, but only when it feels confident", correct: false }
+    - { text: "Pick the closest passage and answer from it anyway", correct: false }
+    - { text: "Return an empty reply with no explanation", correct: false }
   explanation: Guessing in a bank leads to wrong actions.
 
 - id: provenance
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Which benefit of RAG named by Lewis et al. do citations deliver?
   options:
-    - { text: "Provenance: knowing where an answer came from", correct: true }
-    - { text: "Lower cost", correct: false }
-    - { text: "Faster indexing", correct: false }
-    - { text: "Smaller models", correct: false }
+    - { text: "Provenance, knowing where an answer came from", correct: true }
+    - { text: "Lower running cost from sending fewer tokens", correct: false }
+    - { text: "Faster indexing, because passages are pre-labelled", correct: false }
+    - { text: "Smaller models, because citations replace parameters", correct: false }
   explanation: Citations make answers traceable.
 
 - id: code-check
@@ -38,9 +38,9 @@
   prompt: What can code check about citations?
   options:
     - { text: "That every cited passage exists and was retrieved", correct: true }
-    - { text: "That the passage supports the claim", correct: false }
-    - { text: "That the answer is polite", correct: false }
-    - { text: "That the user is satisfied", correct: false }
+    - { text: "That each cited passage truly supports its claim", correct: false }
+    - { text: "That the tone of the answer is polite and on brand", correct: false }
+    - { text: "That the customer was satisfied with the answer", correct: false }
   explanation: Support needs a judge or a person.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why is an unsupported but plausible answer worse than no answer in a bank?
   options:
-    - { text: "Staff and customers act on it", correct: true }
-    - { text: "It costs more tokens", correct: false }
-    - { text: "It is longer", correct: false }
-    - { text: "Regulators read every answer", correct: false }
+    - { text: "Staff and customers act on it as if it were true", correct: true }
+    - { text: "It costs more tokens to generate than a refusal does", correct: false }
+    - { text: "It is usually longer and slower to read than a refusal", correct: false }
+    - { text: "Regulators read every answer and fine each wrong one", correct: false }
   explanation: Confident errors cause actions.
 
 - id: test-abstain
@@ -61,9 +61,9 @@
   prompt: Why include questions whose answers are not in the index in your evals?
   options:
     - { text: "To check the system abstains instead of guessing", correct: true }
-    - { text: "To lower the score", correct: false }
-    - { text: "To test speed", correct: false }
-    - { text: "They are not needed", correct: false }
+    - { text: "To lower the overall score so targets look harder", correct: false }
+    - { text: "To measure how fast it answers difficult questions", correct: false }
+    - { text: "Because such questions rarely occur in real use anyway", correct: false }
   explanation: Abstention must be tested to be trusted.
 
 - id: conflicts
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why give the model version dates with each passage?
   options:
-    - { text: "So it can prefer the newest valid version when passages conflict", correct: true }
-    - { text: "Dates make answers longer", correct: false }
-    - { text: "Models need dates to run", correct: false }
-    - { text: "To hide old versions", correct: false }
+    - { text: "So it can prefer the newest valid version on a conflict", correct: true }
+    - { text: "So answers come out longer and carry more detail", correct: false }
+    - { text: "Because models need a date field before they will run", correct: false }
+    - { text: "So the model can delete old versions from the index", correct: false }
   explanation: Better still, filter superseded versions before the prompt.
 
 - id: route
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: For a customer assistant, what should follow an "I cannot find this" answer?
   options:
-    - { text: "A route to a person", correct: true }
-    - { text: "Nothing", correct: false }
-    - { text: "A guess", correct: false }
-    - { text: "A random passage", correct: false }
+    - { text: "A handoff to a person who can answer it", correct: true }
+    - { text: "Nothing, since the honest answer is enough", correct: false }
+    - { text: "A guess from the closest passage, which is often fine", correct: false }
+    - { text: "A random passage shown as the answer", correct: false }
   explanation: Abstention should not end the customer's journey.
 
 # apply
@@ -118,10 +118,10 @@
   format: multipleChoice
   prompt: Which instruction best supports grounded answers?
   options:
-    - { text: "Answer only from the passages, cite the passage ID after each claim, and say if the answer is not in them", correct: true }
-    - { text: "Use the passages if helpful", correct: false }
-    - { text: "Be confident and complete", correct: false }
-    - { text: "Answer briefly", correct: false }
+    - { text: "Answer only from the passages, cite IDs, and say when it is missing", correct: true }
+    - { text: "Use the passages if helpful, and add general knowledge to fill gaps", correct: false }
+    - { text: "Be confident and complete, and never leave a question unanswered", correct: false }
+    - { text: "Answer briefly, skip the sources and keep the reply short", correct: false }
   explanation: Strict scope, citations, abstention.
 
 - id: conflict
@@ -129,13 +129,13 @@
   format: scenario
   prompt: "Two retrieved passages give different fees: one from the 2025 schedule, one from the 2026 schedule. What should the design do?"
   options:
-    - { text: "Filter out the superseded 2025 schedule before the prompt, and otherwise prefer the newest valid version", correct: true }
-    - { text: "Average the two fees", correct: false }
-    - { text: "Show both without comment", correct: false }
+    - { text: "Filter out the superseded 2025 schedule, else take the newest", correct: true }
+    - { text: "Average the two fees, since both schedules were once valid at some point", correct: false }
+    - { text: "Show both fees without comment and leave the customer to pick one", correct: false }
   reasons:
-    - { text: "Version metadata lets the system resolve conflicts before the customer sees them", correct: true }
-    - { text: "Averages are fair", correct: false }
-    - { text: "Customers can work it out", correct: false }
+    - { text: "Version metadata lets the system settle it before the customer sees it", correct: true }
+    - { text: "An average is fair to everyone when two figures disagree on a fee", correct: false }
+    - { text: "Customers can usually work out which schedule is current by themselves", correct: false }
   explanation: Filter early, resolve by version.
 
 # analyse
@@ -156,10 +156,10 @@
   format: multipleChoice
   prompt: Some answers cite [P7], but only P1 to P5 were retrieved. What does this show, and how is it caught?
   options:
-    - { text: "Invented citations; a code check that cited IDs were retrieved catches them", correct: true }
-    - { text: "Nothing wrong", correct: false }
-    - { text: "Retrieval missed P7; retrieve more", correct: false }
-    - { text: "The user added P7", correct: false }
+    - { text: "Invented citations, caught by a code check on retrieved IDs", correct: true }
+    - { text: "Retrieval missed P7, so retrieve more passages for each question", correct: false }
+    - { text: "Nothing is wrong, since the model may cite any known document", correct: false }
+    - { text: "The user added P7 to the prompt, so a check is unnecessary", correct: false }
   explanation: Code can verify citation existence.
 
 - id: unsupported
@@ -167,10 +167,10 @@
   format: multipleChoice
   prompt: Every answer has valid citations, but a judge finds 8% of claims are not supported by the passage cited. What does this show?
   options:
-    - { text: "Citations exist but do not guarantee support; support must be checked separately", correct: true }
-    - { text: "The judge is wrong", correct: false }
-    - { text: "Retrieval failed", correct: false }
-    - { text: "Nothing; 8% is fine for any use", correct: false }
+    - { text: "Citations can exist without supporting the claim, so check support", correct: true }
+    - { text: "The judge is wrong, because valid citations always mean support", correct: false }
+    - { text: "Retrieval failed, since unsupported claims usually come from missed passages", correct: false }
+    - { text: "Nothing, since 8% unsupported is acceptable for any use in a bank", correct: false }
   explanation: Existence and support are different checks.
 
 # evaluate
@@ -179,13 +179,13 @@
   format: scenario
   prompt: "A customer assistant guesses when the answer is not in the terms. Product wants to keep guessing to avoid unhelpful replies. What do you advise?"
   options:
-    - { text: "Abstain and route to a person", correct: true }
-    - { text: "Keep guessing", correct: false }
-    - { text: "Remove the assistant", correct: false }
+    - { text: "Abstain and route the customer to a person", correct: true }
+    - { text: "Keep guessing, and add a disclaimer to each reply", correct: false }
+    - { text: "Remove the assistant until it never needs to abstain", correct: false }
   reasons:
-    - { text: "A wrong answer about terms costs more than a handoff, and routing keeps the customer helped", correct: true }
-    - { text: "Customers prefer any answer to a correct one", correct: false }
-    - { text: "Assistants cannot abstain", correct: false }
+    - { text: "A wrong answer on terms costs more than a handoff, which still helps", correct: true }
+    - { text: "Customers nearly always prefer a fast answer over a correct one, in any case", correct: false }
+    - { text: "Assistants cannot be made to abstain, so guessing is unavoidable here", correct: false }
   explanation: Helpful means correct or honest.
 
 - id: checks
@@ -193,10 +193,10 @@
   format: multipleChoice
   prompt: Which set of checks best protects grounded answers?
   options:
-    - { text: "Code checks that citations were retrieved, a judge for support, and abstention tests", correct: true }
-    - { text: "Only user feedback", correct: false }
-    - { text: "Only a citation count", correct: false }
-    - { text: "None; citations are enough", correct: false }
+    - { text: "Code checks on cited IDs, a judge for support, and abstention tests", correct: true }
+    - { text: "Only user feedback, since customers will report every wrong answer to you", correct: false }
+    - { text: "A citation count alone, since more citations mean more support overall", correct: false }
+    - { text: "None of these, because citations alone make every answer grounded", correct: false }
   explanation: Each covers a different failure.
 
 - id: format
@@ -204,8 +204,8 @@
   format: multipleChoice
   prompt: Which output format makes grounding easiest to verify?
   options:
-    - { text: "Answer with passage IDs after each claim, then a list of cited passages with sources", correct: true }
-    - { text: "A single paragraph without references", correct: false }
-    - { text: "References only at the very end without IDs in the text", correct: false }
-    - { text: "Footnotes in free text", correct: false }
+    - { text: "Answer with passage IDs after each claim, then a list of cited passages", correct: true }
+    - { text: "A single smooth paragraph with no references, to keep it readable", correct: false }
+    - { text: "References gathered at the very end, with no IDs in the text", correct: false }
+    - { text: "Footnotes in free text, written in whatever style the model picks", correct: false }
   explanation: Claim-level IDs allow claim-level checks.

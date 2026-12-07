@@ -5,8 +5,8 @@
   prompt: Which four lifecycle states does Anthropic use for models?
   options:
     - { text: "Active, legacy, deprecated and retired", correct: true }
+    - { text: "Preview, current, frozen and withdrawn", correct: false }
     - { text: "Alpha, beta, stable and archived", correct: false }
-    - { text: "New, old, older and gone", correct: false }
     - { text: "Draft, review, live and closed", correct: false }
   explanation: Deprecated models still work; retired models do not.
 
@@ -16,9 +16,9 @@
   prompt: What happens to a request to a retired model on the Claude API?
   options:
     - { text: "It fails with a 404 error", correct: true }
-    - { text: "It is sent to the newest model automatically", correct: false }
-    - { text: "It succeeds at a higher price", correct: false }
-    - { text: "It waits in a queue", correct: false }
+    - { text: "It is quietly routed to the newest model", correct: false }
+    - { text: "It still succeeds, but at a higher price", correct: false }
+    - { text: "It waits in a queue until a replacement is set", correct: false }
   explanation: There is no automatic upgrade.
 
 - id: notice
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: How much notice does Anthropic give before retiring a publicly released model?
   options:
-    - { text: "At least 60 days", correct: true }
-    - { text: "At least 1 year", correct: false }
-    - { text: "At least 7 days", correct: false }
-    - { text: "No notice", correct: false }
+    - { text: "At least 60 days, and customers with active deployments are also emailed", correct: true }
+    - { text: "At least 12 months, and only for the very largest enterprise customers", correct: false }
+    - { text: "At least 7 days, usually sent by email to account owners alone", correct: false }
+    - { text: "None, a model can be switched off without any warning to customers", correct: false }
   explanation: Customers with active deployments are also emailed.
 
 - id: sonnet45
@@ -39,8 +39,8 @@
   options:
     - { text: "30 November 2026", correct: true }
     - { text: "30 September 2026", correct: false }
-    - { text: "1 January 2026", correct: false }
-    - { text: "It is still active", correct: false }
+    - { text: "22 January 2027", correct: false }
+    - { text: "Not yet, it is only deprecated", correct: false }
   explanation: It was deprecated on 30 September 2026.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why is a newer model not a drop-in replacement?
   options:
-    - { text: "It can be better on average yet worse on your cases, and behave differently at the edges", correct: true }
-    - { text: "Newer models are always worse", correct: false }
-    - { text: "It costs more", correct: false }
-    - { text: "Providers forbid switching", correct: false }
+    - { text: "It may be better on average yet worse on your cases, and differ at the edges", correct: true }
+    - { text: "Newer models are always worse, so there is never a reason to switch", correct: false }
+    - { text: "Providers will often allow a switch after you ask them for written approval", correct: false }
+    - { text: "Its prompts, tools and parameters are always identical, so only the price differs", correct: false }
   explanation: Test it like any change.
 
 - id: config
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why name the model in configuration rather than scattered in code?
   options:
-    - { text: "You can see which features a notice affects and change the model as a deliberate release", correct: true }
-    - { text: "Configuration is faster", correct: false }
-    - { text: "Code cannot contain model names", correct: false }
-    - { text: "It hides the model from auditors", correct: false }
+    - { text: "You can see which features a notice affects and switch on purpose", correct: true }
+    - { text: "Configuration files load faster than code, which cuts request latency", correct: false }
+    - { text: "Code is not allowed to contain model names, only configuration can", correct: false }
+    - { text: "It keeps the model name hidden from auditors and from other teams", correct: false }
   explanation: One place to find and change it.
 
 - id: partner
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why check the retirement dates for the specific platform you use?
   options:
-    - { text: "Partner platforms may set their own schedules", correct: true }
-    - { text: "All platforms share one date", correct: false }
-    - { text: "Cloud platforms never retire models", correct: false }
-    - { text: "Dates are secret", correct: false }
+    - { text: "Partner platforms may set their own dates, which an email might not cover", correct: true }
+    - { text: "All platforms share one date, so the email always covers them", correct: false }
+    - { text: "Dates usually matter only on Anthropic's own platform, and rarely on cloud ones", correct: false }
+    - { text: "Retirement dates are kept secret until the day a model is switched off", correct: false }
   explanation: An email may not cover every platform.
 
 - id: early
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why evaluate new models when they launch rather than when the old one is deprecated?
   options:
-    - { text: "You are never forced into a rushed migration within the notice period", correct: true }
-    - { text: "New models are cheaper at launch", correct: false }
-    - { text: "Deprecation notices are rare", correct: false }
-    - { text: "It is required by contract", correct: false }
+    - { text: "You avoid a rushed migration squeezed into the notice period", correct: true }
+    - { text: "Launch evaluations are required by contract before any model is used", correct: false }
+    - { text: "The old model stops working the moment a new one launches", correct: false }
+    - { text: "Deprecation notices are rare, so there is usually no time pressure", correct: false }
   explanation: 60 days is short with several features to move.
 
 # apply
@@ -113,10 +113,10 @@
   format: multipleChoice
   prompt: A notice arrives for a model you think nobody uses. How do you check?
   options:
-    - { text: "Export usage by API key and model from the console and check the inventory", correct: true }
-    - { text: "Ask in a chat channel and wait", correct: false }
-    - { text: "Assume it is unused", correct: false }
-    - { text: "Switch off all keys", correct: false }
+    - { text: "Export usage by API key and model, and compare that against the inventory", correct: true }
+    - { text: "Ask in a team chat channel and wait for someone to own up to using it", correct: false }
+    - { text: "Assume it is unused, because nobody on the team mentions it", correct: false }
+    - { text: "Revoke every API key, then see which features start to fail", correct: false }
   explanation: Usage data finds forgotten uses.
 
 - id: order
@@ -148,10 +148,10 @@
   format: multipleChoice
   prompt: A feature started returning 404 errors overnight. Nobody changed any code. What should be checked first?
   options:
-    - { text: "Whether the model it names was retired", correct: true }
-    - { text: "Whether users changed their questions", correct: false }
-    - { text: "Whether the database is full", correct: false }
-    - { text: "Whether the logo changed", correct: false }
+    - { text: "Whether the model it names has been retired", correct: true }
+    - { text: "Whether users have started asking much harder questions", correct: false }
+    - { text: "Whether the database disk has filled up overnight", correct: false }
+    - { text: "Whether the interface logo or colours were changed", correct: false }
   explanation: Retired models return 404 on the Claude API.
 
 - id: better-worse
@@ -159,10 +159,10 @@
   format: multipleChoice
   prompt: A new model scores 4 points higher on a public benchmark but 3 points lower on your evaluation set. What do you conclude?
   options:
-    - { text: "Your evaluation set decides; investigate the failures before switching", correct: true }
-    - { text: "Switch, because the benchmark is higher", correct: false }
-    - { text: "Ignore both", correct: false }
-    - { text: "Public benchmarks measure your cases", correct: false }
+    - { text: "Trust your evaluation set, and look into the failures first", correct: true }
+    - { text: "Switch now, since a higher public benchmark score always wins", correct: false }
+    - { text: "Ignore both scores and pick whichever model is cheapest", correct: false }
+    - { text: "Public benchmarks usually measure your cases better than your own set", correct: false }
   explanation: Your cases are what matter.
 
 # evaluate
@@ -171,13 +171,13 @@
   format: scenario
   prompt: "A bank has 14 AI features on 4 different models, with no record of which uses which. What policy do you propose?"
   options:
-    - { text: "An inventory of model per feature, models pinned in configuration, and evaluation of each new model at launch", correct: true }
-    - { text: "Always use whatever model the provider recommends, automatically", correct: false }
-    - { text: "Freeze all models forever", correct: false }
+    - { text: "Inventory each feature's model, pin it in config, and test new models at launch", correct: true }
+    - { text: "Let every feature follow the provider's newest model automatically, with no testing", correct: false }
+    - { text: "Freeze each feature on its current model so that migrations can be avoided", correct: false }
   reasons:
-    - { text: "It makes retirements visible and migrations planned instead of rushed", correct: true }
-    - { text: "Automatic upgrades never change behaviour", correct: false }
-    - { text: "Models are never retired", correct: false }
+    - { text: "It makes retirements visible and migrations planned instead of being rushed", correct: true }
+    - { text: "Automatic upgrades rarely change behaviour, so testing is wasted work", correct: false }
+    - { text: "Models are never retired once a bank has built several features on them", correct: false }
   explanation: Visibility plus early testing.
 
 - id: fewer
@@ -185,10 +185,10 @@
   format: multipleChoice
   prompt: Is it worth reducing the number of different models a company uses?
   options:
-    - { text: "Often yes: fewer models means fewer migrations and less evaluation work", correct: true }
-    - { text: "No, more models are always better", correct: false }
-    - { text: "Only for small companies", correct: false }
-    - { text: "Never, every feature needs its own model", correct: false }
+    - { text: "Yes, fewer models means fewer migrations and less evaluation work", correct: true }
+    - { text: "Usually not, because more models spread the evaluation work across teams", correct: false }
+    - { text: "Only for small companies, because large ones are exempt from retirements", correct: false }
+    - { text: "Never, since every feature must have its own dedicated model", correct: false }
   explanation: Each model is a migration to plan.
 
 - id: rollback
@@ -197,7 +197,7 @@
   prompt: Why keep the old model available during a staged rollout?
   options:
     - { text: "So you can roll back quickly if the new model fails on live traffic", correct: true }
-    - { text: "To pay for both", correct: false }
-    - { text: "Providers require it", correct: false }
-    - { text: "It is never needed", correct: false }
+    - { text: "Because providers require two models to run side by side for a full month", correct: false }
+    - { text: "It is only needed when the new model costs more than the old one", correct: false }
+    - { text: "So both models can answer every request and be averaged together", correct: false }
   explanation: Until the retirement date, the old model is your safety net.

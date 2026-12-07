@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What are the two halves of a RAG system?
   options:
-    - { text: "Indexing, which prepares documents, and querying, which runs per question", correct: true }
-    - { text: "Training and fine-tuning", correct: false }
-    - { text: "Frontend and backend", correct: false }
-    - { text: "Search and storage only", correct: false }
+    - { text: "Indexing, which prepares all documents, and querying, which runs per question", correct: true }
+    - { text: "Training, which builds the model, and fine-tuning, which runs for each user", correct: false }
+    - { text: "Frontend, which shows answers, and backend, which stores all the documents", correct: false }
+    - { text: "Search and storage only, which both run once when the system is launched", correct: false }
   explanation: They run at different times.
 
 - id: metadata
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Which metadata should be stored with each chunk?
   options:
-    - { text: "Source document, section, version, date and who may see it", correct: true }
-    - { text: "The model's name", correct: false }
-    - { text: "The number of words only", correct: false }
-    - { text: "Nothing", correct: false }
+    - { text: "Source document, section, version, date and who may see it, per chunk", correct: true }
+    - { text: "The name and version of the model that will later answer the question", correct: false }
+    - { text: "The number of words in the chunk and nothing else about its origin", correct: false }
+    - { text: "Nothing, because the text of a chunk is usually enough to identify it", correct: false }
   explanation: It enables citations, freshness and access control.
 
 - id: chunk-size
@@ -27,9 +27,9 @@
   prompt: Roughly how large is a typical chunk?
   options:
     - { text: "A few hundred tokens", correct: true }
-    - { text: "A whole document", correct: false }
-    - { text: "One word", correct: false }
-    - { text: "A million tokens", correct: false }
+    - { text: "A whole document, so that no context is ever cut away", correct: false }
+    - { text: "A single word, so that every match is as precise as possible", correct: false }
+    - { text: "About a million tokens, which is the largest size a model will read", correct: false }
   explanation: Small enough to return the relevant part.
 
 - id: first-q
@@ -38,9 +38,9 @@
   prompt: When an answer is wrong, what is the first question to ask?
   options:
     - { text: "Was the right passage retrieved?", correct: true }
-    - { text: "Is the model too small?", correct: false }
-    - { text: "Was the user polite?", correct: false }
-    - { text: "Is the server fast enough?", correct: false }
+    - { text: "Is the model too small to follow the instructions it was given?", correct: false }
+    - { text: "Was the user polite enough for the system to understand the question?", correct: false }
+    - { text: "Is the server fast enough to return the answer within a few seconds?", correct: false }
   explanation: Retrieval failures are the most common cause.
 
 # understand
@@ -50,9 +50,9 @@
   prompt: Why is text extraction a hidden cause of bad answers?
   options:
     - { text: "Flattened tables or garbled scans give the model wrong or unreadable text", correct: true }
-    - { text: "Extraction makes text too clean", correct: false }
-    - { text: "It changes the model", correct: false }
-    - { text: "It deletes documents", correct: false }
+    - { text: "Extraction usually makes the text too clean for the search to match it", correct: false }
+    - { text: "Extraction can change the model's weights, so it answers differently", correct: false }
+    - { text: "Extraction deletes the original documents once the text is copied out", correct: false }
   explanation: Garbage in the index means garbage in the answer.
 
 - id: why-chunk
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why split documents into chunks at all?
   options:
-    - { text: "So search returns the relevant part rather than a whole long document", correct: true }
-    - { text: "Models cannot read long text", correct: false }
-    - { text: "To make documents secret", correct: false }
-    - { text: "Chunks are cheaper to store", correct: false }
+    - { text: "So search returns the relevant part, not a whole long document", correct: true }
+    - { text: "Models cannot read any text that is longer than one page", correct: false }
+    - { text: "Splitting text makes the documents secret from everyone but the model", correct: false }
+    - { text: "Chunks are always cheaper to store than the documents they came from", correct: false }
   explanation: Precision of retrieval depends on it.
 
 - id: filter
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why filter retrieved chunks before they reach the prompt?
   options:
-    - { text: "To drop what the user may not see and superseded versions", correct: true }
-    - { text: "To make the prompt shorter only", correct: false }
-    - { text: "Models require it", correct: false }
-    - { text: "To remove citations", correct: false }
+    - { text: "To drop what the user may not see, and superseded versions of a policy", correct: true }
+    - { text: "To make the prompt shorter, which is the only reason that matters", correct: false }
+    - { text: "Models often require filtered input, or they refuse to answer", correct: false }
+    - { text: "To remove the citations from the prompt, so that answers cannot be traced back", correct: false }
   explanation: Access and freshness are enforced at retrieval.
 
 - id: logging
@@ -83,9 +83,9 @@
   prompt: Why log the retrieved chunks with every answer?
   options:
     - { text: "It shows whether a wrong answer came from retrieval or generation", correct: true }
-    - { text: "Logs make answers better", correct: false }
-    - { text: "It is required by the vector database", correct: false }
-    - { text: "To save costs", correct: false }
+    - { text: "Logs usually make the answers better by feeding them back to the model", correct: false }
+    - { text: "The vector database requires a log of every chunk it returns", correct: false }
+    - { text: "Logs cut costs because each answer can then be reused for new questions", correct: false }
   explanation: Visibility makes failures fixable.
 
 # apply
@@ -131,12 +131,12 @@
   prompt: "Both the 2024 and 2026 versions of a policy are in the index. A question retrieves the 2024 section. What fix belongs in the pipeline?"
   options:
     - { text: "Store version and validity in metadata and filter out superseded versions at query time", correct: true }
-    - { text: "Ask users to mention the year", correct: false }
-    - { text: "Use a bigger model", correct: false }
+    - { text: "Ask users to say which year they mean in every question they type", correct: false }
+    - { text: "Switch to a bigger model that is better at telling old policy from new", correct: false }
   reasons:
-    - { text: "Metadata makes freshness enforceable at retrieval", correct: true }
-    - { text: "Users always know the right year", correct: false }
-    - { text: "Model size decides which version is retrieved", correct: false }
+    - { text: "Metadata can make freshness enforceable at retrieval", correct: true }
+    - { text: "Users always know which year of a policy applies to their question", correct: false }
+    - { text: "Model size usually decides which version of a document gets retrieved", correct: false }
   explanation: Filters run before the model sees anything.
 
 # analyse
@@ -158,9 +158,9 @@
   prompt: Answers about fee amounts are often wrong, while answers about procedures are fine. Fees sit in PDF tables. What is the likely cause?
   options:
     - { text: "Tables were flattened in text extraction, mixing up rows and columns", correct: true }
-    - { text: "The model cannot do arithmetic", correct: false }
-    - { text: "Fees change too often", correct: false }
-    - { text: "Customers ask about fees rudely", correct: false }
+    - { text: "The model cannot do arithmetic, so it gets every fee figure wrong", correct: false }
+    - { text: "Fees change too often for any index to keep up with them for long", correct: false }
+    - { text: "Customers ask about fees in ways that the search can rarely match to a table", correct: false }
   explanation: Check extraction before blaming the model.
 
 - id: right-chunk
@@ -169,9 +169,9 @@
   prompt: Logs show the right passage was retrieved, but the answer contradicts it. Where is the fault?
   options:
     - { text: "In assembly or generation, such as weak instructions to stay within the sources", correct: true }
-    - { text: "In retrieval", correct: false }
-    - { text: "In text extraction", correct: false }
-    - { text: "In the user's question", correct: false }
+    - { text: "In retrieval, because the search must have returned the wrong text anyway", correct: false }
+    - { text: "In text extraction, because the passage was read in wrongly from the file", correct: false }
+    - { text: "In the user's question, which is never matched to a passage exactly, whatever the system", correct: false }
   explanation: Logs separate retrieval from generation faults.
 
 # evaluate
@@ -181,12 +181,12 @@
   prompt: "A new RAG assistant gives poor answers. The team wants to switch to a larger model. What do you check first?"
   options:
     - { text: "Whether the right passages were retrieved for a sample of failed questions", correct: true }
-    - { text: "Nothing; switch the model", correct: false }
-    - { text: "The user interface colours", correct: false }
+    - { text: "Nothing at all, because a larger model fixes every kind of poor answer there is", correct: false }
+    - { text: "How the interface colours and layout affect what staff think of answers", correct: false }
   reasons:
     - { text: "A larger model cannot answer from passages it never received", correct: true }
-    - { text: "Model size fixes retrieval", correct: false }
-    - { text: "Interface design causes wrong answers", correct: false }
+    - { text: "Model size always fixes retrieval, so a bigger model finds the passages", correct: false }
+    - { text: "Interface design is the main cause of wrong answers in these systems", correct: false }
   explanation: Diagnose by step.
 
 - id: best-meta
@@ -194,10 +194,10 @@
   format: multipleChoice
   prompt: Which chunk record best supports a regulated assistant?
   options:
-    - { text: "Text, source document and section, version and date, access group", correct: true }
-    - { text: "Text only", correct: false }
-    - { text: "Text and embedding only", correct: false }
-    - { text: "Document title only", correct: false }
+    - { text: "Text, source document and section, version and date, and access group", correct: true }
+    - { text: "Text only, because the embedding already holds everything about the chunk", correct: false }
+    - { text: "Text and embedding, since the source is found again by searching", correct: false }
+    - { text: "Document title only, which is enough to cite and to apply any filter", correct: false }
   explanation: Citations, freshness and access all need metadata.
 
 - id: reindex
@@ -205,8 +205,8 @@
   format: multipleChoice
   prompt: Policies change several times a week. Which indexing approach is best?
   options:
-    - { text: "Re-index changed documents automatically when they change, and remove old versions", correct: true }
-    - { text: "Index once at launch", correct: false }
-    - { text: "Re-index everything once a year", correct: false }
-    - { text: "Ask staff to remember changes", correct: false }
+    - { text: "Re-index changed documents automatically, and remove their old versions", correct: true }
+    - { text: "Index once at launch, then leave the index unchanged for as long as it works", correct: false }
+    - { text: "Re-index everything once a year, when the compliance team signs it off", correct: false }
+    - { text: "Ask staff to remember which documents changed and to report each of them", correct: false }
   explanation: Indexing must follow the documents.

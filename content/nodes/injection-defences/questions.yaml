@@ -5,9 +5,9 @@
   prompt: Which three things together make an injection most dangerous?
   options:
     - { text: "Private data, untrusted content and a way to send data out", correct: true }
-    - { text: "A large model, a long prompt and many users", correct: false }
-    - { text: "Encryption, logging and backups", correct: false }
-    - { text: "A chat window, a logo and a database", correct: false }
+    - { text: "A large model, a long prompt and a high number of daily users", correct: false }
+    - { text: "Strong encryption, full logging and regular backups of the data", correct: false }
+    - { text: "A chat window, a company logo and a database of past chats", correct: false }
   explanation: Remove any one and the worst case shrinks.
 
 - id: depth-def
@@ -16,9 +16,9 @@
   prompt: What does defence in depth mean here?
   options:
     - { text: "Several layers, each catching some of what the others miss", correct: true }
-    - { text: "One very strong filter", correct: false }
-    - { text: "A longer system prompt", correct: false }
-    - { text: "Using the deepest model available", correct: false }
+    - { text: "One very strong filter placed in front of the model", correct: false }
+    - { text: "A system prompt long enough to cover every known attack", correct: false }
+    - { text: "Using the largest model available, since it is usually the hardest to fool", correct: false }
   explanation: No single layer is enough.
 
 - id: classifier
@@ -27,9 +27,9 @@
   prompt: Which defence did Anthropic name among its own prompt injection defences?
   options:
     - { text: "Classifiers that screen untrusted content", correct: true }
-    - { text: "Turning off all tools", correct: false }
-    - { text: "Banning PDF uploads", correct: false }
-    - { text: "Shorter context windows", correct: false }
+    - { text: "Turning off every tool the model could call", correct: false }
+    - { text: "Banning all PDF uploads from outside users", correct: false }
+    - { text: "Cutting the context window to a few hundred words", correct: false }
   explanation: Alongside training and red teaming.
 
 - id: exfil
@@ -38,9 +38,9 @@
   prompt: Which of these can act as a way to send data out?
   options:
     - { text: "Rendering an image from an external URL", correct: true }
-    - { text: "Reading a local file", correct: false }
-    - { text: "Counting tokens", correct: false }
-    - { text: "Showing a spinner", correct: false }
+    - { text: "Reading a local file inside the workspace", correct: false }
+    - { text: "Counting the tokens in a long document", correct: false }
+    - { text: "Showing a spinner while the answer loads", correct: false }
   explanation: The URL itself can carry the data to the attacker's server.
 
 # understand
@@ -50,9 +50,9 @@
   prompt: Why are tags around untrusted content not a security boundary?
   options:
     - { text: "The model can still be persuaded to follow text inside them", correct: true }
-    - { text: "Tags are not valid text", correct: false }
-    - { text: "Models cannot read tags", correct: false }
-    - { text: "Tags slow the model down", correct: false }
+    - { text: "Tags are not valid text, so models usually skip them", correct: false }
+    - { text: "Models cannot read tags, so they treat the content as blank", correct: false }
+    - { text: "Tags slow the model down, so teams drop them in practice", correct: false }
   explanation: They help, but they are one layer.
 
 - id: split
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why does returning structured fields from the reader model reduce risk?
   options:
-    - { text: "A field that only accepts a number cannot carry instructions to the next step", correct: true }
-    - { text: "Structured output is always correct", correct: false }
-    - { text: "It makes the model faster", correct: false }
-    - { text: "It encrypts the data", correct: false }
+    - { text: "A field that accepts only a number cannot carry instructions onward", correct: true }
+    - { text: "Structured output is always correct, so the reader cannot be fooled", correct: false }
+    - { text: "It makes the model answer faster, which leaves less time to attack", correct: false }
+    - { text: "It encrypts the data, so the next step never sees raw text", correct: false }
   explanation: The schema narrows what can pass through.
 
 - id: goal-shift
@@ -72,9 +72,9 @@
   prompt: What is the realistic goal of injection defence?
   options:
     - { text: "When the model is fooled, nothing serious happens", correct: true }
-    - { text: "The model is never fooled", correct: false }
-    - { text: "Attackers stop trying", correct: false }
-    - { text: "All external content is banned", correct: false }
+    - { text: "The model is never fooled by any text it reads", correct: false }
+    - { text: "Attackers stop trying once the defences are public", correct: false }
+    - { text: "All external content is banned from the system", correct: false }
   explanation: Rates are low, not zero.
 
 - id: least-priv
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: How does least privilege limit an injection?
   options:
-    - { text: "A fooled model can only use the few tools and data it was given", correct: true }
-    - { text: "It stops the model reading the injection", correct: false }
-    - { text: "It makes the model refuse all tasks", correct: false }
-    - { text: "It hides the system prompt", correct: false }
+    - { text: "A fooled model can use only the few tools and data it was given", correct: true }
+    - { text: "It stops the model from ever reading the injected text", correct: false }
+    - { text: "It makes the model refuse most tasks that touch outside content", correct: false }
+    - { text: "It hides the system prompt, so attackers cannot copy it", correct: false }
   explanation: The damage is capped by the permissions.
 
 # apply
@@ -106,10 +106,10 @@
   format: multipleChoice
   prompt: A summariser reads public web pages and the user's private notes, and can post to Slack. Which change removes one of the three dangerous ingredients?
   options:
-    - { text: "Remove the Slack posting tool and show summaries in the app only", correct: true }
-    - { text: "Use a newer model", correct: false }
-    - { text: "Add more examples to the prompt", correct: false }
-    - { text: "Summarise faster", correct: false }
+    - { text: "Remove the Slack tool and show summaries in the app only", correct: true }
+    - { text: "Upgrade to a newer model that resists attacks better than the old one", correct: false }
+    - { text: "Add more worked examples to the system prompt for each case", correct: false }
+    - { text: "Summarise faster so each page is exposed for less time", correct: false }
   explanation: Without a way out, stolen data has nowhere to go.
 
 - id: output-check
@@ -118,9 +118,9 @@
   prompt: An assistant drafts payment instructions from invoices. Which output check fits best?
   options:
     - { text: "The IBAN must match the supplier's record in the vendor master", correct: true }
-    - { text: "The draft must be polite", correct: false }
-    - { text: "The draft must be under 100 words", correct: false }
-    - { text: "The draft must use the company font", correct: false }
+    - { text: "The IBAN must appear somewhere in the invoice text itself", correct: false }
+    - { text: "The draft must quote the invoice wording without any changes", correct: false }
+    - { text: "The amount must be rounded to the nearest 100 kr before payment", correct: false }
   explanation: Check against a trusted source the attacker cannot edit.
 
 - id: layer-order
@@ -153,9 +153,9 @@
   prompt: An internal HR bot reads only internal policies, has no network access, and answers staff. Which ingredient of the dangerous combination is missing?
   options:
     - { text: "Untrusted content and a way to send data out", correct: true }
-    - { text: "Private data only", correct: false }
-    - { text: "None; all three are present", correct: false }
-    - { text: "The model", correct: false }
+    - { text: "Private data, since internal policies are not sensitive", correct: false }
+    - { text: "None, since all three are present once staff type questions", correct: false }
+    - { text: "A way out only, since the other two are clearly present", correct: false }
   explanation: Internal policies are trusted and there is no way out.
 
 - id: multiply-limit
@@ -164,9 +164,9 @@
   prompt: Why may two layers block less than their rates multiplied suggest?
   options:
     - { text: "The layers may fail on the same attacks, so they are not independent", correct: true }
-    - { text: "Multiplying percentages is never allowed", correct: false }
-    - { text: "Layers always block everything", correct: false }
-    - { text: "Attackers cannot retry", correct: false }
+    - { text: "Multiplying percentages is not allowed for security rates", correct: false }
+    - { text: "Layers usually block everything, so the sum is always higher", correct: false }
+    - { text: "Attackers cannot retry, so the first rate is the only one that counts", correct: false }
   explanation: A clever attack can fool both a classifier and the model.
 
 # evaluate
@@ -175,13 +175,13 @@
   format: scenario
   prompt: "A team wants an agent that reads customer complaint emails and can issue refunds up to 2,000 kr on its own. What do you recommend?"
   options:
-    - { text: "Let the agent propose refunds as structured fields, with rules and a person approving", correct: true }
-    - { text: "Launch as designed with a strong system prompt", correct: false }
-    - { text: "Drop the project", correct: false }
+    - { text: "Let the agent propose refunds as fields, with rules and a person approving", correct: true }
+    - { text: "Launch as designed, with a strong system prompt to stop injections", correct: false }
+    - { text: "Drop the project, since no agent should read complaint emails", correct: false }
   reasons:
-    - { text: "Complaint emails are untrusted and refunds move money, so the actor must not see raw text alone", correct: true }
-    - { text: "System prompts reliably stop injection", correct: false }
-    - { text: "Any AI handling refunds is unlawful", correct: false }
+    - { text: "Complaints are untrusted and refunds move money, so split roles", correct: true }
+    - { text: "System prompts usually stop injection, so a person adds little but delay", correct: false }
+    - { text: "Any AI that handles refunds is unlawful without a banking licence", correct: false }
   explanation: Split roles and keep a check on money.
 
 - id: best-first
@@ -190,9 +190,9 @@
   prompt: With limited time, which single defence usually reduces the worst-case harm most?
   options:
     - { text: "Removing tools and data the task does not need", correct: true }
-    - { text: "Rewriting the system prompt", correct: false }
-    - { text: "Switching to a bigger model", correct: false }
-    - { text: "Adding a disclaimer in the chat", correct: false }
+    - { text: "Rewriting the system prompt with firmer rules", correct: false }
+    - { text: "Switching to a bigger model with better training", correct: false }
+    - { text: "Adding a disclaimer in the chat telling users to beware", correct: false }
   explanation: Least privilege caps the damage of every successful attack.
 
 - id: monitor-value
@@ -201,7 +201,7 @@
   prompt: Why keep monitoring even when other layers are strong?
   options:
     - { text: "Some attacks will get through, and you need to see them to respond", correct: true }
-    - { text: "Monitoring blocks attacks by itself", correct: false }
-    - { text: "Regulators require nothing else", correct: false }
-    - { text: "It makes the model more accurate", correct: false }
+    - { text: "Monitoring blocks attacks by itself, so other layers are optional", correct: false }
+    - { text: "Regulators require nothing else, so monitoring is enough on its own", correct: false }
+    - { text: "It makes the model more accurate on the tasks it handles", correct: false }
   explanation: Detection is the layer for what prevention misses.

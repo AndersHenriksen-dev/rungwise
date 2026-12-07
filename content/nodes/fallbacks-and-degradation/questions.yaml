@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is graceful degradation?
   options:
-    - { text: "A feature gets less clever under stress instead of failing outright", correct: true }
-    - { text: "A model slowly losing accuracy over years", correct: false }
-    - { text: "Lowering prices", correct: false }
-    - { text: "Deleting old logs", correct: false }
+    - { text: "A feature does less under stress instead of failing outright", correct: true }
+    - { text: "A model slowly losing accuracy as its training data ages", correct: false }
+    - { text: "Lowering the price of a feature while it is slow", correct: false }
+    - { text: "Deleting old logs once a service is under heavy load", correct: false }
   explanation: The user can still move forward.
 
 - id: breaker
@@ -15,22 +15,22 @@
   format: multipleChoice
   prompt: What does an open circuit breaker do?
   options:
-    - { text: "Sends traffic straight to the fallback without calling the failing dependency", correct: true }
-    - { text: "Shuts down the whole app", correct: false }
-    - { text: "Retries faster", correct: false }
-    - { text: "Raises the rate limit", correct: false }
-  explanation: It saves every user from waiting on a known failure.
+    - { text: "Skips the failing model and sends traffic to the fallback", correct: true }
+    - { text: "Shuts down the whole app until the model recovers", correct: false }
+    - { text: "Retries every failed call faster than before", correct: false }
+    - { text: "Raises the rate limit for the failing model", correct: false }
+  explanation: It skips the known failure, so every user is saved from waiting on it.
 
 - id: last-step
   depth: remember
   format: multipleChoice
   prompt: What is the last step on a fallback ladder for a customer assistant?
   options:
-    - { text: "A route to a person", correct: true }
-    - { text: "A larger model", correct: false }
-    - { text: "An empty page", correct: false }
-    - { text: "An error code", correct: false }
-  explanation: Always leave a way forward.
+    - { text: "A route to a person, such as a contact page", correct: true }
+    - { text: "A larger, slower model from the same provider", correct: false }
+    - { text: "An empty page that asks the user to wait", correct: false }
+    - { text: "An error code shown with the technical details", correct: false }
+  explanation: Always leave a way forward, such as a contact page.
 
 - id: shed
   depth: remember
@@ -38,9 +38,9 @@
   prompt: What is load shedding?
   options:
     - { text: "Dropping lower-priority work when demand exceeds capacity", correct: true }
-    - { text: "Making the model smaller", correct: false }
-    - { text: "Deleting users", correct: false }
-    - { text: "Compressing prompts", correct: false }
+    - { text: "Making the model smaller when demand grows too high", correct: false }
+    - { text: "Removing inactive users' accounts to free capacity", correct: false }
+    - { text: "Compressing prompts so that many more requests fit in each minute", correct: false }
   explanation: Decide the priority order in advance.
 
 # understand
@@ -50,9 +50,9 @@
   prompt: Why must a fallback model be evaluated on your test set?
   options:
     - { text: "It may be worse at exactly the cases that matter", correct: true }
-    - { text: "Fallbacks are always better", correct: false }
-    - { text: "Evaluation is required for billing", correct: false }
-    - { text: "It is never used", correct: false }
+    - { text: "Fallbacks are always better than the main model", correct: false }
+    - { text: "Billing terms require a fresh test before every model is used", correct: false }
+    - { text: "It might never be used, so any check is wasted", correct: false }
   explanation: A fallback that gives wrong answers is not a safe fallback.
 
 - id: separate
@@ -61,9 +61,9 @@
   prompt: Why might a fallback model have capacity when the main one is rate limited?
   options:
     - { text: "Rate limits often apply per model or model class", correct: true }
-    - { text: "Fallback models have no limits", correct: false }
-    - { text: "Limits are shared equally", correct: false }
-    - { text: "It is cheaper", correct: false }
+    - { text: "Fallback models usually have no rate limits of their own", correct: false }
+    - { text: "Limits are split equally between all your models", correct: false }
+    - { text: "Fallback models are cheaper, so they are exempt", correct: false }
   explanation: On the Claude API, model classes have separate limits.
 
 - id: fast-reject
@@ -71,21 +71,21 @@
   format: multipleChoice
   prompt: Why reject some requests fast under overload rather than serve all of them slowly?
   options:
-    - { text: "Slowing every request can make everyone time out, while fast rejection protects the rest", correct: true }
-    - { text: "Rejection is always cheaper", correct: false }
-    - { text: "Users prefer rejection", correct: false }
-    - { text: "It is required by law", correct: false }
-  explanation: Protect the requests you can serve.
+    - { text: "Slowing everyone can push all requests into timeouts", correct: true }
+    - { text: "Rejection is cheaper than serving, so it always saves money", correct: false }
+    - { text: "Users generally prefer a quick refusal to a correct slow answer", correct: false }
+    - { text: "A rule requires systems to reject requests under load", correct: false }
+  explanation: Slowing every request can make everyone time out, while fast rejection protects the rest.
 
 - id: honest
   depth: understand
   format: multipleChoice
   prompt: Why tell users when an answer is degraded?
   options:
-    - { text: "It keeps trust and avoids misleading them, especially in regulated advice", correct: true }
-    - { text: "To reduce traffic", correct: false }
-    - { text: "It is a marketing tactic", correct: false }
-    - { text: "It is never necessary", correct: false }
+    - { text: "It keeps trust and avoids misleading them in regulated advice", correct: true }
+    - { text: "It cuts traffic, because fewer users retry a degraded answer", correct: false }
+    - { text: "It works as marketing, showing how many models the firm has", correct: false }
+    - { text: "It is rarely needed, since users notice a weaker answer anyway", correct: false }
   explanation: A weaker answer should not pose as the normal one.
 
 # apply
@@ -130,9 +130,9 @@
   prompt: Capacity is short. Which work should be paused first?
   options:
     - { text: "The overnight internal document summaries", correct: true }
-    - { text: "Live customer chat", correct: false }
-    - { text: "Fraud alerts", correct: false }
-    - { text: "All of them equally", correct: false }
+    - { text: "Live customer chat during the daily peak", correct: false }
+    - { text: "Fraud alerts raised on card payments", correct: false }
+    - { text: "All of them equally, to keep treatment fair", correct: false }
   explanation: Shed what can wait.
 
 # analyse
@@ -153,10 +153,10 @@
   format: multipleChoice
   prompt: The fallback has served 30% of requests every day for a month and nobody noticed. What is wrong?
   options:
-    - { text: "A hidden outage: fallback use is not monitored or alerted on", correct: true }
-    - { text: "Nothing, fallbacks are working", correct: false }
-    - { text: "The main model is too good", correct: false }
-    - { text: "Users like the fallback more", correct: false }
+    - { text: "A hidden outage, as fallback use is not tracked or alerted", correct: true }
+    - { text: "Nothing is wrong, as the fallbacks are doing their job", correct: false }
+    - { text: "The main model works too well, so few calls reach it", correct: false }
+    - { text: "Users like the fallback more, so demand has moved to it", correct: false }
   explanation: A fallback used daily is masking a problem.
 
 - id: silent-swap
@@ -164,11 +164,11 @@
   format: multipleChoice
   prompt: An investment Q&A silently switches to a weaker model under load and gives lower-quality answers as normal. What is the main risk?
   options:
-    - { text: "Customers rely on weaker answers without knowing, which can mislead in regulated advice", correct: true }
-    - { text: "Costs rise", correct: false }
-    - { text: "The main model is retired", correct: false }
-    - { text: "None", correct: false }
-  explanation: Degraded answers should say so.
+    - { text: "Customers trust weaker answers without knowing it", correct: true }
+    - { text: "Costs rise, because the weaker model needs more tokens", correct: false }
+    - { text: "The main model is retired earlier than planned", correct: false }
+    - { text: "There is no risk if the average quality looks fine", correct: false }
+  explanation: Degraded answers should say so, because weaker answers can mislead in regulated advice.
 
 # evaluate
 - id: design
@@ -177,12 +177,12 @@
   prompt: "A bank's card-dispute assistant depends on one model at one provider. The team asks what fallback to build first. What do you recommend?"
   options:
     - { text: "A no-model path: a guided form and a route to an agent", correct: true }
-    - { text: "A second provider with a different model, untested", correct: false }
-    - { text: "No fallback; the provider is reliable", correct: false }
+    - { text: "A second provider with a different model, added without testing", correct: false }
+    - { text: "No fallback, since the provider has a strong record", correct: false }
   reasons:
-    - { text: "It always works, needs no evaluation of a new model, and keeps customers moving", correct: true }
-    - { text: "More models always mean more safety", correct: false }
-    - { text: "Providers never have outages", correct: false }
+    - { text: "It needs no new model to evaluate, and keeps customers moving", correct: true }
+    - { text: "Providers never have outages, so a model fallback is wasted", correct: false }
+    - { text: "Extra models always add safety, even when they are untested", correct: false }
   explanation: Start with the safest minimum, then add model fallbacks once tested.
 
 - id: multi-provider
@@ -190,19 +190,19 @@
   format: multipleChoice
   prompt: When is a second provider worth the effort as a fallback?
   options:
-    - { text: "When the feature is critical, the outage cost is high, and the second model passes your evaluations", correct: true }
-    - { text: "Always, for every feature", correct: false }
-    - { text: "Never", correct: false }
-    - { text: "Only for internal tools", correct: false }
-  explanation: It doubles integration and evaluation work.
+    - { text: "When the feature is critical and any second model passes evaluation", correct: true }
+    - { text: "For every feature, because adding a second provider is cheap and quick", correct: false }
+    - { text: "Never, because the extra integration work is not repaid", correct: false }
+    - { text: "Only for internal tools, because mistakes there cost little", correct: false }
+  explanation: It doubles integration and evaluation work, so reserve it for critical features whose second model passes your evaluations.
 
 - id: threshold
   depth: evaluate
   format: multipleChoice
   prompt: How should a circuit breaker decide to close again?
   options:
-    - { text: "Let a few test requests through after a pause, and close if they succeed", correct: true }
-    - { text: "Close after a fixed day", correct: false }
-    - { text: "Never close", correct: false }
-    - { text: "Close when a manager asks", correct: false }
+    - { text: "Pass a few test requests after a pause, and close if they succeed", correct: true }
+    - { text: "Close after a fixed day, whatever the error rate may be", correct: false }
+    - { text: "Stay open permanently, so the fallback becomes the main path", correct: false }
+    - { text: "Close once a manager approves, after reading the dashboard and logs", correct: false }
   explanation: Test before resuming full traffic.

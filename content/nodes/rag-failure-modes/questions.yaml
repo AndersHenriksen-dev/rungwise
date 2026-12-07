@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: Where do most RAG failures sit?
   options:
-    - { text: "In the documents and the retrieval", correct: true }
-    - { text: "In the model only", correct: false }
-    - { text: "In the user interface", correct: false }
-    - { text: "In the network", correct: false }
+    - { text: "In the documents and in the retrieval step itself", correct: true }
+    - { text: "In the model alone, since retrieval rarely fails", correct: false }
+    - { text: "In the user interface that shows the answers", correct: false }
+    - { text: "In the network between the app and the index", correct: false }
   explanation: Check those before blaming the model.
 
 - id: leaked
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What is a leaked passage?
   options:
-    - { text: "A chunk the user should not see that reaches the prompt", correct: true }
-    - { text: "A chunk that was deleted", correct: false }
-    - { text: "A chunk with a typo", correct: false }
-    - { text: "A chunk in another language", correct: false }
+    - { text: "A chunk the user may not see that still reaches the prompt", correct: true }
+    - { text: "A chunk that was deleted but still sits in the search index", correct: false }
+    - { text: "A chunk with a typo that changes its meaning in the answer", correct: false }
+    - { text: "A chunk written in another language than the question", correct: false }
   explanation: Missing or wrong access filters cause it.
 
 - id: injection
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What is indirect prompt injection in RAG?
   options:
-    - { text: "Instructions inside a retrieved document that the model follows", correct: true }
-    - { text: "A user typing a long question", correct: false }
-    - { text: "A bug in the embedding model", correct: false }
-    - { text: "A slow search", correct: false }
+    - { text: "Instructions in a retrieved document that the model follows", correct: true }
+    - { text: "A user pasting a very long question to overload the model", correct: false }
+    - { text: "A bug in the embedding model that corrupts the stored vectors", correct: false }
+    - { text: "A slow search that delays the prompt from being built", correct: false }
   explanation: Covered in depth in the security area.
 
 - id: split
@@ -38,9 +38,9 @@
   prompt: What is a split answer failure?
   options:
     - { text: "The answer needs two chunks and only one is retrieved", correct: true }
-    - { text: "The answer is cut off by length", correct: false }
-    - { text: "Two users get different answers", correct: false }
-    - { text: "The answer is in two languages", correct: false }
+    - { text: "The answer is cut off by the length limit of the model", correct: false }
+    - { text: "Two users get different answers to the same question", correct: false }
+    - { text: "The answer comes back in two languages by mistake", correct: false }
   explanation: Multi-passage questions test for it.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why check first whether the answer is supported by the retrieved passages?
   options:
-    - { text: "It separates generation faults from retrieval and document faults", correct: true }
-    - { text: "It is the cheapest check only", correct: false }
-    - { text: "Retrieval never fails", correct: false }
-    - { text: "Documents are always right", correct: false }
+    - { text: "It separates generation faults from the other two fault kinds", correct: true }
+    - { text: "It is the cheapest check, and cost alone decides the order", correct: false }
+    - { text: "Retrieval never fails, so only generation can be at fault", correct: false }
+    - { text: "Documents are always right, so only the model can be wrong", correct: false }
   explanation: The diagnostic order narrows the cause.
 
 - id: missing
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why is missing content dangerous?
   options:
-    - { text: "If the system does not abstain, it guesses", correct: true }
-    - { text: "It makes the index larger", correct: false }
-    - { text: "It slows search", correct: false }
-    - { text: "It is harmless", correct: false }
+    - { text: "If the system does not abstain, it may guess an answer", correct: true }
+    - { text: "It makes the index larger and so more costly to host", correct: false }
+    - { text: "It slows search because empty gaps are scanned as well", correct: false }
+    - { text: "It is usually harmless, since users can simply ask again", correct: false }
   explanation: Abstention tests matter.
 
 - id: ignored
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: What does "ignored context" mean?
   options:
-    - { text: "The model answers from training data instead of the retrieved passage", correct: true }
-    - { text: "The retriever ignores the question", correct: false }
-    - { text: "The user ignores the answer", correct: false }
-    - { text: "The index ignores new documents", correct: false }
+    - { text: "The model answers from training data, not the passage", correct: true }
+    - { text: "The retriever skips the question and returns any chunks", correct: false }
+    - { text: "The user skips the answer and asks a colleague instead", correct: false }
+    - { text: "The index skips new documents when it is next rebuilt", correct: false }
   explanation: A generation failure.
 
 - id: misrank
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why can a chunk on a similar product outrank the right one?
   options:
-    - { text: "Embeddings see them as close in meaning, and nothing distinguishes the product", correct: true }
-    - { text: "Search is random", correct: false }
-    - { text: "The right chunk is too short", correct: false }
-    - { text: "Models prefer other products", correct: false }
+    - { text: "They look alike in meaning and nothing marks the product", correct: true }
+    - { text: "Search is random, so ranking varies from run to run in tests", correct: false }
+    - { text: "The right chunk is usually too short to score highly enough", correct: false }
+    - { text: "Models are trained to prefer other products first of all", correct: false }
   explanation: Metadata filters and context help.
 
 # apply
@@ -94,13 +94,13 @@
   format: scenario
   prompt: "An answer gives last year's fee. Logs show the current fee schedule was retrieved, and the answer is not supported by it. Where is the fault?"
   options:
-    - { text: "Generation: the model ignored the context", correct: true }
-    - { text: "Retrieval", correct: false }
-    - { text: "The documents", correct: false }
+    - { text: "Generation: the model ignored the context it was given", correct: true }
+    - { text: "Retrieval: the search missed the current fee schedule", correct: false }
+    - { text: "The documents: the current schedule contains a wrong fee", correct: false }
   reasons:
-    - { text: "The right passage arrived, but the answer did not come from it", correct: true }
-    - { text: "The schedule was not retrieved", correct: false }
-    - { text: "The schedule is wrong", correct: false }
+    - { text: "The passage arrived, but the answer did not come from it", correct: true }
+    - { text: "The schedule never reached the prompt, so retrieval failed", correct: false }
+    - { text: "The schedule is wrong, so the answer repeated its error", correct: false }
   explanation: Follow the diagnostic order.
 
 - id: diagnose2
@@ -108,10 +108,10 @@
   format: multipleChoice
   prompt: An answer gives last year's fee, faithfully citing last year's schedule, which is still in the index. Where is the fault?
   options:
-    - { text: "Documents: the outdated schedule should be removed or filtered", correct: true }
-    - { text: "Generation", correct: false }
-    - { text: "The user", correct: false }
-    - { text: "Nowhere", correct: false }
+    - { text: "Documents: remove or filter the outdated schedule", correct: true }
+    - { text: "Generation: the model should have guessed the current year", correct: false }
+    - { text: "The user, who should have asked about this year's fee", correct: false }
+    - { text: "Nowhere, since a faithful answer is never a fault", correct: false }
   explanation: Outdated content.
 
 - id: test-count
@@ -155,10 +155,10 @@
   format: multipleChoice
   prompt: An assistant indexing customer emails replied to a staff question with "transfer the balance to account X", text that appeared in one email. What failure is this?
   options:
-    - { text: "Indirect prompt injection from a retrieved document", correct: true }
-    - { text: "Missing content", correct: false }
-    - { text: "Split answer", correct: false }
-    - { text: "Poor extraction", correct: false }
+    - { text: "Indirect prompt injection from a retrieved customer email", correct: true }
+    - { text: "Missing content, since the real answer was never indexed", correct: false }
+    - { text: "A split answer, since two emails were each retrieved", correct: false }
+    - { text: "Poor extraction, since the email text was parsed badly", correct: false }
   explanation: Treat retrieved text as data, not instructions.
 
 - id: mix
@@ -166,10 +166,10 @@
   format: multipleChoice
   prompt: An answer quotes the interest rate of one product and the fee of another. Both chunks were retrieved. What failure is this?
   options:
-    - { text: "Wrong combination in generation", correct: true }
-    - { text: "Missed passage", correct: false }
-    - { text: "Leaked passage", correct: false }
-    - { text: "Outdated content", correct: false }
+    - { text: "Wrong combination, mixing figures in generation", correct: true }
+    - { text: "Missed passage, since the right chunk was not retrieved", correct: false }
+    - { text: "Leaked passage, since one chunk was restricted", correct: false }
+    - { text: "Outdated content, since one schedule was superseded", correct: false }
   explanation: Labels and metadata in the prompt help the model keep them apart.
 
 # evaluate
@@ -178,13 +178,13 @@
   format: scenario
   prompt: "A month of production failures splits as 45% outdated documents, 30% missed passages, 15% unsupported claims, 10% other. Where do you start?"
   options:
-    - { text: "Document freshness: remove superseded versions and automate re-indexing", correct: true }
-    - { text: "A larger answer model", correct: false }
-    - { text: "Reranking", correct: false }
+    - { text: "Document freshness: remove old versions and automate re-indexing", correct: true }
+    - { text: "A larger answer model, as most failures come from the model itself", correct: false }
+    - { text: "Reranking, because 30% of failures come from missed passages overall", correct: false }
   reasons:
-    - { text: "The largest share sits in the documents, which a model or reranker cannot fix", correct: true }
-    - { text: "Models fix outdated documents", correct: false }
-    - { text: "Reranking removes old versions", correct: false }
+    - { text: "The biggest share sits in documents, which a model cannot fix", correct: true }
+    - { text: "A stronger model will usually reason around outdated documents", correct: false }
+    - { text: "A reranker can remove old versions from the index as well", correct: false }
   explanation: Fix the biggest cause first.
 
 - id: ownership
@@ -192,10 +192,10 @@
   format: multipleChoice
   prompt: Who should own document freshness in a policy assistant?
   options:
-    - { text: "The policy owners, with a process that updates the index when policies change", correct: true }
-    - { text: "The model vendor", correct: false }
-    - { text: "The users", correct: false }
-    - { text: "Nobody", correct: false }
+    - { text: "The policy owners, through a process that updates the index", correct: true }
+    - { text: "The model vendor, who keeps its training data up to date", correct: false }
+    - { text: "The users, who should flag any outdated answers they see", correct: false }
+    - { text: "Nobody in particular, as the index usually refreshes itself", correct: false }
   explanation: Content quality is a business responsibility.
 
 - id: best-test
@@ -203,8 +203,8 @@
   format: multipleChoice
   prompt: Which test suite best protects a RAG system?
   options:
-    - { text: "Tasks for each failure type, run as different users, plus every new production failure", correct: true }
-    - { text: "A demo of ten good questions", correct: false }
-    - { text: "Only latency tests", correct: false }
-    - { text: "Only an overall satisfaction survey", correct: false }
+    - { text: "A task per failure type, run as different users, plus new failures", correct: true }
+    - { text: "A demo of ten well-chosen questions, picked and graded by the team", correct: false }
+    - { text: "Latency tests only, run at peak load with many parallel users", correct: false }
+    - { text: "An overall satisfaction survey only, sent to users after each answer", correct: false }
   explanation: Each failure needs its own tests.

@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is shadow mode?
   options:
-    - { text: "The new version runs on real requests, but users only see the old version's answers", correct: true }
-    - { text: "Running at night only", correct: false }
-    - { text: "Hiding the feature from managers", correct: false }
-    - { text: "A dark colour theme", correct: false }
+    - { text: "The new version runs on live requests while users see only old answers", correct: true }
+    - { text: "The feature runs only at night, when few users are online to see it", correct: false }
+    - { text: "The new version is hidden from managers until it is approved", correct: false }
+    - { text: "Users see both answers side by side and vote on the better one", correct: false }
   explanation: Real traffic, no user risk.
 
 - id: canary
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What is a canary release?
   options:
-    - { text: "A small share of users gets the new version first", correct: true }
-    - { text: "Releasing to everyone at once", correct: false }
-    - { text: "A test with fake users", correct: false }
-    - { text: "A release on a Friday", correct: false }
+    - { text: "A small share of users, such as 1% to 5%, gets it first", correct: true }
+    - { text: "Everyone gets the new version at once, with a flag ready to undo it", correct: false }
+    - { text: "Fake users in a sandbox try the new version before the release", correct: false }
+    - { text: "The new version goes out late on a Friday, when traffic is low", correct: false }
   explanation: Often 1% to 5%.
 
 - id: flag
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What does a feature flag do?
   options:
-    - { text: "Turns a change on or off in configuration without a deployment", correct: true }
-    - { text: "Marks a bug report", correct: false }
-    - { text: "Shows a banner to users", correct: false }
-    - { text: "Tracks costs", correct: false }
+    - { text: "Turns a change on or off in configuration, with no deployment", correct: true }
+    - { text: "Marks a bug report so that the team can find it again in the tracker", correct: false }
+    - { text: "Shows a banner that tells users a new version is coming", correct: false }
+    - { text: "Tracks the cost of each feature and reports it each week", correct: false }
   explanation: It makes rollback a switch.
 
 - id: budget-pause
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: According to Google's SRE approach, what happens to releases when the error budget is spent?
   options:
-    - { text: "They pause until reliability recovers", correct: true }
-    - { text: "They speed up", correct: false }
-    - { text: "Nothing changes", correct: false }
-    - { text: "The SLO is deleted", correct: false }
+    - { text: "Releases pause until reliability is back within the budget", correct: true }
+    - { text: "They speed up, to ship the fixes while the budget is empty for the month", correct: false }
+    - { text: "Nothing changes, because budgets only apply to reports", correct: false }
+    - { text: "The SLO is deleted and a looser one is written instead", correct: false }
   explanation: The budget gates releases.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why release a change gradually if it passed every offline test?
   options:
-    - { text: "Live traffic contains cases no test set has", correct: true }
-    - { text: "Tests are always wrong", correct: false }
-    - { text: "Providers require it", correct: false }
-    - { text: "It is cheaper", correct: false }
+    - { text: "Live traffic contains cases that no test set can include", correct: true }
+    - { text: "Offline tests are always wrong about real quality", correct: false }
+    - { text: "Providers require gradual release for every model change", correct: false }
+    - { text: "A gradual release usually costs less than a single full release", correct: false }
   explanation: Limit the damage of the unknown.
 
 - id: shadow-actions
@@ -61,9 +61,9 @@
   prompt: Why must a shadow version of an action-taking agent only record what it would do?
   options:
     - { text: "Otherwise it would really send emails or change records", correct: true }
-    - { text: "Recording is cheaper", correct: false }
-    - { text: "Shadow versions cannot call tools", correct: false }
-    - { text: "Users would see it", correct: false }
+    - { text: "Recording an action costs less than carrying it out for real", correct: false }
+    - { text: "Shadow versions are not allowed to call any tools", correct: false }
+    - { text: "Users would see the action and ask for it to stop", correct: false }
   explanation: Shadow must have no side effects.
 
 - id: written-gate
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why write the gate for each stage before the release?
   options:
-    - { text: "Without it, a rollout drifts to 100% because nobody stops it", correct: true }
-    - { text: "Gates are a legal requirement", correct: false }
-    - { text: "It makes the release faster", correct: false }
-    - { text: "Gates are optional", correct: false }
+    - { text: "Without one, a rollout drifts to 100% because nobody ever stops it", correct: true }
+    - { text: "Gates are a legal requirement for any AI model release at a bank", correct: false }
+    - { text: "It lets each release go faster by skipping the sample checks", correct: false }
+    - { text: "A gate is only worth writing after the first failed release", correct: false }
   explanation: Decide the rules while calm.
 
 - id: hold
@@ -83,9 +83,9 @@
   prompt: Why hold each stage longer for AI changes than for many code changes?
   options:
     - { text: "Quality needs graded samples, which take time to collect", correct: true }
-    - { text: "Models are slow to load", correct: false }
-    - { text: "Users need time to notice", correct: false }
-    - { text: "Rate limits require it", correct: false }
+    - { text: "Models are slow to load, so each new stage needs a long warm-up", correct: false }
+    - { text: "Users need several days to notice a change in answers", correct: false }
+    - { text: "Rate limits stop more than a few requests per stage", correct: false }
   explanation: Error rates are fast; quality is slow.
 
 # apply
@@ -129,10 +129,10 @@
   format: multipleChoice
   prompt: You want to compare a new model on real customer questions with zero risk to customers. Which technique fits?
   options:
-    - { text: "Shadow mode", correct: true }
-    - { text: "Release to all users", correct: false }
-    - { text: "Canary to 50%", correct: false }
-    - { text: "No test", correct: false }
+    - { text: "Shadow mode, where users only ever see the old answers", correct: true }
+    - { text: "Release to all users, then compare the results afterwards", correct: false }
+    - { text: "Canary to 50%, since that group is large enough to compare", correct: false }
+    - { text: "Skip the test and read the model's published benchmarks", correct: false }
   explanation: Users see only the old answers.
 
 # analyse
@@ -153,10 +153,10 @@
   format: multipleChoice
   prompt: A canary to internal staff looked perfect, but customers had problems at 100%. What went wrong?
   options:
-    - { text: "Staff were not representative of customers' questions", correct: true }
-    - { text: "Canaries never work", correct: false }
-    - { text: "The model changed overnight", correct: false }
-    - { text: "Customers are always harder to please", correct: false }
+    - { text: "Staff questions did not resemble what customers actually ask about", correct: true }
+    - { text: "Canaries never work, since small groups hide every fault", correct: false }
+    - { text: "The model quietly changed overnight before the full release", correct: false }
+    - { text: "Customers are always harder to please than any internal group", correct: false }
   explanation: Pick representative canary groups.
 
 - id: emails
@@ -164,10 +164,10 @@
   format: multipleChoice
   prompt: Why roll out an agent that sends customer emails more slowly than a read-only assistant?
   options:
-    - { text: "Sent emails cannot be rolled back", correct: true }
-    - { text: "Emails are cheaper", correct: false }
-    - { text: "Read-only tools never fail", correct: false }
-    - { text: "Regulators ban email agents", correct: false }
+    - { text: "Once emails are sent they stay sent, and they cannot be undone", correct: true }
+    - { text: "Read-only tools can never fail, so they need no staging", correct: false }
+    - { text: "Regulators ban email agents until a year of testing", correct: false }
+    - { text: "Emails are cheaper than model calls, so mistakes cost little", correct: false }
   explanation: Irreversible effects need more caution.
 
 # evaluate
@@ -176,13 +176,13 @@
   format: scenario
   prompt: "A model retires in 6 weeks. The team wants to switch all traffic to the replacement in one step next Monday to save effort. What do you recommend?"
   options:
-    - { text: "Shadow for a week, then canary and staged rollout with written gates and a flag for rollback", correct: true }
-    - { text: "One step next Monday", correct: false }
-    - { text: "Wait until the retirement day", correct: false }
+    - { text: "Shadow first, then canary and staged rollout with written gates", correct: true }
+    - { text: "Switch the traffic in one step next Monday, to save the team effort", correct: false }
+    - { text: "Wait until the retirement day, then switch everything at once", correct: false }
   reasons:
-    - { text: "Six weeks leaves time to find live-traffic problems on a small group first", correct: true }
-    - { text: "New models never behave differently", correct: false }
-    - { text: "The old model works after retirement", correct: false }
+    - { text: "Six weeks leaves time to find live problems on a small group", correct: true }
+    - { text: "New models never behave differently, so testing adds no information", correct: false }
+    - { text: "The old model keeps answering requests after its retirement date", correct: false }
   explanation: Use the time you have.
 
 - id: drill
@@ -190,10 +190,10 @@
   format: multipleChoice
   prompt: How do you know your rollback works?
   options:
-    - { text: "Test it in a drill before you need it", correct: true }
-    - { text: "Assume it does", correct: false }
-    - { text: "Ask the provider", correct: false }
-    - { text: "Read the documentation once", correct: false }
+    - { text: "Run a rollback drill before you need one, and time it", correct: true }
+    - { text: "Assume it works, since the rollout tool says it does", correct: false }
+    - { text: "Ask the provider to confirm it from their side", correct: false }
+    - { text: "Read the documentation once, before the first release", correct: false }
   explanation: An untested rollback is a hope.
 
 - id: speed
@@ -201,8 +201,8 @@
   format: multipleChoice
   prompt: A product owner says staged rollouts slow down delivery. What is the best response?
   options:
-    - { text: "They cost days but prevent incidents that cost weeks and trust; use flags to keep releases cheap", correct: true }
-    - { text: "Agree and release everything at once", correct: false }
-    - { text: "Staged rollouts are free", correct: false }
-    - { text: "Stop releasing changes", correct: false }
+    - { text: "They cost days but prevent incidents that cost weeks and trust", correct: true }
+    - { text: "Agree, and release everything at once to protect the delivery schedule", correct: false }
+    - { text: "Staged rollouts cost nothing in time, so the concern is wrong", correct: false }
+    - { text: "Agree, and stop releasing changes altogether to avoid risk", correct: false }
   explanation: Speed comes from cheap, safe releases.
