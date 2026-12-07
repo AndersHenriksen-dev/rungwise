@@ -11,6 +11,7 @@
       "engine/**",
       "schema/**",
       "qa/**",
+      "scripts/**",
       "*.json",
       "!**/node_modules",
       "!**/.expo",

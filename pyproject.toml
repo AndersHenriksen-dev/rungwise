@@ -75,5 +75,5 @@ strict_equality = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# Test folders mirror lib/, so two test files can share a name.
-addopts = "--import-mode=importlib"
+# Test folders mirror lib/, so two test files can share a name. Quiet output: only failures print in full.
+addopts = "--import-mode=importlib -q --tb=short --no-header"

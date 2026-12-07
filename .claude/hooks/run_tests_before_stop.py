@@ -23,7 +23,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-TAIL_LINES = 40
+TAIL_LINES = 60
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,11 +66,11 @@ def checks_to_run(project_dir: Path) -> list[Check]:
         pytest always (exit code 5, no tests collected, is the state of a fresh package, not a failure), then the
         TypeScript type check and tests when pnpm and the installed workspace are both there.
     """
-    checks = [Check("pytest", ["uv", "run", "--quiet", "pytest", "-q"], passing_exit_codes=(0, 5))]
+    checks = [Check("pytest", ["uv", "run", "--quiet", "pytest"], passing_exit_codes=(0, 5))]
     pnpm = shutil.which("pnpm")  # resolves pnpm.cmd on Windows
     if pnpm is not None and (project_dir / "node_modules").is_dir():
         checks.append(Check("tsc", [pnpm, "-r", "--silent", "typecheck"]))
-        checks.append(Check("jest", [pnpm, "-r", "--silent", "test"]))
+        checks.append(Check("jest", [pnpm, "--silent", "tq"]))
     return checks
 
 

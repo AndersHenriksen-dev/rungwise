@@ -45,8 +45,8 @@ Footer
 - **Tags:** `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`. The scope is the part of
   the repo it touches: the area folder under `lib/` once there is one, plus `claude`, `ci`, `deps`, `docs`, `readme`,
   `notes` and `repo`.
-- **Body:** what changed and why, not how. Name the design choices and their reasons, with numbers where there are any.
-  Lines of at most 72 characters.
+- **Body:** short, because only agents read it: one line on why, then at most 3 bullets for what a reader could not
+  guess from the header. Lines of at most 72 characters.
 - **Footer:** issue references and breaking changes.
 - **One working step per commit.** Each commit leaves ruff, mypy and pytest passing. If the header needs "and", it is
   probably two commits.
@@ -58,8 +58,8 @@ Footer
 
 - Open from the branch into `main` with `gh pr create`. The title is the commit header; GitHub uses it as the header of
   the squash commit.
-- The body has a `## Summary` (what changed and why) and a `## Test plan` (what was run and what it showed, with
-  numbers).
+- The body is short: one line on why, at most 3 bullets on what changed, and one `Tests:` line with what was run and
+  its counts. No headings.
 - CI must be green: lint, types, the tests the commit needs and the secret scan.
 - I review and squash-merge; the branch is deleted on merge. An agent opens a pull request when the task asks for one,
   and merges only when I say so.

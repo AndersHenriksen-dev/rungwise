@@ -8,7 +8,7 @@ description: Turn NOTES.md and README.md into talking points for a three to five
 Make notes to speak from, not a script to read out. Short lines, the words I would actually say, numbers from the work
 rather than adjectives about it.
 
-Read [NOTES.md](../../../NOTES.md) and [README.md](../../../README.md) first, and the code if a claim needs checking.
+Read [NOTES.md](../../../NOTES.md), [README.md](../../../README.md) and [docs/decisions.md](../../../docs/decisions.md) first, and the code if a claim needs checking.
 Every number in the summary must come from something in the repo. If a number cannot be checked, leave it out.
 
 Write the result to `outputs/spoken-summary.md` as three sections, with a time budget on each.

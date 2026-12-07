@@ -51,7 +51,7 @@ is a read-only demo with sample progress.
 
 ## What I built and why
 
-The monorepo skeleton so far. The design choices are in [NOTES.md](NOTES.md) under Decisions.
+The monorepo skeleton so far. The design choices are in [docs/decisions.md](docs/decisions.md).
 
 ## With one more day
 
