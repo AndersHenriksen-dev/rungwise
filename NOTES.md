@@ -246,25 +246,33 @@ One line each: what I chose, and the reason. Include the options I chose against
 - `expo-audio` is native, and the runtime version follows the app version, so an over the air update reaches builds
   without it. The code checks for the module before loading it: the colours, tap and bounce ship over the air, and the
   sound starts after the next `pnpm build:phone`.
-- The done press after a pass is staged like a game hit. Press: a heavy tap and a squash of the card to 86%. Hitstop:
-  the card holds for 120 ms. Release, all at once: a white flash (75%, fading over 240 ms), a 7% zoom punch and an
-  8-swing screen shake (16 dp and 1.4 degrees, decaying), the card springing past rest, the score popping to 150%, a
-  "Rung cleared!" banner slammed in from 2.8 times its size with two colour fringes, and two confetti bursts 140 ms
-  apart. The haptics are a success buzz plus a fading rumble of 4 taps over 340 ms, and the sound is a low thud layered
-  with the chime.
-- The screen dims to 35% black during the squash and hitstop, so the flash after it reads brighter. Light rays (10 bars,
-  so 20 rays) fan out behind the card and turn 40 degrees as they fade. A fireworks show of 4 shells bursts over the
-  empty top of the screen, 170 to 200 ms apart at shuffled spots, each with 22 sparks (some streaks, some twinkling)
-  and a light tap as it bursts. The path opens 1,650 ms after the press.
+- The done press after a pass is staged like a fighting game hit, in four beats. Wind-up, 180 ms: the card is pulled
+  down 14 dp and squashed to 108% by 84%, the screen dims to 45% black and leans in 3%, three taps speed up (light,
+  light, medium) under a rising whoosh. Impact, 2 frames of 50 ms: first black with a white card silhouette, 44 random
+  speed lines and a jagged starburst, then the same inverted, with a heavy tap and a sharp crack. Release: the white
+  frame fades as the flash (75% light, 40% dark, 240 ms), the card stretches to 86% by 122% and springs back, the
+  screen kicks down 18 dp then shakes on a random, decaying 8-swing path (15 dp, 1.6 degrees), the card's edges split
+  into pink and cyan for 90 ms, the score pops to 150%, the "Rung cleared!" banner slams in, and two confetti bursts go
+  off 140 ms apart. The rays and confetti run at half speed for their first 14% (about 150 ms), then catch up, so the
+  hit reads as a slow-motion beat. Haptics: a success buzz plus a fading rumble of 4 taps over 340 ms; sound: the
+  thud at 80% layered with the chime, and a crackle with a light tap for each firework.
+- Light rays (10 bars, so 20 rays) fan out behind the card and turn 40 degrees as they fade. A fireworks show of 4
+  shells bursts over the empty top of the screen, 170 to 200 ms apart at shuffled spots, each with 22 sparks. The path
+  opens 1,900 ms after the press (700 ms with reduce motion).
+- The impact frames are pure black and white and last 100 ms in total, below the 3 flashes a second that photosensitive
+  guidance warns about, and reduce motion turns them off with the flash and every movement.
 - Every confetti burst has its own shape (`BURSTS` in `app/src/components/confetti.tsx`): a fountain on arrival, a wide
   blast and a tall tower on the release, and a flat spray on the cleared rung. Per piece, the look (strip, rectangle,
   square, dot), size, colour, reach, drag, weight, flutter, launch time and fade are random, so no two bursts match.
 - A second passed sitting on a rung says "Level up!" instead, and a checkpoint "Checkpoint cleared!".
-- On the path, the rung just cleared pops, sends out a green ring and a small burst, with a light tap, 250 ms after the
-  path appears. The sitting hands the rung over through a small module (`app/src/path/just-cleared.ts`), read once, so
+- On the path, the rung just cleared is hidden for 250 ms, then stamps down from 160% in 140 ms with a heavy tap and a
+  crack, kicks up 10 dust puffs from its lower corners, sends out a green ring and a small burst, and the rails beside
+  it fill green from below. Every done rung has green rails, so the climb so far reads as one filled stretch. The sitting hands the rung over through a small module (`app/src/path/just-cleared.ts`), read once, so
   coming back to the path later is quiet.
 - The thud (`app/assets/sounds/rung-impact.wav`, 15 KB) is synthesised like the chime: a 0.35 s pitch drop from 150 Hz
-  to 45 Hz, a sub an octave below, and a 10 ms noise click.
+  to 45 Hz, a sub an octave below, and a 10 ms noise click. The whoosh (0.26 s of filtered noise rising in pitch and
+  volume), the crack (0.14 s high-passed snap over a falling ping) and the firework crackle (0.45 s, 14 pops over hiss)
+  are made the same way, so none has a licence to track.
 - All of it uses React Native's `Animated` on the native driver, with every confetti piece reading one shared progress
   value, so it needs no new native module and ships over the air. Reduce motion turns off every movement and the flash,
   and keeps the taps and sounds.

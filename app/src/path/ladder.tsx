@@ -1,9 +1,10 @@
 import { Fragment, useRef } from "react";
 import { ScrollView, type ScrollViewInstance, Text, View } from "react-native";
 import type { PathItem } from "@/screen-data/types";
+import { useTheme } from "@/theme/theme";
 import { rungKey } from "./just-cleared";
 import { Rung } from "./rung";
-import { RungGlow } from "./rung-glow";
+import { RailPieces, RungGlow } from "./rung-glow";
 
 /** A section's name across the ladder, on the ground colour so the rails pass behind it. */
 function SectionHeading({ title }: { title: string }) {
@@ -31,6 +32,7 @@ export function Ladder({
   cleared?: string | null;
 }) {
   const scroll = useRef<ScrollViewInstance>(null);
+  const { colors } = useTheme();
   const numbered = items.map((item, index) => ({ item, number: index + 1 })).reverse();
   return (
     <View className="mt-4 flex-1">
@@ -48,6 +50,12 @@ export function Ladder({
               <RungGlow>
                 <Rung item={item} number={number} onPress={() => onOpen(item)} />
               </RungGlow>
+            ) : item.status === "mastered" ? (
+              // A done rung paints the rails beside it green, so the climb so far reads as one filled stretch.
+              <View>
+                <RailPieces color={colors.correct} />
+                <Rung item={item} number={number} onPress={() => onOpen(item)} />
+              </View>
             ) : (
               <Rung item={item} number={number} onPress={() => onOpen(item)} />
             )}

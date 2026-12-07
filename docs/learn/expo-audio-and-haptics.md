@@ -25,12 +25,15 @@ selection (a tiny tick). An audio player is made once from a bundled asset and r
   on silent or vibrate).
 - The config plugin in `app/app.json` turns off the microphone and background playback, so the only permission it adds
   is `MODIFY_AUDIO_SETTINGS`.
-- `useJuice` (`app/src/components/use-juice.ts`) runs the moment in three beats. Press: a heavy impact tap with the
-  card squashing. Hitstop: the card holds still for 120 ms, which is what makes the press feel heavy. Release: a
-  success notification buzz, then a fading rumble of heavy, medium and light taps, with the thud and the chime played
-  together, timed to the flash, the shake, the banner and two confetti bursts. Reduce motion keeps the taps and sounds
-  and drops the movement and the flash.
-- Two short sounds layered at once read as one bigger sound: the thud gives the weight, the chime the reward.
+- `useJuice` (`app/src/components/use-juice.ts`) runs the moment in four beats. Wind-up: three taps that speed up
+  (light at 0 ms, light at 80 ms, medium at 135 ms) under a rising whoosh, while the card is pulled back. Impact: a
+  heavy tap and a crack on the first of two 50 ms impact frames. Release: a success notification buzz, then a fading
+  rumble of heavy, medium and light taps, with the thud and the chime played together, timed to the flash, the shake,
+  the banner and two confetti bursts. Each firework adds a light tap and a quiet crackle. Reduce motion keeps the taps
+  and sounds and drops the movement, the impact frames and the flash.
+- Taps that speed up before a hit work like a drum roll: the brain expects the next one, so the heavy tap lands harder.
+- Short sounds layered in time read as one bigger event: the whoosh builds, the crack is the contact, the thud gives the
+  weight and the chime the reward. Each sits in its own pitch range so they do not mask each other.
 - The thud, `app/assets/sounds/rung-impact.wav`, is made the same way: a 0.35 s sine whose pitch drops from 150 Hz to
   45 Hz, a sub an octave below, and a 10 ms burst of noise for the click.
 - The chime is made, not downloaded, so there is no licence to track: two bell tones a fifth apart (E6 at 0 ms, B6 at

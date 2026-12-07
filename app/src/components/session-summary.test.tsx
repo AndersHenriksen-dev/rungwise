@@ -43,14 +43,17 @@ describe("SessionSummary", () => {
     expect(Haptics.notificationAsync).not.toHaveBeenCalled();
   });
 
-  it("thuds on the press, buzzes after the hitstop, then leaves once however often it is pressed", async () => {
+  it("winds up on the press, hits after the wind-up, buzzes, then leaves once however often it is pressed", async () => {
     const onDone = jest.fn();
     await renderSummary(true, onDone);
     expect(Haptics.impactAsync).toHaveBeenCalledWith("light");
+    const heavies = () => jest.mocked(Haptics.impactAsync).mock.calls.filter(([style]) => style === "heavy");
     const done = screen.getByRole("button", { name: "Back to the path" });
     await fireEvent.press(done);
     await fireEvent.press(done);
-    expect(jest.mocked(Haptics.impactAsync).mock.calls.filter(([style]) => style === "heavy")).toHaveLength(1);
+    expect(heavies()).toHaveLength(0);
+    await act(() => jest.advanceTimersByTime(180));
+    expect(heavies()).toHaveLength(1);
     expect(onDone).not.toHaveBeenCalled();
     await act(() => jest.runAllTimers());
     expect(Haptics.notificationAsync).toHaveBeenCalledWith("success");
@@ -71,8 +74,9 @@ describe("SessionSummary", () => {
     await renderSummary(true, onDone);
     expect(Haptics.impactAsync).toHaveBeenCalledWith("light");
     await fireEvent.press(screen.getByRole("button", { name: "Back to the path" }));
+    await act(() => jest.advanceTimersByTime(300));
     expect(Haptics.notificationAsync).toHaveBeenCalledWith("success");
-    await act(() => jest.advanceTimersByTime(420));
+    await act(() => jest.advanceTimersByTime(400));
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 });
