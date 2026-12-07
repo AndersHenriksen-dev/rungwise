@@ -30,6 +30,7 @@ pnpm qa:visuals --areas <id> # one picture per lesson visual of those areas, lig
   `.tsx`: [.claude/reference/typescript-style.md](.claude/reference/typescript-style.md). A hook enforces both.
 - Before planning a feature: [docs/spec.md](docs/spec.md) and [docs/tech-spec.md](docs/tech-spec.md).
 - Before a branch, commit or pull request: [.claude/reference/git-workflow.md](.claude/reference/git-workflow.md).
+- Introducing or changing a tool: its page in [docs/learn/](docs/learn/), in the same pull request.
 - Every other file (hooks, CI scripts, skills, commands, settings) is listed in [.claude/index.md](.claude/index.md).
   Look it up there when the task touches it.
 

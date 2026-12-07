@@ -2,10 +2,18 @@
 // Usage: node scripts/test-quiet.mjs [package ...], for example `pnpm tq engine`. Exits 1 if any package fails.
 // Every package runs even when an earlier one fails, unlike `pnpm -r test`, which stops at the first failure.
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dirname, "..");
-const PACKAGES = ["engine", "schema", "app"];
+/** Workspace packages whose `test` script runs Jest. */
+const PACKAGES = ["app", "engine", "schema", "qa"].filter((name) => {
+  try {
+    return /\bjest\b/.test(JSON.parse(readFileSync(join(ROOT, name, "package.json"), "utf8")).scripts?.test ?? "");
+  } catch {
+    return false;
+  }
+});
 const MAX_MESSAGE_LINES = 12;
 
 /** Keep the assertion text and the first stack line inside a test file; drop the rest of the stack. */
@@ -29,9 +37,10 @@ function runPackage(name) {
   });
   let report;
   try {
-    report = JSON.parse(run.stdout);
+    report = JSON.parse(run.stdout ?? "");
   } catch {
-    console.log(`${name}: Jest did not finish\n${(run.stderr || run.stdout).trim().split("\n").slice(-20).join("\n")}`);
+    const output = `${run.stderr ?? ""}${run.stdout ?? ""}${run.error?.message ?? ""}`.trim();
+    console.log(`${name}: Jest did not finish\n${output.split("\n").slice(-20).join("\n")}`);
     return false;
   }
   for (const file of report.testResults) {
