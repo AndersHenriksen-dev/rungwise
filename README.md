@@ -53,8 +53,8 @@ is a read-only demo with sample progress.
 ## What I built and why
 
 - 161 lesson nodes in 12 areas: maths foundations, personal finance (Denmark), 9 AI areas (from agents, RAG and
-  evaluation to security and regulation) and projects, costs and people. Each node has a lesson and questions at several depth
-  levels, and every fact cites a source in [content/sources.yaml](content/sources.yaml).
+  evaluation to security and regulation) and projects, costs and people. Each node has a lesson and questions at
+  several depth levels, and every fact cites a source in [content/sources.yaml](content/sources.yaml).
 - An Expo app that works fully offline: a path to the next lesson, five question formats, FSRS spaced repetition,
   unlocking and checkpoints. Answers sync to Supabase behind row-level security.
 - A pure TypeScript engine for the learning logic, and JSON Schema as the single contract between the content and the
