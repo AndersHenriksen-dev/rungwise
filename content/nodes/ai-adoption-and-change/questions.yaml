@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Which three training levels does the lesson suggest?
   options:
-    - { text: "Everyone, daily users of a specific system, and champions and builders", correct: true }
-    - { text: "Junior, senior and executive", correct: false }
+    - { text: "Everyone, daily users of one system, and champions and builders", correct: true }
+    - { text: "Junior, senior and executive staff, with content set by seniority", correct: false }
     - { text: "Beginner, intermediate and expert, the same for every role", correct: false }
-    - { text: "IT, legal and HR", correct: false }
+    - { text: "IT, legal and HR, each trained by its own department", correct: false }
   explanation: Depth follows how people work with the tools.
 
 - id: not-adoption
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Which number does not measure adoption?
   options:
-    - { text: "Licences issued", correct: true }
+    - { text: "The number of licences issued to staff", correct: true }
     - { text: "Weekly active share of intended users", correct: false }
-    - { text: "Override and edit rates", correct: false }
-    - { text: "Time on the task before and after", correct: false }
+    - { text: "Override and edit rates on the tool's drafts", correct: false }
+    - { text: "Time on the task, measured before and after", correct: false }
   explanation: A licence is permission, not use.
 
 - id: study
@@ -38,9 +38,9 @@
   prompt: What did Anthropic's November 2025 productivity estimate leave out?
   options:
     - { text: "The time people spend checking outputs", correct: true }
-    - { text: "The time the model takes to answer", correct: false }
-    - { text: "Tasks longer than one minute", correct: false }
-    - { text: "All coding tasks", correct: false }
+    - { text: "The time the model takes to produce each answer", correct: false }
+    - { text: "Tasks that take more than one minute to finish", correct: false }
+    - { text: "Coding tasks, which were excluded from the sample", correct: false }
   explanation: Real gains in a process are usually smaller than about 80%.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why does more training not fix adoption when targets still assume the old way of working?
   options:
-    - { text: "Training fixes not knowing how; it does nothing for incentives that point the other way", correct: true }
-    - { text: "Training never works", correct: false }
-    - { text: "Targets do not affect behaviour", correct: false }
-    - { text: "The tool must be replaced first", correct: false }
+    - { text: "Training fixes not knowing how, not incentives that point the other way", correct: true }
+    - { text: "Training rarely works on adults, so incentives must be fixed instead", correct: false }
+    - { text: "Targets do not affect behaviour, only the tool's quality does", correct: false }
+    - { text: "The tool must be replaced before any training can have an effect", correct: false }
   explanation: Match the answer to the cause.
 
 - id: on-top
@@ -61,9 +61,9 @@
   prompt: Why redesign the process instead of adding the tool on top?
   options:
     - { text: "If old steps remain, people keep doing them and the time is not saved", correct: true }
-    - { text: "Processes must change for licensing", correct: false }
-    - { text: "Old processes are illegal", correct: false }
-    - { text: "Tools cannot be added to existing processes", correct: false }
+    - { text: "Licensing terms require the process to be changed when a tool is added", correct: false }
+    - { text: "Old processes become illegal once an AI tool is introduced", correct: false }
+    - { text: "Tools can never be added to existing processes without breaking them", correct: false }
   explanation: A form that asks for a manual summary gets one.
 
 - id: silence
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why be open about what time saved will be used for?
   options:
-    - { text: "Silence is read as the worst case, and people hide their gains or avoid the tool", correct: true }
-    - { text: "The AI Act requires a staffing plan", correct: false }
-    - { text: "It makes the tool more accurate", correct: false }
-    - { text: "Unions forbid AI otherwise", correct: false }
+    - { text: "Silence is read as the worst case, so people hide their gains", correct: true }
+    - { text: "The AI Act requires every company to publish a staffing plan for AI", correct: false }
+    - { text: "It makes the tool itself more accurate once staff feel safe", correct: false }
+    - { text: "Unions forbid AI use in any company that does not publish plans", correct: false }
   explanation: Fear of role loss is a common reason not to adopt.
 
 - id: override-meaning
@@ -83,9 +83,9 @@
   prompt: What can a very low override rate signal?
   options:
     - { text: "Users may be trusting outputs without checking them", correct: true }
-    - { text: "The tool is always right", correct: false }
-    - { text: "Nobody uses the tool", correct: false }
-    - { text: "Training was too long", correct: false }
+    - { text: "The tool is always right, so checking is no longer needed", correct: false }
+    - { text: "Training was too long, so users stopped paying attention", correct: false }
+    - { text: "The business case was approved with too high a time saving", correct: false }
   explanation: Read override rates alongside quality samples.
 
 # apply
@@ -119,13 +119,13 @@
   format: scenario
   prompt: "Claims handlers know how to use the tool but rarely do. Their bonus is based on cases closed by hand. What should change first?"
   options:
-    - { text: "The targets, so cases closed with the tool count", correct: true }
-    - { text: "More training", correct: false }
-    - { text: "A bigger model", correct: false }
+    - { text: "The targets, so that cases closed with the tool count too", correct: true }
+    - { text: "More training, so handlers practise the tool on real claims", correct: false }
+    - { text: "A bigger model, so outputs are good enough to be trusted", correct: false }
   reasons:
-    - { text: "The cause is an incentive that points the other way, which training does not fix", correct: true }
-    - { text: "Training always fixes adoption", correct: false }
-    - { text: "Model size drives adoption", correct: false }
+    - { text: "The cause is an incentive pointing the other way", correct: true }
+    - { text: "Training always fixes adoption, whatever the targets say", correct: false }
+    - { text: "Model size drives adoption in most teams, so bigger is better", correct: false }
   explanation: Match the answer to the cause.
 
 - id: rollout-order
@@ -157,10 +157,10 @@
   format: multipleChoice
   prompt: A survey says 70% of staff use AI weekly, but the approved tool's logs show 20%. What is the most likely reading?
   options:
-    - { text: "Many use unapproved tools, likely because the rules are unclear or the approved tool falls short", correct: true }
-    - { text: "The survey is wrong and nobody uses AI", correct: false }
-    - { text: "The logs are broken", correct: false }
-    - { text: "Staff use AI only at home", correct: false }
+    - { text: "Many use unapproved tools, likely as the rules are unclear", correct: true }
+    - { text: "The survey is wrong, since almost nobody really uses AI at work", correct: false }
+    - { text: "The logs are broken, so the 20% figure cannot be trusted", correct: false }
+    - { text: "Staff use AI only at home, so work logs show little use", correct: false }
   explanation: Unsure what is allowed, people use AI out of sight.
 
 - id: high-override
@@ -168,10 +168,10 @@
   format: multipleChoice
   prompt: Users edit 85% of the tool's drafts heavily, and active use is falling. What is the most likely issue?
   options:
-    - { text: "The tool is not helping on these tasks", correct: true }
-    - { text: "Users are too careful", correct: false }
-    - { text: "Training was too good", correct: false }
-    - { text: "The override rate is healthy", correct: false }
+    - { text: "The tool is not helping enough on these tasks to be worth using", correct: true }
+    - { text: "Users are too careful, and training should discourage editing", correct: false }
+    - { text: "Training was too good, so users now notice every small flaw", correct: false }
+    - { text: "The override rate is healthy for a tool at this stage", correct: false }
   explanation: Very high edit rates point to the tool, not the users.
 
 # evaluate
@@ -180,13 +180,13 @@
   format: scenario
   prompt: "HR proposes one 30-minute e-learning module on AI for all 5000 staff, to cover adoption and Article 4. What do you advise?"
   options:
-    - { text: "Keep it as the everyone level, and add role-based training for daily users and champions", correct: true }
-    - { text: "Accept it as enough", correct: false }
-    - { text: "Skip training", correct: false }
+    - { text: "Keep it as the everyone level, and add role-based training", correct: true }
+    - { text: "Accept it as enough, since every employee then has some training", correct: false }
+    - { text: "Skip training and rely on standing rules and guidance notes", correct: false }
   reasons:
-    - { text: "Literacy measures should fit roles and context, and adoption needs training on people's own tasks", correct: true }
-    - { text: "Article 4 requires exactly one module", correct: false }
-    - { text: "Training has no effect on adoption", correct: false }
+    - { text: "Literacy should fit roles, and adoption needs training on people's own tasks", correct: true }
+    - { text: "Article 4 requires exactly one module of 30 minutes per employee each year", correct: false }
+    - { text: "Training has no effect on adoption, so only compliance matters here", correct: false }
   explanation: Literacy is role-based.
 
 - id: best-metric
@@ -194,10 +194,10 @@
   format: multipleChoice
   prompt: Which measure best shows that a tool is changing how work gets done?
   options:
-    - { text: "Time on the task, measured the same way before and after, alongside active use", correct: true }
-    - { text: "Number of training sessions held", correct: false }
-    - { text: "Number of prompts sent", correct: false }
-    - { text: "User satisfaction score alone", correct: false }
+    - { text: "Time on the task before and after, alongside active use", correct: true }
+    - { text: "Number of training sessions held, as a sign of reach", correct: false }
+    - { text: "Number of prompts sent, since more prompts means more use", correct: false }
+    - { text: "A user satisfaction score collected once after launch", correct: false }
   explanation: Use without changed task time is not yet value.
 
 - id: fear
@@ -205,8 +205,8 @@
   format: multipleChoice
   prompt: Staff worry the tool will cut jobs. Which response is strongest?
   options:
-    - { text: "State plainly what the time saved will be used for and what will not change", correct: true }
-    - { text: "Say nothing until the rollout is done", correct: false }
-    - { text: "Promise that nothing will ever change", correct: false }
-    - { text: "Make use mandatory and monitor it", correct: false }
+    - { text: "State plainly what the time saved will be used for", correct: true }
+    - { text: "Say nothing about roles until the rollout is complete", correct: false }
+    - { text: "Promise that nothing will ever change for any role", correct: false }
+    - { text: "Make use mandatory and monitor it from the first week", correct: false }
   explanation: Honest, specific answers build more trust than silence or promises.

@@ -55,9 +55,9 @@
     - { text: "Yes, up to 174,200 kr more", correct: false }
     - { text: "Yes, but only the gains", correct: false }
   reasons:
-    - { text: "The account was worth 0 kr on 31 December 2025, so the 2026 room was 174,200 kr, and your deposits have used it all", correct: true }
-    - { text: "The cap applies to today's value, which is now above it", correct: false }
-    - { text: "The cap is per calendar month", correct: false }
+    - { text: "The room is the cap minus the 31 December 2025 value, and your deposits have used all of it", correct: true }
+    - { text: "The cap applies to today's value, so only a fall below 174,200 kr lets you deposit again", correct: false }
+    - { text: "The cap resets every calendar month, so you must wait until next month to deposit", correct: false }
   explanation: Within a year, only net deposits use the room, which is the cap minus the value on 31 December the year before. The growth matters next year. If the account is still worth 230,000 kr on 31 December 2026, there is no room in 2027 either, as that is above the 179,300 kr cap.
 
 - id: tie-explained
@@ -65,10 +65,10 @@
   format: multipleChoice
   prompt: The lesson found 538,992 kr in the account and 539,126 kr in a custody account taxed at a flat 27% on sale. Why so close?
   options:
-    - { text: "Realisation's deferral is worth about as much as the 10 point lower rate over 20 years", correct: true }
-    - { text: "Because 17% and 27% are nearly the same", correct: false }
-    - { text: "Because the account has a deposit cap", correct: false }
-    - { text: "It is a coincidence of rounding", correct: false }
+    - { text: "Deferring tax to the end is worth about as much as the 10 point lower rate", correct: true }
+    - { text: "Because both accounts pay the same 17% rate on the return each year", correct: false }
+    - { text: "Because the deposit cap holds the account's growth down to the custody level", correct: false }
+    - { text: "Because the bank pays the account's tax late, so the money compounds longer", correct: false }
   explanation: The account pays a lower rate but every year. The custody account pays a higher rate but once, letting the tax money compound.
 
 - id: negative-tax-use
@@ -175,9 +175,9 @@
     - { text: "Nothing; it transfers to the custody account", correct: false }
     - { text: "Nothing; it is paid out on closing", correct: false }
   reasons:
-    - { text: "Negative tax only offsets future tax in the same account, and is lost when it closes", correct: true }
-    - { text: "Losses inside the account count as listed share losses outside", correct: false }
-    - { text: "The bank refunds negative tax on request", correct: false }
+    - { text: "Negative tax only offsets future tax in the same account, so closing it wastes the credit", correct: true }
+    - { text: "Losses inside the account count as listed share losses against gains outside it", correct: false }
+    - { text: "The bank refunds unused negative tax in cash if you ask when closing the account", correct: false }
   explanation: Keeping the account open until a good year uses the negative tax. Closing after a loss throws it away.
 
 - id: wrong-cap
@@ -198,10 +198,10 @@
   format: multipleChoice
   prompt: A Danish saver with 300,000 kr to invest for 25 years in global shares asks where to start. Which plan is soundest under current law?
   options:
-    - { text: "Fill the aktiesparekonto with a listed fund, and put the rest in a listed ABIS or shares in a custody account", correct: true }
-    - { text: "Skip the aktiesparekonto, because realisation always beats lager", correct: false }
-    - { text: "Put all 300,000 kr in the aktiesparekonto", correct: false }
-    - { text: "Choose an off-list ETF for lower costs and ignore tax", correct: false }
+    - { text: "Fill the aktiesparekonto, then put the rest in a listed ABIS or shares outside it", correct: true }
+    - { text: "Skip the aktiesparekonto, because realisation tax always beats yearly lager tax", correct: false }
+    - { text: "Put all 300,000 kr in the aktiesparekonto, since 17% is the lowest rate around", correct: false }
+    - { text: "Buy an off-list ETF for its lower costs, since the tax treatment is much the same", correct: false }
   explanation: The account's 17% rate beats 27% under the same clock and 42% on large realised gains, but the cap limits it. The rest goes where the tax is best outside.
 
 - id: judge-short-horizon
@@ -212,9 +212,9 @@
     - { text: "Not clearly", correct: true }
     - { text: "Yes, always", correct: false }
   reasons:
-    - { text: "If the account is closed with negative tax unused, the loss is wasted, while outside it can offset other share gains", correct: true }
-    - { text: "The account cannot hold single stocks", correct: false }
-    - { text: "Short holdings pay 42% inside the account", correct: false }
+    - { text: "A loss inside is wasted if the account closes, while outside it can offset share gains", correct: true }
+    - { text: "The account cannot hold single stocks, only funds, so a volatile stock is ruled out", correct: false }
+    - { text: "Short holdings are taxed at 42% inside the account instead of the usual 17%", correct: false }
   explanation: The account's advantage needs time and gains. Short, loss-prone holdings can do better outside.
 
 - id: judge-agreement-plan
@@ -222,8 +222,8 @@
   format: multipleChoice
   prompt: A plan written in December 2026 assumes the aktiesparekonto cap will be 514,600 kr. How should it be treated?
   options:
-    - { text: "As a scenario to update once the law passes, with the current 179,300 kr cap for 2027 as the base case", correct: true }
-    - { text: "As certain, since the agreement was announced", correct: false }
-    - { text: "As wrong, since caps never rise", correct: false }
-    - { text: "As irrelevant, since the account is too small to matter", correct: false }
+    - { text: "As a scenario to update once law passes, with 179,300 kr as the 2027 base case", correct: true }
+    - { text: "As certain, since a political agreement is announced and so will surely pass", correct: false }
+    - { text: "As wrong, since the cap is fixed and has never been raised by tax agreements", correct: false }
+    - { text: "As irrelevant, since the account is too small for the cap to matter in a plan", correct: false }
   explanation: Agreements usually become law, but the details and timing can change. Plan on the law in force and keep the agreement as a marked scenario.

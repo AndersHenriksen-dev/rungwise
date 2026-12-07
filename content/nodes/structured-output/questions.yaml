@@ -15,7 +15,7 @@
   format: multipleChoice
   prompt: Which JSON Schema keyword is NOT supported by Claude's structured outputs (as of 2026-12-04)?
   options:
-    - { text: "minimum on a number, such as a lower bound of 0", correct: true }
+    - { text: "minimum on a number, like a lower bound", correct: true }
     - { text: "enum on a string, with a fixed list of values", correct: false }
     - { text: "anyOf, to allow one of several types per field", correct: false }
     - { text: "required, to list the fields that must appear", correct: false }
@@ -55,7 +55,7 @@
   reasons:
     - { text: "The model picks among actions, and strict tools guarantee each action's name and input", correct: true }
     - { text: "JSON outputs cannot hold nested objects, so inputs for each action would not fit", correct: false }
-    - { text: "Strict tools are billed at a lower price per token than JSON outputs, on every model", correct: false }
+    - { text: "Strict tools are billed at a lower price per token than JSON outputs, on every model and schema", correct: false }
   explanation: JSON outputs fit when the answer itself is data. Strict tools fit when the model picks among actions.
 
 - id: form-not-truth
@@ -160,8 +160,8 @@
   options:
     - { text: "Required fields come first, so the decision arrives before any explanation", correct: true }
     - { text: "Fields always come out in schema order, so explanation streams first", correct: false }
-    - { text: "Optional fields are never generated", correct: false }
-    - { text: "The order is random on every call", correct: false }
+    - { text: "Optional fields are never generated, so only the required fields ever stream out", correct: false }
+    - { text: "The order is random on every call, so no client can rely on it while streaming", correct: false }
   explanation: Required properties come first in schema order, then optional ones. Make every property required when order matters, so the order is the one you wrote.
 
 - id: format-switch

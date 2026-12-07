@@ -165,7 +165,7 @@
   format: multipleChoice
   prompt: A provider marks images only with metadata. Users share screenshots of the images. What is the weakness?
   options:
-    - { text: "Screenshots strip metadata, so the marking may not be robust", correct: true }
+    - { text: "Screenshots strip all metadata, so the marking may not be robust", correct: true }
     - { text: "Screenshots fall outside the Act, so no marking is needed", correct: false }
     - { text: "Metadata marking is prohibited, so only watermarks are allowed", correct: false }
     - { text: "There is none, as metadata is always enough for this duty", correct: false }
@@ -189,7 +189,7 @@
   prompt: "A bank publishes AI-drafted daily market commentary for the public. Which approach meets Article 50 with the least friction?"
   options:
     - { text: "Have an analyst edit each piece under named responsibility", correct: true }
-    - { text: "Publish it unedited and without any disclosure on the web page", correct: false }
+    - { text: "Publish it unedited and without a disclosure on the web page", correct: false }
     - { text: "Stop publishing any commentary until the Act has been amended", correct: false }
   reasons:
     - { text: "Editorial control with a responsible person removes the disclosure duty", correct: true }

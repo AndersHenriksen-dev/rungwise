@@ -26,7 +26,7 @@
   format: multipleChoice
   prompt: Which tool choice setting forces the model to call some tool, without naming which?
   options:
-    - { text: "any, which forces the model to call a tool, without naming which", correct: true }
+    - { text: "any, which forces a tool call without naming which", correct: true }
     - { text: "auto, which lets the model decide whether to use a tool", correct: false }
     - { text: "none, which usually forces the model to pick the first tool", correct: false }
     - { text: "tool, which forces the model to use the tool you name", correct: false }
@@ -75,7 +75,7 @@
   prompt: An agent keeps calling search_orders when it should call search_invoices. Both descriptions say "Search records by customer". What is the most likely cause?
   options:
     - { text: "The model reads descriptions, and these two read nearly the same", correct: true }
-    - { text: "The model is too small to choose between two similar tools", correct: false }
+    - { text: "The model is too small to choose reliably between two similar tools", correct: false }
     - { text: "Tool names are ignored, so the first tool listed always gets used", correct: false }
     - { text: "Parallel tool use is on, so both tools run and the wrong result wins", correct: false }
   explanation: Descriptions are the interface. Say what each tool returns and when to use it instead of the other, or merge them with an action parameter.
@@ -125,7 +125,7 @@
   prompt: Which description best follows the provider's guidance for a tool that fetches account balances?
   options:
     - { text: "Returns the booked balance in DKK for one account id. Use for balances, not pending items.", correct: true }
-    - { text: "Gets the balance. Use it whenever a user mentions an account, an amount or a transaction.", correct: false }
+    - { text: "Gets the balance. Use it whenever a user mentions an account, an amount or a transaction in chat.", correct: false }
     - { text: "A powerful, flexible tool for all account needs. Handles balances, transfers and anything else.", correct: false }
     - { text: "Calls GET /v2/accounts/ID/balance on the core banking API and returns the JSON the server sends.", correct: false }
   explanation: It says what it returns, in which unit, when to use it and what it does not return. The last option describes the implementation, not the use.
@@ -178,7 +178,7 @@
     - { text: "The model can never give a plain answer, so the loop cannot end by itself", correct: true }
     - { text: "Nothing goes wrong, because any is usually the default setting for tool choice", correct: false }
     - { text: "The model stops calling tools after the first turn, as it learns to skip them", correct: false }
-    - { text: "Parallel calls are switched off, so every turn runs one tool at a time", correct: false }
+    - { text: "Parallel calls are switched off, so every turn runs only one tool at a time, however many are needed", correct: false }
   explanation: The loop ends when the model answers without a tool call. Forcing a tool on every turn removes that exit.
 
 # evaluate
@@ -188,7 +188,7 @@
   prompt: "A GitHub agent has 14 tools: create_pr, review_pr, merge_pr, close_pr and ten more like them. It often picks the wrong one. What is the best fix?"
   options:
     - { text: "Merge them into a few tools that take an action parameter, with clearer descriptions", correct: true }
-    - { text: "Add worked examples of every tool to the system prompt", correct: false }
+    - { text: "Add worked examples of every tool to the system prompt, and leave the descriptions alone", correct: false }
     - { text: "Move to a larger model and keep the tools as they are now, descriptions included", correct: false }
   reasons:
     - { text: "Fewer tools mean less ambiguity in selection, and fewer definition tokens", correct: true }
@@ -207,7 +207,7 @@
   reasons:
     - { text: "Results come back in the same response with no round trip through your code", correct: true }
     - { text: "Server tools are always free, so they cost less than any client tool", correct: false }
-    - { text: "Client tools cannot return text, only structured JSON to the model", correct: false }
+    - { text: "Client tools cannot return plain text, only structured JSON that the model reads", correct: false }
   explanation: A server tool saves a round trip and code, at the price of control. Server tools can carry their own charges.
 
 - id: approve-side-effects

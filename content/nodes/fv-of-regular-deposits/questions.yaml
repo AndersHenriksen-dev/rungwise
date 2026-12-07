@@ -74,7 +74,7 @@
     - { text: "B ends with a third more, as it deposits a third longer", correct: false }
     - { text: "They end about equal, since the monthly amount is the same", correct: false }
   reasons:
-    - { text: "Each extra year adds a deposit and more growth on the old balance: {fv30:kr} vs {fv40:kr}", correct: true }
+    - { text: "Every extra year adds a deposit and more growth on the old balance: {fv30:kr} vs {fv40:kr}", correct: true }
     - { text: "Balances grow in proportion to the number of deposits made, so B is only a third higher", correct: false }
     - { text: "Compounding fades after about 30 years, so the later deposits add almost nothing", correct: false }
   explanation: B makes a third more deposits but ends with far more than a third extra, because the early deposits compound for ten more years.

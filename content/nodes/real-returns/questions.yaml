@@ -259,11 +259,11 @@
     real_s: ((1 + s) / (1 + p)) ** n
   prompt: "For money you will not need for {n} years, a friend prefers a deposit at {d:pct} over a stock fund expected to return {s:pct}, calling the deposit \"safe\". With {p:pct} inflation, which judgement is fairest?"
   options:
-    - { text: "The deposit is safe in kroner but likely loses buying power", correct: true }
-    - { text: "The deposit is safe in every sense, as its balance can never fall", correct: false }
-    - { text: "Both are equally risky, as each one only grows over a long horizon", correct: false }
+    - { text: "Safe in kroner, but over all those years it likely loses buying power", correct: true }
+    - { text: "The deposit is safe in every sense, as its balance can never fall in kroner", correct: false }
+    - { text: "Both are equally risky, as each one only grows in value over a long horizon", correct: false }
   reasons:
-    - { text: "Buying power after {n} years: {real_d:d2} for the deposit, {real_s:d2} for the fund", correct: true }
+    - { text: "Buying power after all {n} years: {real_d:d2} for the deposit, {real_s:d2} for the fund", correct: true }
     - { text: "Inflation does not touch bank deposits, because their balances never fall in kroner terms", correct: false }
     - { text: "The fund is guaranteed to return {s:pct} a year, so it is the risk-free choice", correct: false }
   explanation: The fund's return is uncertain, but the deposit's loss of buying power is close to certain. Over long horizons both risks matter.

@@ -25,7 +25,7 @@
   format: multipleChoice
   prompt: You mark a 400-token system prompt for caching on Claude Sonnet 5.5. What happens?
   options:
-    - { text: "It runs uncached, with no error, because it is under the 512-token minimum", correct: true }
+    - { text: "It runs uncached with no error, since it is under the minimum", correct: true }
     - { text: "The API returns a 400 error, saying the prefix is under the minimum size", correct: false }
     - { text: "It is padded up to 512 tokens by the API and then cached in the usual way", correct: false }
     - { text: "It is cached normally, but billed as if it had the full 512 tokens", correct: false }
@@ -73,10 +73,10 @@
   options:
     - { text: "1 hour, since the 10 to 40 minute pauses outlast a 5-minute entry", correct: true }
     - { text: "5 minutes, because each read refreshes the entry during the pause", correct: false }
-    - { text: "No caching, because the pauses make a cache entry useless", correct: false }
+    - { text: "No caching, because pauses this long make a cache entry useless for every request", correct: false }
   reasons:
     - { text: "The gap outlasts a 5-minute entry, and the 2× write pays off in a few reuses", correct: true }
-    - { text: "Reads from the 1-hour cache cost less than reads from the 5-minute cache", correct: false }
+    - { text: "Reads from the 1-hour cache cost less than reads from the 5-minute cache, which is why it wins", correct: false }
     - { text: "A 5-minute entry cannot hold a prefix as large as 60,000 tokens at all", correct: false }
   explanation: Reads cost the same; the 1-hour write buys survival across gaps longer than 5 minutes.
 
@@ -190,8 +190,8 @@
   prompt: "A batch job sends 2,000 requests over 40 minutes, each sharing a 30,000-token prefix, about one every 1.2 seconds. Which cache lifetime is best?"
   options:
     - { text: "5 minutes, because the steady reads keep the entry warm for the whole job", correct: true }
-    - { text: "1 hour, because a 40-minute job outlasts a 5-minute entry", correct: false }
-    - { text: "No caching, because 2,000 requests are too few to pay off", correct: false }
+    - { text: "1 hour, because a 40-minute job outlasts a 5-minute entry, so reads would miss", correct: false }
+    - { text: "No caching, because 2,000 requests are too few to pay back the write price", correct: false }
   reasons:
     - { text: "Each read refreshes the entry, so steady traffic keeps it alive at a lower write price", correct: true }
     - { text: "The 1-hour cache cannot be used together with the Batch API at all, so it is ruled out", correct: false }
@@ -205,11 +205,11 @@
   options:
     - { text: "Put the shared curriculum first and the breakpoint right after it, user part last", correct: true }
     - { text: "Use the 1-hour cache for each user, so their prefix survives between visits", correct: false }
-    - { text: "Shorten the user summary, so the per-user prefix is cheaper to write", correct: false }
+    - { text: "Shorten the user summary, so the per-user prefix is cheaper to write on every visit", correct: false }
   reasons:
     - { text: "Every user then shares one cached prefix, instead of a copy for each user", correct: true }
     - { text: "Per-user content at the top is billed at the cheaper cache read price", correct: false }
-    - { text: "The curriculum is longer than the largest prefix the cache can hold", correct: false }
+    - { text: "The curriculum is longer than the largest prefix the cache can hold, so it cannot be cached", correct: false }
   explanation: Stable and shared first. With the per-user text first, no two users share a prefix.
 
 - id: claim-check

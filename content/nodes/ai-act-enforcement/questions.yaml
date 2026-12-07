@@ -60,7 +60,7 @@
   format: multipleChoice
   prompt: Why are the fine figures described as caps rather than tariffs?
   options:
-    - { text: "Authorities weigh gravity, duration, cooperation and mitigation", correct: true }
+    - { text: "Authorities weigh gravity, duration, cooperation and any mitigation", correct: true }
     - { text: "Fines always equal the cap, whatever the circumstances", correct: false }
     - { text: "The AI Office fixes one amount for every operator in the EU", correct: false }
     - { text: "Only the turnover share is used, and the fixed amount is dropped", correct: false }

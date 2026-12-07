@@ -15,7 +15,7 @@
   format: multipleChoice
   prompt: Which pair names the two uses of routing that Anthropic's guide gives?
   options:
-    - { text: "Separating categories of input, and matching the model size to task difficulty", correct: true }
+    - { text: "Separating categories of input, and matching model size to difficulty", correct: true }
     - { text: "Load balancing across servers, and retrying calls that failed or timed out", correct: false }
     - { text: "Majority voting on several answers, and splitting a task into sections", correct: false }
     - { text: "Caching long prompts, and batching requests that can wait for the answer", correct: false }
@@ -62,8 +62,8 @@
   prompt: "A cost router sends easy inputs to a small model and hard ones to a large model. Which misroute should the threshold avoid most, and why?"
   options:
     - { text: "A hard input sent on to the small model, where it fails half the time", correct: true }
-    - { text: "An easy input sent to the large model, which may cost more", correct: false }
-    - { text: "Both are equally bad, since any misroute is just one error", correct: false }
+    - { text: "An easy input sent to the large model, which may cost more per ticket than the small one", correct: false }
+    - { text: "Both are equally bad, since any misroute counts as just one error for the router", correct: false }
   reasons:
     - { text: "It turns a likely right answer into a likely wrong one; the other costs a bit more", correct: true }
     - { text: "The small model usually refuses hard inputs, so the ticket never gets any answer at all", correct: false }
@@ -75,7 +75,7 @@
   format: multipleChoice
   prompt: Why are routing errors hard to notice in production?
   options:
-    - { text: "The wrong handler still answers, often plausibly, so nothing flags the misroute", correct: true }
+    - { text: "The wrong handler still answers, often plausibly, so nothing flags it", correct: true }
     - { text: "Routers make no errors at all once they return structured output with an enum", correct: false }
     - { text: "Misrouted inputs raise exceptions that the framework swallows without a log", correct: false }
     - { text: "The API hides which route was taken, so no one can read it back later", correct: false }
@@ -159,7 +159,7 @@
   reasons:
     - { text: "Each hard ticket kept off the small model avoids a 50% failure at small extra cost", correct: true }
     - { text: "The large model is cheaper than the small one for easy tickets, so cost falls", correct: false }
-    - { text: "Thresholds do not change which model answers a ticket, only how it is logged", correct: false }
+    - { text: "Thresholds do not change which model answers a ticket, only how it is logged, so accuracy holds", correct: false }
   explanation: Per wrong hard answer avoided you pay for well under 20 easy reroutes at these rates, and each avoided error is worth more than 20. The asymmetry favours the capable path.
 
 - id: hidden-drop
@@ -180,7 +180,7 @@
   prompt: Difficulty is hard to predict from a question, but a small model's wrong answers fail a cheap automatic check. Which pattern fits better?
   options:
     - { text: "A cascade: try the small model, check the answer, escalate on any failure", correct: true }
-    - { text: "A router, because routing is cheaper than a cascade in every case", correct: false }
+    - { text: "A router, because routing is cheaper than a cascade in every case, so use it here", correct: false }
     - { text: "Always the large model, since difficulty cannot be predicted here", correct: false }
     - { text: "Majority voting on several small-model answers, with no other check", correct: false }
   explanation: A router needs a reliable signal in the input; a cascade needs one in the answer. Use the one you have.
@@ -197,7 +197,7 @@
   reasons:
     - { text: "It saves 560 USD a month, but about 1,900 more wrong answers cost 950 USD", correct: true }
     - { text: "A cost cut of over half is worth a small accuracy loss at this volume", correct: false }
-    - { text: "Accuracy below 95% is never acceptable for a support queue of any size", correct: false }
+    - { text: "Accuracy below 95% is never acceptable for a support queue of any size or volume", correct: false }
   explanation: "Savings: 100,000 × 0.0056 = 560 USD. Extra errors: 100,000 × 0.019 = 1,900 × 0.50 = 950 USD. Lean the threshold towards the large model and re-price."
 
 - id: where-to-spend

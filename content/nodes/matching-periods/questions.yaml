@@ -54,7 +54,7 @@
     over: (1 + r / 12) ** 12 - 1
   prompt: A fund returns {r:pct} a year. Why is {naive:pct2} a month too high as its monthly rate?
   options:
-    - { text: "Twelve months of {naive:pct2} compound to {over:pct2}, more than the {r:pct} the fund earns", correct: true }
+    - { text: "Compounded over all twelve months, {naive:pct2} gives {over:pct2}, more than the {r:pct} earned", correct: true }
     - { text: "Funds usually pay nothing in some months, so the monthly average must be lower than that", correct: false }
     - { text: "Monthly rates are always quoted after tax, so the pre-tax figure would be a bit smaller", correct: false }
     - { text: "It is not too high; dividing by 12 is exact whenever interest is added every month", correct: false }

@@ -52,7 +52,7 @@
   prompt: Why does a chain of narrow calls often beat one call that does everything?
   options:
     - { text: "Each call holds one objective, so each step can be tested and prompted alone", correct: true }
-    - { text: "Shorter prompts always produce better answers, whatever the task is", correct: false }
+    - { text: "Shorter prompts always produce better answers, whatever the task is and whatever they leave out", correct: false }
     - { text: "Chains usually use fewer tokens in total, since each call carries less of the task", correct: false }
     - { text: "Models cannot follow more than one instruction per call, however it is worded", correct: false }
   explanation: Narrow steps are easier to get right and give an intermediate output to inspect. They usually cost more tokens, not fewer.
@@ -90,8 +90,8 @@
     - { text: "Neither, since the format of a hand-off does not matter", correct: false }
   reasons:
     - { text: "A schema gives the gate something to check, and step 2 a predictable input", correct: true }
-    - { text: "JSON is cheaper per token than free text, which cuts the cost of the chain", correct: false }
-    - { text: "Free text cannot be passed from one call to the next without being parsed", correct: false }
+    - { text: "JSON is cheaper per token than free text, which cuts the total cost of the whole chain", correct: false }
+    - { text: "Free text cannot be passed from one call to the next without being parsed by code", correct: false }
   explanation: Structured hand-offs make gates possible and stop the next prompt from misreading the input.
 
 # apply
@@ -167,7 +167,7 @@
   prompt: Which task is the worst fit for a fixed prompt chain?
   options:
     - { text: "Debugging a failing deployment, where each check depends on the last finding", correct: true }
-    - { text: "Writing a product description, then translating it into four other languages", correct: false }
+    - { text: "Writing a product description, then translating it into four other languages in turn", correct: false }
     - { text: "Outlining a report, checking the outline against criteria, then writing the report", correct: false }
     - { text: "Extracting invoice fields, validating them in code, then posting them if they pass", correct: false }
   explanation: A chain needs steps known in advance. When the next step depends on findings, use a router or an agent.

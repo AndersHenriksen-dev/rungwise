@@ -239,7 +239,7 @@
   format: multipleChoice
   prompt: A friend values a pension payment due in 30 years with a 15% discount rate and concludes "pension saving is pointless". What is the best response?
   options:
-    - { text: "The rate drives it: 15% is far above realistic returns and erases a 30-year payment", correct: true }
+    - { text: "The rate drives it: 15% is far above any realistic return and erases a 30-year payment", correct: true }
     - { text: "Right: a payment this far away is worthless at any realistic discount rate", correct: false }
     - { text: "Wrong only because pensions are adjusted for inflation, which cancels the discounting", correct: false }
     - { text: "Right: discounting at any rate shows that money now always beats money later", correct: false }

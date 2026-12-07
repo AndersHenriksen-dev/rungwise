@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: Which of these does NOT count toward a request's context window?
   options:
-    - { text: "Tokens from an earlier request that the client did not resend", correct: true }
-    - { text: "The tool definitions sent along with this request", correct: false }
+    - { text: "Tokens from an earlier request the client did not resend", correct: true }
+    - { text: "The tool definitions that were sent along with this same request", correct: false }
     - { text: "The thinking the model writes in this turn, before the answer", correct: false }
-    - { text: "A tool result included in the messages of this request", correct: false }
+    - { text: "A tool result that is included in the messages of this request", correct: false }
   explanation: The API is stateless, so only what this request carries counts. Tools, messages, tool results and the turn's own output and thinking all do.
 
 - id: output-ratio
@@ -77,7 +77,7 @@
   format: multipleChoice
   prompt: You estimated a document at 10,000 tokens using "1 token per 0.75 English words". The document is mostly JSON and Danish. What is the likely error?
   options:
-    - { text: "Too low: JSON, numbers and Danish split into more tokens per word", correct: true }
+    - { text: "Too low: JSON, numbers and Danish often split into more tokens", correct: true }
     - { text: "Too high: structured text packs into fewer tokens than English prose", correct: false }
     - { text: "Close enough: tokens are a fixed share of characters in any text", correct: false }
     - { text: "Within a few percent, since one provider's models share a tokenizer", correct: false }
@@ -185,7 +185,7 @@
     inshare: i * 2 / (i * 2 + o * 10) * 100
   prompt: "A RAG call on Sonnet 5.5 (2 USD in, 10 USD out per MTok) sends {i:int} tokens of retrieved passages and returns {o:int} tokens. A colleague wants to shorten the answers to cut cost. What does the arithmetic say?"
   options:
-    - { text: "Input is {inshare:d1}% of the cost, so trimming retrieval beats shortening answers", correct: true }
+    - { text: "Input is {inshare:d1}% of cost, so trim retrieval before answers", correct: true }
     - { text: "Output is priced 5 times higher, so it makes up most of the bill on each call", correct: false }
     - { text: "Input and output cost the same in total, so either change would save as much", correct: false }
     - { text: "Neither change matters, because the provider bills per request and not per token", correct: false }
@@ -214,7 +214,7 @@
     - { text: "Move to the largest model to reduce the number of calls", correct: false }
   reasons:
     - { text: "Nobody waits for the result, and the Batch API halves both input and output prices", correct: true }
-    - { text: "Batch requests are given a larger context window than synchronous ones", correct: false }
+    - { text: "Batch requests are always given a larger context window than synchronous ones do", correct: false }
     - { text: "Synchronous calls usually cost less per token, because they finish sooner", correct: false }
   explanation: Work with hours of slack is the case the Batch API's 50% discount is for.
 

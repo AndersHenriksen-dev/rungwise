@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is the GDPR's top fine cap?
   options:
-    - { text: "EUR 20 million or 4% of worldwide annual turnover, whichever is higher", correct: true }
-    - { text: "EUR 35 million or 7%, whichever is higher", correct: false }
-    - { text: "EUR 10 million or 2%, whichever is lower", correct: false }
-    - { text: "EUR 15 million or 3%, whichever is higher", correct: false }
+    - { text: "EUR 20 million or 4% of worldwide turnover, whichever is higher", correct: true }
+    - { text: "EUR 35 million or 7% of worldwide annual turnover, whichever is higher", correct: false }
+    - { text: "EUR 10 million or 2% of worldwide annual turnover, whichever is lower", correct: false }
+    - { text: "EUR 15 million or 3% of worldwide annual turnover, whichever is higher", correct: false }
   explanation: 35 million or 7% is the AI Act's cap for prohibited practices.
 
 - id: anon-test
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Under EDPB Opinion 28/2024, when is a trained AI model anonymous?
   options:
-    - { text: "When identifying people from the training data, and extracting their data through queries, are both very unlikely", correct: true }
-    - { text: "Always, since a model is only weights", correct: false }
-    - { text: "When names were removed before training", correct: false }
-    - { text: "When it is not open source", correct: false }
+    - { text: "When identifying people and extracting their data through queries are both very unlikely", correct: true }
+    - { text: "Whenever it is stored as weights alone, since weights hold no readable record of a person", correct: false }
+    - { text: "When names and account numbers were removed from the data before training began", correct: false }
+    - { text: "When the vendor keeps it closed source, so outsiders cannot inspect it", correct: false }
   explanation: It is assessed case by case.
 
 - id: three-steps
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What are the three steps of the legitimate interests test?
   options:
-    - { text: "A legitimate interest, necessity of the processing, and a balancing against the person's rights", correct: true }
-    - { text: "Consent, contract and legal obligation", correct: false }
-    - { text: "Notice, access and erasure", correct: false }
-    - { text: "Collection, storage and deletion", correct: false }
+    - { text: "A legitimate interest, necessity, and a balancing against the person's rights", correct: true }
+    - { text: "Consent from the person, a contract with them, and a legal obligation the bank must meet", correct: false }
+    - { text: "Notice to the person, access to their data, and erasure of it once they ask", correct: false }
+    - { text: "Collection of the data, storage of it, and deletion once its purpose has been served", correct: false }
   explanation: Reasonable expectations weigh heavily in the balancing.
 
 - id: omnibus-status
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: On 5 December 2026, what is the status of the Digital Omnibus changes to the GDPR?
   options:
-    - { text: "A proposal under negotiation; the Council has its mandate, Parliament's report is in committee", correct: true }
-    - { text: "In force since 2026", correct: false }
-    - { text: "Withdrawn", correct: false }
-    - { text: "Adopted with the AI Omnibus in July 2026", correct: false }
+    - { text: "Still a proposal: the Council has a mandate and Parliament's report is in committee", correct: true }
+    - { text: "In force since mid 2026, and it already lets banks train models on personal data by default", correct: false }
+    - { text: "Withdrawn by the Commission after the Council turned down its negotiating mandate in October", correct: false }
+    - { text: "Adopted together with the AI Omnibus in July 2026, and awaiting only publication", correct: false }
   explanation: The AI Omnibus is law; the GDPR Omnibus is not yet.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why does the EDPB treat developing and deploying a model as separate?
   options:
-    - { text: "They are distinct processing operations, each needing a lawful basis", correct: true }
-    - { text: "Only deployment uses personal data", correct: false }
-    - { text: "Development is exempt from the GDPR", correct: false }
-    - { text: "Different authorities supervise them", correct: false }
+    - { text: "They are distinct processing operations, each needing its own lawful basis", correct: true }
+    - { text: "Only deployment uses personal data, so development needs no lawful basis", correct: false }
+    - { text: "Development is exempt from the GDPR until the model is released to users", correct: false }
+    - { text: "Different authorities supervise the two phases, so the rules differ", correct: false }
   explanation: The outcome of one can affect the other.
 
 - id: tainted
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why should a bank ask how a vendor's model was trained before deploying it?
   options:
-    - { text: "Unlawful processing in development can affect the lawfulness of deployment, unless the model is duly anonymised", correct: true }
-    - { text: "Vendors must publish all training data", correct: false }
-    - { text: "Only to compare prices", correct: false }
-    - { text: "It has no legal relevance", correct: false }
+    - { text: "Unlawful training can taint deployment, unless the model is duly anonymised", correct: true }
+    - { text: "Vendors must publish their full training data, so the bank can audit it before purchase", correct: false }
+    - { text: "Only to compare the vendor's price with rival models, as the law gives it no weight", correct: false }
+    - { text: "Training history has no legal relevance once the vendor has signed the contract", correct: false }
   explanation: EDPB Opinion 28/2024, third question.
 
 - id: consent-poor
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why is consent rarely the best lawful basis for training a bank's model?
   options:
-    - { text: "Consent must be freely given and withdrawable, and withdrawing data from a trained model is hard", correct: true }
-    - { text: "Consent is not a lawful basis", correct: false }
-    - { text: "Banks may never ask for consent", correct: false }
-    - { text: "Consent only covers marketing", correct: false }
+    - { text: "It must be freely given and withdrawable, and removing any one person's data from a trained model is hard", correct: true }
+    - { text: "Consent is not recognised as a lawful basis for processing personal data in any AI context", correct: false }
+    - { text: "Banks may never ask customers for consent, because of the imbalance of power between them", correct: false }
+    - { text: "Consent only covers marketing uses, so it cannot be applied to model training data", correct: false }
   explanation: The imbalance between bank and customer also strains "freely given".
 
 - id: health
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: A life insurer trains a pricing model on applicants' health data. What does the GDPR require beyond an Article 6 basis?
   options:
-    - { text: "A condition under Article 9 for special category data", correct: true }
-    - { text: "Nothing more", correct: false }
-    - { text: "Registration with the AI Office", correct: false }
-    - { text: "A notified body review", correct: false }
+    - { text: "An additional condition under Article 9, since health data is special category data", correct: true }
+    - { text: "Nothing more, since a valid Article 6 basis covers all personal data including health", correct: false }
+    - { text: "Registration of the pricing model with the AI Office before it is trained on the data", correct: false }
+    - { text: "A review by a notified body, which must approve any model trained on health records", correct: false }
   explanation: Health data is a special category.
 
 # apply
@@ -94,10 +94,10 @@
   format: multipleChoice
   prompt: Which lawful basis best fits checking a loan applicant's income with a model, as a step toward the loan the applicant requested?
   options:
-    - { text: "Necessary for a contract the person asked to enter", correct: true }
-    - { text: "Consent", correct: false }
-    - { text: "Vital interests", correct: false }
-    - { text: "Public task", correct: false }
+    - { text: "Necessary for performing or entering a contract the person asked for", correct: true }
+    - { text: "Consent, which the applicant could then withdraw at any point in the process", correct: false }
+    - { text: "Vital interests, since a refused loan could threaten the applicant's livelihood", correct: false }
+    - { text: "Public task, because lending is a service that supports the wider economy", correct: false }
   explanation: The check is a step the applicant asked for before the contract.
 
 - id: compat
@@ -105,13 +105,13 @@
   format: scenario
   prompt: "A bank wants to train a marketing propensity model on transcripts of customer support chats. What is the main GDPR hurdle?"
   options:
-    - { text: "Purpose limitation", correct: true }
-    - { text: "Storage location", correct: false }
-    - { text: "The AI Act's prohibitions", correct: false }
+    - { text: "Purpose limitation, because marketing is a new use of support data", correct: true }
+    - { text: "Storage location, because chat logs must stay on servers inside the EU", correct: false }
+    - { text: "The AI Act's prohibitions, because marketing models count as a banned practice", correct: false }
   reasons:
-    - { text: "Marketing is a different purpose from support, so compatibility must be assessed and may fail", correct: true }
-    - { text: "Chats cannot be stored in the EU", correct: false }
-    - { text: "Propensity models are banned", correct: false }
+    - { text: "Marketing differs from support, so compatibility must be assessed and may fail", correct: true }
+    - { text: "Chat transcripts are special category data, which can never be reused for training", correct: false }
+    - { text: "Propensity models are banned outright because they predict customer behaviour", correct: false }
   explanation: Retraining a credit model on repayment data is much closer to the original purpose.
 
 - id: rag-minimise
@@ -120,9 +120,9 @@
   prompt: A bank builds an internal assistant that retrieves customer files. Which design best meets minimisation?
   options:
     - { text: "Filter retrieval by each employee's right to see the file, and limit prompt logging", correct: true }
-    - { text: "Index all files for all staff to maximise answer quality", correct: false }
-    - { text: "Log every prompt forever for audit", correct: false }
-    - { text: "Copy the files into the model's training data", correct: false }
+    - { text: "Index every customer file for all staff so the assistant gives the best possible answers", correct: false }
+    - { text: "Log every prompt and answer indefinitely, so that any later audit has full evidence", correct: false }
+    - { text: "Copy the customer files into the model's training data so it can answer without retrieval", correct: false }
   explanation: Retrieval should not widen access beyond what the user already has.
 
 - id: li-steps
@@ -155,9 +155,9 @@
   prompt: Which factor most weakens a bank's legitimate interest in training a model on customers' public social media posts?
   options:
     - { text: "Customers would not reasonably expect their bank to use their posts that way", correct: true }
-    - { text: "The posts are public, so no balancing is needed", correct: false }
-    - { text: "Social media data is not personal data", correct: false }
-    - { text: "Legitimate interests cannot cover models", correct: false }
+    - { text: "The posts are public, so no balancing against the customers' rights is needed", correct: false }
+    - { text: "Social media posts are not personal data once they are published openly", correct: false }
+    - { text: "Legitimate interests can never cover model training under the GDPR", correct: false }
   explanation: Public availability is one factor, not a free pass.
 
 - id: proposal-trap
@@ -165,10 +165,10 @@
   format: multipleChoice
   prompt: A project plan relies on the Digital Omnibus making AI training a legitimate interest by default. What is the flaw?
   options:
-    - { text: "The GDPR changes are still a proposal, so the plan rests on law that may change or not pass", correct: true }
-    - { text: "The Omnibus banned AI training", correct: false }
-    - { text: "Legitimate interests was removed from the GDPR", correct: false }
-    - { text: "None; the proposal is binding", correct: false }
+    - { text: "The GDPR changes are still a proposal, so the plan rests on law that may not pass", correct: true }
+    - { text: "The Omnibus banned AI training on personal data, so the plan is already unlawful", correct: false }
+    - { text: "Legitimate interests was removed from the GDPR, so the plan has no available basis", correct: false }
+    - { text: "None, since the proposal is binding once the Council has adopted its mandate", correct: false }
   explanation: Plan to current law and track the proposal.
 
 # evaluate
@@ -177,10 +177,10 @@
   format: multipleChoice
   prompt: Which due-diligence question matters most under the GDPR when buying a model trained partly on personal data?
   options:
-    - { text: "What was the lawful basis for training, and has the model been tested for anonymity?", correct: true }
-    - { text: "How many parameters does it have?", correct: false }
-    - { text: "Which cloud does it run on?", correct: false }
-    - { text: "Is it open source?", correct: false }
+    - { text: "What lawful basis covered the training, and was the model tested for anonymity?", correct: true }
+    - { text: "How many parameters it has, since model size decides which GDPR duties apply", correct: false }
+    - { text: "Which cloud it runs on, since the hosting region alone decides whether the GDPR applies", correct: false }
+    - { text: "Whether it is open source, since open models are exempt from the GDPR", correct: false }
   explanation: Unlawful training can taint the bank's own deployment.
 
 - id: mitigate
@@ -189,12 +189,12 @@
   prompt: "A legitimate interests balance for training on customer transaction data is close. Which response is strongest?"
   options:
     - { text: "Add mitigations such as pseudonymisation and an easy opt-out, then reassess", correct: true }
-    - { text: "Proceed anyway", correct: false }
-    - { text: "Switch to consent for all customers", correct: false }
+    - { text: "Proceed anyway, since a close balance is treated as a pass for the controller", correct: false }
+    - { text: "Switch to consent for all customers, which avoids the balancing test altogether", correct: false }
   reasons:
     - { text: "The EDPB recognises mitigating measures as able to tip a close balance", correct: true }
-    - { text: "Close balances always pass", correct: false }
-    - { text: "Consent is always the safest basis", correct: false }
+    - { text: "A close balance counts as a pass for the controller, so no extra steps are needed", correct: false }
+    - { text: "Consent is always the safest basis, since it needs no balancing or documentation", correct: false }
   explanation: Document both the mitigations and the reassessment.
 
 - id: minimal-fields
@@ -202,8 +202,8 @@
   format: multipleChoice
   prompt: A data scientist wants the full customer record in training "in case it helps". What is the best answer?
   options:
-    - { text: "Start with the fields with a stated reason, and add others only with evidence they are needed", correct: true }
-    - { text: "Agree; more data is always better", correct: false }
-    - { text: "Use the full record but delete it after training", correct: false }
-    - { text: "Use only public data", correct: false }
+    - { text: "Start with fields that have a stated reason, and add others only on evidence of need", correct: true }
+    - { text: "Agree, since more data always improves a model and the GDPR sets no limit on it", correct: false }
+    - { text: "Use the full record but delete it once training is done, to meet minimisation", correct: false }
+    - { text: "Use only public data, since publicly available data is exempt from minimisation", correct: false }
   explanation: Minimisation requires data to be adequate, relevant and limited to what is needed.
