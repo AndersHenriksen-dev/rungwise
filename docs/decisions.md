@@ -301,3 +301,4 @@ Append one line each: what I chose, and the reason. Include the options I chose 
 - The repo is under PolyForm Noncommercial 1.0.0, code and content alike, instead of MIT: anyone may learn from and
   reuse it for noncommercial work, and commercial use stays with me. Contributors grant me a licence to relicense their work
   (CONTRIBUTING.md), so the licence can change later without asking each of them.
+- Flow diagrams route every arrow that skips a rank or points back through a lane outside the boxes, and every label sits on its own arrow, because labels floated above whole columns and long arrows ran through boxes in about 50 of 160 visuals. A Jest check lays out every lesson visual at 300, 340 and 380 dp and fails on any collision.

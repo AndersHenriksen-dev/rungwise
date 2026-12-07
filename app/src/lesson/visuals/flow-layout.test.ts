@@ -49,10 +49,10 @@ describe("wrapLabel", () => {
   });
 
   it("shrinks the type when a word would not fit a narrow box", () => {
-    const wide = { ...loop, nodes: loop.nodes.map((node) => ({ ...node, label: "Orchestrator" })) };
-    const short = { ...loop, nodes: loop.nodes.map((node) => ({ ...node, label: "Task" })) };
-    expect(layoutFlow(short, 320).fontSize).toBe(12);
-    expect(layoutFlow(wide, 320).fontSize).toBeLessThan(12);
+    const wide = { ...fanOut, nodes: fanOut.nodes.map((node) => ({ ...node, label: "Orchestrator" })) };
+    const short = { ...fanOut, nodes: fanOut.nodes.map((node) => ({ ...node, label: "Task" })) };
+    expect(layoutFlow(short, 260).fontSize).toBe(12);
+    expect(layoutFlow(wide, 260).fontSize).toBeLessThan(12);
   });
 });
 
@@ -80,7 +80,8 @@ describe("layoutFlow", () => {
   });
 
   it("draws a loop below the boxes and leaves room for it", () => {
-    const { arrows, boxes, height } = layoutFlow(loop, 320);
+    const { arrows, boxes, height, direction } = layoutFlow(loop, 400);
+    expect(direction).toBe("right");
     expect(arrows.map((arrow) => arrow.back)).toEqual([false, false, true, false]);
     expect(height).toBeGreaterThan(Math.max(...boxes.map((box) => box.y + box.height)));
     expect(arrows[2]?.label?.text).toBe("revise");
