@@ -1,7 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Animated, type LayoutChangeEvent, StyleSheet, Text, View } from "react-native";
+import {
+  Animated,
+  type GestureResponderEvent,
+  type LayoutChangeEvent,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  type ViewInstance,
+} from "react-native";
 import { useTheme } from "@/theme/theme";
 import { Button } from "./button";
+import { ButtonBurst, type Point } from "./button-burst";
 import { fireworkBang } from "./celebrate";
 import { ClearedBanner } from "./cleared-banner";
 import { BURSTS, Confetti } from "./confetti";
@@ -11,10 +21,12 @@ import { LightRays } from "./light-rays";
 import { useJuice } from "./use-juice";
 
 /**
- * How long after the press the path opens, in ms: the wind-up and impact frames take 280 ms, and every firework has
+ * How long after the press the path opens, in ms: the wind-up and impact frames take 750 ms, and every firework has
  * burst and the confetti is falling by the end.
  */
-const LEAVE_DELAY_MS = 1900;
+const LEAVE_DELAY_MS = 2400;
+/** How far the glow behind the charging button reaches past it, in dp. */
+const GLOW_DP = 10;
 /** With reduce motion, there is nothing to watch, so the path opens once the taps after the release have ended. */
 const QUIET_LEAVE_DELAY_MS = 700;
 /** The colour fringes of the split on the hit. */
@@ -24,6 +36,26 @@ const FLASH_COLOR = "#ffffff";
 const DIM_COLOR = "#000000";
 /** Firework colours: bright on both the light and the dark ground. */
 const FIREWORK_COLORS = ["#f43f5e", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7", "#06b6d4"] as const;
+
+function centreOf(box: CardBox): Point {
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/**
+ * Where the finger landed on the button, in dp from its top left corner. The press's page position, less where the
+ * root and the button sit, works whichever child of the button was touched. Without one, it is the button's centre.
+ */
+function tapOn(button: CardBox, rootOffset: Point | null, event?: GestureResponderEvent): Point {
+  const page = event?.nativeEvent;
+  if (rootOffset === null || page === undefined || !Number.isFinite(page.pageX) || !Number.isFinite(page.pageY)) {
+    return { x: button.width / 2, y: button.height / 2 };
+  }
+  const clamp = (value: number, size: number) => Math.min(Math.max(value, 0), size);
+  return {
+    x: clamp(page.pageX - rootOffset.x - button.x, button.width),
+    y: clamp(page.pageY - rootOffset.y - button.y, button.height),
+  };
+}
 
 /**
  * The end of a session: how it went in one number and one sentence, and the way back to the path. With `celebrate`,
@@ -52,17 +84,46 @@ export function SessionSummary({
   const juice = useJuice(celebrating);
   const { colors, scheme } = useTheme();
   const confettiColors = useMemo(() => [colors.accent, colors.correct], [colors.accent, colors.correct]);
-  // Where the screen and the card are, for the impact frames' drawing. Read from layout, so transforms do not skew it.
-  const [screenSize, setScreenSize] = useState<{ width: number; height: number } | null>(null);
+  // Where the card is, for the impact frames' drawing. Read from layout, so transforms do not skew it.
   const [card, setCard] = useState<CardBox | null>(null);
-  const onScreenLayout = (event: LayoutChangeEvent) => {
-    const { width, height } = event.nativeEvent.layout;
-    if (width > 0 && height > 0) setScreenSize({ width, height });
-  };
+  const windowSize = useWindowDimensions();
   const onCardLayout = (event: LayoutChangeEvent) => {
     const { x, y, width, height } = event.nativeEvent.layout;
     if (width > 0 && height > 0) setCard({ x, y, width, height });
   };
+  // Where the done button is, where the root sits in the window, and where the finger landed on the button.
+  const root = useRef<ViewInstance>(null);
+  // Where the root sits in the window: the dim, the flash and the impact frames cover the whole window from there, so
+  // the zoomed screen and the button's glow never show past their edges.
+  const [rootOffset, setRootOffset] = useState<Point | null>(null);
+  const onScreenLayout = () => {
+    root.current?.measureInWindow((left: number, top: number) => {
+      if (Number.isFinite(left) && Number.isFinite(top)) setRootOffset({ x: left, y: top });
+    });
+  };
+  const [button, setButton] = useState<CardBox | null>(null);
+  const [tap, setTap] = useState<Point | null>(null);
+  const onButtonLayout = (event: LayoutChangeEvent) => {
+    const { x, y, width, height } = event.nativeEvent.layout;
+    if (width > 0 && height > 0) setButton({ x, y, width, height });
+  };
+  const buttonSize = useMemo(() => (button === null ? null : { width: button.width, height: button.height }), [button]);
+  const offset = rootOffset ?? { x: 0, y: 0 };
+  const burstProps = {
+    charge: juice.values.charge,
+    burst: juice.values.burst,
+    glowColor: colors.accent,
+    shardColor: colors.correct,
+  };
+  // The card and the hit, in window coordinates, for the impact frames.
+  const cardInWindow = useMemo(
+    () => (card === null ? null : { ...card, x: card.x + offset.x, y: card.y + offset.y }),
+    [card, offset.x, offset.y],
+  );
+  const hit = useMemo(
+    () => (button === null || tap === null ? null : { x: button.x + tap.x + offset.x, y: button.y + tap.y + offset.y }),
+    [button, tap, offset.x, offset.y],
+  );
   const leaving = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -70,10 +131,11 @@ export function SessionSummary({
     },
     [],
   );
-  const finish = () => {
+  const finish = (event?: GestureResponderEvent) => {
     if (!celebrating) return onDone();
     // A second press during the bounce would leave twice.
     if (leaving.current !== null) return;
+    if (button !== null) setTap(tapOn(button, rootOffset, event));
     juice.play();
     leaving.current = setTimeout(
       () => {
@@ -85,7 +147,7 @@ export function SessionSummary({
     );
   };
   return (
-    <View style={{ flex: 1 }} onLayout={onScreenLayout}>
+    <View ref={root} style={{ flex: 1 }} onLayout={onScreenLayout}>
       <Animated.View style={juice.styles.screen}>
         {juice.released ? <Fireworks colors={FIREWORK_COLORS} go={juice.fired} onBang={fireworkBang} /> : null}
         <View className="flex-1 justify-end gap-4">
@@ -143,11 +205,49 @@ export function SessionSummary({
               </>
             ) : null}
           </Animated.View>
-          <Button label={doneLabel} variant={celebrating ? "correct" : "primary"} onPress={finish} />
+          <View onLayout={onButtonLayout}>
+            <Animated.View style={juice.styles.button}>
+              <Animated.View style={juice.styles.buttonGone}>
+                {juice.released ? (
+                  <Animated.View
+                    pointerEvents="none"
+                    style={[
+                      {
+                        position: "absolute",
+                        left: -GLOW_DP,
+                        right: -GLOW_DP,
+                        top: -GLOW_DP,
+                        bottom: -GLOW_DP,
+                        borderRadius: 14 + GLOW_DP,
+                        backgroundColor: colors.accent,
+                      },
+                      juice.styles.glow,
+                    ]}
+                  />
+                ) : null}
+                <Button label={doneLabel} variant={celebrating ? "correct" : "primary"} onPress={finish} />
+              </Animated.View>
+              {juice.released && tap !== null && buttonSize !== null ? (
+                <ButtonBurst part="charge" tap={tap} size={buttonSize} {...burstProps} />
+              ) : null}
+            </Animated.View>
+            {juice.released && tap !== null && buttonSize !== null ? (
+              <ButtonBurst part="shards" tap={tap} size={buttonSize} {...burstProps} />
+            ) : null}
+          </View>
         </View>
       </Animated.View>
       {juice.released ? (
-        <>
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            left: -offset.x,
+            top: -offset.y,
+            width: windowSize.width,
+            height: windowSize.height,
+          }}
+        >
           <Animated.View
             pointerEvents="none"
             style={[StyleSheet.absoluteFill, { backgroundColor: DIM_COLOR }, juice.styles.dim]}
@@ -156,16 +256,17 @@ export function SessionSummary({
             pointerEvents="none"
             style={[StyleSheet.absoluteFill, { backgroundColor: FLASH_COLOR }, juice.styles.flash]}
           />
-          {screenSize !== null && card !== null ? (
+          {cardInWindow !== null && windowSize.width > 0 && windowSize.height > 0 ? (
             <ImpactFrames
               frame={juice.values.frame}
-              card={card}
-              width={screenSize.width}
-              height={screenSize.height}
+              card={cardInWindow}
+              centre={hit ?? centreOf(cardInWindow)}
+              width={windowSize.width}
+              height={windowSize.height}
               dark={scheme === "dark"}
             />
           ) : null}
-        </>
+        </View>
       ) : null}
     </View>
   );

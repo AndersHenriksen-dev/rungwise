@@ -1,10 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing } from "react-native";
 import { useTheme } from "@/theme/theme";
-import { celebrate, impact, nudge, prepareCelebration, windUp } from "./celebrate";
+import { celebrate, charge, impact, nudge, prepareCelebration, windUp } from "./celebrate";
 
-/** How long the wind-up takes, in ms: the card is pulled down and squashed while the screen darkens and leans in. */
-const WIND_UP_MS = 180;
+/**
+ * How long the wind-up takes, in ms: the button charges and cracks from the tap while the screen darkens and leans in,
+ * and the card is pulled down and squashed in the last CARD_WIND_UP_MS. With reduce motion there is nothing to watch,
+ * so only the short QUIET_WIND_UP_MS of taps plays.
+ */
+export const WIND_UP_MS = 650;
+const CARD_WIND_UP_MS = 250;
+const QUIET_WIND_UP_MS = 180;
+/** How long the button's pieces fly after the impact, in ms. */
+const SHARDS_MS = 650;
+/** The button trembles harder as the charge builds, in dp, and swells a little just before it bursts. */
+const TREMBLE_DP = 3;
+const BULGE = 1.06;
 /** The wind-up's squash (wider and flatter) and how far the card is pulled down, in dp. */
 const WIND_UP_SQUASH = { x: 1.08, y: 0.84 } as const;
 const WIND_UP_PULL = 14;
@@ -63,6 +74,21 @@ export function shakePath(random: () => number = Math.random): ShakeStep[] {
   });
   return [{ x: 0, y: 1 }, ...swings, { x: 0, y: 0 }];
 }
+
+/**
+ * The button's tremble during the charge: still for the first 40%, then quick side to side swings that grow to
+ * TREMBLE_DP by the hit. Sampled into ranges, because the native driver has no easing inside an interpolation.
+ */
+const TREMBLE = (() => {
+  const swings = 22;
+  const inputRange = [0, 0.4];
+  const outputRange = [0, 0];
+  for (let index = 1; index <= swings; index++) {
+    inputRange.push(0.4 + (index / swings) * 0.6);
+    outputRange.push((index % 2 === 0 ? 1 : -1) * TREMBLE_DP * (index / swings));
+  }
+  return { inputRange, outputRange, extrapolate: "clamp" as const };
+})();
 
 /** Time to progress for a slow-motion tail: half speed for the first 14% of the time, then a steady catch-up. */
 export function slowStart(t: number): number {
@@ -126,6 +152,8 @@ export function useJuice(celebrating: boolean) {
     arrivalBurst: new Animated.Value(0),
     firstBurst: new Animated.Value(0),
     secondBurst: new Animated.Value(0),
+    charge: new Animated.Value(0),
+    burst: new Animated.Value(0),
   }).current;
   // Each layer is mounted only around the moment it can be seen: about 250 idle views are not worth keeping.
   const [arriving, setArriving] = useState(false);
@@ -218,6 +246,9 @@ export function useJuice(celebrating: boolean) {
       if (!mounted.current) return;
       setReleased(false);
       setFired(false);
+      // The button comes back, in case the path did not open.
+      values.charge.setValue(0);
+      values.burst.setValue(0);
     });
   };
 
@@ -225,7 +256,7 @@ export function useJuice(celebrating: boolean) {
   const play = () => {
     if (reduceMotion) {
       stops.current.push(windUp());
-      after(WIND_UP_MS, () => {
+      after(QUIET_WIND_UP_MS, () => {
         impact();
         after(IMPACT_FRAME_MS * 2, release);
       });
@@ -242,21 +273,36 @@ export function useJuice(celebrating: boolean) {
       values.flash,
       values.rays,
       values.frame,
+      values.charge,
+      values.burst,
     ]) {
       value.setValue(0);
     }
     setReleased(true);
-    stops.current.push(windUp());
+    stops.current.push(charge(WIND_UP_MS));
     const easeIn = Easing.in(Easing.quad);
     Animated.parallel([
-      timing(values.stretchX, WIND_UP_SQUASH.x, WIND_UP_MS, easeIn),
-      timing(values.stretchY, WIND_UP_SQUASH.y, WIND_UP_MS, easeIn),
-      timing(values.pull, WIND_UP_PULL, WIND_UP_MS, easeIn),
+      timing(values.charge, 1, WIND_UP_MS),
+      Animated.sequence([
+        Animated.delay(WIND_UP_MS - CARD_WIND_UP_MS),
+        timing(values.stretchX, WIND_UP_SQUASH.x, CARD_WIND_UP_MS, easeIn),
+      ]),
+      Animated.sequence([
+        Animated.delay(WIND_UP_MS - CARD_WIND_UP_MS),
+        timing(values.stretchY, WIND_UP_SQUASH.y, CARD_WIND_UP_MS, easeIn),
+      ]),
+      Animated.sequence([
+        Animated.delay(WIND_UP_MS - CARD_WIND_UP_MS),
+        timing(values.pull, WIND_UP_PULL, CARD_WIND_UP_MS, easeIn),
+      ]),
       timing(values.zoom, WIND_UP_ZOOM, WIND_UP_MS, easeIn),
       timing(values.dim, DIM_PEAK, WIND_UP_MS, easeIn),
     ]).start(({ finished }) => {
       if (!finished || !mounted.current) return;
       impact();
+      // Hidden at once, under the first impact frame, not a frame later when the timing first ticks.
+      values.burst.setValue(0.02);
+      timing(values.burst, 1, SHARDS_MS, Easing.out(Easing.quad)).start();
       values.frame.setValue(1);
       after(IMPACT_FRAME_MS, () => values.frame.setValue(2));
       after(IMPACT_FRAME_MS * 2, release);
@@ -306,6 +352,32 @@ export function useJuice(celebrating: boolean) {
           { translateY: values.split.interpolate({ inputRange: [0, 1], outputRange: [0, (-side * SPLIT_DP) / 2] }) },
         ],
       })),
+      // Gone from the impact on: its pieces fly off instead.
+      buttonGone: {
+        opacity: values.burst.interpolate({ inputRange: [0, 0.01], outputRange: [1, 0], extrapolate: "clamp" }),
+      },
+      button: {
+        transform: [
+          { translateX: values.charge.interpolate(TREMBLE) },
+          {
+            scale: values.charge.interpolate({
+              inputRange: [0, 0.75, 0.97, 1],
+              outputRange: [1, 1, BULGE, BULGE],
+              extrapolate: "clamp",
+            }),
+          },
+        ],
+      },
+      glow: {
+        opacity: values.charge.interpolate({
+          inputRange: [0, 0.3, 1],
+          outputRange: [0, 0.35, 0.75],
+          extrapolate: "clamp",
+        }),
+        transform: [
+          { scale: values.charge.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08], extrapolate: "clamp" }) },
+        ],
+      },
       rays: {
         opacity: values.rays.interpolate({ inputRange: [0, 0.1, 0.6, 1], outputRange: [0, 1, 0.8, 0] }),
         transform: [

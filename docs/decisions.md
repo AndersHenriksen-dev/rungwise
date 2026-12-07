@@ -217,10 +217,15 @@ Append one line each: what I chose, and the reason. Include the options I chose 
 - `expo-audio` is native, and the runtime version follows the app version, so an over the air update reaches builds
   without it. The code checks for the module before loading it: the colours, tap and bounce ship over the air, and the
   sound starts after the next `pnpm build:phone`.
-- The done press after a pass is staged like a fighting game hit, in four beats. Wind-up, 180 ms: the card is pulled
-  down 14 dp and squashed to 108% by 84%, the screen dims to 45% black and leans in 3%, three taps speed up (light,
-  light, medium) under a rising whoosh. Impact, 2 frames of 50 ms: first black with a white card silhouette, 44 random
-  speed lines and a jagged starburst, then the same inverted, with a heavy tap and a sharp crack. Release: the white
+- The done press after a pass is staged like a fighting game hit, in four beats. Wind-up, 650 ms, centred on where
+  the finger landed: a white mark and ring at the tap, 3 rings and 12 sparks pulled in to it while the button glows,
+  then from 42% of the way cracks grow out from the tap in 4 stages until they cross the whole button, with light in
+  them, while the button trembles harder (up to 3 dp) and swells to 106% at the end. The screen dims to 45% black and
+  leans in 3% over the whole wind-up, and the card is pulled down 14 dp and squashed to 108% by 84% in its last
+  250 ms. Seven taps speed up like a drum roll (light to heavy), a quiet crackle plays as the cracks start, and the
+  whoosh ends on the hit. Impact, 2 frames of 50 ms: first black with a white card silhouette, 44 random speed lines,
+  a starburst and white shards centred on the tap, then the same inverted, with a heavy tap and a sharp crack. The
+  button is gone from the first frame and 22 green shards fly up and away from the tap for 650 ms. Release: the white
   frame fades as the flash (75% light, 40% dark, 240 ms), the card stretches to 86% by 122% and springs back, the
   screen kicks down 18 dp then shakes on a random, decaying 8-swing path (15 dp, 1.6 degrees), the card's edges split
   into pink and cyan for 90 ms, the score pops to 150%, the "Rung cleared!" banner slams in, and two confetti bursts go
@@ -229,8 +234,11 @@ Append one line each: what I chose, and the reason. Include the options I chose 
   thud at 80% layered with the chime, and a crackle with a light tap for each firework.
 - Light rays (10 bars, so 20 rays) fan out behind the card and turn 40 degrees as they fade. A fireworks show of 4
   shells bursts over the empty top of the screen, 170 to 200 ms apart at shuffled spots, each with 22 sparks. The path
-  opens 1,900 ms after the press (700 ms with reduce motion).
-- The impact frames are pure black and white and last 100 ms in total, below the 3 flashes a second that photosensitive
+  opens 2,400 ms after the press (700 ms with reduce motion, where only a 180 ms version of the taps plays).
+- The tap position is the press's page position less where the summary sits in the window, measured again on the
+  press, so it is right whichever child of the button was touched; without one it is the button's centre. The dim, the
+  flash and the impact frames cover the whole window, so the zoomed screen never shows past their edges.
+- The impact frames are pure black and white (light grey in the dark scheme) and last 100 ms in total, below the 3 flashes a second that photosensitive
   guidance warns about, and reduce motion turns them off with the flash and every movement.
 - Every confetti burst has its own shape (`BURSTS` in `app/src/components/confetti.tsx`): a fountain on arrival, a wide
   blast and a tall tower on the release, and a flat spray on the cleared rung. Per piece, the look (strip, rectangle,
