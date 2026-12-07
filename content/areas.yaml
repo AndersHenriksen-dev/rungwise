@@ -263,3 +263,22 @@
       start: pm-stakeholders
     - title: Putting it together
       start: pm-first-30-days
+- id: ai-vendors
+  title: "Build vs buy: vendors, models and lock-in"
+  topic: ai
+  route:
+    - choosing-a-model
+    - open-weight-models
+    - hosting-routes
+    - evaluating-ai-vendors
+    - ai-contract-terms
+    - where-lock-in-hides
+    - build-buy-break-even
+    - multi-vendor-strategy
+  sections:
+    - title: Choosing models and routes
+      start: choosing-a-model
+    - title: Buying well
+      start: evaluating-ai-vendors
+    - title: Lock-in and strategy
+      start: where-lock-in-hides
