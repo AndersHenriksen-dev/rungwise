@@ -58,6 +58,12 @@ Rungwise is education, not financial advice. Nothing in it is a recommendation t
 | Feature graphic | 1024 x 500 PNG | the ladder R logo on `#1b1a17` with the tagline "Finance and AI, one rung at a time." |
 | Phone screenshots | 2 to 8, 9:16, at least 1080 px wide | `outputs/play-store/screenshots/` (see below) |
 
-Screenshots, in this order: the path, a lesson, a multiple choice question, the number pad, feedback after an answer,
-the sitting summary, Progress, Notes. Make them with `pnpm qa:shots` and pick the light versions; the
-`docs/images/` set in the README shows the same screens.
+Screenshots, in this order: the front page, the path, a lesson, a multiple choice question, feedback after an answer,
+Progress. Make them at 1080 x 1920 after `pnpm qa:walk` with:
+
+```bash
+pnpm qa:shots --scale 3 --width 360 --height 640 --schemes light
+```
+
+They start from no progress, so the path shows rung 1. Shots from my own phone mid-climb look fuller; swap them in
+during the closed test.
