@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import WelcomeScreen from "@/app/welcome";
 import { INTRO_PAGES } from "./copy";
-import { forgetWelcomed } from "./first-run";
+import { forgetGreeted, forgetWelcomed, markWelcomed } from "./first-run";
 import { FrontPage } from "./front-page";
 
 const mockReplace = jest.fn();
@@ -12,9 +12,19 @@ const welcomed = () => globalThis.localStorage?.getItem("rungwise.welcomed");
 beforeEach(() => {
   mockReplace.mockClear();
   forgetWelcomed();
+  forgetGreeted();
 });
 
 describe("Welcome", () => {
+  it("opens on the front page on a later launch, and Get started skips the intro", async () => {
+    markWelcomed();
+    forgetGreeted();
+    await render(<WelcomeScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Get started" }));
+    expect(screen.queryByText("How the path works")).toBeNull();
+    expect(mockReplace).toHaveBeenCalledWith("/");
+  });
+
   it("shows the logo, Get started, and the account buttons greyed out with a note", async () => {
     await render(<WelcomeScreen />);
     expect(screen.getByRole("header", { name: "Rungwise" })).toBeOnTheScreen();
