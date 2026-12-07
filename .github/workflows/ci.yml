@@ -2,15 +2,14 @@ name: CI
 
 # Actions minutes cost money on a private repository past the free 2,000 a month, and every job is billed as at least
 # one whole minute. So a pull request runs everything in one job, a push to main only releases (the pull request
-# already checked the same code) and only when content or the app changed, a new commit cancels the run it replaces,
-# and docs-only changes run nothing.
+# already checked the same code) and only when content or the app changed, and a new commit cancels the run it
+# replaces. A docs-only pull request still gets the secret scan, which fits in its first minute.
 on:
   push:
     branches: [main]
     # Only what reaches the content packs or the web demo (the same paths select_ts_packages.sh calls an app change).
     paths: ["app/**", "content/**", "src/app/lib/content/**", "src/app/config/content/**"]
   pull_request:
-    paths-ignore: ["docs/**", "*.md"]
   workflow_dispatch: # run by hand on main, for example to redeploy the web demo
 
 permissions:

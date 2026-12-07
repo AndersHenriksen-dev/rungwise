@@ -111,7 +111,7 @@ Two jobs, one per event, to stay inside the free 2,000 minutes a month (every jo
 
 | Job | Runs when | What it does |
 |---|---|---|
-| `checks` | A pull request that changes more than `docs/` or root Markdown; a new commit cancels the older run | gitleaks, then only what changed: ruff, mypy and pytest; `biome ci`, `tsc --noEmit` and Jest for the changed packages and their dependents; the schema drift check |
+| `checks` | A pull request; a new commit cancels the older run | gitleaks, then only what changed: ruff, mypy and pytest; `biome ci`, `tsc --noEmit` and Jest for the changed packages and their dependents; the schema drift check |
 | `release` | A push to `main` that changes `app/`, `content/` or the content code, or a run started by hand on `main` | Uploads changed content packs to Supabase, then on an `app/` or `content/` change exports the web build and runs `eas deploy --prod` to https://rungwise.expo.app |
 
 ### Housekeeping
