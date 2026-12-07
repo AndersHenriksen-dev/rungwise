@@ -6,7 +6,7 @@ import { useColor } from "@/theme/theme";
 /** Icon size in dp, about the height of `text-lg`. */
 const ICON_SIZE = 22;
 
-type IconName = "ladder" | "progress" | "recap";
+type IconName = "ladder" | "progress" | "recap" | "notes";
 
 /**
  * The tab icons, drawn rather than taken from a font: a glyph such as "◔" is missing from some fonts and then shows as
@@ -30,6 +30,7 @@ function TabIcon({ name, color }: { name: IconName; color: string }) {
         </>
       ) : null}
       {name === "recap" ? <Path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v4.5h-4.5" {...stroke} /> : null}
+      {name === "notes" ? <Path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7" {...stroke} /> : null}
     </Svg>
   );
 }
@@ -39,9 +40,10 @@ const TABS: Readonly<Record<string, { readonly label: string; readonly icon: Ico
   index: { label: "Ladder", icon: "ladder" },
   progress: { label: "Progress", icon: "progress" },
   recap: { label: "Recap", icon: "recap" },
+  notes: { label: "Notes", icon: "notes" },
 };
 
-/** The bottom bar: the ladder, the progress overview and the recap, in the app's own colours. */
+/** The bottom bar: the ladder, the progress overview, the recap and the notes, in the app's own colours. */
 export function TabBar({ state, navigateToTab, insets }: BottomTabBarProps) {
   const ink = useColor("ink");
   const muted = useColor("muted");

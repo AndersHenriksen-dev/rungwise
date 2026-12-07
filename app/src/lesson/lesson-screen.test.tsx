@@ -28,6 +28,19 @@ describe("LessonScreen", () => {
     expect(screen.getByRole("header", { name: "What to remember" })).toBeOnTheScreen();
   });
 
+  it("says when to use the lesson and ends with its toolkit card", async () => {
+    await renderLesson();
+    expect(screen.getByText(/you compare savings or loan rates/)).toBeOnTheScreen();
+    expect(screen.getByRole("header", { name: "Compound growth and the rule of 72" })).toBeOnTheScreen();
+    expect(screen.getByText("Toolkit")).toBeOnTheScreen();
+  });
+
+  it("stars the card with Save", async () => {
+    await renderLesson();
+    await fireEvent.press(screen.getByRole("button", { name: "☆ Save" }));
+    expect(screen.getByRole("button", { name: "★ Saved" })).toBeOnTheScreen();
+  });
+
   it("cites the lesson's sources", async () => {
     await renderLesson();
     expect(screen.getByText("Compound interest, Wikipedia")).toBeOnTheScreen();

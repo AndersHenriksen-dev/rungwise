@@ -15,6 +15,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="index" />
       <Tabs.Screen name="progress" />
       <Tabs.Screen name="recap" />
+      <Tabs.Screen name="notes" />
     </Tabs>
   );
 }
