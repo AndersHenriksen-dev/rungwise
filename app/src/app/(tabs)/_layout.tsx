@@ -1,7 +1,7 @@
 import { Redirect } from "expo-router";
 import { Tabs } from "expo-router/js-tabs";
 import { TabBar } from "@/components/tab-bar";
-import { isDemoMode, useAccount } from "@/data";
+import { accountsRequired, useAccount } from "@/data";
 import { useGreeted, useWelcomed } from "@/onboarding/first-run";
 
 export default function TabsLayout() {
@@ -11,7 +11,7 @@ export default function TabsLayout() {
   const greeted = useGreeted();
   // Signing out lands here too: no account, no path, outside the web demo.
   const account = useAccount();
-  const signedOut = !isDemoMode() && account === undefined;
+  const signedOut = accountsRequired() && account === undefined;
   if (!welcomed || !greeted || signedOut) return <Redirect href="/welcome" />;
   return (
     <Tabs

@@ -31,7 +31,7 @@ Four dashboards, about an hour in total. `<ref>` is the Supabase project id, the
 1. [console.cloud.google.com](https://console.cloud.google.com): create a project `Rungwise`.
 2. **Google Auth Platform > Branding:** app name Rungwise, support email, the logo, home page
    `https://rungwise.expo.app`, privacy policy `https://rungwise.expo.app/privacy`, authorised domain `supabase.co`.
-3. **Audience:** External, then Publish app. In "Testing" only listed test users can sign in.
+3. **Audience:** External, then Publish app. Left in the "Testing" status, only listed test users could sign in.
 4. **Data access:** the default `openid`, `email` and `profile` scopes only. They are not sensitive, so no review.
 5. **Clients > Create client:** type Web application, authorised redirect URI
    `https://<ref>.supabase.co/auth/v1/callback`. Copy the client ID and secret into Supabase (step 1.3).

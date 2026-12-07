@@ -38,6 +38,10 @@ export function createSyncScheduler(db: AppDatabase, remote: SyncRemote, onError
       running = loop();
       return running;
     },
+    /** Resolves once no run is going, without starting one. Sign-out waits on it so no run writes after the wipe. */
+    idle(): Promise<void> {
+      return running ?? Promise.resolve();
+    },
     /** The result of the last finished run, for a sync status line. */
     lastResult(): SyncResult | undefined {
       return last;

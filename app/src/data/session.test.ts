@@ -39,8 +39,10 @@ describe("adoptUser", () => {
 
   it("starts a different account from an empty log", () => {
     const db = createTestDatabase();
-    rememberAccount({ userId: "u1", email: "a@example.com" });
+    adoptUser(db, { id: "u1", email: "a@example.com" });
     answer(db);
+    adoptUser(db, { id: "u1", email: "a@example.com" });
+    expect(listAnswers(db)).toHaveLength(1);
     adoptUser(db, { id: "u2", email: "b@example.com" });
     expect(listAnswers(db)).toHaveLength(0);
     expect(currentAccount()?.userId).toBe("u2");
@@ -63,6 +65,22 @@ describe("signOutHere", () => {
     expect(syncCursor(db)).toBe(0);
     expect(currentAccount()).toBeUndefined();
     expect(deviceId(db)).toBe(phone);
+  });
+
+  it("waits for a running sync, so its pull cannot land after the wipe", async () => {
+    const db = createTestDatabase();
+    adoptUser(db, { id: "u1", email: "a@example.com" });
+    let finishRun = () => {};
+    const run = new Promise<void>((resolve) => {
+      finishRun = () => {
+        answer(db);
+        resolve();
+      };
+    });
+    const signingOut = signOutHere(db, fakeClient("u1").client, { idle: () => run });
+    finishRun();
+    await signingOut;
+    expect(listAnswers(db)).toHaveLength(0);
   });
 });
 

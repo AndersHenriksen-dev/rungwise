@@ -23,12 +23,14 @@ For **Policy and programs > App content**. Matches the privacy policy in
 |---|---|---|
 | Personal info > Email address | Required | Account management |
 | Personal info > Name | Optional (only with Google sign-in) | Account management |
+| Personal info > Other info | Optional (the Google profile picture link, only with Google sign-in) | Account management |
 | Personal info > User IDs | Required | Account management, App functionality |
 | App activity > App interactions | Required | App functionality |
 | App activity > Other user-generated content | Required (written answers to free-text questions) | App functionality |
 | Device or other IDs > Device or other IDs | Required (a random ID the app makes per install) | App functionality |
 
-Not collected: location, financial info, health, messages, photos, audio, files, calendar, contacts, web history, app
+Not collected: location, financial info, health, messages, photos (the Google picture is a link Google provides, not a
+photo from the phone), audio, files, calendar, contacts, web history, app
 info and performance (no crash or analytics SDK), and the advertising ID.
 
 "Shared" means given to a third party. Supabase stores the data on my behalf as a service provider, which Play's

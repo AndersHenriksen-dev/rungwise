@@ -65,7 +65,7 @@ function useStartup(value: DataContextValue, ready: boolean, contentSource: Cont
     };
     // Independent, so a slow pack download on a weak signal does not hold back pushing the answers I gave offline.
     void loadContent().catch((error: unknown) => console.warn("Demo seeding failed", error));
-    // Adopting a session from before accounts comes first, so the gate does not flash the sign-in page at me.
+    // Adopting a session from before accounts comes before the first sync, so that sync runs as the adopted account.
     void adoptStoredSession(db, supabase)
       .catch((error: unknown) => console.warn("Session check failed", error))
       .then(requestSync);

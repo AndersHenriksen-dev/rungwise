@@ -36,7 +36,7 @@ function actions({ db, supabase, sync }: DataContextValue) {
       await sync?.request();
       return hasUnsyncedAnswers(db);
     },
-    signOut: () => signOutHere(db, supabase),
+    signOut: () => signOutHere(db, supabase, sync),
     /**
      * Delete the account and every answer on the server, then sign out here. Needs a signal; returns an error message
      * to show, or `undefined` when it is done.
@@ -45,7 +45,7 @@ function actions({ db, supabase, sync }: DataContextValue) {
       if (!supabase) return NO_BACKEND;
       const { error } = await supabase.rpc("delete_my_account");
       if (error) return `Could not delete the account: ${error.message}`;
-      await signOutHere(db, supabase);
+      await signOutHere(db, supabase, sync);
       return undefined;
     },
   };

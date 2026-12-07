@@ -35,9 +35,16 @@ function fromSession(user: User | null | undefined, error: { message: string } |
   return user ? { kind: "signedIn", user } : { kind: "error", message: "Sign-in did not finish. Try again." };
 }
 
-/** Sign in with an email and password. */
+/**
+ * Sign in with an email and password. An account whose email was never confirmed gets a fresh code instead of a dead
+ * end, so someone who closed the app before entering it can still get in.
+ */
 export async function signIn(client: SupabaseClient, email: string, password: string): Promise<AuthOutcome> {
   const { data, error } = await client.auth.signInWithPassword({ email, password });
+  if (error?.code === "email_not_confirmed") {
+    const resent = await client.auth.resend({ type: "signup", email });
+    return resent.error ? { kind: "error", message: resent.error.message } : { kind: "codeSent" };
+  }
   return fromSession(data.user, error);
 }
 

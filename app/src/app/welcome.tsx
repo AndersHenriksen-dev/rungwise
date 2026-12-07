@@ -2,7 +2,7 @@ import { Redirect, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { BackHandler, Platform, Text } from "react-native";
 import { Screen } from "@/components/screen";
-import { isDemoMode, useAccount, useAuth } from "@/data";
+import { accountsRequired, useAccount, useAuth } from "@/data";
 import { INTRO_PAGES } from "@/onboarding/copy";
 import { markGreeted, markWelcomed, useGreeted, useWelcomed } from "@/onboarding/first-run";
 import { FrontPage } from "@/onboarding/front-page";
@@ -50,7 +50,7 @@ export default function WelcomeScreen() {
   const [step, setStep] = useState(FRONT);
   // Everyone signs in before the path, except in the web demo, which has no accounts.
   const account = useAccount();
-  const needsAccount = !isDemoMode() && account === undefined;
+  const needsAccount = accountsRequired() && account === undefined;
 
   // Android's back button steps back through the intro instead of closing the app.
   useEffect(() => {

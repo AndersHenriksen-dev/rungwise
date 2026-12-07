@@ -15,7 +15,7 @@ jest.mock("expo-router", () => ({
 jest.mock("@/data", () => {
   const account = jest.requireActual("@/data/account");
   return {
-    isDemoMode: () => false,
+    accountsRequired: () => true,
     useAccount: account.useAccount,
     useAuth: () => ({ signInWithGoogle: mockGoogle }),
   };

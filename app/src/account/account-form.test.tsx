@@ -45,6 +45,15 @@ describe("AccountForm", () => {
     expect(onSignedIn).not.toHaveBeenCalled();
   });
 
+  it("sends a fresh code when the account's email was never confirmed", async () => {
+    const auth = fakeAuth({ signIn: jest.fn().mockResolvedValue({ kind: "codeSent" }) });
+    await render(<AccountForm auth={auth} initialMode="logIn" onSignedIn={jest.fn()} />);
+    await type("Email", "me@example.com");
+    await type("Password", "long-enough");
+    await fireEvent.press(screen.getByRole("button", { name: "Log in" }));
+    expect(await screen.findByText("Enter the 6-digit code sent to me@example.com.")).toBeOnTheScreen();
+  });
+
   it("creates an account, then confirms the emailed code", async () => {
     const auth = fakeAuth();
     const onSignedIn = jest.fn();

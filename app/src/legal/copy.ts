@@ -20,7 +20,7 @@ export const PRIVACY_POLICY: readonly LegalSection[] = [
   {
     heading: "What the app stores about you",
     paragraphs: [
-      "Your account: your email address, and your name and profile picture if you sign in with Google. Supabase Auth keeps these so you can sign in.",
+      "Your account: your email address, and your name and the link to your profile picture if you sign in with Google. Supabase Auth keeps these so you can sign in.",
       "Your answers: for each question you answer, the question, whether you got it right, your answer, when you answered, and a random ID for the phone you used. The app needs these to schedule reviews and to show your progress on every phone you sign in on.",
       "Your settings, such as theme and sound, stay on your phone and are never sent anywhere.",
     ],
@@ -28,7 +28,7 @@ export const PRIVACY_POLICY: readonly LegalSection[] = [
   {
     heading: "What the app does not do",
     paragraphs: [
-      "No ads, no analytics, no tracking across apps or websites, and no selling or sharing of your data with anyone. The app asks for no permissions beyond internet access.",
+      "No ads, no analytics, no tracking across apps or websites, and no selling or sharing of your data with anyone. The app does not ask for your location, contacts, camera, microphone or files.",
     ],
   },
   {
@@ -52,7 +52,7 @@ export const PRIVACY_POLICY: readonly LegalSection[] = [
   },
   {
     heading: "Children",
-    paragraphs: ["Rungwise is made for adults and is not aimed at children under 16."],
+    paragraphs: ["Rungwise is made for adults aged 18 and over and is not aimed at children."],
   },
   {
     heading: "Not financial advice",

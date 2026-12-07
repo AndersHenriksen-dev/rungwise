@@ -1,5 +1,5 @@
 import type { AnswerEvent } from "@rungwise/schema";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { insertEvents, markSynced, unsyncedAnswers } from "./answers";
 import type { AppDatabase } from "./database";
 import { answerEvents, meta } from "./schema";
@@ -15,6 +15,7 @@ export const SYNC_BATCH_SIZE = 500;
 export const PULL_OVERLAP = 50;
 
 const CURSOR_KEY = "sync_cursor";
+const OWNER_KEY = "owner_user_id";
 
 /** One event as the server returns it, with the sequence number the server gave it on arrival. */
 export type PulledEvent = { readonly seq: number; readonly event: AnswerEvent };
@@ -108,6 +109,27 @@ export async function syncOnce(
 export function forgetLocalProgress(db: AppDatabase): void {
   db.transaction((tx) => {
     tx.delete(answerEvents).run();
-    tx.delete(meta).where(eq(meta.key, CURSOR_KEY)).run();
+    tx.delete(meta)
+      .where(inArray(meta.key, [CURSOR_KEY, OWNER_KEY]))
+      .run();
   });
+}
+
+/** The account whose answers this phone holds, or `undefined` before accounts or after a sign-out. */
+export function progressOwner(db: AppDatabase): string | undefined {
+  return db.select({ value: meta.value }).from(meta).where(eq(meta.key, OWNER_KEY)).get()?.value;
+}
+
+/**
+ * Hand the phone's progress to `userId`. Progress that belongs to another account is wiped first, in the same
+ * transaction, so two accounts never share a log; progress with no owner (from before accounts) is kept.
+ */
+export function claimLocalProgress(db: AppDatabase, userId: string): void {
+  const owner = progressOwner(db);
+  if (owner === userId) return;
+  if (owner !== undefined) forgetLocalProgress(db);
+  db.insert(meta)
+    .values({ key: OWNER_KEY, value: userId })
+    .onConflictDoUpdate({ target: meta.key, set: { value: userId } })
+    .run();
 }
