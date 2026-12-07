@@ -28,9 +28,17 @@ class Direction(Enum):
     down = "down"
 
 
+class Quadrant(RootModel[str]):
+    root: Annotated[str, Field(max_length=16, min_length=1)]
+
+
+class XLabel(RootModel[str]):
+    root: Annotated[str, Field(max_length=8, min_length=1)]
+
+
 class Kind(Enum):
     """
-    What the box stands for, which sets its colour and shape.
+    What the box stands for, which sets its colour and shape. step and decision are the plain kinds for diagrams that are not about AI.
     """
 
     llm = "llm"
@@ -39,6 +47,8 @@ class Kind(Enum):
     human = "human"
     data = "data"
     end = "end"
+    step = "step"
+    decision = "decision"
 
 
 class FlowNode(BaseModel):
@@ -55,7 +65,11 @@ class FlowNode(BaseModel):
     """
     kind: Kind
     """
-    What the box stands for, which sets its colour and shape.
+    What the box stands for, which sets its colour and shape. step and decision are the plain kinds for diagrams that are not about AI.
+    """
+    highlight: bool | None = None
+    """
+    Draw the box in the accent colour, for a path the lesson is about, such as the critical path.
     """
 
 
@@ -68,6 +82,10 @@ class FlowEdge(BaseModel):
     label: Annotated[str | None, Field(max_length=16, min_length=1)] = None
     """
     A short word on the arrow, such as pass or revise.
+    """
+    highlight: bool | None = None
+    """
+    Draw the arrow in the accent colour and thicker, for a path the lesson is about.
     """
 
 
@@ -83,6 +101,68 @@ class Bar(BaseModel):
     highlight: bool | None = None
     """
     Draw this bar in the accent colour, for the number the example is about.
+    """
+
+
+class MatrixAxis(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    label: Annotated[str, Field(max_length=20, min_length=1)]
+    """
+    What the axis measures, such as Value or Effort.
+    """
+    low: Annotated[str, Field(max_length=10, min_length=1)]
+    """
+    The word at the low end, such as low.
+    """
+    high: Annotated[str, Field(max_length=10, min_length=1)]
+    """
+    The word at the high end, such as high.
+    """
+
+
+class MatrixItem(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    label: Annotated[str, Field(max_length=12, min_length=1)]
+    """
+    Up to 12 characters, which fit beside the dot on a phone.
+    """
+    x: Annotated[float, Field(ge=0.0, le=1.0)]
+    """
+    Position along the x axis, from 0 (low) to 1 (high).
+    """
+    y: Annotated[float, Field(ge=0.0, le=1.0)]
+    """
+    Position along the y axis, from 0 (low) to 1 (high).
+    """
+    highlight: bool | None = None
+    """
+    Draw this item in the accent colour, for the one the example is about.
+    """
+
+
+class LineSeries(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    label: Annotated[str, Field(max_length=12, min_length=1)]
+    """
+    Up to 12 characters, shown in the legend.
+    """
+    values: Annotated[list[float], Field(max_length=24, min_length=2)]
+    """
+    One value per x label, from the first. A series may stop early, such as actual cost so far against the full plan.
+    """
+    dashed: bool | None = None
+    """
+    Draw the line dashed, for a plan or a forecast.
+    """
+    highlight: bool | None = None
+    """
+    Draw the line in the accent colour, for the series the example is about.
     """
 
 
@@ -216,8 +296,59 @@ class FlowVisual(BaseModel):
     edges: Annotated[list[FlowEdge], Field(max_length=16, min_length=1)]
 
 
-class Visual(RootModel[LossRecoveryVisual | GrowthVisual | DiscountVisual | BarsVisual | FlowVisual]):
-    root: Annotated[LossRecoveryVisual | GrowthVisual | DiscountVisual | BarsVisual | FlowVisual, Field(title="Visual")]
+class MatrixVisual(BaseModel):
+    """
+    A 2x2 grid with labelled axes and items placed on it, such as value against effort or probability against impact.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    type: Literal["matrix"]
+    caption: Annotated[str | None, Field(max_length=140, min_length=1)] = None
+    """
+    A short line shown under the picture.
+    """
+    x: MatrixAxis
+    y: MatrixAxis
+    quadrants: Annotated[list[Quadrant] | None, Field(max_length=4, min_length=4)] = None
+    """
+    A name for each quadrant, in reading order: top left, top right, bottom left, bottom right.
+    """
+    items: Annotated[list[MatrixItem], Field(max_length=8, min_length=1)]
+
+
+class LinesVisual(BaseModel):
+    """
+    Up to three series over time as lines, such as a cumulative budget against actual cost.
+    """
+
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    type: Literal["lines"]
+    caption: Annotated[str | None, Field(max_length=140, min_length=1)] = None
+    """
+    A short line shown under the picture.
+    """
+    format: Format | None = None
+    """
+    How the values are written, as in question placeholders. Defaults to none.
+    """
+    xLabels: Annotated[list[XLabel], Field(max_length=24, min_length=2)]
+    """
+    The label of each point in time, such as M1 to M12. The first and last are always shown, others where they fit.
+    """
+    series: Annotated[list[LineSeries], Field(max_length=3, min_length=1)]
+
+
+class Visual(
+    RootModel[LossRecoveryVisual | GrowthVisual | DiscountVisual | BarsVisual | FlowVisual | MatrixVisual | LinesVisual]
+):
+    root: Annotated[
+        LossRecoveryVisual | GrowthVisual | DiscountVisual | BarsVisual | FlowVisual | MatrixVisual | LinesVisual,
+        Field(title="Visual"),
+    ]
     """
     A picture inside a lesson, written as a fenced ```visual block of YAML in the lesson's Markdown. It draws the lesson's worked example; a few types can show sliders when `interactive` is true.
     """

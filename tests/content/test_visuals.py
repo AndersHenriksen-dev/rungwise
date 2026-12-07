@@ -22,6 +22,24 @@ FLOW = [
 ]
 
 
+MATRIX = [
+    "type: matrix",
+    "x: { label: Effort, low: low, high: high }",
+    "y: { label: Value, low: low, high: high }",
+    "quadrants: [Quick wins, Big bets, Fill-ins, Money pits]",
+    "items:",
+    "  - { label: Export, x: 0.2, y: 0.8, highlight: true }",
+]
+
+LINES = [
+    "type: lines",
+    "format: kr",
+    "xLabels: [M1, M2, M3, M4]",
+    "series:",
+    "  - { label: Planned, values: [100, 200, 300, 400], dashed: true }",
+]
+
+
 class TestFindVisualBlocks:
     def test_finds_the_block_and_the_line_of_its_fence(self) -> None:
         blocks, errors = find_visual_blocks(lesson("type: lossRecovery", "loss: 0.3"))
@@ -54,7 +72,7 @@ class TestCheckVisuals:
 
     def test_rejects_an_unknown_type(self) -> None:
         assert check_visuals(lesson("type: pie")) == [
-            "line 5: visual block needs a type, one of lossRecovery, growth, discount, bars, flow"
+            "line 5: visual block needs a type, one of lossRecovery, growth, discount, bars, flow, matrix, lines"
         ]
 
     def test_rejects_a_value_outside_its_range(self) -> None:
@@ -68,6 +86,30 @@ class TestCheckVisuals:
     def test_rejects_yaml_that_does_not_parse(self) -> None:
         [error] = check_visuals(lesson("type: [lossRecovery"))
         assert error.startswith("line 5: visual block is not valid YAML")
+
+    def test_accepts_a_matrix_and_lines_with_a_series_that_stops_early(self) -> None:
+        assert check_visuals(lesson(*MATRIX)) == []
+        assert check_visuals(lesson(*LINES, "  - { label: Actual, values: [120, 260], highlight: true }")) == []
+
+    def test_accepts_the_plain_flow_kinds_and_a_highlighted_path(self) -> None:
+        flow = [
+            "type: flow",
+            "nodes:",
+            "  - { id: a, label: Design, kind: step, highlight: true }",
+            "  - { id: b, label: Go or stop, kind: decision }",
+            "edges:",
+            "  - { from: a, to: b, highlight: true }",
+        ]
+        assert check_visuals(lesson(*flow)) == []
+
+    def test_rejects_a_matrix_item_off_the_grid(self) -> None:
+        [error] = check_visuals(lesson(*MATRIX, "  - { label: Audit, x: 1.4, y: 0.5 }"))
+        assert error.startswith("line 5: matrix visual does not match the schema: items.1.x")
+
+    def test_rejects_a_line_series_longer_than_its_x_labels(self) -> None:
+        assert check_visuals(lesson(*LINES, "  - { label: Actual, values: [1, 2, 3, 4, 5] }")) == [
+            "line 5: series 'Actual' has 5 values but there are only 4 x labels"
+        ]
 
     def test_rejects_a_flow_edge_to_an_unknown_node(self) -> None:
         assert check_visuals(lesson(*FLOW, "  - { from: judge, to: out }")) == [

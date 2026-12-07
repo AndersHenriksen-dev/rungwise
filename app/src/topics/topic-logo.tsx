@@ -4,7 +4,8 @@ import { usePreferences } from "@/settings/preferences";
 import { themeFor } from "@/theme/theme";
 
 /**
- * Rising bars for Finance on the accent; a small node graph for AI on ink. Always the light palette, so the marks look
+ * Rising bars for Finance on the accent; a small node graph for AI on ink; staggered plan bars for Management on ink,
+ * the last one in the accent as the task that matters most. Always the light palette, so the marks look
  * the same in both themes, in my primary hue.
  */
 function useLogoColors() {
@@ -13,7 +14,7 @@ function useLogoColors() {
 }
 
 function Glyph({ topicId }: { topicId: string }) {
-  const { ON_ACCENT, GROUND } = useLogoColors();
+  const { ACCENT, ON_ACCENT, GROUND } = useLogoColors();
   if (topicId === "finance") {
     return (
       <Svg
@@ -36,6 +37,14 @@ function Glyph({ topicId }: { topicId: string }) {
         <Circle cx={18} cy={7} r={2.4} />
         <Circle cx={12} cy={17.5} r={2.4} />
         <Path d="M8.2 8.3l2.6 7M15.8 8.3l-2.6 7M8.4 7h7.2" />
+      </Svg>
+    );
+  }
+  if (topicId === "management") {
+    return (
+      <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" strokeWidth={3} strokeLinecap="round">
+        <Path d="M4 6h9M8 12h8" stroke={GROUND} />
+        <Path d="M12 18h8" stroke={ACCENT} />
       </Svg>
     );
   }

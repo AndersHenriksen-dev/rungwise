@@ -14,7 +14,15 @@ from dataclasses import dataclass
 import yaml
 from pydantic import ValidationError
 
-from app.lib.schema.visual_schema import BarsVisual, DiscountVisual, FlowVisual, GrowthVisual, LossRecoveryVisual
+from app.lib.schema.visual_schema import (
+    BarsVisual,
+    DiscountVisual,
+    FlowVisual,
+    GrowthVisual,
+    LinesVisual,
+    LossRecoveryVisual,
+    MatrixVisual,
+)
 from app.lib.shared.settings import Strict, config_for
 
 
@@ -26,12 +34,16 @@ class VisualsConfig(Strict):
 
 CONFIG = config_for(__name__, VisualsConfig)
 
-MODELS: dict[str, type[LossRecoveryVisual | GrowthVisual | DiscountVisual | BarsVisual | FlowVisual]] = {
+VisualModel = LossRecoveryVisual | GrowthVisual | DiscountVisual | BarsVisual | FlowVisual | MatrixVisual | LinesVisual
+
+MODELS: dict[str, type[VisualModel]] = {
     "lossRecovery": LossRecoveryVisual,
     "growth": GrowthVisual,
     "discount": DiscountVisual,
     "bars": BarsVisual,
     "flow": FlowVisual,
+    "matrix": MatrixVisual,
+    "lines": LinesVisual,
 }
 
 FENCE_OPEN = "```visual"
@@ -111,6 +123,15 @@ def _flow_errors(flow: FlowVisual) -> list[str]:
     return errors
 
 
+def _lines_errors(lines: LinesVisual) -> list[str]:
+    points = len(lines.xLabels)
+    return [
+        f"series {series.label!r} has {len(series.values)} values but there are only {points} x labels"
+        for series in lines.series
+        if len(series.values) > points
+    ]
+
+
 def _non_finite(data: object) -> bool:
     if isinstance(data, float):
         return not math.isfinite(data)
@@ -122,7 +143,7 @@ def _non_finite(data: object) -> bool:
 
 
 def check_visual(block: VisualBlock) -> list[str]:
-    """Every problem with one block: too long, bad YAML, a shape the schema refuses, or a broken flow edge.
+    """Every problem with one block: too long, bad YAML, a shape the schema refuses, or a broken reference inside it.
 
     The block is read the way the app reads it, as YAML 1.2.
     """
@@ -147,6 +168,8 @@ def check_visual(block: VisualBlock) -> list[str]:
         return [f"line {block.line}: {kind} visual does not match the schema: {problems}"]
     if isinstance(visual, FlowVisual):
         return [f"line {block.line}: {problem}" for problem in _flow_errors(visual)]
+    if isinstance(visual, LinesVisual):
+        return [f"line {block.line}: {problem}" for problem in _lines_errors(visual)]
     return []
 
 

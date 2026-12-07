@@ -1,4 +1,13 @@
-import { discountSteps, gridStep, growthPaths, recoveryGain, shortAmount } from "./visual-maths";
+import {
+  axisAmount,
+  discountSteps,
+  gridStep,
+  growthPaths,
+  matrixQuadrant,
+  recoveryGain,
+  shortAmount,
+  tickIndexes,
+} from "./visual-maths";
 
 describe("recoveryGain", () => {
   it("needs more gain than the loss it undoes", () => {
@@ -33,5 +42,37 @@ describe("gridStep and shortAmount", () => {
     expect(shortAmount(40_000)).toBe("40k");
     expect(shortAmount(2_500_000)).toBe("2.5m");
     expect(shortAmount(0)).toBe("0");
+  });
+});
+
+describe("matrixQuadrant", () => {
+  it("counts quadrants in reading order, with the midline going up and right", () => {
+    expect([
+      matrixQuadrant(0.2, 0.8),
+      matrixQuadrant(0.8, 0.8),
+      matrixQuadrant(0.2, 0.2),
+      matrixQuadrant(0.8, 0.2),
+    ]).toEqual([0, 1, 2, 3]);
+    expect(matrixQuadrant(0.5, 0.5)).toBe(1);
+  });
+});
+
+describe("tickIndexes", () => {
+  it("shows every label when they fit", () => {
+    expect(tickIndexes(4, 8)).toEqual([0, 1, 2, 3]);
+  });
+
+  it("keeps the first and last and spaces the rest when they do not", () => {
+    expect(tickIndexes(12, 6)).toEqual([0, 3, 6, 11]);
+    expect(tickIndexes(12, 7)).toEqual([0, 2, 4, 6, 8, 11]);
+    expect(tickIndexes(13, 4)).toEqual([0, 4, 8, 12]);
+  });
+});
+
+describe("axisAmount", () => {
+  it("writes shares as percent and amounts short, keeping the sign", () => {
+    expect(axisAmount(0.25, "pct")).toBe("25%");
+    expect(axisAmount(40_000, "kr")).toBe("40k");
+    expect(axisAmount(-2_000, "kr")).toBe("-2k");
   });
 });

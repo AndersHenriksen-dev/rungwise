@@ -113,8 +113,16 @@ export const visualSchema = z
                   .describe("Unique within the diagram; edges refer to it."),
                 label: z.string().min(1).max(24).describe("The text in the box. About 14 characters fit on a phone."),
                 kind: z
-                  .enum(["llm", "tool", "gate", "human", "data", "end"])
-                  .describe("What the box stands for, which sets its colour and shape."),
+                  .enum(["llm", "tool", "gate", "human", "data", "end", "step", "decision"])
+                  .describe(
+                    "What the box stands for, which sets its colour and shape. step and decision are the plain kinds for diagrams that are not about AI.",
+                  ),
+                highlight: z
+                  .boolean()
+                  .describe(
+                    "Draw the box in the accent colour, for a path the lesson is about, such as the critical path.",
+                  )
+                  .optional(),
               })
               .strict(),
           )
@@ -132,6 +140,10 @@ export const visualSchema = z
                   .max(16)
                   .describe("A short word on the arrow, such as pass or revise.")
                   .optional(),
+                highlight: z
+                  .boolean()
+                  .describe("Draw the arrow in the accent colour and thicker, for a path the lesson is about.")
+                  .optional(),
               })
               .strict(),
           )
@@ -142,6 +154,91 @@ export const visualSchema = z
       .describe(
         "Boxes joined by arrows, laid out automatically. An edge may point back to an earlier box, which draws a loop.",
       ),
+    z
+      .object({
+        type: z.literal("matrix"),
+        caption: z.string().min(1).max(140).describe("A short line shown under the picture.").optional(),
+        x: z
+          .object({
+            label: z.string().min(1).max(20).describe("What the axis measures, such as Value or Effort."),
+            low: z.string().min(1).max(10).describe("The word at the low end, such as low."),
+            high: z.string().min(1).max(10).describe("The word at the high end, such as high."),
+          })
+          .strict(),
+        y: z
+          .object({
+            label: z.string().min(1).max(20).describe("What the axis measures, such as Value or Effort."),
+            low: z.string().min(1).max(10).describe("The word at the low end, such as low."),
+            high: z.string().min(1).max(10).describe("The word at the high end, such as high."),
+          })
+          .strict(),
+        quadrants: z
+          .array(z.string().min(1).max(16))
+          .min(4)
+          .max(4)
+          .describe("A name for each quadrant, in reading order: top left, top right, bottom left, bottom right.")
+          .optional(),
+        items: z
+          .array(
+            z
+              .object({
+                label: z.string().min(1).max(12).describe("Up to 12 characters, which fit beside the dot on a phone."),
+                x: z.number().gte(0).lte(1).describe("Position along the x axis, from 0 (low) to 1 (high)."),
+                y: z.number().gte(0).lte(1).describe("Position along the y axis, from 0 (low) to 1 (high)."),
+                highlight: z
+                  .boolean()
+                  .describe("Draw this item in the accent colour, for the one the example is about.")
+                  .optional(),
+              })
+              .strict(),
+          )
+          .min(1)
+          .max(8),
+      })
+      .strict()
+      .describe(
+        "A 2x2 grid with labelled axes and items placed on it, such as value against effort or probability against impact.",
+      ),
+    z
+      .object({
+        type: z.literal("lines"),
+        caption: z.string().min(1).max(140).describe("A short line shown under the picture.").optional(),
+        format: z
+          .enum(["kr", "int", "pct", "pct1"])
+          .describe("How the values are written, as in question placeholders. Defaults to none.")
+          .optional(),
+        xLabels: z
+          .array(z.string().min(1).max(8))
+          .min(2)
+          .max(24)
+          .describe(
+            "The label of each point in time, such as M1 to M12. The first and last are always shown, others where they fit.",
+          ),
+        series: z
+          .array(
+            z
+              .object({
+                label: z.string().min(1).max(12).describe("Up to 12 characters, shown in the legend."),
+                values: z
+                  .array(z.number())
+                  .min(2)
+                  .max(24)
+                  .describe(
+                    "One value per x label, from the first. A series may stop early, such as actual cost so far against the full plan.",
+                  ),
+                dashed: z.boolean().describe("Draw the line dashed, for a plan or a forecast.").optional(),
+                highlight: z
+                  .boolean()
+                  .describe("Draw the line in the accent colour, for the series the example is about.")
+                  .optional(),
+              })
+              .strict(),
+          )
+          .min(1)
+          .max(3),
+      })
+      .strict()
+      .describe("Up to three series over time as lines, such as a cumulative budget against actual cost."),
   ])
   .describe(
     "A picture inside a lesson, written as a fenced ```visual block of YAML in the lesson's Markdown. It draws the lesson's worked example; a few types can show sliders when `interactive` is true.",

@@ -294,6 +294,15 @@ One line each: what I chose, and the reason. Include the options I chose against
 - The account buttons open when the welcome screen is given account handlers, not through a separate flag, so there is
   no switch that can be on while the screens behind it are missing. All of it is JavaScript, so it ships over the air.
 - All welcome and intro wording sits in `app/src/onboarding/copy.ts`, so it can change without touching layout.
+- Management is a third topic, next to Finance and AI, with "Projects, costs and people" as its first area. It does
+  not start from the maths foundation: its lessons give the one formula they need, so the route stays 18 rungs.
+- Two new lesson visuals for it: `matrix` (a 2x2 grid with up to 8 placed items) and `lines` (up to 3 series over time,
+  one of which may stop early, as actuals do against a plan). Flow diagrams gain the plain kinds `step` and
+  `decision` and a `highlight` on boxes and arrows, so a management diagram does not borrow the AI kinds.
+- The line chart puts the highlighted series' latest value in the legend, not on the picture, where it collided with
+  the other lines in the first screenshots.
+- `pnpm qa:visuals --areas <id>` saves one picture per lesson visual, light and dark, so new diagrams are checked by
+  eye from the real web build rather than from the YAML.
 
 ## Data I do not trust
 
