@@ -26,6 +26,22 @@ Four dashboards, about an hour in total. `<ref>` is the Supabase project id, the
 7. The free plan pauses a project after 7 days with no requests. Testers and I keep it busy; if it ever pauses, restore
    it from the dashboard.
 
+## 1b. Supabase hardening before going public
+
+Sign-ups are open, so anyone can make accounts and trigger emails. These keep that cheap and contained.
+
+1. Apply `20261207210000_answer_limits.sql` with `supabase db push`: size caps on every free-form answer column and at most
+   5,000 answers per account per 24 hours, so one account cannot fill the 500 MB free database.
+2. **Authentication > Rate Limits:** emails sent 30 an hour (Gmail's daily cap stays far away), sign-ups and sign-ins
+   30 per 5 minutes per IP (the default).
+3. **Authentication > URL Configuration:** Redirect URLs holds `rungwise://auth-callback` and nothing else: no
+   `localhost`, no wildcard.
+4. Send the codes from a Gmail account made only for Rungwise, not the address on the Play listing. A flood of
+   sign-up mails can get the sending account suspended, and an app password opens the whole mailbox.
+5. **Organization > Legal Documents:** sign the Data Processing Addendum, which the privacy policy relies on.
+6. The free plan has no billing, so abuse can at worst make the project read-only, never cost money. Keep it on the
+   free plan, or keep the spend cap on if it ever moves to Pro.
+
 ## 2. Google Cloud (for "Continue with Google")
 
 1. [console.cloud.google.com](https://console.cloud.google.com): create a project `Rungwise`.

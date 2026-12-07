@@ -152,14 +152,18 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: pnpm
+      # The build runs without EXPO_TOKEN, so no install script or build step can read it.
+      - name: Build the web demo
+        if: steps.deploy.outputs.on == 'true'
+        run: |
+          pnpm install --frozen-lockfile
+          uv run content-web # writes every area's pack into app/public/content/, which the export copies
+          pnpm --filter @rungwise/app export:web
       - name: Deploy the web demo
         if: steps.deploy.outputs.on == 'true'
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         # eas-cli is pinned because it runs with EXPO_TOKEN in its environment; bump it by hand.
         # --dev-domain only counts on the first deploy, where it names the URL: rungwise.expo.app.
-        run: |
-          pnpm install --frozen-lockfile
-          uv run content-web # writes every area's pack into app/public/content/, which the export copies
-          pnpm --filter @rungwise/app export:web
-          cd app && pnpm dlx eas-cli@28.1.1 deploy --prod --non-interactive --dev-domain rungwise
+        working-directory: app
+        run: pnpm dlx eas-cli@28.1.1 deploy --prod --non-interactive --dev-domain rungwise
