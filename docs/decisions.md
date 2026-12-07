@@ -315,5 +315,5 @@ Append one line each: what I chose, and the reason. Include the options I chose 
 - Account deletion is `delete_my_account()`, a `security definer` SQL function; answers go with it by cascade.
 - The privacy policy and the deletion page are routes of the web build (rungwise.expo.app/privacy and
   /delete-account), so they deploy with the demo and need no other hosting.
-- `answer_events` caps every column and takes at most 5,000 rows per account a day, so one account cannot fill the
-  free 500 MB database now that sign-ups are open.
+- `answer_events` caps every free-form column and takes at most 5,000 rows per account a day, so one account cannot
+  fill the free 500 MB database now that sign-ups are open.

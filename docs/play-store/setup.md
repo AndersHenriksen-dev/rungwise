@@ -30,7 +30,7 @@ Four dashboards, about an hour in total. `<ref>` is the Supabase project id, the
 
 Sign-ups are open, so anyone can make accounts and trigger emails. These keep that cheap and contained.
 
-1. Apply `20261207210000_answer_limits.sql` with `supabase db push`: size caps on every answer column and at most
+1. Apply `20261207210000_answer_limits.sql` with `supabase db push`: size caps on every free-form answer column and at most
    5,000 answers per account per 24 hours, so one account cannot fill the 500 MB free database.
 2. **Authentication > Rate Limits:** emails sent 30 an hour (Gmail's daily cap stays far away), sign-ups and sign-ins
    30 per 5 minutes per IP (the default).

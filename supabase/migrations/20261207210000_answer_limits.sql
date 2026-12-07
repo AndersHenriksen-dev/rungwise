@@ -22,6 +22,10 @@ security invoker
 set search_path = ''
 as $$
 begin
+  -- A resend that inserted nothing (on conflict do nothing) is never refused, so a full day cannot block a sync.
+  if not exists (select 1 from new_rows) then
+    return null;
+  end if;
   if (
     select count(*) from public.answer_events
     where user_id = (select auth.uid()) and received_at > now() - interval '24 hours'
@@ -36,4 +40,5 @@ revoke execute on function public.limit_answer_events() from public, anon, authe
 
 create trigger answer_events_daily_limit
   after insert on public.answer_events
+  referencing new table as new_rows
   for each statement execute function public.limit_answer_events();
