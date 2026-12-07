@@ -1,18 +1,24 @@
-import { useEffect, useMemo, useRef } from "react";
-import { Animated, StyleSheet, Text, View } from "react-native";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Animated, type LayoutChangeEvent, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/theme/theme";
 import { Button } from "./button";
-import { impact, nudge } from "./celebrate";
+import { fireworkBang } from "./celebrate";
 import { ClearedBanner } from "./cleared-banner";
 import { BURSTS, Confetti } from "./confetti";
 import { Fireworks } from "./fireworks";
+import { type CardBox, ImpactFrames } from "./impact-frame";
 import { LightRays } from "./light-rays";
 import { useJuice } from "./use-juice";
 
-/** How long after the press the path opens, in ms: every firework has burst and the confetti is falling by then. */
-const LEAVE_DELAY_MS = 1650;
-/** With reduce motion, there is nothing to watch, so the path opens as soon as the rumble of taps has ended. */
-const QUIET_LEAVE_DELAY_MS = 420;
+/**
+ * How long after the press the path opens, in ms: the wind-up and impact frames take 280 ms, and every firework has
+ * burst and the confetti is falling by the end.
+ */
+const LEAVE_DELAY_MS = 1900;
+/** With reduce motion, there is nothing to watch, so the path opens once the taps after the release have ended. */
+const QUIET_LEAVE_DELAY_MS = 700;
+/** The colour fringes of the split on the hit. */
+const SPLIT_COLORS = ["#ff2d75", "#22d3ee"] as const;
 /** The flash is white in both schemes: it reads as brightness, not as a colour. The dim before it is black. */
 const FLASH_COLOR = "#ffffff";
 const DIM_COLOR = "#000000";
@@ -46,6 +52,17 @@ export function SessionSummary({
   const juice = useJuice(celebrating);
   const { colors } = useTheme();
   const confettiColors = useMemo(() => [colors.accent, colors.correct], [colors.accent, colors.correct]);
+  // Where the screen and the card are, for the impact frames' drawing. Read from layout, so transforms do not skew it.
+  const [screenSize, setScreenSize] = useState<{ width: number; height: number } | null>(null);
+  const [card, setCard] = useState<CardBox | null>(null);
+  const onScreenLayout = (event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout;
+    if (width > 0 && height > 0) setScreenSize({ width, height });
+  };
+  const onCardLayout = (event: LayoutChangeEvent) => {
+    const { x, y, width, height } = event.nativeEvent.layout;
+    if (width > 0 && height > 0) setCard({ x, y, width, height });
+  };
   const leaving = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -57,7 +74,6 @@ export function SessionSummary({
     if (!celebrating) return onDone();
     // A second press during the bounce would leave twice.
     if (leaving.current !== null) return;
-    impact();
     juice.play();
     leaving.current = setTimeout(
       () => {
@@ -69,11 +85,24 @@ export function SessionSummary({
     );
   };
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1 }} onLayout={onScreenLayout}>
       <Animated.View style={juice.styles.screen}>
-        {juice.released ? <Fireworks colors={FIREWORK_COLORS} go={juice.fired} onBang={nudge} /> : null}
+        {juice.released ? <Fireworks colors={FIREWORK_COLORS} go={juice.fired} onBang={fireworkBang} /> : null}
         <View className="flex-1 justify-end gap-4">
-          <Animated.View style={juice.styles.card}>
+          <Animated.View style={juice.styles.card} onLayout={onCardLayout}>
+            {juice.released
+              ? juice.styles.splits.map((style, index) => (
+                  <Animated.View
+                    key={SPLIT_COLORS[index]}
+                    pointerEvents="none"
+                    style={[
+                      StyleSheet.absoluteFill,
+                      { borderRadius: 20, borderWidth: 3, borderColor: SPLIT_COLORS[index] },
+                      style,
+                    ]}
+                  />
+                ))
+              : null}
             {juice.released ? <LightRays color={colors.accent} style={juice.styles.rays} /> : null}
             {juice.released ? (
               <ClearedBanner label={clearedLabel} progress={juice.values.banner} color={colors.correct} />
@@ -127,6 +156,9 @@ export function SessionSummary({
             pointerEvents="none"
             style={[StyleSheet.absoluteFill, { backgroundColor: FLASH_COLOR }, juice.styles.flash]}
           />
+          {screenSize !== null && card !== null ? (
+            <ImpactFrames frame={juice.values.frame} card={card} width={screenSize.width} height={screenSize.height} />
+          ) : null}
         </>
       ) : null}
     </View>
