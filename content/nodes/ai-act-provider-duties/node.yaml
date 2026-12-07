@@ -3,3 +3,8 @@ area: ai-regulation
 prerequisites: [ai-act-high-risk-classification]
 sources: [eu-ai-act]
 validAsOf: 2026-12-05
+useWhen: you build a high-risk system and need to know what must be in place before launch and after.
+reference:
+  kind: overview
+  title: Provider duties for high-risk systems
+  sources: [eu-ai-act]

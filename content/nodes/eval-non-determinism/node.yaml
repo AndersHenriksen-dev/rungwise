@@ -3,3 +3,8 @@ area: ai-evaluation
 prerequisites: [eval-error-bars]
 sources: [anthropic-agent-evals, anthropic-eval-statistics]
 validAsOf: 2026-12-05
+useWhen: "an AI system answers the same input differently on different runs and you must choose between measuring best-of-several and measuring consistency."
+reference:
+  kind: overview
+  title: "pass@k and pass^k"
+  sources: [anthropic-agent-evals, anthropic-eval-statistics]

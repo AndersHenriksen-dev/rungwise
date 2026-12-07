@@ -3,3 +3,8 @@ area: personal-finance-dk
 prerequisites: [ratepension-and-livrente, aldersopsparing]
 sources: [borger-folkepensionsalder, skat-pensionsudbetalingsalder, borger-arbejdsmarkedspensioner]
 validAsOf: 2026-12-04
+useWhen: you are planning when pension schemes can pay out and how to fund the years before folkepension starts.
+reference:
+  kind: overview
+  title: Danish pension ages
+  sources: [borger-folkepensionsalder,skat-pensionsudbetalingsalder]

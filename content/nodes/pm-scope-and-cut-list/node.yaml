@@ -3,3 +3,8 @@ area: project-management
 prerequisites: [pm-outcome-first]
 sources: [agile-business-moscow, oes-statens-it-projektmodel]
 validAsOf: 2026-12-07
+useWhen: the budget or deadline is at risk and you need to decide which features to drop, or you are ranking requirements at the start.
+reference:
+  kind: toolkit
+  title: MoSCoW prioritisation
+  sources: [agile-business-moscow]

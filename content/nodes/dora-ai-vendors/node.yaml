@@ -3,3 +3,8 @@ area: ai-regulation
 prerequisites: [dora-ict-risk]
 sources: [eu-dora, esma-dora, esas-ctpp-designation]
 validAsOf: 2026-12-05
+useWhen: you are contracting a model API or AI vendor for a financial entity.
+reference:
+  kind: overview
+  title: DORA contract terms for AI vendors
+  sources: [eu-dora]

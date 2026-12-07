@@ -3,3 +3,8 @@ area: personal-finance-dk
 prerequisites: [lager-vs-realisation]
 sources: [skat-abis, skat-investeringsbeviser, skat-aktiesparekonto]
 validAsOf: 2026-12-04
+useWhen: you are about to buy a foreign accumulating ETF and need to know how Denmark will tax it.
+reference:
+  kind: overview
+  title: "ABIS list: how a fund is taxed"
+  sources: [skat-abis,skat-investeringsbeviser]

@@ -3,3 +3,4 @@ area: maths-foundation
 prerequisites: [exponents-and-roots]
 sources: [openstax-algebra-trigonometry-2e]
 validAsOf: 2026-12-04
+useWhen: you are asking how many years a balance needs to reach a target, or sanity-checking doubling time with the Rule of 72.

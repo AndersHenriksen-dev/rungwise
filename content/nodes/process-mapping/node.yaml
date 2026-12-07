@@ -3,3 +3,4 @@ area: ai-automation-choices
 prerequisites: [automation-spectrum]
 sources: [hammer-reengineering-1990]
 validAsOf: 2026-12-05
+useWhen: you are asked to improve or automate a process and need its real steps, times and rework before changing anything.

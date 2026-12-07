@@ -3,3 +3,4 @@ area: ai-adoption
 prerequisites: []
 sources: [anthropic-economic-index-2026-03, anthropic-building-effective-agents]
 validAsOf: 2026-12-05
+useWhen: "someone proposes automating a whole role with AI and you need to break it into tasks and decide which to automate, assist or leave alone."

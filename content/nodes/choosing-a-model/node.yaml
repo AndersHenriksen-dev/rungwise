@@ -3,3 +3,8 @@ area: ai-vendors
 prerequisites: []
 sources: [anthropic-models-overview, anthropic-pricing]
 validAsOf: 2026-12-07
+useWhen: you are picking a model for a feature, or a new model launches and you wonder whether to switch.
+reference:
+  kind: overview
+  title: Model tiers and how to pick
+  sources: [anthropic-pricing, anthropic-models-overview]

@@ -3,3 +3,8 @@ area: ai-adoption
 prerequisites: [ai-cost-and-risk]
 sources: [nist-ai-rmf]
 validAsOf: 2026-12-05
+useWhen: "you have several costed AI projects and must decide which to fund first, which to bet on and which to stop."
+reference:
+  kind: overview
+  title: "Choosing an AI project portfolio"
+  sources: [nist-ai-rmf]

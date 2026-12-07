@@ -3,3 +3,8 @@ area: ai-adoption
 prerequisites: [sizing-ai-value]
 sources: [anthropic-pricing, eu-ai-act]
 validAsOf: 2026-12-05
+useWhen: "you are turning an AI value estimate into a net value and payback figure, or checking that a business case has every cost line."
+reference:
+  kind: overview
+  title: "AI project cost, error and payback formulas"
+  sources: [anthropic-pricing, eu-ai-act]

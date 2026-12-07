@@ -3,3 +3,4 @@ area: ai-regulation
 prerequisites: [ai-act-scope-and-roles]
 sources: [eu-dora, esma-dora]
 validAsOf: 2026-12-05
+useWhen: you are adding an AI system to a bank's or insurer's ICT risk framework.

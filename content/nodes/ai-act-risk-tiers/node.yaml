@@ -3,3 +3,8 @@ area: ai-regulation
 prerequisites: [ai-act-scope-and-roles]
 sources: [eu-ai-act]
 validAsOf: 2026-12-05
+useWhen: you are sorting a new AI use case into an AI Act tier and need to know which duties follow.
+reference:
+  kind: overview
+  title: AI Act risk tiers
+  sources: [eu-ai-act]

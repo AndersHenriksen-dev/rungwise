@@ -3,3 +3,4 @@ area: ai-retrieval
 prerequisites: [rag-pipeline]
 sources: [anthropic-contextual-retrieval, lewis-rag-2020]
 validAsOf: 2026-12-05
+useWhen: you are writing the prompt for a document assistant and need it to cite sources and say when the answer is missing.

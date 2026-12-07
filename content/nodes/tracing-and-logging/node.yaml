@@ -3,3 +3,8 @@ area: ai-production
 prerequisites: [production-readiness]
 sources: [otel-genai-semconv, anthropic-api-errors]
 validAsOf: 2026-12-05
+useWhen: a customer disputes what an AI assistant said and you need to find the conversation, or you are deciding what to log for each model call.
+reference:
+  kind: overview
+  title: What to record on each model call
+  sources: [otel-genai-semconv, anthropic-api-errors]

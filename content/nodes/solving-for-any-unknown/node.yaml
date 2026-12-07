@@ -3,3 +3,8 @@ area: personal-finance-dk
 prerequisites: [fv-of-regular-deposits, logarithms]
 sources: [openstax-principles-of-finance-tvm, openstax-algebra-trigonometry-2e]
 validAsOf: 2026-12-04
+useWhen: you know four of deposit, pot, rate, years and target, and must find the fifth.
+reference:
+  kind: overview
+  title: Solving for any of the five quantities
+  sources: [openstax-principles-of-finance-tvm]

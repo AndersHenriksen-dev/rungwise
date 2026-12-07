@@ -3,3 +3,8 @@ area: ai-production
 prerequisites: []
 sources: [google-sre-embracing-risk, anthropic-model-deprecations, anthropic-api-errors]
 validAsOf: 2026-12-05
+useWhen: you are about to launch an AI feature and need to check it is ready to run for thousands of users.
+reference:
+  kind: overview
+  title: AI production readiness checklist
+  sources: [google-sre-embracing-risk, anthropic-model-deprecations, anthropic-api-errors]

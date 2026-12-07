@@ -3,3 +3,4 @@ area: ai-evaluation
 prerequisites: [regression-suites]
 sources: [anthropic-agent-evals, anthropic-eval-statistics]
 validAsOf: 2026-12-05
+useWhen: "an AI system is live and you need to find the failures your offline eval set missed, or compare two versions on real traffic."

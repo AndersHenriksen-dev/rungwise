@@ -3,3 +3,4 @@ area: ai-regulation
 prerequisites: [dora-ict-risk]
 sources: [eu-dora, fma-dora-testing]
 validAsOf: 2026-12-05
+useWhen: you are planning resilience tests for an AI system that supports an important function.

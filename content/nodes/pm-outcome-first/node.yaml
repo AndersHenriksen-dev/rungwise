@@ -3,3 +3,4 @@ area: project-management
 prerequisites: []
 sources: [oes-statens-it-projektmodel]
 validAsOf: 2026-12-07
+useWhen: a project is about to start or has drifted, and you need to say what it is for, how you will know it worked and what it excludes.

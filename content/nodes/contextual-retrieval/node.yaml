@@ -3,3 +3,8 @@ area: ai-retrieval
 prerequisites: [chunking, hybrid-search]
 sources: [anthropic-contextual-retrieval]
 validAsOf: 2026-12-05
+useWhen: chunks lose their meaning without the document around them, for example many similar filings, and you are weighing contextual retrieval against its indexing cost.
+reference:
+  kind: toolkit
+  title: Contextual retrieval
+  sources: [anthropic-contextual-retrieval]

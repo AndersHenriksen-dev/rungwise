@@ -3,3 +3,8 @@ area: agent-patterns
 prerequisites: [tokens-and-cost-model]
 sources: [anthropic-tool-use, anthropic-define-tools, anthropic-handle-tool-calls, anthropic-parallel-tool-use]
 validAsOf: 2026-12-04
+useWhen: an agent loop fails on tool results, or you are writing tool definitions and need to know what the API requires and what each tool costs per call.
+reference:
+  kind: overview
+  title: Tool call contract
+  sources: [anthropic-handle-tool-calls]

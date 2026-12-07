@@ -3,3 +3,8 @@ area: agent-patterns
 prerequisites: [agent-loop]
 sources: [anthropic-agent-sdk-permissions, anthropic-building-effective-agents, mcp-spec-2026-07-28]
 validAsOf: 2026-12-04
+useWhen: you are deciding which agent actions need a person to approve them, or users click through approval prompts without reading them.
+reference:
+  kind: overview
+  title: Order of permission checks
+  sources: [anthropic-agent-sdk-permissions]

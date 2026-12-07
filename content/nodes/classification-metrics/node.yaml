@@ -3,3 +3,8 @@ area: ai-evaluation
 prerequisites: [building-eval-sets]
 sources: [anthropic-agent-evals]
 validAsOf: 2026-12-05
+useWhen: "an AI system flags, routes or classifies cases and you need to judge it beyond a single accuracy number, or choose its threshold."
+reference:
+  kind: overview
+  title: "Classification metrics"
+  sources: [anthropic-agent-evals]

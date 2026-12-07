@@ -3,3 +3,8 @@ area: ai-retrieval
 prerequisites: [reranking]
 sources: [anthropic-contextual-retrieval]
 validAsOf: 2026-12-05
+useWhen: you are comparing chunk sizes, embedding models or search setups and need recall, precision and rank scores on a test set.
+reference:
+  kind: overview
+  title: Retrieval metrics
+  sources: [anthropic-contextual-retrieval]

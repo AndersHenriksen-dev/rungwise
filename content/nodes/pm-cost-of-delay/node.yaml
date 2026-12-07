@@ -3,3 +3,8 @@ area: project-management
 prerequisites: [pm-scope-and-cut-list]
 sources: [safe-wsjf, blackswan-cd3]
 validAsOf: 2026-12-07
+useWhen: you have more jobs than capacity and need to decide which one goes first, or whether to pause work already started.
+reference:
+  kind: toolkit
+  title: Weighted Shortest Job First (WSJF)
+  sources: [safe-wsjf, blackswan-cd3]

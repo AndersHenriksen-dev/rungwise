@@ -3,3 +3,8 @@ area: ai-evaluation
 prerequisites: [classification-metrics]
 sources: [anthropic-eval-statistics]
 validAsOf: 2026-12-05
+useWhen: "you are reporting an eval score or deciding whether a change from 85% to 88% is real, and need the error bar."
+reference:
+  kind: toolkit
+  title: "Standard error of an eval score"
+  sources: [anthropic-eval-statistics]

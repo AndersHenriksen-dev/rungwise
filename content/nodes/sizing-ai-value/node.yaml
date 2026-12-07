@@ -3,3 +3,8 @@ area: ai-adoption
 prerequisites: [finding-ai-candidates, ai-fit-test]
 sources: [anthropic-productivity-gains]
 validAsOf: 2026-12-05
+useWhen: "you are writing the value line of an AI business case, or checking a savings claim that multiplies a demo saving by every case."
+reference:
+  kind: overview
+  title: "Value of a time-saving AI project"
+  sources: [anthropic-productivity-gains]

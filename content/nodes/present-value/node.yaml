@@ -3,3 +3,8 @@ area: personal-finance-dk
 prerequisites: [compound-growth]
 sources: [openstax-principles-of-finance-tvm]
 validAsOf: 2026-12-04
+useWhen: you are comparing money offered at different dates, or pricing a future payment or bonus in today's kroner.
+reference:
+  kind: toolkit
+  title: Present value and discounting
+  sources: [openstax-principles-of-finance-tvm]

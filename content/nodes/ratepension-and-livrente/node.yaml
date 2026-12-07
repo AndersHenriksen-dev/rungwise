@@ -3,3 +3,8 @@ area: personal-finance-dk
 prerequisites: [pal-tax-and-pension-returns, pv-of-payment-stream]
 sources: [skat-pensionsfradrag, svmn-beloebsgraenser-2026-2027, borger-arbejdsmarkedspensioner]
 validAsOf: 2026-12-04
+useWhen: you are choosing a ratepension or livrente, checking the deduction limit, or sizing the yearly payout.
+reference:
+  kind: overview
+  title: Ratepension and livrente rules
+  sources: [skat-pensionsfradrag,svmn-beloebsgraenser-2026-2027]

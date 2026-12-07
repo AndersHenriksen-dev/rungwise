@@ -3,3 +3,8 @@ area: ai-vendors
 prerequisites: [choosing-a-model]
 sources: [iso-42001, eu-ai-act]
 validAsOf: 2026-12-07
+useWhen: a vendor demos an AI product and you must decide whether to test it, shortlist it or buy it.
+reference:
+  kind: overview
+  title: AI vendor bake-off and due diligence
+  sources: [iso-42001, eu-ai-act]

@@ -3,3 +3,8 @@ area: project-management
 prerequisites: [pm-outcome-first]
 sources: [openstax-business-ethics-stakeholders]
 validAsOf: 2026-12-07
+useWhen: a project is starting or changing and you need to decide who to talk to first, and who can stop it.
+reference:
+  kind: toolkit
+  title: Power and interest matrix
+  sources: [openstax-business-ethics-stakeholders]

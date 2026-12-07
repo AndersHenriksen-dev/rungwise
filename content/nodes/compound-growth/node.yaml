@@ -3,3 +3,4 @@ area: personal-finance-dk
 prerequisites: [exponents-and-roots, logarithms]
 sources: [openstax-principles-of-finance-tvm]
 validAsOf: 2026-12-04
+useWhen: you are projecting a lump sum forward, or comparing simple and compound interest on a loan or deposit.

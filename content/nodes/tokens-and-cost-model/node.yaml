@@ -3,3 +3,4 @@ area: agent-patterns
 prerequisites: []
 sources: [anthropic-pricing, anthropic-models-overview, anthropic-context-windows]
 validAsOf: 2026-12-04
+useWhen: a model bill is higher than expected, or you are moving to another model and need to know what the same prompts will cost.

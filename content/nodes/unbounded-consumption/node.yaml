@@ -3,3 +3,4 @@ area: ai-security
 prerequisites: [ai-threat-landscape]
 sources: [owasp-llm-top10-2025, helpnet-owasp-2026]
 validAsOf: 2026-12-05
+useWhen: you expose a model endpoint or agent and need to cap cost and abuse.

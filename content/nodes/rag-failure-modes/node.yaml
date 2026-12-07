@@ -3,3 +3,4 @@ area: ai-retrieval
 prerequisites: [evaluating-rag]
 sources: [anthropic-contextual-retrieval]
 validAsOf: 2026-12-05
+useWhen: a RAG answer went wrong and you need a fixed order of checks, or you are writing tests for each way the system can fail.
