@@ -1,7 +1,7 @@
 {
   "name": "rungwise",
   "private": true,
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "description": "Workspace root for the TypeScript packages: app, engine and schema",
   "packageManager": "pnpm@12.26.0",
   "engines": {

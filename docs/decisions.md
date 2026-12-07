@@ -298,3 +298,6 @@ Append one line each: what I chose, and the reason. Include the options I chose 
   published method used as its source states it, cited) or an overview of a field, listed in a Notes tab. Cards are
   optional because a made-up framework is worse than none. Stars live in localStorage, like the settings, so no
   migration; sharing uses the system share sheet, so no new native module.
+- The repo is under PolyForm Noncommercial 1.0.0, code and content alike, instead of MIT: anyone may learn from and
+  reuse it for noncommercial work, and commercial use stays with me. Contributors grant me a licence to relicense their work
+  (CONTRIBUTING.md), so the licence can change later without asking each of them.

@@ -125,6 +125,9 @@ Fixes, new questions and lesson corrections are welcome: see [CONTRIBUTING.md](C
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). Lessons cite their sources in
-[content/sources.yaml](content/sources.yaml), each with its own licence; where a source allows no reuse, the lesson uses
-its facts only and copies no text. The sounds are synthesised for this project and the logo was drawn for it.
+Source available under the [PolyForm Noncommercial licence 1.0.0](LICENSE), code and content alike: free to read, run,
+change and share for personal, research, teaching and other noncommercial use. Commercial use needs my permission.
+
+Lessons cite their sources in [content/sources.yaml](content/sources.yaml), each with its own licence; where a source
+allows no reuse, the lesson uses its facts only and copies no text. The sounds are synthesised for this project and the
+logo was drawn for it.
