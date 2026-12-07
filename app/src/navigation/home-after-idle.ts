@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useEffect } from "react";
-import { AppState, type AppStateStatus } from "react-native";
+import { AppState, type AppStateStatus, Platform } from "react-native";
 import { forgetGreeted } from "@/onboarding/first-run";
 
 /** How long the app may sit in the background before it reopens on the front page instead of the last screen. */
@@ -38,6 +38,8 @@ function goHome(): void {
  */
 export function useHomeAfterIdle(): void {
   useEffect(() => {
+    // The web build has no front page per visit, and a hidden browser tab is not an idle phone.
+    if (Platform.OS === "web") return;
     const subscription = AppState.addEventListener("change", idleWatcher(goHome));
     return () => subscription.remove();
   }, []);

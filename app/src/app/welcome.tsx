@@ -28,8 +28,8 @@ export default function WelcomeScreen() {
   }, [step]);
 
   const finish = () => {
-    markWelcomed();
     markGreeted();
+    markWelcomed();
     router.replace("/");
   };
 
