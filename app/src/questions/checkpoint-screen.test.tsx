@@ -116,8 +116,8 @@ describe("CheckpointScreen", () => {
     const nextSection = plan.items.find((item) => item.kind === "node" && !FIRST.sectionNodeIds.includes(item.nodeId));
     expect(nextSection).toEqual(expect.objectContaining({ status: "open" }));
     await fireEvent.press(screen.getByRole("button", { name: /path/i }));
-    // A pass leaves after its short bounce.
-    await waitFor(() => expect(mockDismissTo).toHaveBeenCalledWith(`/area/${AREA}`), { timeout: 3000 });
+    // A pass leaves after its celebration.
+    await waitFor(() => expect(mockDismissTo).toHaveBeenCalledWith(`/area/${AREA}`), { timeout: 4500 });
     // Leaving after the attempt is written adds nothing.
     await view.unmount();
     expect(recordAnswerMock).toHaveBeenCalledTimes(10);
