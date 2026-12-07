@@ -13,6 +13,8 @@ const DEFAULT_VOLUME = 60;
 const Preferences = z.object({
   /** Opens every lesson whatever its prerequisites, to try the whole app. Mastery and progress still count as usual. */
   unlockAll: z.boolean().catch(false),
+  /** Lists every reference card in the Notes tab, not only those of rungs I have studied. */
+  unlockAllNotes: z.boolean().catch(false),
   /** Light, dark, or whatever the phone is set to. */
   scheme: z.enum(["system", "light", "dark"]).catch("system"),
   /** The primary colour's hue in degrees. Every themed colour is derived from it. */
@@ -29,6 +31,7 @@ export type Preferences = z.infer<typeof Preferences>;
 const KEY = "rungwise.settings";
 const DEFAULTS: Preferences = {
   unlockAll: false,
+  unlockAllNotes: false,
   scheme: "system",
   hue: DEFAULT_HUE,
   soundOn: true,

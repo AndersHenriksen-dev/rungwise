@@ -124,6 +124,7 @@ export function useNotes(query: string, filter: NoteFilter): NotesView {
   const areas = useAreas();
   const log = useAnswerLog();
   const saved = useSavedNotes();
+  const { unlockAllNotes } = usePreferences();
   const sources = useMemo((): NoteSource[] => {
     const cited = parseSources(sourceRows.map((row) => row.body));
     const lessons = new Map(
@@ -146,8 +147,8 @@ export function useNotes(query: string, filter: NoteFilter): NotesView {
   const areaTitles = useMemo(() => new Map(areas.map((area) => [area.area, area.title ?? area.area])), [areas]);
   const studied = useMemo(() => new Set(log.map((event) => event.nodeId)), [log]);
   return useMemo(
-    () => notesView(sources, areaTitles, studied, saved, query, filter),
-    [sources, areaTitles, studied, saved, query, filter],
+    () => notesView(sources, areaTitles, studied, saved, query, filter, unlockAllNotes),
+    [sources, areaTitles, studied, saved, query, filter, unlockAllNotes],
   );
 }
 

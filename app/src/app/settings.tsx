@@ -70,7 +70,7 @@ function SoundCard() {
 export default function SettingsScreen() {
   const router = useRouter();
   const theme = useTheme();
-  const { unlockAll, scheme, hue, vibrationOn } = usePreferences();
+  const { unlockAll, unlockAllNotes, scheme, hue, vibrationOn } = usePreferences();
   // The volume slider turns scrolling off while it is dragged, so a sideways drag is never taken over by the scroll.
   const [scrollLocked, setScrollLocked] = useState(false);
   return (
@@ -141,6 +141,21 @@ export default function SettingsScreen() {
               accessibilityLabel="Unlock all lessons"
               value={unlockAll}
               onValueChange={(value) => updatePreferences({ unlockAll: value })}
+              trackColor={{ false: theme.colors.line, true: theme.colors.accent }}
+              thumbColor={theme.colors.ink}
+            />
+          </View>
+          <View className="ml-4 flex-row items-center gap-3 border-l-2 border-line pl-3">
+            <View className="flex-1 gap-1">
+              <Text className="text-base font-semibold text-ink">Unlock all notes</Text>
+              <Text className="text-sm text-muted">
+                Show every card in the Notes tab, not only those of rungs you have studied.
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel="Unlock all notes"
+              value={unlockAllNotes}
+              onValueChange={(value) => updatePreferences({ unlockAllNotes: value })}
               trackColor={{ false: theme.colors.line, true: theme.colors.accent }}
               thumbColor={theme.colors.ink}
             />
