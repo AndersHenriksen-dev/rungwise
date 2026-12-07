@@ -52,8 +52,8 @@ is a read-only demo with sample progress.
 
 ## What I built and why
 
-- 161 lesson nodes in 12 areas: maths foundations, personal finance (Denmark), 9 AI areas (agents, evaluation, RAG,
-  security, regulation and adoption) and projects, costs and people. Each node has a lesson and questions at several depth
+- 161 lesson nodes in 12 areas: maths foundations, personal finance (Denmark), 9 AI areas (from agents, RAG and
+  evaluation to security and regulation) and projects, costs and people. Each node has a lesson and questions at several depth
   levels, and every fact cites a source in [content/sources.yaml](content/sources.yaml).
 - An Expo app that works fully offline: a path to the next lesson, five question formats, FSRS spaced repetition,
   unlocking and checkpoints. Answers sync to Supabase behind row-level security.
@@ -70,4 +70,4 @@ Not written yet: this fills in as the milestones land.
 
 The code is under the [MIT licence](LICENSE). Lessons cite their sources in
 [content/sources.yaml](content/sources.yaml), each with its own licence; where a source allows no reuse, the lesson uses
-its facts only and copies no text. The sounds are synthesised for this project and the logo is my own.
+its facts only and copies no text. The sounds are synthesised for this project and the logo was drawn for it.
