@@ -19,7 +19,7 @@ items:
   - { label: Økonomichef, x: 0.2, y: 0.85 }
   - { label: Jurist, x: 0.15, y: 0.65, highlight: true }
   - { label: Leverandør, x: 0.75, y: 0.65 }
-  - { label: Sagsbehandl., x: 0.9, y: 0.4 }
+  - { label: Sagsbehandl., x: 0.93, y: 0.4 }
   - { label: Borgere, x: 0.65, y: 0.15 }
   - { label: Naboer, x: 0.15, y: 0.2 }
 ```
