@@ -39,6 +39,12 @@ describe("notesView", () => {
     expect(view.unread).toBe(1);
   });
 
+  it("lists every card when all notes are unlocked", () => {
+    const view = notesView(SOURCES, TITLES, STUDIED, [], "", "all", true);
+    expect(view.groups.flatMap((group) => group.notes.map((note) => note.nodeId))).toEqual(["ev", "later", "roles"]);
+    expect(view.unread).toBe(0);
+  });
+
   it("shows the use-when line when nothing is searched", () => {
     const view = notesView(SOURCES, TITLES, STUDIED, [], "", "all");
     expect(view.groups[0]?.notes[0]?.snippet).toBe("Use this when you need ev");

@@ -66,7 +66,8 @@ function keeps(filter: NoteFilter, reference: Reference, saved: boolean): boolea
 
 /**
  * The Notes tab: the reference cards of the rungs I have studied, grouped by area, filtered and searched. A rung
- * counts as studied once I have answered a question on it, as in the recap.
+ * counts as studied once I have answered a question on it, as in the recap. `showAll` lists every card instead, for
+ * the "Unlock all notes" setting.
  */
 export function notesView(
   sources: readonly NoteSource[],
@@ -75,11 +76,12 @@ export function notesView(
   saved: readonly string[],
   query: string,
   filter: NoteFilter,
+  showAll = false,
 ): NotesView {
   const withCards = sources.flatMap(({ lesson, areaId }) =>
     lesson.reference === undefined ? [] : [{ lesson, areaId, reference: lesson.reference }],
   );
-  const read = withCards.filter(({ lesson }) => studied.has(lesson.nodeId));
+  const read = showAll ? withCards : withCards.filter(({ lesson }) => studied.has(lesson.nodeId));
   const groups = new Map<string, Note[]>();
   for (const { lesson, areaId, reference } of read) {
     const isSaved = saved.includes(lesson.nodeId);

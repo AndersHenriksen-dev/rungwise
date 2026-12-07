@@ -27,6 +27,14 @@ describe("Settings", () => {
     });
   });
 
+  it("turns on Unlock all notes and saves it", async () => {
+    await render(<SettingsScreen />);
+    await fireEvent(screen.getByLabelText("Unlock all notes"), "valueChange", true);
+    expect(JSON.parse(globalThis.localStorage?.getItem("rungwise.settings") ?? "{}")).toMatchObject({
+      unlockAllNotes: true,
+    });
+  });
+
   it("saves the dark scheme and a primary hue", async () => {
     await render(<SettingsScreen />);
     await fireEvent.press(screen.getByRole("radio", { name: "Dark" }));
