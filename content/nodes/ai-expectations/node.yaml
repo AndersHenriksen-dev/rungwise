@@ -1,0 +1,6 @@
+title: "Setting expectations and hearing bad news early"
+area: ai-team
+prerequisites: [ai-delivery-cadence]
+sources: [nist-ai-rmf, edmondson-1999-psychological-safety]
+validAsOf: 2026-12-07
+useWhen: a sponsor expects a demo to become a product next month, or errors in an AI system reach you late or not at all.

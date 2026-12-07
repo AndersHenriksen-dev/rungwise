@@ -1,0 +1,10 @@
+title: "Staffing human oversight that is real"
+area: ai-team
+prerequisites: [ai-skills-and-literacy]
+sources: [eu-ai-act]
+validAsOf: 2026-12-07
+useWhen: a plan says a person reviews the AI's output and you must check that the review is staffed, trained and empowered.
+reference:
+  kind: overview
+  title: Deployer oversight duties for high-risk AI
+  sources: [eu-ai-act]

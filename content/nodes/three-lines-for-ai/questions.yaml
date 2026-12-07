@@ -1,0 +1,207 @@
+# remember
+- id: dora
+  depth: remember
+  format: multipleChoice
+  prompt: Which DORA article asks for segregated ICT risk, control and audit functions, following three lines or an equivalent?
+  options:
+    - { text: "Article 6(4)", correct: true }
+    - { text: "Article 19, on reporting major incidents", correct: false }
+    - { text: "Article 28", correct: false }
+    - { text: "Article 30", correct: false }
+  explanation: Article 28 is the register; Article 30 the contract terms.
+
+- id: principles
+  depth: remember
+  format: multipleChoice
+  prompt: How many principles does the IIA's 2020 Three Lines Model set out?
+  options:
+    - { text: "3", correct: false }
+    - { text: "6", correct: true }
+    - { text: "10", correct: false }
+    - { text: "None; it lists roles only", correct: false }
+  explanation: Governance, governing body, first and second lines, third line, independence, value.
+
+- id: never
+  depth: remember
+  format: multipleChoice
+  prompt: What does the IIA say about the independence of second line roles?
+  options:
+    - { text: "They are fully independent of management", correct: false }
+    - { text: "They are part of management and never fully independent", correct: true }
+    - { text: "They report only to the external auditor", correct: false }
+    - { text: "They are part of internal audit and share its independence", correct: false }
+  explanation: Only the third line is independent of management.
+
+- id: blend
+  depth: remember
+  format: multipleChoice
+  prompt: May first and second line roles be combined?
+  options:
+    - { text: "No, never", correct: false }
+    - { text: "Yes; they may be blended or separated", correct: true }
+    - { text: "Only in banks with fewer than 50 staff", correct: false }
+    - { text: "Only if internal audit runs both", correct: false }
+  explanation: The third line is what must stay apart.
+
+# understand
+- id: owns
+  depth: understand
+  format: multipleChoice
+  prompt: Who owns the risk of an AI system in the Three Lines Model?
+  options:
+    - { text: "Compliance, once it has signed the approval for go-live", correct: false }
+    - { text: "The first line: business owner and AI team", correct: true }
+    - { text: "Internal audit", correct: false }
+    - { text: "The model provider", correct: false }
+  explanation: Risk does not move with a signature.
+
+- id: early
+  depth: understand
+  format: multipleChoice
+  prompt: Why involve the second line at the canvas stage?
+  options:
+    - { text: "Their advice is cheap to follow early", correct: true }
+    - { text: "They must build the first version", correct: false }
+    - { text: "Late involvement is banned", correct: false }
+    - { text: "So they share ownership of the risk", correct: false }
+  explanation: Late advice means rework.
+
+- id: audit-design
+  depth: understand
+  format: multipleChoice
+  prompt: Why should internal audit not design your AI controls?
+  options:
+    - { text: "Auditors usually lack technical skills for AI controls", correct: false }
+    - { text: "It would then be auditing its own work", correct: true }
+    - { text: "Controls are the board's job", correct: false }
+    - { text: "Audit may only look at finance", correct: false }
+  explanation: Third line independence.
+
+- id: appetite
+  depth: understand
+  format: multipleChoice
+  prompt: Why ask the board for an explicit AI risk appetite?
+  options:
+    - { text: "So each project does not argue it from scratch", correct: true }
+    - { text: "The board must approve every prompt change", correct: false }
+    - { text: "Appetite statements replace the second line", correct: false }
+    - { text: "DORA requires one for every model", correct: false }
+  explanation: Which decisions may be automated, and which always need a person.
+
+# apply
+- id: place
+  depth: apply
+  format: multipleChoice
+  prompt: In which line is the bank's model risk function?
+  options:
+    - { text: "First", correct: false }
+    - { text: "Second", correct: true }
+    - { text: "Third", correct: false }
+    - { text: "Outside the model", correct: false }
+  explanation: Expertise, monitoring and challenge.
+
+- id: evidence
+  depth: apply
+  format: multipleChoice
+  prompt: Audit will review your AI system next year. What should you build now?
+  options:
+    - { text: "Test reports, logs, decisions and overrides", correct: true }
+    - { text: "A presentation for the day of the audit", correct: false }
+    - { text: "Nothing until the audit starts", correct: false }
+    - { text: "A request to audit to design the controls for you", correct: false }
+  explanation: Ask what they look for, then keep the evidence.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the engagement with the lines for a new AI system.
+  steps:
+    - Ask the board's appetite for automating this decision
+    - Get second line advice on the canvas
+    - Build controls and evidence in the first line
+    - Internal audit gives independent assurance later
+  explanation: Appetite, advice, ownership, assurance.
+
+- id: reviews
+  depth: apply
+  format: numeric
+  params:
+    s: { values: [4, 6, 8] }
+    h: { values: [3, 5] }
+  derived:
+    t: s * h
+  prompt: "Each of {s:int} AI systems needs a second line review of about {h:int} hours a quarter. How many hours a quarter should you ask the second line to plan?"
+  answer: { expression: t, unit: hours, tolerance: { absolute: 0.5 } }
+  explanation: "{s:int} × {h:int} = {t:int} hours."
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A RACI note for an AI system. Which line misreads the Three Lines Model?
+  lines:
+    - "Business owner: accountable for the system's risk."
+    - "AI team: runs evaluation, monitoring and incident response."
+    - "Compliance: owns the risk once it approves go-live."
+    - "Internal audit: independent assurance to the board."
+  errorLine: 2
+  explanation: The first line keeps the risk; compliance advises and challenges.
+
+- id: late
+  depth: analyse
+  format: multipleChoice
+  prompt: Compliance blocked an AI tool 2 weeks before go-live over data retention. What went wrong?
+  options:
+    - { text: "Compliance should not review AI at all", correct: false }
+    - { text: "The second line was brought in too late", correct: true }
+    - { text: "The model was too large", correct: false }
+    - { text: "Internal audit should have approved it instead", correct: false }
+  explanation: Involve them at the canvas stage.
+
+- id: consult
+  depth: analyse
+  format: multipleChoice
+  prompt: Internal audit helped design an AI system's controls last quarter. Now it is asked for assurance on them. What is the issue?
+  options:
+    - { text: "None; they know the controls best, so they should assure them", correct: false }
+    - { text: "It should decline, since it ran that work", correct: true }
+    - { text: "Audit may only review finance systems", correct: false }
+    - { text: "The board should design controls instead", correct: false }
+  explanation: Independence from what it assures.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "Your AI team wants compliance to 'sign off' each release so the team is covered if something goes wrong. What do you say?"
+  options:
+    - { text: "No; ask for their advice, keep ownership", correct: true }
+    - { text: "Yes; a signature moves the risk to compliance", correct: false }
+    - { text: "Yes, and skip internal testing", correct: false }
+  reasons:
+    - { text: "The first line owns its risk whatever is signed", correct: true }
+    - { text: "Signatures transfer accountability between lines", correct: false }
+    - { text: "Compliance tests usually replace evaluation", correct: false }
+  explanation: Advice and challenge, not transfer.
+
+- id: small
+  depth: evaluate
+  format: multipleChoice
+  prompt: A small bank has the AI team lead also act as risk manager for AI. Is that acceptable?
+  options:
+    - { text: "Never; first and second line must always be split", correct: false }
+    - { text: "It can be, but audit must stay independent of it", correct: true }
+    - { text: "Yes, and audit can be blended in too", correct: false }
+    - { text: "Only if the provider agrees", correct: false }
+  explanation: First and second may blend; the third may not.
+
+- id: no-appetite
+  depth: evaluate
+  format: multipleChoice
+  prompt: The board has no stated appetite for automated decisions. What is the best move for an AI lead?
+  options:
+    - { text: "Automate whatever each project wants", correct: false }
+    - { text: "Propose one for the board to set", correct: true }
+    - { text: "Stop all AI work until audit writes one", correct: false }
+    - { text: "Ask the model provider for its appetite", correct: false }
+  explanation: Make the question easy to answer.

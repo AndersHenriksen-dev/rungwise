@@ -1,0 +1,10 @@
+title: "Working with risk, compliance and audit"
+area: ai-team
+prerequisites: [ai-human-oversight]
+sources: [iia-three-lines-2020, eu-dora]
+validAsOf: 2026-12-07
+useWhen: you need risk, compliance or audit on board for an AI system, or roles blur over who owns its risk.
+reference:
+  kind: toolkit
+  title: The IIA Three Lines Model
+  sources: [iia-three-lines-2020]
