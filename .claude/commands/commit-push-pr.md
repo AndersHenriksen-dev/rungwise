@@ -41,14 +41,15 @@ descriptions:
    [select_tests.sh](../../.github/scripts/select_tests.sh). Stop and report if anything fails.
 4. If on `main` and this is more than a single session's work, create a branch from an up-to-date `main`
    (`git pull --ff-only` first), named `category/description-with-dashes` by what the files do.
-5. Write the commit message as `tag(scope): Header`, body and footer, from the staged diff (`git diff --cached`), not
-   from memory. The body says what changed and why, never how. No co-author trailers. No em dashes.
+5. Write the commit message as `tag(scope): Header` plus a short body (one line on why, at most 3 bullets), from the
+   staged diff (`git diff --cached --stat`, then only the hunks you need), not from memory. No co-author trailers. No em
+   dashes.
 
 ## 4. Push and open the pull request
 
 1. `git push -u origin <branch>`.
-2. `gh pr create --base main` with the commit header as the title and a body with `## Summary` and `## Test plan`, with
-   no generated-by line.
+2. `gh pr create --base main` with the commit header as the title and the short body from git-workflow.md (why, at most
+   3 bullets, one `Tests:` line), with no generated-by line.
 3. Report the pull request's URL.
 
 One run makes one branch and one pull request. If the chosen files are clearly two unrelated pieces of work, say so and
