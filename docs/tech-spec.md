@@ -107,20 +107,17 @@ The hosted services above cost $0 a month. The only running cost of the project 
 
 ### CI (GitHub Actions)
 
-Added to the template's existing workflow:
+Two jobs, one per event, to stay inside the free 2,000 minutes a month (every job is billed as a whole minute):
 
 | Job | Runs when | What it does |
 |---|---|---|
-| `ts-checks` | Any TS package changed | `biome ci`, `tsc --noEmit`, Jest for the changed packages and their dependents |
-| `schema` | `schema/` changed | Regenerates Zod schemas, TS types and Pydantic models, and fails if the committed files differ |
-| `web-deploy` | Merge to `main` touching `app/` or `content/`, or a run started by hand on `main` | Exports the web build and runs `eas deploy --prod` to https://rungwise.expo.app |
-
-The template's Python jobs and gitleaks scan stay as they are.
+| `checks` | A pull request that changes more than `docs/` or root Markdown; a new commit cancels the older run | gitleaks, then only what changed: ruff, mypy and pytest; `biome ci`, `tsc --noEmit` and Jest for the changed packages and their dependents; the schema drift check |
+| `release` | A push to `main`, or a run started by hand on `main` | Uploads changed content packs to Supabase, then on an `app/` or `content/` change exports the web build and runs `eas deploy --prod` to https://rungwise.expo.app |
 
 ### Housekeeping
 
 - Node LTS and pnpm versions pinned in `package.json` (`engines` and `packageManager`).
-- Dependabot opens one grouped update pull request a week per ecosystem (npm, pip, GitHub Actions).
+- Dependabot opens one grouped update pull request a month per ecosystem (npm, pip, GitHub Actions).
 - A TS style guide at `.claude/reference/typescript-style.md`, written as the counterpart of `python-style.md`, holding the rules in section 1.
 
 ### Learning docs added by this section
