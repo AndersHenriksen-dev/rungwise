@@ -1,0 +1,209 @@
+# remember
+- id: partner
+  depth: remember
+  format: multipleChoice
+  prompt: Which of these is a partner-operated route for Claude, according to Anthropic's documentation?
+  options:
+    - { text: "Amazon Bedrock", correct: true }
+    - { text: "The Claude API", correct: false }
+    - { text: "Claude Platform on AWS", correct: false }
+    - { text: "Microsoft Foundry", correct: false }
+  explanation: The cloud provider runs the service there.
+
+- id: dates
+  depth: remember
+  format: multipleChoice
+  prompt: Who sets model retirement dates on partner-operated platforms?
+  options:
+    - { text: "The partner platform, so dates can differ from the provider's", correct: true }
+    - { text: "Always the model provider, with identical dates", correct: false }
+    - { text: "The customer", correct: false }
+    - { text: "The EU", correct: false }
+  explanation: Check the dates for your route.
+
+- id: why-cloud
+  depth: remember
+  format: multipleChoice
+  prompt: What is the usual reason a company uses a model through its cloud platform?
+  options:
+    - { text: "Procurement: an existing contract with due diligence and controls already in place", correct: true }
+    - { text: "The model is smarter there", correct: false }
+    - { text: "It is always cheaper per token", correct: false }
+    - { text: "No contract is needed", correct: false }
+  explanation: Faster onboarding through existing terms.
+
+- id: why-direct
+  depth: remember
+  format: multipleChoice
+  prompt: What is a typical reason to use the provider's API directly?
+  options:
+    - { text: "New models and features usually arrive there first", correct: true }
+    - { text: "It needs no contract", correct: false }
+    - { text: "It has no rate limits", correct: false }
+    - { text: "It removes DORA duties", correct: false }
+  explanation: Direct suits teams that want the newest capabilities.
+
+# understand
+- id: same-model
+  depth: understand
+  format: multipleChoice
+  prompt: If the model is the same, why does the route matter?
+  options:
+    - { text: "Contract, data location, limits, billing and dates differ by route", correct: true }
+    - { text: "It does not matter", correct: false }
+    - { text: "Answers differ in quality by route", correct: false }
+    - { text: "Only the price differs", correct: false }
+  explanation: Risk and procurement depend on the route.
+
+- id: chain
+  depth: understand
+  format: multipleChoice
+  prompt: Does going through a cloud platform remove the model provider from DORA's view?
+  options:
+    - { text: "No: the subcontractor chain still needs to be visible", correct: true }
+    - { text: "Yes, only the cloud provider counts", correct: false }
+    - { text: "Yes, DORA ignores AI", correct: false }
+    - { text: "Only if the model is open", correct: false }
+  explanation: The chain matters for risk.
+
+- id: concentration
+  depth: understand
+  format: multipleChoice
+  prompt: How can a cloud route increase concentration risk?
+  options:
+    - { text: "If the same cloud provider already runs most of the bank's systems", correct: true }
+    - { text: "Cloud routes reduce all risk", correct: false }
+    - { text: "By using more models", correct: false }
+    - { text: "It cannot", correct: false }
+  explanation: More eggs in one basket.
+
+- id: features
+  depth: understand
+  format: multipleChoice
+  prompt: Why check feature availability per route before committing?
+  options:
+    - { text: "Not every feature of the direct API is offered on every platform", correct: true }
+    - { text: "Features are identical everywhere", correct: false }
+    - { text: "Features do not matter", correct: false }
+    - { text: "Only prices differ", correct: false }
+  explanation: A missing feature can block the design.
+
+# apply
+- id: months
+  depth: apply
+  format: numeric
+  params:
+    a: { values: [3, 4, 6] }
+    b: { values: [1, 2] }
+  derived:
+    s: a - b
+  prompt: "Onboarding a new model provider through full due diligence takes {a:int} months. Adding the model through the existing cloud contract takes {b:int} months. How many months does the cloud route save?"
+  answer: { expression: s, unit: months, tolerance: { absolute: 0.1 } }
+  explanation: "{a:int} − {b:int} = {s:int} months."
+
+- id: commit
+  depth: apply
+  format: numeric
+  params:
+    c: { values: [500000, 2000000] }
+    u: { values: [300000, 400000] }
+    m: { values: [150000, 250000] }
+  derived:
+    gap: c - u - m
+  prompt: "A bank has a yearly cloud commitment of {c:int} kr and has used {u:int} kr. Model spend through the platform would be {m:int} kr a year. How much of the commitment would remain unused? A negative answer means spend above the commitment."
+  answer: { expression: gap, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{c:int} − {u:int} − {m:int} = {gap:int} kr."
+
+- id: pick
+  depth: apply
+  format: multipleChoice
+  prompt: A team needs a model feature released last week. The bank's cloud platform does not offer it yet. What fits?
+  options:
+    - { text: "Use the direct API for this feature, or wait and plan for the platform release", correct: true }
+    - { text: "Assume the platform has it", correct: false }
+    - { text: "Build the feature into the model yourself", correct: false }
+    - { text: "Drop the project", correct: false }
+  explanation: Feature availability differs by route.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the steps of choosing a route.
+  steps:
+    - List the routes that offer the model you need
+    - Fill in the route checklist for each
+    - Compare the answers with the bank's rules and the deadline
+    - Record the chosen route and the reason
+  explanation: List, check, compare, record.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A migration plan for a model reached through a cloud platform. Which line is risky?
+  lines:
+    - "We use the model through our cloud platform."
+    - "We planned the migration from the retirement date on the model provider's own page."
+    - "We test the replacement on our evaluation set."
+    - "We roll out in stages."
+  errorLine: 1
+  explanation: The platform may set its own retirement date.
+
+- id: assume
+  depth: analyse
+  format: multipleChoice
+  prompt: A team assumes rate limits on its cloud route match the provider's published tiers. What is the risk?
+  options:
+    - { text: "Limits and how to raise them differ by route, so capacity may be wrong", correct: true }
+    - { text: "None", correct: false }
+    - { text: "Prices double", correct: false }
+    - { text: "The model changes", correct: false }
+  explanation: Check limits per route.
+
+- id: lock
+  depth: analyse
+  format: multipleChoice
+  prompt: A bank runs all systems and all AI on one cloud provider. What is the main concern?
+  options:
+    - { text: "Concentration: one provider's outage or exit problem hits everything", correct: true }
+    - { text: "Too many contracts", correct: false }
+    - { text: "Models become weaker", correct: false }
+    - { text: "None", correct: false }
+  explanation: DORA asks for concentration to be assessed.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "A bank with an approved cloud contract wants to start using a frontier model for an internal assistant within 6 weeks. The direct provider has no contract yet. What do you recommend?"
+  options:
+    - { text: "Use the model through the existing cloud platform, after checking region, features and dates", correct: true }
+    - { text: "Onboard the direct provider first, taking months", correct: false }
+    - { text: "Self-host an open model", correct: false }
+  reasons:
+    - { text: "The approved contract meets the deadline while keeping controls in place", correct: true }
+    - { text: "Direct is always required", correct: false }
+    - { text: "Self-hosting is fastest", correct: false }
+  explanation: Route by procurement reality.
+
+- id: both
+  depth: evaluate
+  format: multipleChoice
+  prompt: Should a company keep more than one route to the same model?
+  options:
+    - { text: "Sometimes: a second route can act as a fallback, at the cost of two contracts and two sets of limits", correct: true }
+    - { text: "Always", correct: false }
+    - { text: "Never", correct: false }
+    - { text: "Only for open models", correct: false }
+  explanation: Weigh resilience against overhead.
+
+- id: decide
+  depth: evaluate
+  format: multipleChoice
+  prompt: What should decide the route for a customer-facing credit assistant?
+  options:
+    - { text: "Contract and data location fit, retirement dates, limits and concentration, checked against the bank's rules", correct: true }
+    - { text: "Whichever is quickest to try", correct: false }
+    - { text: "The developer's preference", correct: false }
+    - { text: "Price per token alone", correct: false }
+  explanation: Use the whole checklist.

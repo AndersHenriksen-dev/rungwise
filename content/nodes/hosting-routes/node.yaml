@@ -1,0 +1,5 @@
+title: "Direct API, cloud platform or self-hosting"
+area: ai-vendors
+prerequisites: [open-weight-models]
+sources: [anthropic-model-deprecations, anthropic-rate-limits, eu-dora]
+validAsOf: 2026-12-07

@@ -1,0 +1,5 @@
+title: "Where lock-in hides"
+area: ai-vendors
+prerequisites: [hosting-routes, ai-contract-terms]
+sources: [mcp-spec-2026-07-28, otel-genai-semconv, anthropic-model-deprecations]
+validAsOf: 2026-12-07
