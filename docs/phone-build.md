@@ -60,7 +60,7 @@ The values are the same as in my local `.env`.
 ### 4b. Let CI publish the lessons
 
 Lessons are not inside the APK. On first launch, and whenever it is online, the app downloads `manifest.json` and one
-pack per area from the public `content-packs` bucket in Supabase. The `Publish content packs` job in CI uploads them on
+pack per area from the public `content-packs` bucket in Supabase. The `Publish content packs` step of the CI `release` job uploads them on
 every push to `main`, but only when the repository has these two settings (GitHub repo, Settings, Secrets and
 variables, Actions):
 
