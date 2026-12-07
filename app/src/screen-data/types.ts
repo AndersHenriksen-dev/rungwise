@@ -46,7 +46,6 @@ export type AreaPath = {
   readonly reviewsDue: number;
 };
 
-/** A lesson, read in 5 to 7 minutes. */
 /** A source resolved from the pack's `sources[]`, ready to cite. */
 export type Citation = { readonly title: string; readonly publisher: string; readonly url: string };
 
@@ -59,6 +58,7 @@ export type Reference = {
   readonly sources: readonly Citation[];
 };
 
+/** A lesson, read in 5 to 7 minutes. */
 export type Lesson = {
   readonly nodeId: string;
   readonly title: string;

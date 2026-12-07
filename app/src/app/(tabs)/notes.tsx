@@ -91,7 +91,11 @@ export default function NotesScreen() {
               {group.title}
             </Text>
             {group.notes.map((note) => (
-              <NoteRow key={note.nodeId} note={note} onPress={() => router.push(`/note/${note.nodeId}`)} />
+              <NoteRow
+                key={note.nodeId}
+                note={note}
+                onPress={() => router.push(`/note/${encodeURIComponent(note.nodeId)}`)}
+              />
             ))}
           </View>
         ))}

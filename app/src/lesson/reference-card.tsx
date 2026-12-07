@@ -7,10 +7,22 @@ import { LessonBody } from "./lesson-body";
 /** What the tag on the card says for each kind. */
 const KIND_LABEL: Readonly<Record<Reference["kind"], string>> = { toolkit: "Toolkit", overview: "Overview" };
 
-function CardButton({ label, onPress }: { label: string; onPress: () => void }) {
+function CardButton({
+  label,
+  accessibilityLabel,
+  selected,
+  onPress,
+}: {
+  label: string;
+  accessibilityLabel: string;
+  selected?: boolean;
+  onPress: () => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={selected === undefined ? {} : { selected }}
       onPress={onPress}
       className="min-h-12 flex-1 items-center justify-center rounded-md border border-line bg-surface px-3"
     >
@@ -52,8 +64,20 @@ export function ReferenceCard({
         </Text>
       )}
       <View className="mt-3 flex-row gap-2">
-        <CardButton label={saved ? "★ Saved" : "☆ Save"} onPress={() => toggleSaved(nodeId)} />
-        <CardButton label="Share" onPress={() => void Share.share({ message: noteAsText(lessonTitle, reference) })} />
+        <CardButton
+          label={saved ? "★ Saved" : "☆ Save"}
+          accessibilityLabel={saved ? "Remove from saved" : "Save card"}
+          selected={saved}
+          onPress={() => toggleSaved(nodeId)}
+        />
+        <CardButton
+          label="Share"
+          accessibilityLabel="Share card"
+          onPress={() => {
+            // A share the phone refuses or the reader cancels needs no message: the card is still on screen.
+            Share.share({ message: noteAsText(lessonTitle, reference) }).catch(() => undefined);
+          }}
+        />
       </View>
     </View>
   );

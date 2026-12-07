@@ -37,8 +37,8 @@ describe("LessonScreen", () => {
 
   it("stars the card with Save", async () => {
     await renderLesson();
-    await fireEvent.press(screen.getByRole("button", { name: "☆ Save" }));
-    expect(screen.getByRole("button", { name: "★ Saved" })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole("button", { name: "Save card" }));
+    expect(screen.getByRole("button", { name: "Remove from saved" })).toBeOnTheScreen();
   });
 
   it("cites the lesson's sources", async () => {

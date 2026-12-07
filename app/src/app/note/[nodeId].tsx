@@ -27,7 +27,7 @@ export default function NoteScreen() {
         </Text>
       </View>
       <ScrollView className="flex-1" contentContainerClassName="pb-6">
-        {lesson?.reference === undefined ? (
+        {lesson === undefined ? null : lesson.reference === undefined ? (
           <Text className="mt-6 text-base text-muted">This rung has no card.</Text>
         ) : (
           <>
@@ -42,7 +42,11 @@ export default function NoteScreen() {
         )}
       </ScrollView>
       <View className="border-t border-line pt-3">
-        <Button label="Open lesson" variant="quiet" onPress={() => router.push(`/lesson/${nodeId}`)} />
+        <Button
+          label="Open lesson"
+          variant="quiet"
+          onPress={() => router.push(`/lesson/${encodeURIComponent(nodeId)}`)}
+        />
       </View>
     </Screen>
   );
