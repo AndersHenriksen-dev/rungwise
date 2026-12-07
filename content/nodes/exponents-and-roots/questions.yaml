@@ -222,9 +222,9 @@
   prompt: A balance grew by the factor 1.06^{m} over {m} years. You know the value after {k} years. Which expression gives the growth from year {k} to year {m}?
   options:
     - { text: "1.06^{m} ÷ 1.06^{k} = 1.06^{left}", correct: true }
-    - { text: "1.06^{m} − 1.06^{k} = 1.06^{left}", correct: false }
-    - { text: "(1.06^{m})^{k} = 1.06^{left}", correct: false }
-    - { text: "1.06^{m} × 1.06^{k} = 1.06^{left}", correct: false }
+    - { text: "1.06^{m} − 1.06^{k}, the gap between the two factors", correct: false }
+    - { text: "(1.06^{m})^{k}, the first factor raised to the power k", correct: false }
+    - { text: "1.06^{m} × 1.06^{k}, the two growth factors multiplied", correct: false }
   explanation: Dividing powers of the same base subtracts the exponents. What remains is {left} years of growth.
 
 # evaluate
