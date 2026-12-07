@@ -110,7 +110,7 @@ data/
 |-- raw/              the input exactly as it arrived: read only, git-ignored
 `-- processed/        derived data, rebuildable from raw/ and the code: git-ignored
 outputs/              results meant to be read or handed over: git-ignored
-docs/                 spec.md, tech-spec.md, learn/ (one page per tool), later design/ (approved mockups)
+docs/                 spec.md, tech-spec.md, content/ (format and style), learn/ (one page per tool), design/
 src/app/
 |-- lib/shared/       the config reader, and where the project reads and writes
 `-- config/shared/    one YAML file per module under lib/, at the same path

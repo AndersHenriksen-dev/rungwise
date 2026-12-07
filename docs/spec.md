@@ -1,6 +1,6 @@
 # SPEC: personal micro-learning app (Finance and AI)
 
-Status: approved 2026-12-04 (budget tightened the same day). Built on `HANDOFF.md`; everything under its "Decided" section still holds and is not repeated in full here.
+Status: approved 2026-12-04 (budget tightened the same day).
 
 ## 1. Goals
 
@@ -8,6 +8,15 @@ Status: approved 2026-12-04 (budget tightened the same day). Built on `HANDOFF.m
 2. A public portfolio piece that shows, in real code: RAG over documents, an orchestration framework, a self-built MCP server, LLM-as-judge evals in CI, TypeScript, and observability.
 
 Every feature exists to fix one of three complaints about existing apps: boring quizzes, shallow content, and no sense of climbing.
+
+Three rules follow from those complaints and shape everything below:
+
+- **A higher depth level cannot be passed by paraphrasing the lesson.** Questions climb Bloom's taxonomy, and the
+  judge fails any question that only restates the text.
+- **The path hides the graph.** The main screen always shows the next best lesson, as in a linear course path; the
+  concept graph decides what comes next and why I am failing, and the map screen shows it in full.
+- **Ideas, not content, from other apps.** Short daily lessons and streaks are fair to reuse; another app's lesson
+  text, quizzes and design are not.
 
 Not in scope: payments, multiple users, a marketing site, an app store release, live content generation in the app, reminders and notifications (for now), a placement test.
 

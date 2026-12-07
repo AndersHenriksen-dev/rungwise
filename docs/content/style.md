@@ -1,6 +1,6 @@
 # Content style
 
-How a lesson reads. [content-format.md](content-format.md) says what the files may contain; this page says how to
+How a lesson reads. [format.md](format.md) says what the files may contain; this page says how to
 write them. Every new or rewritten lesson follows it.
 
 ## The goal

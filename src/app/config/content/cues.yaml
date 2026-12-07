@@ -1,5 +1,5 @@
 # How far a choice list may lean towards its right answer before a learner can guess it without knowing the subject.
-# The rules are in docs/content-format.md, "Answers that give themselves away".
+# The rules are in docs/content/format.md, "Answers that give themselves away".
 
 # One list: the right option may be at most this many times as long as the longest wrong one, in characters...
 max_length_ratio: 1.25

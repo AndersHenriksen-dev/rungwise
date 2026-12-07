@@ -1,7 +1,7 @@
 /**
  * Evaluate the arithmetic in question templates, the same way the Python checker in `src/app/lib/content/` does.
  *
- * The grammar is the subset that Python and JavaScript read identically (docs/content-format.md): numbers, names,
+ * The grammar is the subset that Python and JavaScript read identically (docs/content/format.md): numbers, names,
  * `+ - * /`, `**` (right associative), parentheses, unary minus, and a fixed list of functions. Anything else fails at
  * parse time, and an expression with no finite real value fails at evaluation. The cases in
  * `schema/fixtures/expression-cases.json`, written by the Python reference, are the test of agreement.

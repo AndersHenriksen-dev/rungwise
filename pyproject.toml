@@ -1,7 +1,7 @@
 [project]
 name = "app"
 version = "0.1.0"
-description = "Starting point for a Python project: uv, ruff, mypy, pytest, and the rules and skills Claude works by"
+description = "Rungwise content tools: check, pack and publish the lesson content"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"

@@ -1,7 +1,7 @@
 """Evaluate the arithmetic in question templates, the same way the app's evaluator in `engine/` does.
 
 An expression is a string such as `pv * (1 + r) ** n`. Only the subset of syntax that Python and JavaScript read
-identically is allowed, so one string means one number on both sides; see docs/content-format.md. Parsing goes
+identically is allowed, so one string means one number on both sides; see docs/content/format.md. Parsing goes
 through Python's own `ast` with a whitelist, never through `eval`.
 """
 

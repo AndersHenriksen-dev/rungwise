@@ -1,7 +1,7 @@
 """Check everything in `content/` before it can reach the app, and say exactly what is wrong.
 
 Run it with `uv run content-check`. Each check returns a list of problems, one line each, naming
-the file or question; an empty list means the content passes. The rules are in docs/content-format.md.
+the file or question; an empty list means the content passes. The rules are in docs/content/format.md.
 """
 
 from __future__ import annotations
@@ -177,7 +177,7 @@ def _markdown_problems(markdown: str, where: str) -> list[str]:
 
 
 def check_lesson_markdown(node: Node) -> list[str]:
-    """The lesson uses only the Markdown subset the app reads, listed in docs/content-format.md."""
+    """The lesson uses only the Markdown subset the app reads, listed in docs/content/format.md."""
     return _markdown_problems(node.lesson.body, f"nodes/{node.id}/lesson.md")
 
 
@@ -209,14 +209,14 @@ def _math_lines(markdown: str, where: str) -> list[str]:
 
 
 def check_lesson_math(node: Node) -> list[str]:
-    """Lesson math uses the delimiters and TeX commands listed in docs/content-format.md."""
+    """Lesson math uses the delimiters and TeX commands listed in docs/content/format.md."""
     return _math_lines(node.lesson.body, f"nodes/{node.id}/lesson.md")
 
 
 def check_reference(node: Node) -> list[str]:
     """The use-when line and the reference card are short, and the card is in the lesson's Markdown subset.
 
-    The rules are in docs/content-style.md: one sentence on when to come back, and a card that is read cold.
+    The rules are in docs/content/style.md: one sentence on when to come back, and a card that is read cold.
     """
     problems: list[str] = []
     use_when = node.lesson.useWhen
