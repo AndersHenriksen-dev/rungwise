@@ -23,6 +23,13 @@ export const PRIVACY_POLICY: readonly LegalSection[] = [
       "Your account: your email address, and your name and the link to your profile picture if you sign in with Google. Supabase Auth keeps these so you can sign in.",
       "Your answers: for each question you answer, the question, whether you got it right, your answer, when you answered, and a random ID for the phone you used. The app needs these to schedule reviews and to show your progress on every phone you sign in on.",
       "Your settings, such as theme and sound, stay on your phone and are never sent anywhere.",
+      "Technical data: like any server, the services below see your IP address when the app connects, and Supabase keeps it in its sign-in and request logs for a short time to keep the service secure.",
+    ],
+  },
+  {
+    heading: "Why, and on what legal basis",
+    paragraphs: [
+      "The account and your answers are needed to run the app you signed up for: to sign you in, schedule reviews and sync your progress. The legal basis is the contract with you (GDPR Article 6(1)(b)). The logs are kept for security, which is a legitimate interest (Article 6(1)(f)).",
     ],
   },
   {
@@ -36,6 +43,7 @@ export const PRIVACY_POLICY: readonly LegalSection[] = [
     paragraphs: [
       "Your account and answers are stored with Supabase, the hosted database the app syncs with. Data is encrypted in transit (HTTPS) and at rest. Row-level security means each account can read and write only its own answers.",
       "Lesson content is downloaded from the same service and is the same for everyone.",
+      'These companies process data on my behalf, under their data processing terms: Supabase Inc. (database and sign-in), Google ("Continue with Google", and the Gmail account that sends sign-in codes) and Expo (app updates and the website; an update check sends your IP address and the app version). Some of them are in the United States. Transfers outside the EU and EEA are covered by the EU Standard Contractual Clauses or the EU-US Data Privacy Framework.',
     ],
   },
   {
@@ -47,7 +55,7 @@ export const PRIVACY_POLICY: readonly LegalSection[] = [
   {
     heading: "Your rights",
     paragraphs: [
-      `Under the GDPR you can ask for a copy of your data, have it corrected or deleted, and object to its use. Write to ${CONTACT_EMAIL}. You can also complain to Datatilsynet, the Danish Data Protection Agency.`,
+      `Under the GDPR you can ask for a copy of your data (also in a machine-readable file), have it corrected or deleted, restrict or object to its use. Write to ${CONTACT_EMAIL}. You can also complain to Datatilsynet, the Danish Data Protection Agency.`,
     ],
   },
   {
@@ -55,9 +63,10 @@ export const PRIVACY_POLICY: readonly LegalSection[] = [
     paragraphs: ["Rungwise is made for adults aged 18 and over and is not aimed at children."],
   },
   {
-    heading: "Not financial advice",
+    heading: "Not financial advice, and no guarantee",
     paragraphs: [
-      "Rungwise teaches concepts. Nothing in it is financial, investment, legal or tax advice for your situation.",
+      "Rungwise teaches concepts. Nothing in it is financial, investment, legal or tax advice for your situation. Talk to a licensed adviser before you act on anything you learn here.",
+      "Rungwise is a free hobby project, provided as it is. I work to keep the content correct, but I cannot promise it is complete, current or free of errors, and I am not liable for decisions you make based on it, as far as Danish law allows.",
     ],
   },
 ];
@@ -72,7 +81,7 @@ export const DELETE_ACCOUNT: readonly LegalSection[] = [
   {
     heading: "Ask by email",
     paragraphs: [
-      `If you no longer have the app, write to ${CONTACT_EMAIL} from the email address of your account with the subject "Delete my Rungwise account". It is done within 30 days and you get a reply when it is.`,
+      `If you no longer have the app, write to ${CONTACT_EMAIL} from the email address of your account (so I know the request is yours) with the subject "Delete my Rungwise account". It is done within 30 days and you get a reply when it is.`,
     ],
   },
   {
