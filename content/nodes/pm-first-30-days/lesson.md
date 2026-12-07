@@ -71,13 +71,13 @@ Split that 8.0 million into three parts:
 
 ```visual
 type: bars
-format: kr
-caption: "Base estimate and contingency form the cost baseline. The reserve sits outside it."
+format: int
+caption: "In thousand kr. Base estimate and contingency form the cost baseline. The reserve sits outside it."
 bars:
-  - { label: Base, value: 6250000 }
-  - { label: Contingency, value: 750000 }
-  - { label: Reserve, value: 1000000 }
-  - { label: Envelope, value: 8000000, highlight: true }
+  - { label: Base, value: 6250 }
+  - { label: Contingency, value: 750 }
+  - { label: Reserve, value: 1000 }
+  - { label: Envelope, value: 8000, highlight: true }
 ```
 
 - Base estimate: 6,250,000 kr.

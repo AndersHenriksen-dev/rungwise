@@ -96,7 +96,7 @@
   format: numeric
   params:
     cx: { values: [20000, 30000] }
-    dx: { values: [1, 2] }
+    dx: { values: [2, 3] }
     cy: { values: [5000, 10000] }
     dy: { values: [3, 4] }
   derived:
@@ -165,7 +165,7 @@
   format: multipleChoice
   prompt: Pricing page CD3 is 12,500 and CRM sync is 3,500. Every cost of delay estimate may be off by a third. Does the order hold?
   options:
-    - { text: "Yes, since even a third off leaves the scores far apart", correct: true }
+    - { text: "Yes, since even a third off cannot swap any of the four scores", correct: true }
     - { text: "No, because the estimates are guesses and cannot be used", correct: false }
     - { text: "No, since a third error always changes any ranking of jobs", correct: false }
     - { text: "Yes, but only when both jobs have the same duration in weeks", correct: false }

@@ -39,6 +39,7 @@ A **stage gate** is a planned decision point at the end of a stage, where a name
 
 ```visual
 type: flow
+direction: down
 caption: "The month 6 gate: remaining value 2,400,000 kr beats ETC 1,800,000 kr, so the answer is go."
 nodes:
   - { id: kill, label: Kill criteria, kind: data }
@@ -51,9 +52,9 @@ nodes:
 edges:
   - { from: kill, to: gate }
   - { from: work, to: gate, highlight: true }
-  - { from: gate, to: go, label: value > ETC, highlight: true }
-  - { from: gate, to: change, label: value close }
-  - { from: gate, to: stop, label: value < ETC }
+  - { from: gate, to: go, label: "value > ETC", highlight: true }
+  - { from: gate, to: change, label: close }
+  - { from: gate, to: stop, label: "value < ETC" }
   - { from: change, to: work }
   - { from: go, to: next, highlight: true }
 ```

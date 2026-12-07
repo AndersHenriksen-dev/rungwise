@@ -84,8 +84,8 @@
   format: multipleChoice
   prompt: What does GAO's cost guide say about CPI once a programme is 20% complete?
   options:
-    - { text: "The cumulative CPI most often gets worse as completion nears", correct: true }
-    - { text: "The cumulative CPI most often recovers toward 1.0 over time", correct: false }
+    - { text: "The cumulative CPI tends to get worse as completion nears", correct: true }
+    - { text: "The cumulative CPI tends to recover toward 1.0 over time", correct: false }
     - { text: "The cumulative CPI stays within a band of 0.02 of its value", correct: false }
     - { text: "The cumulative CPI no longer matters for forecasting the cost", correct: false }
   explanation: This is why hoping for a recovery is a weak basis for a forecast. A low early CPI is usually a warning.
@@ -155,20 +155,20 @@
 - id: tcpi-check
   depth: analyse
   format: multipleChoice
-  prompt: An EAC needs a TCPI of 1.00 while the cumulative CPI is 0.83. What does GAO's rule of thumb say?
+  prompt: An EAC needs a TCPI of 1.00 while the cumulative CPI is 0.83. What does GAO's guide suggest?
   options:
     - { text: "The EAC is likely too optimistic, as it needs a turnaround", correct: true }
     - { text: "The EAC is likely too pessimistic, as it assumes a recovery", correct: false }
     - { text: "The EAC is sound, since a TCPI of 1.00 is the normal case", correct: false }
     - { text: "The EAC cannot be judged without the SPI of the same date", correct: false }
-  explanation: GAO treats a TCPI more than about 0.05 above the cumulative CPI as a sign the EAC is too optimistic. Here the gap is 0.17.
+  explanation: GAO says that a TCPI above the cumulative CPI means the EAC assumes better productivity than so far, so evidence is needed. Here the gap is 0.17.
 
 - id: range
   depth: analyse
   format: scenario
   prompt: "Month 6 forecasts for the portal: 2,580,000 kr, 2,880,000 kr and 3,480,000 kr, against a 2,400,000 kr baseline. What should the status report give the steering group?"
   options:
-    - { text: "The range, with the bet behind each figure", correct: true }
+    - { text: "The whole range, with the bet behind every figure", correct: true }
     - { text: "Only the lowest figure, to keep trust in the plan", correct: false }
     - { text: "Only the average, to give one clear number", correct: false }
   reasons:
@@ -187,7 +187,7 @@
     - { text: "Plan for the baseline, as the first 30% is never representative", correct: false }
     - { text: "Plan for 15% under, as lost money is made up near the end", correct: false }
     - { text: "Plan for a 50% overrun, as every project doubles its CPI loss", correct: false }
-  explanation: BAC ÷ 0.85 is 117.6% of the baseline. GAO notes the CPI most often worsens after 20% complete, so a catch-up needs a named cause that has been removed.
+  explanation: BAC ÷ 0.85 is 117.6% of the baseline. GAO notes the CPI tends to worsen after 20% complete, so a catch-up needs a named cause that has been removed.
 
 - id: reserve-use
   depth: evaluate

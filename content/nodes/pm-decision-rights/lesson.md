@@ -43,10 +43,10 @@ nodes:
 edges:
   - { from: prop, to: cons }
   - { from: cons, to: dec, highlight: true }
-  - { from: dec, to: inf, highlight: true, label: decision }
+  - { from: dec, to: inf, highlight: true }
   - { from: inf, to: go }
   - { from: dec, to: esc, label: date missed }
-  - { from: esc, to: dec, label: decides }
+  - { from: esc, to: dec }
 ```
 
 ## Setting up a decision

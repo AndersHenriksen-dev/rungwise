@@ -53,7 +53,7 @@ series:
 
 ### The cost of delay
 
-If the benefits start one year later and the 10,000,000 kr is spent as planned, every benefit is discounted one more year. The benefits' present value falls from 15,177,995 to 14,664,730 kr, so the NPV falls from 5,177,995 to 4,664,730 kr. One year of delay costs 513,266 kr here, before counting any extra project cost.
+If the benefits start one year later and the 10,000,000 kr is spent as planned, every benefit is discounted one more year. The benefits' present value falls from about 15.18 to about 14.66 mio. kr, so the NPV falls from 5,177,995 to 4,664,730 kr. One year of delay costs 513,265 kr here, before counting any extra project cost.
 
 ## The UK five cases
 

@@ -64,7 +64,7 @@
     - { text: "Low power, low interest: monitor lightly", correct: false }
     - { text: "Low power, high interest: keep informed", correct: false }
   reasons:
-    - { text: "She can block the release, and a silent stakeholder is not a powerless one", correct: true }
+    - { text: "She can block the release, and a silent stakeholder is never a powerless one", correct: true }
     - { text: "She is not on the team, so she has no real influence on the plan", correct: false }
     - { text: "She has asked nothing, so her interest and power are both low", correct: false }
   explanation: "Power is the ability to stop or change the project. Silence shows low interest, not low power."
@@ -191,13 +191,13 @@
   prompt: "Meeting the jurist in week 2 costs 2 people × 0.5 days × 4,800 kr = 4,800 kr. Without it there is a 1 in 4 chance of a 384,000 kr redesign late. Should you meet her?"
   options:
     - { text: "Yes, meet her in week 2 as planned", correct: true }
-    - { text: "No, wait for her to raise a concern first", correct: false }
+    - { text: "Not yet, wait for her to raise a concern first", correct: false }
     - { text: "No, the meeting costs more than it saves", correct: false }
   reasons:
     - { text: "The expected cost of a surprise is 96,000 kr, 20 times the cost of the meeting", correct: true }
     - { text: "A 1 in 4 chance is low, so planning for it is not worth the time", correct: false }
     - { text: "Every possible objection must always be removed before any build starts", correct: false }
-  explanation: "0.25 × 384,000 = 96,000 kr against 4,800 kr, so 96,000 ÷ 4,800 = 20. Even at a 1 in 20 chance the meeting breaks even."
+  explanation: "0.25 × 384,000 = 96,000 kr against 4,800 kr, so 96,000 ÷ 4,800 = 20. Even at a 1 in 80 chance the meeting breaks even."
 
 - id: only-friends
   depth: evaluate

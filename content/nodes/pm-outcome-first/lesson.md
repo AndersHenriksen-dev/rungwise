@@ -6,7 +6,7 @@ A project spends money every week it runs. The cheapest moment to decide what th
 type: flow
 caption: "Each box answers one question. Out of scope fences the work."
 nodes:
-  - { id: problem, label: "12 min/invoice", kind: step, highlight: true }
+  - { id: problem, label: "Now: 12 min", kind: step, highlight: true }
   - { id: outcome, label: "Goal: 4 min", kind: step, highlight: true }
   - { id: measure, label: "Measure: log", kind: data, highlight: true }
   - { id: deliver, label: Matching tool, kind: step, highlight: true }

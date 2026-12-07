@@ -31,16 +31,16 @@ The expected costs add up to 270,000 + 80,000 + 75,000 + 70,000 + 50,000 = 545,0
 
 ```visual
 type: matrix
-caption: "Probability against impact (up to 800,000 kr). Data migration stands out."
+caption: "Probability (0 to 60%) against impact (0 to 800,000 kr). Data migration stands out."
 x: { label: Probability, low: low, high: high }
 y: { label: Impact, low: low, high: high }
-quadrants: ["Watch", "Act now", "Accept", "Reduce"]
+quadrants: ["Watch", "Act now", "Accept", "Track"]
 items:
-  - { label: Migration, x: 0.45, y: 0.75, highlight: true }
-  - { label: Key person, x: 0.2, y: 0.5 }
-  - { label: Security fix, x: 0.3, y: 0.31 }
-  - { label: Users reject, x: 0.1, y: 0.875 }
-  - { label: API delay, x: 0.5, y: 0.125 }
+  - { label: Migration, x: 0.75, y: 0.75, highlight: true }
+  - { label: Key person, x: 0.33, y: 0.5 }
+  - { label: Security fix, x: 0.5, y: 0.31 }
+  - { label: Users reject, x: 0.17, y: 0.875 }
+  - { label: API delay, x: 0.83, y: 0.125 }
 ```
 
 The matrix shows where to look. The numbers show what it is worth. One risk, migration, holds 270,000 of the 545,000 kr, about 50% of the total. Time spent on the other four should be small.

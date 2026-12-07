@@ -16,7 +16,7 @@ y: { label: Power, low: low, high: high }
 quadrants: [Keep satisfied, Manage closely, Monitor, Keep informed]
 items:
   - { label: Sponsor, x: 0.85, y: 0.9 }
-  - { label: Økonomichef, x: 0.3, y: 0.85 }
+  - { label: Økonomichef, x: 0.2, y: 0.85 }
   - { label: Jurist, x: 0.15, y: 0.65, highlight: true }
   - { label: Leverandør, x: 0.75, y: 0.65 }
   - { label: Sagsbehandl., x: 0.9, y: 0.4 }

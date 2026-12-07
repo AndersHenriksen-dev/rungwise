@@ -283,7 +283,7 @@
   - text: Accept the change of rate
     correct: false
   reasons:
-  - text: The rate comes from the organisation's guidance and should not be chosen to fit the result
+  - text: The rate comes from the organisation's guidance and should never be chosen to fit the result
     correct: true
   - text: A lower rate is always more accurate for projects that last more than three years
     correct: false

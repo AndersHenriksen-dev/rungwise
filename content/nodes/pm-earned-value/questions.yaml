@@ -209,4 +209,4 @@
     - { text: "Add four more developers to recover the missing 1.5 months", correct: false }
     - { text: "Wait two months, since both indexes tend to recover alone", correct: false }
     - { text: "Cut the AC numbers by moving costs to the next quarter", correct: false }
-  explanation: Both indexes are low, so more hours would raise AC again without fixing the cause. GAO notes CPI most often worsens after 20% complete, so waiting is not a plan. Moving costs only hides the problem.
+  explanation: Both indexes are low, so more hours would raise AC again without fixing the cause. GAO notes that CPI tends to worsen after 20% complete, so waiting is not a plan. Moving costs only hides the problem.

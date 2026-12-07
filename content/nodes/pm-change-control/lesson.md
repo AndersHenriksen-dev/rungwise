@@ -16,7 +16,7 @@ NASA's software engineering handbook says the impact analysis of each change sho
 
 ## A worked request
 
-The municipality's portal has a baseline of 2,400,000 kr and 12 months. Two small changes were approved earlier, so the baseline is now 2,420,000 kr. The housing department then asks for CR-07: a digital signature step on applications.
+The municipality's portal has a baseline of 2,400,000 kr and 12 months. One small change (CR-05, 20,000 kr) was approved earlier, so the baseline is now 2,420,000 kr. The housing department then asks for CR-07: a digital signature step on applications.
 
 - Price: 180,000 kr.
 - Time: 15 working days.

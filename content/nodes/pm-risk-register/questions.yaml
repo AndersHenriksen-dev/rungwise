@@ -175,7 +175,7 @@
     - { text: "It lists too few risks to reach a useful reserve size", correct: false }
     - { text: "It lacks a matrix, which every register must contain", correct: false }
   reasons:
-    - { text: "Nobody owns an action, so effort goes to writing rows, not to cutting risk", correct: true }
+    - { text: "Nobody owns an action, so all effort goes to writing rows, not to cutting risk", correct: true }
     - { text: "A long list always means that the team has been over-thinking the plan", correct: false }
     - { text: "Risk work belongs only to the sponsor, who has not yet signed it off", correct: false }
   explanation: A register is worth what it changes. Owners, triggers and dated actions turn rows into decisions, and a short live list beats a long dead one.
@@ -198,7 +198,7 @@
   prompt: "A test migration costs 60,000 kr and cuts the migration risk (600,000 kr impact) from 45% to 15%. Should the project do it?"
   options:
     - { text: "Yes, it saves more than it costs", correct: true }
-    - { text: "No, it only spends extra money now", correct: false }
+    - { text: "Not worth it, it just spends extra money now", correct: false }
   reasons:
     - { text: "Expected cost falls by 180,000 kr, so the net gain is 120,000 kr", correct: true }
     - { text: "Any step that lowers a probability should be bought, whatever the price", correct: false }

@@ -50,7 +50,7 @@
   format: multipleChoice
   prompt: Why do could haves work as a contingency?
   options:
-    - { text: "They can be dropped first without breaking the minimum", correct: true }
+    - { text: "They can all be dropped first without breaking the minimum", correct: true }
     - { text: "They are built last, so they are never started late", correct: false }
     - { text: "They cost nothing until someone decides to build them", correct: false }
     - { text: "They are always the smallest items on the whole list now", correct: false }
@@ -185,7 +185,7 @@
     - { text: "Refuse it because scope is now frozen", correct: false }
   reasons:
     - { text: "A sponsor request is always a must and is paid for separately by them", correct: false }
-    - { text: "Scope is the flexible lever, and the agreed cut list shows what gives way", correct: true }
+    - { text: "Scope is the only flexible lever, and the agreed cut list shows what gives way", correct: true }
     - { text: "The coulds have already been built, so cutting them saves nothing now", correct: false }
   explanation: With time and money fixed, a new feature has to displace something. The cut list shows what, and the sponsor sees the price of the request.
 
@@ -209,7 +209,7 @@
     - { text: "Budget, by asking for 144,000 kr more", correct: false }
     - { text: "Date, by moving the launch back some weeks", correct: false }
   reasons:
-    - { text: "The sponsor fixed money and date, and scope is the lever with a cut list", correct: true }
+    - { text: "The sponsor fixed money and date, so scope is the only lever left", correct: true }
     - { text: "Scope is always the cheapest item to change, in every project", correct: false }
     - { text: "Budgets and dates can never be changed after the plan is signed", correct: false }
   explanation: When two levers are fixed by the sponsor, the third has to move. The cut list is what makes that move small and planned.

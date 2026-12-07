@@ -196,7 +196,7 @@
   prompt: "The steering group likes CR-07 but the budget is tight. Option A: approve at +180,000 kr. Option B: approve on the condition that two Could items worth 120,000 kr are cut. Which is better?"
   options:
     - { text: "Option B, approve with the cuts", correct: true }
-    - { text: "Option A, approve with no cuts made", correct: false }
+    - { text: "Option A, approve and leave the cuts out", correct: false }
   reasons:
     - { text: "It holds the baseline growth to 60,000 kr and keeps the core scope", correct: true }
     - { text: "Cutting items always saves more money than the change itself costs", correct: false }

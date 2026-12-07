@@ -127,7 +127,7 @@
     correct: false
   - text: A flat percentage is always larger than the sum of expected values on the register
     correct: false
-  - text: The register removes risk from the project so no contingency is needed in practice
+  - text: The register removes the risk from the project, so contingency is unneeded in practice
     correct: false
   explanation: A named risk can be tracked, mitigated and released. A flat percentage is a buffer nobody can explain, which the state model warns against.
 
@@ -312,7 +312,7 @@
   format: multipleChoice
   prompt: 'A sponsor says: "The contingency covers the risks, so we do not need any management reserve." How do you judge it?'
   options:
-  - text: 'Incomplete: contingency covers listed risks, and unlisted events still need a pot of money'
+  - text: 'Incomplete: contingency covers listed risks only, and unlisted events still need a pot of money'
     correct: true
   - text: 'Correct: contingency covers every possible risk of a project, listed or not'
     correct: false

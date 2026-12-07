@@ -29,7 +29,7 @@ bars:
 
 ### The Danish picture
 
-In Denmark, Statens It-råd (the state IT council) risk-assesses every state IT project above 15 mio. kr. and has done 203 assessments since 2011. Its status report for the second half of 2024 covers 43 ongoing projects with a combined expected cost of 15.5 billion kr. (an average of 361.6 mio. kr.). The traffic lights, which compare progress with the agreed baseline for cost, time and benefits, show 29 green, 7 yellow and 7 red. So 14 of 43, or about 33%, are off their baseline. The report gives budget overruns in the range of about 2 to 160 mio. kr. for the projects that overran.
+In Denmark, Statens It-råd (the state IT council) risk-assesses every state IT project above 15 mio. kr. and has done 203 assessments since 2011. Its status report for the second half of 2024 covers 43 ongoing projects with a combined expected cost of 15.5 billion kr. (an average of about 360 mio. kr.). The traffic lights, which compare progress with the agreed baseline for cost, time and benefits, show 29 green, 7 yellow and 7 red. So 14 of 43, or about 33%, are off their baseline. The report gives budget overruns in the range of about 2 to 160 mio. kr. for the projects that overran.
 
 ## Reference class forecasting
 

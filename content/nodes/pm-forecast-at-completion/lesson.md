@@ -28,13 +28,13 @@ $$EAC = AC + \frac{BAC - EV}{CPI \times SPI} = 1{,}080{,}000 + \frac{1{,}500{,}0
 
 ```visual
 type: bars
-format: kr
-caption: "Three EAC formulas on the same month 6 data, against the 2,400,000 kr baseline."
+format: int
+caption: "Three EAC formulas on the same month 6 data, in thousand kr, against the 2,400 baseline."
 bars:
-  - { label: BAC, value: 2400000 }
-  - { label: EAC plan, value: 2580000 }
-  - { label: EAC CPI, value: 2880000 }
-  - { label: EAC CPI*SPI, value: 3480000 }
+  - { label: BAC, value: 2400 }
+  - { label: EAC plan, value: 2580 }
+  - { label: EAC CPI, value: 2880 }
+  - { label: EAC CPIxSPI, value: 3480 }
 ```
 
 | Formula | EAC | ETC (EAC - AC) | VAC (BAC - EAC) |
@@ -53,7 +53,7 @@ Use the one the facts support:
 - A steady cause, such as work packages that are priced too low everywhere, supports bet 1.
 - A project that is both late and over cost, where delay itself adds cost, supports bet 3.
 
-GAO's cost guide lists several efficiency factors for EAC, among them the cumulative CPI, the average CPI of the last 3, 6 or 12 months, and CPI × SPI. It also notes that once a programme is 20% complete, the cumulative CPI most often tends to get worse as completion gets nearer, not better. That is the case against hoping for a recovery.
+GAO's cost guide lists several efficiency factors for EAC, among them the cumulative CPI, the average CPI of the last 3, 6 or 12 months, and CPI × SPI. It also notes that once a programme is 20% complete, the cumulative CPI tends to get worse as completion gets nearer, not better. That is the case against hoping for a recovery.
 
 ## What a CPI of 0.85 at 30% complete means
 
@@ -69,7 +69,7 @@ TCPI turns the forecast into the effort required. Against the baseline:
 
 $$TCPI = \frac{BAC - EV}{BAC - AC} = \frac{1{,}500{,}000}{1{,}320{,}000} = 1.14$$
 
-To finish at 2,400,000 kr the team must earn 1.14 kr of work per krone from now on, having managed 0.83 so far. GAO's guide says an EAC is likely too optimistic when its TCPI sits more than about 0.05 above the cumulative CPI. Check bet 2 this way: its TCPI is 1,500,000 ÷ (2,580,000 - 1,080,000) = 1.00, which is 0.17 above the CPI. It assumes the team turns around at once. Bet 1 gives a TCPI of 0.83, equal to the CPI, which is consistent.
+To finish at 2,400,000 kr the team must earn 1.14 kr of work per krone from now on, having managed 0.83 so far. GAO's guide says that when TCPI is above the cumulative CPI, the EAC assumes better productivity in future, and you should look for evidence before accepting it. Check bet 2 this way: its TCPI is 1,500,000 ÷ (2,580,000 - 1,080,000) = 1.00, which is 0.17 above the CPI. It assumes the team turns around at once, so it needs evidence. Bet 1 gives a TCPI of 0.83, equal to the CPI, which is consistent.
 
 ## Why it matters
 

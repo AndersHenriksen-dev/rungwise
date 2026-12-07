@@ -101,10 +101,12 @@
     c: { values: [4, 7, 10] }
     d: { values: [3, 6, 9] }
   derived:
-    f: abs(a + b - c - d)
+    p1: a + b
+    p2: c + d
+    f: abs(p1 - p2)
   prompt: "Two paths run from start to finish. One has tasks of {a} and {b} days in a row, the other {c} and {d} days. How many days of float does the shorter path have?"
   answer: { expression: f, unit: days, tolerance: { absolute: 0.5 } }
-  explanation: "The paths are {a} + {b} = {a} + {b} and {c} + {d} days long. The shorter can slip by the difference, {f} days, before it becomes critical."
+  explanation: "The paths are {a} + {b} = {p1} and {c} + {d} = {p2} days long. The shorter can slip by the difference, {f} days, before it becomes critical."
 
 - id: slip-cost
   depth: apply
@@ -131,7 +133,7 @@
     f: max(e1, e2) + d
   prompt: "A task needs two predecessors, which finish on day {e1} and day {e2}. It takes {d} days. On which day does it finish?"
   answer: { expression: f, unit: day, tolerance: { absolute: 0.5 } }
-  explanation: "It starts when the last predecessor finishes, day {e2}... the later of {e1} and {e2}, so it finishes on day {f}."
+  explanation: "It starts when the last predecessor finishes, which is the later of day {e1} and day {e2}. Adding {d} days gives day {f}."
 
 - id: pass-steps
   depth: apply

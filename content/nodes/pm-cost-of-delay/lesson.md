@@ -6,7 +6,7 @@ The simplest picture is a grid. Value per week of the finished work runs up the 
 
 ```visual
 type: matrix
-caption: "Height is cost of delay per week (30,000 kr is the top). Distance is weeks of work."
+caption: "Height is cost of delay per week (33,000 kr is the top). Distance is weeks of work."
 x: { label: "Effort (weeks)", low: short, high: long }
 y: { label: "Value per week", low: low, high: high }
 quadrants: ["Do first", "Plan", "Fill gaps", "Stop or cut"]

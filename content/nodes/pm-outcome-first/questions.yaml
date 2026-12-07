@@ -186,7 +186,7 @@
     - { text: "Start building and write the page in week four", correct: false }
     - { text: "Start building and let the demo show the goal", correct: false }
   reasons:
-    - { text: "A day of writing costs less than a week of work aimed the wrong way", correct: true }
+    - { text: "A day of writing costs less than any week of work aimed the wrong way", correct: true }
     - { text: "The page is a formal duty that auditors check on every project", correct: false }
     - { text: "Building without a page is always slower than building with one", correct: false }
   explanation: A week of work costs 24,000 kr. A day-one page costs a few hours. Being late is a reason to fence the work, not to skip the fence.

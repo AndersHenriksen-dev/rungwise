@@ -17,7 +17,7 @@ Take a Danish kommune team of 6 that finishes 3 items a week. Its weekly cost is
 ```visual
 type: lines
 format: int
-caption: "Lead time in weeks at a fixed 3 items a week: it grows in step with work in progress."
+caption: "Lead time in weeks (up) against items in progress (along) at a fixed 3 items a week: it grows in step with work in progress."
 xLabels: ["6", "9", "12", "15", "18", "24"]
 series:
   - { label: Lead time, values: [2, 3, 4, 5, 6, 8], highlight: true }

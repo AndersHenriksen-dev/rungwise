@@ -60,7 +60,7 @@ EV is only as honest as the rule for counting finished work. Three habits keep i
 
 ## Reading the indexes over time
 
-One report is a snapshot. The value comes from the trend. A CPI of 0.83 in month 6 that was 0.95 in month 3 is falling and needs attention. GAO's cost guide notes that once a programme is 20% complete, the cumulative CPI most often tends to get worse as completion gets nearer, which makes an early low CPI a warning and not noise. Lesson 2 uses CPI and SPI to forecast the final cost.
+One report is a snapshot. The value comes from the trend. A CPI of 0.83 in month 6 that was 0.95 in month 3 is falling and needs attention. GAO's cost guide notes that once a programme is 20% complete, the cumulative CPI varies little and tends to get worse as completion gets nearer, which makes an early low CPI a warning and not noise. Lesson 2 uses CPI and SPI to forecast the final cost.
 
 SV has an arithmetic quirk. At the planned end date PV equals BAC. A late project's EV then catches up with PV later, so SV drifts toward zero whatever happened. Use SPI and the calendar for schedule, not SV alone, late in a project.
 

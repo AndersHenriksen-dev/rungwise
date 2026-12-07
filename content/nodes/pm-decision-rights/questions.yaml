@@ -187,12 +187,12 @@
   format: scenario
   prompt: "Writing a RACI row takes 3 people 0.5 days each at 4,800 kr: 7,200 kr. Without it, a decision that blocks 6 people may stall 3 days. Is it worth writing?"
   options:
-    - { text: "Yes, write the row before the build starts", correct: true }
+    - { text: "Yes, write the row before any build starts", correct: true }
     - { text: "No, the row costs more than a stall would", correct: false }
     - { text: "Only if the whole row takes under an hour", correct: false }
   reasons:
-    - { text: "A 3-day stall costs 6 × 3 × 4,800 = 86,400 kr, over 10 times the 7,200 kr", correct: true }
-    - { text: "A chart is always worth it, whatever the decision is about", correct: false }
+    - { text: "A 3-day stall costs 6 × 3 × 4,800 = 86,400 kr, 12 times the 7,200 kr", correct: true }
+    - { text: "A chart is always worth writing, whatever the decision is about", correct: false }
     - { text: "The chart pays back only if the decision is made at once", correct: false }
   explanation: "86,400 ÷ 7,200 = 12. For a choice reversible in an hour with nobody blocked, the answer would be no."
 

@@ -187,9 +187,9 @@
     - { text: "Stop the project today", correct: false }
     - { text: "Go with no further check", correct: false }
   reasons:
-    - { text: "The likely bet passes, and the worst bet breaks a criterion, so a date is set", correct: true }
-    - { text: "The worst bet is the only one a gate may use when it decides", correct: false }
-    - { text: "The sunk 1,080,000 kr is too large to allow a stop decision", correct: false }
+    - { text: "The likely bet passes, the worst breaks a criterion, so a date is set", correct: true }
+    - { text: "The worst bet is the only one a gate may use when it makes its decision", correct: false }
+    - { text: "The sunk 1,080,000 kr is too large to allow any stop decision at all", correct: false }
   explanation: The most likely bet gives +600,000 kr and an EAC below the cap, while the worst bet gives 0 and breaks two criteria. A dated re-check turns that into a condition.
 
 - id: criteria-quality

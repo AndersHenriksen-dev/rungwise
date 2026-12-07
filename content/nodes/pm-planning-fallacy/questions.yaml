@@ -96,7 +96,7 @@
     correct: false
   - text: The 27% was found in a study that included only failed projects
     correct: false
-  - text: IT projects overrun every month by about the same small amount
+  - text: IT projects overrun each month by about the same small amount
     correct: false
   explanation: 'The distribution has a fat tail: a few projects overrun by multiples of the budget, and the average does not cover them.'
 
@@ -274,12 +274,12 @@
   options:
   - text: The class average with stage gates
     correct: true
-  - text: The base estimate with no extra reserve
+  - text: The base estimate without an extra reserve
     correct: false
   reasons:
   - text: It covers the typical overrun, and gates limit the loss in the tail case
     correct: true
-  - text: The base estimate is the only number the team can defend in detail
+  - text: The base estimate is the number the team can defend in detail
     correct: false
   - text: Funding the whole tail up front is cheap because unused money is always returned
     correct: false

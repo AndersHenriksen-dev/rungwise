@@ -110,7 +110,7 @@
   depth: apply
   format: numeric
   params:
-    a: { values: [2400000, 2760000, 3100000] }
+    a: { values: [2760000, 3100000, 3400000] }
     b_once: { values: [1200000, 1400000] }
     b_year: { values: [350000, 380000] }
   derived:
@@ -125,7 +125,7 @@
   format: numeric
   params:
     p: { values: [4, 5, 6, 8] }
-    months: { values: [1, 2, 3] }
+    months: { values: [2, 3, 4] }
     rate: { values: [4200, 4800, 5400] }
   derived:
     c: p * 20 * months * rate
@@ -178,7 +178,7 @@
     - { text: "The team member, who did the work", correct: false }
     - { text: "The supplier, who set the terms", correct: false }
   reasons:
-    - { text: "Authority and responsibility move down, but accountability stays up", correct: true }
+    - { text: "Authority and responsibility move down, but accountability never leaves you", correct: true }
     - { text: "Whoever does the work is always the one answerable for it, in full", correct: false }
     - { text: "Delegating moves all accountability to the person who accepts it too", correct: false }
   explanation: "Delegation passes the work and the authority to do it, and the lead is still held to account for the outcome."
@@ -193,7 +193,7 @@
     - { text: "Memo 2, the five-page version", correct: false }
     - { text: "They take the same time", correct: false }
   reasons:
-    - { text: "The reader sees the ask, the cost and the choice at once", correct: true }
+    - { text: "The reader sees the ask, the cost and the choice with nothing buried", correct: true }
     - { text: "More detail always lets a reader decide with less doubt", correct: false }
     - { text: "A decision-maker reads every page of a memo from the first line", correct: false }
   explanation: "A reader with little time acts on what is on the first page. Detail can go in an appendix for the person who wants it."
