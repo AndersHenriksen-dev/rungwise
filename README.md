@@ -7,8 +7,9 @@ phone on the commute.
 > **Education, not financial advice.** Nothing in this app or repo is a recommendation to buy, sell or save in any
 > particular way.
 
-Status: milestone 1 in progress (the app plus the personal finance (Denmark) area). The plan is in
-[docs/spec.md](docs/spec.md) and [docs/tech-spec.md](docs/tech-spec.md).
+Status: milestone 1. The Android app runs on my phone, and a read-only web demo with sample progress is live at
+[rungwise.expo.app](https://rungwise.expo.app). The plan is in [docs/spec.md](docs/spec.md) and
+[docs/tech-spec.md](docs/tech-spec.md).
 
 ## Layout
 
@@ -51,8 +52,22 @@ is a read-only demo with sample progress.
 
 ## What I built and why
 
-The monorepo skeleton so far. The design choices are in [docs/decisions.md](docs/decisions.md).
+- 161 lesson nodes in 12 areas: maths foundations, personal finance (Denmark), 9 AI areas (from agents, RAG and
+  evaluation to security and regulation) and projects, costs and people. Each node has a lesson and questions at
+  several depth levels, and every fact cites a source in [content/sources.yaml](content/sources.yaml).
+- An Expo app that works fully offline: a path to the next lesson, five question formats, FSRS spaced repetition,
+  unlocking and checkpoints. Answers sync to Supabase behind row-level security.
+- A pure TypeScript engine for the learning logic, and JSON Schema as the single contract between the content and the
+  app.
+
+The design choices are in [docs/decisions.md](docs/decisions.md).
 
 ## With one more day
 
 Not written yet: this fills in as the milestones land.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). Lessons cite their sources in
+[content/sources.yaml](content/sources.yaml), each with its own licence; where a source allows no reuse, the lesson uses
+its facts only and copies no text. The sounds are synthesised for this project and the logo was drawn for it.

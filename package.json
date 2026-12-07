@@ -1,6 +1,7 @@
 {
   "name": "rungwise",
   "private": true,
+  "license": "MIT",
   "description": "Workspace root for the TypeScript packages: app, engine and schema",
   "packageManager": "pnpm@12.26.0",
   "engines": {
