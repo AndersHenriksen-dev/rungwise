@@ -68,7 +68,7 @@ function Chart({ principal, rate, years, width }: { principal: number; rate: num
       <Path d={line(simple)} stroke={c("muted")} strokeWidth={2} strokeDasharray="5 4" fill="none" />
       <Path d={line(compound)} stroke={c("ink")} strokeWidth={2.5} fill="none" />
       <Circle cx={x(years)} cy={y(final)} r={5} fill={c("ink")} />
-      {label(x(years) - 8, y(final) + 4, "compound", "end", true)}
+      {label(x(years) - 12, y(final) + 4, "compound", "end", true)}
       {label(x(years) - 4, y(finalSimple) + 20, "simple", "end")}
     </Svg>
   );

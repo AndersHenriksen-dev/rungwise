@@ -1,20 +1,10 @@
 import type { Visual } from "@rungwise/schema";
 import Svg, { Circle, Line, Rect, Text as SvgText } from "react-native-svg";
+import { layoutMatrix } from "./matrix-layout";
 import { useVisualColors, VisualFrame } from "./visual-frame";
 import { matrixQuadrant } from "./visual-maths";
 
 type MatrixVisual = Extract<Visual, { type: "matrix" }>;
-
-/** Room for the y axis's low and high words (6 characters at most) left of the grid, and the axis titles. */
-const LEFT = 46;
-const RIGHT = 6;
-const TOP = 22;
-const BOTTOM = 36;
-const MAX_GRID = 260;
-/** Items are drawn inside this share of each axis, so a dot at 0 or 1 never sits on the border. */
-const INSET = 0.06;
-/** Past this x, an item's label goes to the left of its dot, so it stays on the card. */
-const LABEL_FLIP = 0.62;
 
 /**
  * A 2x2 grid with labelled axes and the lesson's items placed on it, such as value against effort. Quadrant names sit
@@ -38,67 +28,45 @@ export function MatrixChart({ visual }: { visual: MatrixVisual }) {
       caption={visual.caption}
     >
       {(width) => {
-        const gridWidth = width - LEFT - RIGHT;
-        const gridHeight = Math.min(gridWidth, MAX_GRID);
-        const height = TOP + gridHeight + BOTTOM;
-        const px = (x: number) => LEFT + gridWidth * (INSET + (1 - 2 * INSET) * x);
-        const py = (y: number) => TOP + gridHeight * (1 - INSET - (1 - 2 * INSET) * y);
-        const corners = [
-          { x: LEFT + 6, y: TOP + 14, anchor: "start" },
-          { x: LEFT + gridWidth - 6, y: TOP + 14, anchor: "end" },
-          { x: LEFT + 6, y: TOP + gridHeight - 6, anchor: "start" },
-          { x: LEFT + gridWidth - 6, y: TOP + gridHeight - 6, anchor: "end" },
-        ] as const;
+        const { grid, height, corners, dots } = layoutMatrix(visual, width);
+        const left = grid.x;
+        const right = grid.x + grid.width;
+        const bottom = grid.y + grid.height;
         return (
           <Svg width={width} height={height}>
-            <Rect x={LEFT} y={TOP} width={gridWidth} height={gridHeight} fill={c("ground")} stroke={c("line")} />
-            <Line
-              x1={LEFT + gridWidth / 2}
-              x2={LEFT + gridWidth / 2}
-              y1={TOP}
-              y2={TOP + gridHeight}
-              stroke={c("line")}
-            />
-            <Line
-              x1={LEFT}
-              x2={LEFT + gridWidth}
-              y1={TOP + gridHeight / 2}
-              y2={TOP + gridHeight / 2}
-              stroke={c("line")}
-            />
-            {visual.quadrants?.map((name, index) => {
-              const corner = corners[index];
-              return corner ? (
-                <SvgText
-                  key={name}
-                  x={corner.x}
-                  y={corner.y}
-                  fill={c("muted")}
-                  fontSize={11}
-                  textAnchor={corner.anchor}
-                >
-                  {name}
-                </SvgText>
-              ) : null;
-            })}
-            <SvgText x={LEFT} y={14} fill={c("ink")} fontSize={12} fontWeight="700">
+            <Rect {...grid} fill={c("ground")} stroke={c("line")} />
+            <Line x1={left + grid.width / 2} x2={left + grid.width / 2} y1={grid.y} y2={bottom} stroke={c("line")} />
+            <Line x1={left} x2={right} y1={grid.y + grid.height / 2} y2={grid.y + grid.height / 2} stroke={c("line")} />
+            {corners.map((corner) => (
+              <SvgText
+                key={corner.text}
+                x={corner.anchor === "start" ? corner.x : corner.x + corner.width}
+                y={corner.baseline}
+                fill={c("muted")}
+                fontSize={11}
+                textAnchor={corner.anchor}
+              >
+                {corner.text}
+              </SvgText>
+            ))}
+            <SvgText x={left} y={14} fill={c("ink")} fontSize={12} fontWeight="700">
               {yTitle}
             </SvgText>
-            <SvgText x={LEFT - 6} y={TOP + 12} fill={c("muted")} fontSize={11} textAnchor="end">
+            <SvgText x={left - 6} y={grid.y + 12} fill={c("muted")} fontSize={11} textAnchor="end">
               {visual.y.high}
             </SvgText>
-            <SvgText x={LEFT - 6} y={TOP + gridHeight - 2} fill={c("muted")} fontSize={11} textAnchor="end">
+            <SvgText x={left - 6} y={bottom - 2} fill={c("muted")} fontSize={11} textAnchor="end">
               {visual.y.low}
             </SvgText>
-            <SvgText x={LEFT} y={TOP + gridHeight + 14} fill={c("muted")} fontSize={11}>
+            <SvgText x={left} y={bottom + 14} fill={c("muted")} fontSize={11}>
               {visual.x.low}
             </SvgText>
-            <SvgText x={LEFT + gridWidth} y={TOP + gridHeight + 14} fill={c("muted")} fontSize={11} textAnchor="end">
+            <SvgText x={right} y={bottom + 14} fill={c("muted")} fontSize={11} textAnchor="end">
               {visual.x.high}
             </SvgText>
             <SvgText
-              x={LEFT + gridWidth / 2}
-              y={TOP + gridHeight + 30}
+              x={left + grid.width / 2}
+              y={bottom + 30}
               fill={c("ink")}
               fontSize={12}
               fontWeight="700"
@@ -106,31 +74,28 @@ export function MatrixChart({ visual }: { visual: MatrixVisual }) {
             >
               {xTitle}
             </SvgText>
-            {visual.items.map((item) => {
-              const flip = item.x > LABEL_FLIP;
-              return [
-                <Circle
-                  key={`d${item.label}`}
-                  cx={px(item.x)}
-                  cy={py(item.y)}
-                  r={item.highlight ? 7 : 5}
-                  fill={item.highlight ? c("accent") : c("ink")}
-                  stroke={c("ink")}
-                  strokeWidth={item.highlight ? 1.5 : 0}
-                />,
-                <SvgText
-                  key={`l${item.label}`}
-                  x={px(item.x) + (flip ? -10 : 10)}
-                  y={py(item.y) + 4}
-                  fill={c("ink")}
-                  fontSize={12}
-                  fontWeight={item.highlight ? "700" : "400"}
-                  textAnchor={flip ? "end" : "start"}
-                >
-                  {item.label}
-                </SvgText>,
-              ];
-            })}
+            {dots.map((dot) => [
+              <Circle
+                key={`d${dot.label.text}`}
+                cx={dot.x}
+                cy={dot.y}
+                r={dot.r}
+                fill={dot.highlight ? c("accent") : c("ink")}
+                stroke={c("ink")}
+                strokeWidth={dot.highlight ? 1.5 : 0}
+              />,
+              <SvgText
+                key={`l${dot.label.text}`}
+                x={dot.label.anchor === "start" ? dot.label.x : dot.label.x + dot.label.width}
+                y={dot.label.baseline}
+                fill={c("ink")}
+                fontSize={12}
+                fontWeight={dot.highlight ? "700" : "400"}
+                textAnchor={dot.label.anchor}
+              >
+                {dot.label.text}
+              </SvgText>,
+            ])}
           </Svg>
         );
       }}
