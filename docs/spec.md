@@ -179,7 +179,7 @@ The map screen (after the concept drawings), the stats screen, rank tuning and F
 
 ## 10. Constraints
 
-- Fully separate from my employer: my own laptop, accounts and time. **Check the employment contract for a side-project or IP clause before the repo goes public.**
+- Fully separate from my employer: my own laptop, accounts and time. No employer code or data.
 - Education, not financial advice, stated in the app and the README.
 - Copy ideas, not content, from other apps.
 - Record the licence of every source.
