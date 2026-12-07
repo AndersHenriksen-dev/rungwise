@@ -1,0 +1,10 @@
+title: "The smallest AI product worth shipping"
+area: ai-business-cases
+prerequisites: [error-costs]
+sources: [nist-ai-rmf, eu-ai-act, eu-gdpr]
+validAsOf: 2026-12-07
+useWhen: you are deciding what the first release of an AI product covers and how much it may do on its own.
+reference:
+  kind: overview
+  title: AI MVP slice
+  sources: [eu-ai-act, eu-gdpr]

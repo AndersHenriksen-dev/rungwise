@@ -1,0 +1,212 @@
+# remember
+- id: suspects
+  depth: remember
+  format: multipleChoice
+  prompt: Which two assumptions usually decide an AI business case?
+  options:
+    - { text: "Adoption and net time saved", correct: true }
+    - { text: "Office rent and travel cost", correct: false }
+    - { text: "Volume and the number of vendors", correct: false }
+    - { text: "The model's name and its release date", correct: false }
+  explanation: Volume is usually known well.
+
+- id: tornado
+  depth: remember
+  format: multipleChoice
+  prompt: What is a tornado chart?
+  options:
+    - { text: "Swings per assumption as bars, widest on top", correct: true }
+    - { text: "A line chart of the net value over the 5 years", correct: false }
+    - { text: "A pie chart of costs by department", correct: false }
+    - { text: "A chart of model accuracy by month", correct: false }
+  explanation: It shows which assumption decides the case.
+
+- id: one-at-a-time
+  depth: remember
+  format: multipleChoice
+  prompt: How is a sensitivity table built?
+  options:
+    - { text: "Move all assumptions to their worst values at once", correct: false }
+    - { text: "Move one at a time to its low and high value", correct: true }
+    - { text: "Ask the vendor for its estimate", correct: false }
+    - { text: "Average the low and high cases", correct: false }
+  explanation: The others stay at base.
+
+- id: register
+  depth: remember
+  format: multipleChoice
+  prompt: What does an assumption register hold for each assumption?
+  options:
+    - { text: "Only the base value and the date it was last agreed", correct: false }
+    - { text: "Range, source, test, owner, and whether it flips the case", correct: true }
+    - { text: "The name of whoever argued for it", correct: false }
+    - { text: "Its value in the final report", correct: false }
+  explanation: Ranges, evidence and who tests it.
+
+# understand
+- id: why-test
+  depth: understand
+  format: multipleChoice
+  prompt: Why test the deciding assumption first?
+  options:
+    - { text: "Testing what cannot flip the case buys nothing", correct: true }
+    - { text: "It is usually the cheapest assumption to test", correct: false }
+    - { text: "The other assumptions are always correct", correct: false }
+    - { text: "Sponsors may only fund one test per business case, by policy", correct: false }
+  explanation: Spend where the uncertainty decides.
+
+- id: breakeven-q
+  depth: understand
+  format: multipleChoice
+  prompt: Why ask a sponsor about break-even adoption rather than about NPV?
+  options:
+    - { text: "Whether adoption clears 35% is answerable", correct: true }
+    - { text: "NPV is not allowed in AI cases", correct: false }
+    - { text: "Break-even adoption is often higher than the team expects", correct: false }
+    - { text: "Sponsors prefer smaller numbers", correct: false }
+  explanation: Turn the model into a judgement a person can make.
+
+- id: volume
+  depth: understand
+  format: multipleChoice
+  prompt: Why is volume rarely the deciding assumption?
+  options:
+    - { text: "It is usually known well from today's systems", correct: true }
+    - { text: "It never changes", correct: false }
+    - { text: "It does not enter the value", correct: false }
+    - { text: "Vendors guarantee the volume in the contract", correct: false }
+  explanation: Today's systems count it.
+
+- id: honest
+  depth: understand
+  format: multipleChoice
+  prompt: Why keep ranges honest rather than tight?
+  options:
+    - { text: "Tight ranges hide what could flip the case", correct: true }
+    - { text: "Wide ranges always win funding", correct: false }
+    - { text: "Ranges must be at least 50% wide by rule", correct: false }
+    - { text: "Tight ranges are usually harder to compute in a spreadsheet", correct: false }
+  explanation: False confidence wastes the analysis.
+
+# apply
+- id: value
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [40000, 60000] }
+    a: { values: [40, 60, 80] }
+    m: { values: [3, 4] }
+    c: { values: [400000, 500000] }
+  derived:
+    v: n * a / 100 * m * 6 - c
+  prompt: "{n:int} cases a year, {a:int}% adoption, {m:int} minutes saved per case at 6 kr a minute, and yearly cost {c:int} kr. What is the yearly net value in kr?"
+  answer: { expression: v, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{n:int} × {a:int}% × {m:int} × 6 − {c:int} = {v:int} kr."
+
+- id: breakeven
+  depth: apply
+  format: numeric
+  params:
+    c: { values: [400000, 500000, 600000] }
+    n: { values: [60000, 80000] }
+    m: { values: [3, 4] }
+  derived:
+    b: c / (n * m * 6) * 100
+  prompt: "Yearly cost is {c:int} kr. There are {n:int} cases, each saving {m:int} minutes at 6 kr a minute when the tool is used. What adoption, in %, breaks even?"
+  answer: { expression: b, unit: "%", tolerance: { absolute: 0.1 } }
+  explanation: "{c:int} / ({n:int} × {m:int} × 6) = {b:d1}%."
+
+- id: swing
+  depth: apply
+  format: numeric
+  params:
+    l: { values: [-68000, 50000] }
+    h: { values: [580000, 652000] }
+  derived:
+    s: h - l
+  prompt: "At its low value an assumption gives a net value of {l:int} kr; at its high value, {h:int} kr. What is its swing in kr?"
+  answer: { expression: s, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{h:int} − ({l:int}) = {s:int} kr."
+
+- id: pick-test
+  depth: apply
+  format: multipleChoice
+  prompt: Minutes saved per case decides the case. Which test fits?
+  options:
+    - { text: "Time 100 real cases with and without the tool", correct: true }
+    - { text: "A survey of how users feel", correct: false }
+    - { text: "Ask the vendor for its benchmark", correct: false }
+    - { text: "Count the cases handled last year, by month and by team", correct: false }
+  explanation: Measure the assumption directly.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A sensitivity plan. Which line is the mistake?
+  lines:
+    - "Base case: 60% adoption, 4 minutes saved, 500,000 kr cost."
+    - "Swing adoption from 30% to 80%, others at base."
+    - "Swing minutes saved from 2 to 5, others at base."
+    - "Spend the pilot budget on refining the volume forecast."
+  errorLine: 3
+  explanation: Volume rarely decides; test adoption or minutes saved.
+
+- id: flips
+  depth: analyse
+  format: multipleChoice
+  prompt: Yearly cost swings value from 214,000 to 464,000 kr; adoption from −68,000 to 652,000 kr. What follows?
+  options:
+    - { text: "Cost decides, since its numbers are larger and more certain", correct: false }
+    - { text: "Adoption decides; only it can turn the case negative", correct: true }
+    - { text: "Neither matters", correct: false }
+    - { text: "Both decide equally", correct: false }
+  explanation: The widest swing, and the one that crosses zero.
+
+- id: argue
+  depth: analyse
+  format: multipleChoice
+  prompt: The team spent 3 meetings debating the token price, which swings value by 20,000 kr. Adoption swings it by 700,000 kr. What went wrong?
+  options:
+    - { text: "Nothing; token prices matter most", correct: false }
+    - { text: "They argued about what cannot flip the case", correct: true }
+    - { text: "They should have used a larger model with a lower token price", correct: false }
+    - { text: "The swing was computed wrongly", correct: false }
+  explanation: Spend attention where the swing is.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "Break-even adoption is 35%. A similar tool in another team reached 40%. The sponsor asks whether to fund the full build now. What do you advise?"
+  options:
+    - { text: "Fund a short adoption pilot first", correct: true }
+    - { text: "Fund the full build now, as the sponsor asks", correct: false }
+    - { text: "Drop the case", correct: false }
+  reasons:
+    - { text: "40% is too close to 35% to bet the build on", correct: true }
+    - { text: "Any evidence above break-even is enough to commit the build", correct: false }
+    - { text: "Pilots never change the answer", correct: false }
+  explanation: A thin margin on the deciding assumption calls for a test.
+
+- id: wide
+  depth: evaluate
+  format: multipleChoice
+  prompt: The range for a case runs from −100,000 to 900,000 kr a year. Should it be funded?
+  options:
+    - { text: "No, a negative low case means stop", correct: false }
+    - { text: "Fund a test of the deciding assumption first", correct: true }
+    - { text: "Yes, fund it fully on the base case", correct: false }
+    - { text: "Narrow the range on paper first until the low case is positive", correct: false }
+  explanation: Uncertain cases can be funded in gates.
+
+- id: source
+  depth: evaluate
+  format: multipleChoice
+  prompt: Which base value deserves the most trust?
+  options:
+    - { text: "Adoption of 60%, measured in a similar tool in another team", correct: true }
+    - { text: "Adoption of 90%, because the tool is good", correct: false }
+    - { text: "Adoption of 75%, from the vendor's sales deck", correct: false }
+    - { text: "Adoption of 50%, a round number that the whole team agreed on", correct: false }
+  explanation: Evidence from a comparable setting.

@@ -1,0 +1,10 @@
+title: "Writing an AI proposal that gets funded"
+area: ai-business-cases
+prerequisites: [ai-case-uncertainty]
+sources: [nist-ai-rmf, eu-ai-act]
+validAsOf: 2026-12-07
+useWhen: you are writing or reviewing a proposal to fund an AI product.
+reference:
+  kind: overview
+  title: AI proposal on one page
+  sources: [nist-ai-rmf]

@@ -1,0 +1,207 @@
+# remember
+- id: layers
+  depth: remember
+  format: multipleChoice
+  prompt: Which five layers make up the metric tree?
+  options:
+    - { text: "Outcome, adoption, quality, guardrails, cost", correct: true }
+    - { text: "Speed, uptime, tokens, latency and price", correct: false }
+    - { text: "Model, prompt, data, vendor and contract", correct: false }
+    - { text: "Planning, building, testing, launch and review", correct: false }
+  explanation: Each layer answers a different question.
+
+- id: max
+  depth: remember
+  format: multipleChoice
+  prompt: How many metrics should the tree hold in total, at most?
+  options:
+    - { text: "3", correct: false }
+    - { text: "8", correct: true }
+    - { text: "20", correct: false }
+    - { text: "As many as the dashboard can show", correct: false }
+  explanation: More than 8 and nobody reads them.
+
+- id: goodhart
+  depth: remember
+  format: multipleChoice
+  prompt: What does Goodhart's law say?
+  options:
+    - { text: "A measure made a target stops measuring well", correct: true }
+    - { text: "Metrics usually improve on their own in the months after launch", correct: false }
+    - { text: "Every metric needs a baseline", correct: false }
+    - { text: "Models get worse over time", correct: false }
+  explanation: Pair each target with a guardrail.
+
+- id: baseline
+  depth: remember
+  format: multipleChoice
+  prompt: How long should a metric be measured before launch to give a baseline, at least?
+  options:
+    - { text: "1 day", correct: false }
+    - { text: "4 weeks, or a control group", correct: true }
+    - { text: "1 year, to cover the seasons", correct: false }
+    - { text: "No baseline is needed", correct: false }
+  explanation: Without one, no change can be shown.
+
+# understand
+- id: lagging
+  depth: understand
+  format: multipleChoice
+  prompt: Why watch adoption and quality weekly, but the business outcome monthly?
+  options:
+    - { text: "Adoption and quality move in days; the outcome lags", correct: true }
+    - { text: "The outcome is usually less important", correct: false }
+    - { text: "Monthly is the only refresh rate most dashboards offer", correct: false }
+    - { text: "Outcomes never change after launch", correct: false }
+  explanation: Act on leading metrics before the outcome shows a problem.
+
+- id: acceptance
+  depth: understand
+  format: multipleChoice
+  prompt: Why is a high acceptance rate not proof of quality?
+  options:
+    - { text: "People may have stopped checking", correct: true }
+    - { text: "Acceptance is always measured wrongly", correct: false }
+    - { text: "Models that are accepted are usually overfitted", correct: false }
+    - { text: "Acceptance rates only count rejected cases", correct: false }
+  explanation: Measure quality on a reviewed sample and plant known errors.
+
+- id: pair
+  depth: understand
+  format: multipleChoice
+  prompt: Why pair a speed target with an error rate guardrail?
+  options:
+    - { text: "Speed can be bought by making more errors", correct: true }
+    - { text: "Faster systems never make errors", correct: false }
+    - { text: "Regulators set both targets for every AI system in a bank", correct: false }
+    - { text: "It makes the dashboard look balanced", correct: false }
+  explanation: A guardrail stops the target being gamed.
+
+- id: consequence
+  depth: understand
+  format: multipleChoice
+  prompt: Why write what happens if a target is missed?
+  options:
+    - { text: "A target without a consequence is a wish", correct: true }
+    - { text: "So that blame can be assigned in advance", correct: false }
+    - { text: "Auditors may refuse targets that lack it", correct: false }
+    - { text: "It is only needed for the outcome metric", correct: false }
+  explanation: Tie it to the kill criteria.
+
+# apply
+- id: recall
+  depth: apply
+  format: numeric
+  params:
+    c: { values: [72, 76] }
+  derived:
+    r: c / 80 * 100
+  prompt: "In a reviewed sample there are 80 truly urgent complaints. The model marked {c:int} of them urgent. What is its recall of urgent, in %?"
+  answer: { expression: r, unit: "%", tolerance: { absolute: 0.1 } }
+  explanation: "{c:int} / 80 = {r:d1}%."
+
+- id: adoption-rate
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [3000, 4000] }
+    k: { values: [1800, 2600] }
+  derived:
+    a: k / n * 100
+  prompt: "Suggestions were shown on {n:int} complaints in a week and used on {k:int}. What is the adoption rate in %?"
+  answer: { expression: a, unit: "%", tolerance: { absolute: 0.1 } }
+  explanation: "{k:int} / {n:int} = {a:d1}%."
+
+- id: guardrail
+  depth: apply
+  format: multipleChoice
+  prompt: The target is to deflect 30% of chat questions to an AI assistant. Which guardrail fits best?
+  options:
+    - { text: "Number of chats started", correct: false }
+    - { text: "Repeat contacts after deflected chats", correct: true }
+    - { text: "Model tokens used per chat", correct: false }
+    - { text: "Share of staff who say they like the tool in the yearly survey", correct: false }
+  explanation: Deflection can be gamed by sending people away unhelped.
+
+- id: fill
+  depth: apply
+  format: multipleChoice
+  prompt: Which row is a complete metric sheet entry?
+  options:
+    - { text: "Misrouting rate: better", correct: false }
+    - { text: "8% now, 5% by month 3, else rescope", correct: true }
+    - { text: "Misrouting rate: 5%", correct: false }
+    - { text: "Misrouting: we will keep a close eye on it every week", correct: false }
+  explanation: Baseline, target, date and consequence.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A metric plan for an AI email drafter. Which line is the trap?
+  lines:
+    - "Outcome: time to answer customer emails, baseline 26 hours."
+    - "Adoption: share of emails where a draft was used."
+    - "Quality: the acceptance rate of drafts, target 90%."
+    - "Guardrail: complaints about email answers per 1,000 emails."
+  errorLine: 2
+  explanation: Acceptance is not quality; measure quality on a reviewed sample.
+
+- id: low-adoption
+  depth: analyse
+  format: multipleChoice
+  prompt: After 4 weeks the model's quality is above target but only 15% of handlers use it. What follows?
+  options:
+    - { text: "Find out why people do not use it", correct: true }
+    - { text: "Wait; the outcome will improve anyway", correct: false }
+    - { text: "Switch to a larger model", correct: false }
+    - { text: "Raise the quality target, since quality is clearly what drives use", correct: false }
+  explanation: Adoption gates the outcome.
+
+- id: no-control
+  depth: analyse
+  format: multipleChoice
+  prompt: Response times fell 20% in the quarter the tool launched. A new hire wave started the same month. What is missing?
+  options:
+    - { text: "A larger sample of response times", correct: false }
+    - { text: "A baseline or a control group", correct: true }
+    - { text: "A more detailed dashboard", correct: false }
+    - { text: "Nothing; the tool caused the fall in response times", correct: false }
+  explanation: Other changes muddy the outcome.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "A team proposes 23 metrics for its AI product, to be safe. What do you advise?"
+  options:
+    - { text: "Cut to at most 8 across the 5 layers", correct: true }
+    - { text: "Keep all 23 and review every one of them monthly", correct: false }
+    - { text: "Keep only the business outcome", correct: false }
+  reasons:
+    - { text: "Nobody reads 23, and one layer misses problems", correct: true }
+    - { text: "More metrics always give more safety and more early warning", correct: false }
+    - { text: "Adoption and quality are usually not worth measuring", correct: false }
+  explanation: Few metrics, every layer covered.
+
+- id: pause
+  depth: evaluate
+  format: multipleChoice
+  prompt: Two severe misses happened this month; the plan says pause at 2. The outcome is on target. What should happen?
+  options:
+    - { text: "Pause, as written, and investigate", correct: true }
+    - { text: "Continue, since the outcome is on target", correct: false }
+    - { text: "Change the guardrail to 3", correct: false }
+    - { text: "Hide the misses until next month", correct: false }
+  explanation: A guardrail that is ignored when it fires is not a guardrail.
+
+- id: owner
+  depth: evaluate
+  format: multipleChoice
+  prompt: The metric sheet is complete, but nobody is named to read it or pause the system. How ready is the launch?
+  options:
+    - { text: "Ready, since the metrics are written down", correct: false }
+    - { text: "Not ready; name who reads it and who can pause", correct: true }
+    - { text: "Ready, if the vendor monitors it", correct: false }
+    - { text: "Not ready until there are more metrics on the sheet", correct: false }
+  explanation: Metrics need an owner and a decision right.

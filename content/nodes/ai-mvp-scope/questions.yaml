@@ -1,0 +1,208 @@
+# remember
+- id: rungs
+  depth: remember
+  format: ordering
+  prompt: Order the rungs of the autonomy ladder, from lowest to highest.
+  steps:
+    - Shadow mode
+    - Suggest
+    - Act with review
+    - Act with sampling
+  explanation: Each rung gives more autonomy and needs its own gate.
+
+- id: shadow
+  depth: remember
+  format: multipleChoice
+  prompt: What happens in shadow mode?
+  options:
+    - { text: "The model runs on live cases but nobody sees its output", correct: true }
+    - { text: "The model acts at once and a person checks a sample of cases afterwards", correct: false }
+    - { text: "The model runs only on old test data", correct: false }
+    - { text: "Users see suggestions and accept or edit them", correct: false }
+  explanation: You compare its output with what people did.
+
+- id: four-lines
+  depth: remember
+  format: multipleChoice
+  prompt: Which are the four lines to cut an AI MVP along?
+  options:
+    - { text: "Price, vendor, model and contract", correct: false }
+    - { text: "Segment, autonomy, cases and integration", correct: true }
+    - { text: "Design, colour, font and layout", correct: false }
+    - { text: "Budget, staff, office space and new hardware", correct: false }
+  explanation: Each cut lowers risk and build time.
+
+- id: art6
+  depth: remember
+  format: multipleChoice
+  prompt: Under AI Act Article 6(3), when can an Annex III system fall outside high-risk?
+  options:
+    - { text: "When it only prepares a human assessment, without profiling", correct: true }
+    - { text: "Whenever the provider decides on its own that the risk is low", correct: false }
+    - { text: "When it costs under 1 million kr", correct: false }
+    - { text: "When it is open source", correct: false }
+  explanation: And the provider must document that assessment under Article 6(4).
+
+# understand
+- id: suggest-data
+  depth: understand
+  format: multipleChoice
+  prompt: Why is the suggest rung a good source of data?
+  options:
+    - { text: "Users' accept, edit or reject choices label the cases", correct: true }
+    - { text: "It is the only rung where logs may be kept", correct: false }
+    - { text: "The vendor usually sends extra labelled data at that stage", correct: false }
+    - { text: "Suggestions are never wrong", correct: false }
+  explanation: Free labels from real work.
+
+- id: gate-first
+  depth: understand
+  format: multipleChoice
+  prompt: Why write the gate to the next rung before the rung starts?
+  options:
+    - { text: "Regulators often require a written gate", correct: false }
+    - { text: "So the decision rests on evidence", correct: true }
+    - { text: "Gates can never be changed later", correct: false }
+    - { text: "It makes the release faster", correct: false }
+  explanation: A gate written afterwards bends to fit the result.
+
+- id: route
+  depth: understand
+  format: multipleChoice
+  prompt: Why route hard cases to people in the first release?
+  options:
+    - { text: "The model may do routine cases well and hard ones badly", correct: true }
+    - { text: "Hard cases are rare enough to ignore", correct: false }
+    - { text: "People are usually faster on every case", correct: false }
+    - { text: "Routing hard cases to people is required by GDPR in all cases", correct: false }
+  explanation: Take the value where quality is proven.
+
+- id: art22
+  depth: understand
+  format: multipleChoice
+  prompt: Why does keeping a person as the decision maker lighten the rules?
+  options:
+    - { text: "GDPR Article 22 targets solely automated decisions", correct: true }
+    - { text: "Rules only apply to models above a certain size", correct: false }
+    - { text: "Any decision with a person in it is exempt from every rule", correct: false }
+    - { text: "It does not change the rules at all", correct: false }
+  explanation: The person must make a real decision, not rubber-stamp.
+
+# apply
+- id: share
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [40000, 60000, 90000] }
+    r: { values: [55, 70, 80] }
+  derived:
+    x: n * r / 100
+  prompt: "{r:int}% of {n:int} cases a year are routine and go to the model; the rest go to people. How many cases a year does the model handle?"
+  answer: { expression: x, unit: cases, tolerance: { absolute: 1 } }
+  explanation: "{n:int} × {r:int}% = {x:int}."
+
+- id: saved
+  depth: apply
+  format: numeric
+  params:
+    x: { values: [28000, 42000] }
+    m: { values: [3, 5] }
+  derived:
+    h: x * m / 60
+  prompt: "The model handles {x:int} routine cases a year and saves {m:int} minutes on each. How many hours a year is that?"
+  answer: { expression: h, unit: hours, tolerance: { absolute: 1 } }
+  explanation: "{x:int} × {m:int} / 60 = {h:int} hours."
+
+- id: pick-rung
+  depth: apply
+  format: multipleChoice
+  prompt: A new model will draft replies to customer emails. Nobody has seen its output on live mail. Which rung should it start on?
+  options:
+    - { text: "Act with sampling", correct: false }
+    - { text: "Act with review", correct: false }
+    - { text: "Shadow mode, or suggest", correct: true }
+    - { text: "Skip the ladder; launch fully", correct: false }
+  explanation: Start low until live evidence exists.
+
+- id: write-gate
+  depth: apply
+  format: multipleChoice
+  prompt: Which is a usable gate from suggest to act with review?
+  options:
+    - { text: "When the team feels confident", correct: false }
+    - { text: "95% accepted unchanged for 4 weeks, no severe miss", correct: true }
+    - { text: "When the sponsor asks for it", correct: false }
+    - { text: "After the vendor's next model release, whatever the results", correct: false }
+  explanation: Numbers and a time window.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: An MVP plan for a claims assistant. Which line breaks the slice?
+  lines:
+    - "Segment: travel insurance claims in Danish, web channel only."
+    - "Autonomy: the model suggests a payout; a handler approves it."
+    - "Integration: rebuild the core claims system around the model first."
+    - "Routing: claims over 20,000 kr go straight to a handler."
+  errorLine: 2
+  explanation: A new core integration makes the slice too big; start in a side panel or queue.
+
+- id: too-big
+  depth: analyse
+  format: multipleChoice
+  prompt: Which sign shows that an AI MVP slice is too big?
+  options:
+    - { text: "It covers one product in one language", correct: false }
+    - { text: "It cannot be rolled back within a day", correct: true }
+    - { text: "A person approves every output", correct: false }
+    - { text: "It handles only routine cases", correct: false }
+  explanation: Slow rollback means the risk is too large for a first release.
+
+- id: rubber
+  depth: analyse
+  format: multipleChoice
+  prompt: Handlers accept 99.8% of suggestions, many within 2 seconds. What may be going on?
+  options:
+    - { text: "The model is perfect and should be allowed to act alone now", correct: false }
+    - { text: "Handlers may be rubber-stamping, so review is not real", correct: true }
+    - { text: "The handlers are unusually fast readers", correct: false }
+    - { text: "Nothing worth checking", correct: false }
+  explanation: Check with planted errors before trusting the acceptance rate.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "A sponsor wants the AI to approve small business loans on its own from day one, to show full value. What do you advise?"
+  options:
+    - { text: "Start with suggestions an officer approves", correct: true }
+    - { text: "Launch with full autonomy, as the sponsor asked", correct: false }
+    - { text: "Drop the project", correct: false }
+  reasons:
+    - { text: "It proves quality on live cases at a bearable risk", correct: true }
+    - { text: "Autonomy always gives the most value in the shortest time", correct: false }
+    - { text: "Credit decisions can never use AI", correct: false }
+  explanation: Climb the ladder; the value comes later but safely.
+
+- id: doc
+  depth: evaluate
+  format: multipleChoice
+  prompt: A team relies on Article 6(3) to treat its credit memo drafter as not high-risk. What must it also do?
+  options:
+    - { text: "Nothing more; the exemption applies on its own", correct: false }
+    - { text: "Document the assessment before release", correct: true }
+    - { text: "Get approval from the vendor", correct: false }
+    - { text: "Wait until 2 December 2027", correct: false }
+  explanation: Article 6(4) requires the assessment to be documented.
+
+- id: widen
+  depth: evaluate
+  format: multipleChoice
+  prompt: The slice met its gate for Danish web claims. The sponsor wants to add English and phone claims in one step. What is the better plan?
+  options:
+    - { text: "Widen one line at a time, each with a gate", correct: true }
+    - { text: "Add both, since the model passed once", correct: false }
+    - { text: "Add phone first, since it is the larger channel", correct: false }
+    - { text: "Never widen; keep the slice as it is", correct: false }
+  explanation: A pass in one segment says little about another.

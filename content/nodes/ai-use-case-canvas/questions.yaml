@@ -1,0 +1,208 @@
+# remember
+- id: purpose
+  depth: remember
+  format: multipleChoice
+  prompt: What is the AI use case canvas for?
+  options:
+    - { text: "Settling the AI scope questions", correct: true }
+    - { text: "Designing the screens and the user interface", correct: false }
+    - { text: "Choosing which model and vendor to use", correct: false }
+    - { text: "Writing the contract with the vendor", correct: false }
+  explanation: Decision, errors, data, human role and rules, early.
+
+- id: decision-box
+  depth: remember
+  format: multipleChoice
+  prompt: What does the decision box of the canvas record?
+  options:
+    - { text: "Which decision the output feeds, and who makes it", correct: true }
+    - { text: "Whether the team decided to buy or to build it", correct: false }
+    - { text: "The date on which the board approved the project", correct: false }
+    - { text: "The model's temperature and other settings", correct: false }
+  explanation: Advising a person or acting alone.
+
+- id: nist-map
+  depth: remember
+  format: multipleChoice
+  prompt: What does the Map function of NIST's AI Risk Management Framework ask teams to establish first?
+  options:
+    - { text: "The system's context, purpose and users", correct: true }
+    - { text: "The model's parameter count and size on disk", correct: false }
+    - { text: "The price per token from each vendor", correct: false }
+    - { text: "The marketing plan for the launch", correct: false }
+  explanation: Context before measuring risk.
+
+- id: red-flag
+  depth: remember
+  format: multipleChoice
+  prompt: Which is a red flag on a canvas?
+  options:
+    - { text: "The data box names a source nobody has seen", correct: true }
+    - { text: "The task fits in one sentence", correct: false }
+    - { text: "A person confirms every output", correct: false }
+    - { text: "Today's error rate is known to within 1 point", correct: false }
+  explanation: Data is where AI projects stall.
+
+# understand
+- id: today
+  depth: understand
+  format: multipleChoice
+  prompt: Why does the canvas ask how the task is done today?
+  options:
+    - { text: "Without a baseline nobody can show it is better", correct: true }
+    - { text: "To find out which people in the current team to criticise", correct: false }
+    - { text: "It is a formality that sponsors usually expect", correct: false }
+    - { text: "To set the price the vendor may charge", correct: false }
+  explanation: The baseline.
+
+- id: decision-risk
+  depth: understand
+  format: multipleChoice
+  prompt: Why does whether the model advises or acts alone matter so much?
+  options:
+    - { text: "It changes the risk, controls and legal duties", correct: true }
+    - { text: "It changes how the app looks and feels to the user", correct: false }
+    - { text: "It matters only when the model is large", correct: false }
+    - { text: "It may change the cost, and nothing else", correct: false }
+  explanation: Acting alone needs far more control.
+
+- id: rules
+  depth: understand
+  format: multipleChoice
+  prompt: Why flag the rules box early?
+  options:
+    - { text: "Possible high-risk use adds months to the plan", correct: true }
+    - { text: "Rules apply to AI only once it is in production", correct: false }
+    - { text: "Legal can usually fix it after launch", correct: false }
+    - { text: "So marketing can mention compliance", correct: false }
+  explanation: Credit scoring, for example.
+
+- id: one-sentence
+  depth: understand
+  format: multipleChoice
+  prompt: Why is a task that needs more than one sentence a red flag?
+  options:
+    - { text: "It hides several tasks with their own risks", correct: true }
+    - { text: "Models often cannot read a long task description", correct: false }
+    - { text: "The canvas boxes have room for one line only", correct: false }
+    - { text: "It is not a red flag at all", correct: false }
+  explanation: Split it into separate use cases.
+
+# apply
+- id: baseline-time
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [20000, 40000, 90000] }
+    m: { values: [4, 6, 10] }
+  derived:
+    h: n * m / 60
+  prompt: "Today {n:int} complaints a year take {m:int} minutes each to triage. How many hours a year is that?"
+  answer: { expression: h, unit: hours, tolerance: { absolute: 1 } }
+  explanation: "{n:int} × {m:int} / 60 = {h:int} hours. This is the baseline the AI must improve on."
+
+- id: baseline-errors
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [20000, 40000] }
+    e: { values: [5, 8, 12] }
+  derived:
+    x: n * e / 100
+  prompt: "{e:int}% of {n:int} complaints a year are misrouted today. How many is that?"
+  answer: { expression: x, unit: complaints, tolerance: { absolute: 1 } }
+  explanation: "{n:int} × {e:int}% = {x:int}."
+
+- id: fill
+  depth: apply
+  format: multipleChoice
+  prompt: For an assistant that drafts credit memos for analysts, what goes in the human role box?
+  options:
+    - { text: "The analyst edits every draft", correct: true }
+    - { text: "Nobody, since the drafts are only suggestions", correct: false }
+    - { text: "The model approves the loans on its own", correct: false }
+    - { text: "The vendor checks a sample of the drafts", correct: false }
+  explanation: Name who checks and how often.
+
+- id: order
+  depth: apply
+  format: ordering
+  prompt: Order the path from idea to business case.
+  steps:
+    - A candidate use case is found
+    - The one-page canvas is filled
+    - Gaps and red flags are fixed or the idea is dropped
+    - The business case is written
+  explanation: Canvas before case.
+
+# analyse
+- id: spot
+  depth: analyse
+  format: spotTheError
+  prompt: A canvas for an invoice approval assistant. Which box is the red flag?
+  lines:
+    - "Task: read supplier invoices and match them to purchase orders."
+    - "Decision: the model approves and pays matched invoices on its own."
+    - "Today: 3 staff, about 4% of invoices have matching errors."
+    - "Metric: days to pay and error rate."
+  errorLine: 1
+  explanation: Autonomous, irreversible payment is a red flag; start with suggestions a person approves.
+
+- id: productivity
+  depth: analyse
+  format: multipleChoice
+  prompt: A canvas's outcome box says only "productivity". What is the problem?
+  options:
+    - { text: "Nothing measurable, so success cannot be judged", correct: true }
+    - { text: "Productivity is never a valid goal for AI", correct: false }
+    - { text: "It is too specific for a sponsor to follow", correct: false }
+    - { text: "There is no problem; productivity is what sponsors want", correct: false }
+  explanation: Name the number that moves.
+
+- id: data-stall
+  depth: analyse
+  format: multipleChoice
+  prompt: A project stalled for 5 months after approval. The canvas data box said "customer history, to be sourced". What went wrong?
+  options:
+    - { text: "The data was never checked", correct: true }
+    - { text: "The model was probably too small for the task", correct: false }
+    - { text: "The canvas was too short to hold the plan", correct: false }
+    - { text: "Nothing; data work always takes 5 months", correct: false }
+  explanation: Treat unseen data as a red flag.
+
+# evaluate
+- id: scenario
+  depth: evaluate
+  format: scenario
+  prompt: "A sponsor wants to skip the canvas and go straight to a business case for 'AI in customer service'. What do you advise?"
+  options:
+    - { text: "Do the canvas for one task, then write the case", correct: true }
+    - { text: "Write one case for all of customer service at once", correct: false }
+    - { text: "Start building and skip both", correct: false }
+  reasons:
+    - { text: "A vague scope cannot be sized or measured", correct: true }
+    - { text: "Bigger scopes tend to attract more funding from sponsors", correct: false }
+    - { text: "Building first may reveal the scope at no cost", correct: false }
+  explanation: One hour saves months.
+
+- id: drop
+  depth: evaluate
+  format: multipleChoice
+  prompt: The canvas shows today's error rate is 0.5% and the model's tested error rate is 3%. What follows?
+  options:
+    - { text: "Reconsider; the AI would make the task worse", correct: true }
+    - { text: "Launch, since customers expect AI in the product", correct: false }
+    - { text: "Leave the baseline out of the business case", correct: false }
+    - { text: "Add more models until one of them beats 0.5%", correct: false }
+  explanation: The baseline can kill a case early, cheaply.
+
+- id: when
+  depth: evaluate
+  format: multipleChoice
+  prompt: When is the canvas most valuable?
+  options:
+    - { text: "Before the business case", correct: true }
+    - { text: "After launch, when real data is in", correct: false }
+    - { text: "Only for projects over 1 million kr", correct: false }
+    - { text: "Only when a regulator asks for one", correct: false }
+  explanation: Early answers are cheap answers.

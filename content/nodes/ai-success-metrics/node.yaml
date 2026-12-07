@@ -1,0 +1,10 @@
+title: "Success metrics for an AI product"
+area: ai-business-cases
+prerequisites: [ai-mvp-scope]
+sources: [nist-ai-rmf]
+validAsOf: 2026-12-07
+useWhen: you are setting the metrics and targets for an AI product before it launches, or a dashboard looks too good.
+reference:
+  kind: overview
+  title: AI product metric sheet
+  sources: [nist-ai-rmf]

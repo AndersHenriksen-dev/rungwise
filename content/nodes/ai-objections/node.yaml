@@ -1,0 +1,10 @@
+title: "Answering the objections"
+area: ai-business-cases
+prerequisites: [ai-proposal]
+sources: [eu-ai-act, eu-dora, eu-gdpr]
+validAsOf: 2026-12-07
+useWhen: you expect pushback on an AI proposal from risk, compliance, data protection or a sceptical director.
+reference:
+  kind: overview
+  title: Answering AI objections
+  sources: [eu-ai-act, eu-dora, eu-gdpr]

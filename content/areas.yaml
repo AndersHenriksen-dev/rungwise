@@ -282,3 +282,22 @@
       start: evaluating-ai-vendors
     - title: Lock-in and strategy
       start: where-lock-in-hides
+- id: ai-business-cases
+  title: "AI product and business cases"
+  topic: ai
+  route:
+    - ai-use-case-canvas
+    - error-costs
+    - ai-mvp-scope
+    - ai-success-metrics
+    - ai-case-uncertainty
+    - ai-proposal
+    - ai-objections
+    - ai-product-roadmap
+  sections:
+    - title: Scoping the use case
+      start: ai-use-case-canvas
+    - title: Measuring success
+      start: ai-success-metrics
+    - title: Getting it funded
+      start: ai-proposal
