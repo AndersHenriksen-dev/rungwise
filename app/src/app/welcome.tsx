@@ -35,7 +35,7 @@ export default function WelcomeScreen() {
 
   // Typing /welcome or going back after the intro lands on the path: the intro is once only.
   if (welcomed && greeted) return <Redirect href="/" />;
-  // Each launch, and each return after a long idle, opens on the front page; Get started then goes straight to the path.
+  // Each launch, and each return after a long idle, opens on the front page. Get started then opens the path.
   if (welcomed)
     return (
       <Screen>

@@ -33,7 +33,8 @@ function goHome(): void {
 }
 
 /**
- * Sends the app back to the front page when it comes back after a long idle, as a cold start does. Answers are saved to SQLite when submitted, so only an unsubmitted one is
+ * Sends the app back to the front page when it comes back after a long idle, as a cold start does. Answers are saved
+ * to SQLite when submitted, so only an unsubmitted one is
  * dropped.
  */
 export function useHomeAfterIdle(): void {
