@@ -10,6 +10,8 @@ const BAR_HEIGHT = 22;
 /** Room for a label such as "Year 10" or "ÅOP 2.9%" at 12 dp, and for the value printed after the bar. */
 const LABEL_WIDTH = 82;
 const VALUE_WIDTH = 78;
+/** About how wide one character of a bold 12 dp value is, so a long value such as "8,000,000 kr" gets its room. */
+const VALUE_CHAR_WIDTH = 7.4;
 
 /**
  * The numbers of a worked example as horizontal bars, one row each, with the value written after the bar. Rows read
@@ -24,7 +26,8 @@ export function BarChart({ visual }: { visual: BarsVisual }) {
   return (
     <VisualFrame label={`Bar chart: ${description}`} caption={visual.caption}>
       {(width) => {
-        const span = Math.max(10, width - LABEL_WIDTH - VALUE_WIDTH);
+        const longest = Math.max(...visual.bars.map((bar) => show(bar.value).length));
+        const span = Math.max(10, width - LABEL_WIDTH - Math.max(VALUE_WIDTH, longest * VALUE_CHAR_WIDTH + 8));
         return (
           <Svg width={width} height={height}>
             {visual.bars
