@@ -2,7 +2,7 @@ import type { AnswerEvent } from "@rungwise/schema";
 import { eq } from "drizzle-orm";
 import { insertEvents, markSynced, unsyncedAnswers } from "./answers";
 import type { AppDatabase } from "./database";
-import { meta } from "./schema";
+import { answerEvents, meta } from "./schema";
 
 /** Events sent or fetched per request. Supabase caps a select at 1,000 rows by default. */
 export const SYNC_BATCH_SIZE = 500;
@@ -98,4 +98,16 @@ export async function syncOnce(
   const pushed = await pushAll(db, remote, now);
   const { pulled, cursor } = await pullAll(db, remote, now);
   return { pushed, pulled, cursor };
+}
+
+/**
+ * Remove every answer and the sync cursor from this phone, as signing out does, so the next account to sign in starts
+ * from its own log. The device id stays: it names the phone, not the person. Answers not yet pushed are lost, so the
+ * caller syncs first and warns when that fails.
+ */
+export function forgetLocalProgress(db: AppDatabase): void {
+  db.transaction((tx) => {
+    tx.delete(answerEvents).run();
+    tx.delete(meta).where(eq(meta.key, CURSOR_KEY)).run();
+  });
 }

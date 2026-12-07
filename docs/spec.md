@@ -87,7 +87,8 @@ English throughout. Danish terms are kept as they are and explained on first use
 ### Backend and auth
 
 - Supabase (Postgres) with `nodes` and `edges` tables. No graph database.
-- Supabase email and password auth, sign-ups disabled, so mine is the only account. Row-level security on every table.
+- Supabase auth with Google or email and password, open to anyone, and required before the app opens (except the web
+  demo). Row-level security on every table, so each account sees only its own answers. Settings can delete the account.
 - The web demo runs in a read-only demo mode with sample progress. No login, and no access to my data.
 - My own numbers for personal exercises live in private config or the database, never in the public repo.
 
