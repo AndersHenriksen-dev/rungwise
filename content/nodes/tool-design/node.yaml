@@ -3,3 +3,4 @@ area: agent-patterns
 prerequisites: [structured-output, agent-loop]
 sources: [anthropic-writing-tools-for-agents, anthropic-building-effective-agents, anthropic-define-tools]
 validAsOf: 2026-12-04
+useWhen: an agent picks the wrong tool, misuses one, or wastes context on results, and you are designing or revising its tools.

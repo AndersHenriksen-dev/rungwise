@@ -3,3 +3,8 @@ area: ai-production
 prerequisites: [retries-and-backoff]
 sources: [anthropic-api-errors, aws-backoff-jitter, anthropic-rate-limits]
 validAsOf: 2026-12-05
+useWhen: a model outage, overload or bad output is hurting users and you need a plan for what the feature does instead.
+reference:
+  kind: overview
+  title: Fallback ladder
+  sources: [anthropic-api-errors, aws-backoff-jitter, anthropic-rate-limits]

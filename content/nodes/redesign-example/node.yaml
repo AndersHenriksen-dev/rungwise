@@ -3,3 +3,4 @@ area: ai-automation-choices
 prerequisites: [redesign-around-ai]
 sources: [hammer-reengineering-1990, anthropic-building-effective-agents]
 validAsOf: 2026-12-05
+useWhen: you are planning a process redesign and want a worked case of mapping, questioning steps and rebuilding controls to copy.

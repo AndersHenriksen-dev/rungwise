@@ -3,3 +3,4 @@ area: project-management
 prerequisites: [pm-decision-rights, pm-business-case]
 sources: [edmondson-1999-psychological-safety, google-rework-team-effectiveness, openstax-ob-feedback, openstax-intro-business-authority]
 validAsOf: 2026-12-07
+useWhen: a decision that blocks your project belongs to someone else and you need to get it made.

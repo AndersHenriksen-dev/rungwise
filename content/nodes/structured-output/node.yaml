@@ -3,3 +3,8 @@ area: agent-patterns
 prerequisites: [tool-calling]
 sources: [anthropic-structured-outputs]
 validAsOf: 2026-12-04
+useWhen: a workflow step must return data your code parses, and you need to know what a schema guarantees and what you still check in code.
+reference:
+  kind: overview
+  title: What structured outputs guarantee
+  sources: [anthropic-structured-outputs]

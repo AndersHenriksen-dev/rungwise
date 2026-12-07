@@ -3,3 +3,4 @@ area: ai-regulation
 prerequisites: [gdpr-automated-decisions, ai-act-deployer-duties]
 sources: [eu-gdpr, eu-ai-act]
 validAsOf: 2026-12-05
+useWhen: a team deploys a credit scoring or similar model and must plan the impact assessments.

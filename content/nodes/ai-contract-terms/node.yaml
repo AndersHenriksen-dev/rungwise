@@ -3,3 +3,8 @@ area: ai-vendors
 prerequisites: [evaluating-ai-vendors]
 sources: [anthropic-commercial-terms, eu-gdpr, eu-dora]
 validAsOf: 2026-12-07
+useWhen: you are reviewing an AI vendor or model provider contract before signing, or before sending personal data.
+reference:
+  kind: overview
+  title: AI contract terms to check
+  sources: [anthropic-commercial-terms, eu-gdpr]

@@ -3,3 +3,4 @@ area: ai-vendors
 prerequisites: [choosing-a-model]
 sources: [anthropic-pricing, eu-ai-act]
 validAsOf: 2026-12-07
+useWhen: someone proposes running an open-weight model yourselves instead of calling an API, and you need to judge whether it pays.

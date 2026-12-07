@@ -3,3 +3,8 @@ area: ai-evaluation
 prerequisites: [eval-error-bars]
 sources: [anthropic-eval-statistics]
 validAsOf: 2026-12-05
+useWhen: "you are deciding whether a new prompt or model is really better than the old one, or how many tasks you need to tell."
+reference:
+  kind: overview
+  title: "Comparing two systems on the same tasks"
+  sources: [anthropic-eval-statistics]

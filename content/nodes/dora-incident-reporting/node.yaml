@@ -3,3 +3,8 @@ area: ai-regulation
 prerequisites: [dora-ict-risk]
 sources: [eu-dora, eu-dora-incident-rts, fma-dora-incidents]
 validAsOf: 2026-12-05
+useWhen: an AI system fails at a financial entity and you must decide whether it is a major incident and when to report.
+reference:
+  kind: overview
+  title: DORA incident classification and clock
+  sources: [eu-dora, eu-dora-incident-rts]

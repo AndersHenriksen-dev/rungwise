@@ -3,3 +3,4 @@ area: ai-evaluation
 prerequisites: [why-evals]
 sources: [anthropic-agent-evals]
 validAsOf: 2026-12-05
+useWhen: "you are starting an eval set for an AI system and need to decide what cases to collect and how to label them."

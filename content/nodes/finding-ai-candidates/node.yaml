@@ -3,3 +3,8 @@ area: ai-adoption
 prerequisites: [ai-tasks-not-jobs]
 sources: [nist-ai-rmf, anthropic-economic-index-2026-03]
 validAsOf: 2026-12-05
+useWhen: "you are building a list of AI use cases for a team and need to know where to look and what to record for each."
+reference:
+  kind: overview
+  title: "Where AI candidates come from and what to record"
+  sources: [nist-ai-rmf, anthropic-economic-index-2026-03]

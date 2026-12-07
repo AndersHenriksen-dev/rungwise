@@ -3,3 +3,8 @@ area: ai-evaluation
 prerequisites: [code-graders]
 sources: [anthropic-agent-evals, zheng-llm-judge]
 validAsOf: 2026-12-05
+useWhen: "you are setting up a model to grade AI outputs and need to avoid its known biases and check it against people."
+reference:
+  kind: overview
+  title: "Model judge checklist"
+  sources: [anthropic-agent-evals, zheng-llm-judge]

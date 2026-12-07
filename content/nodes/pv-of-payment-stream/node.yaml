@@ -3,3 +3,8 @@ area: personal-finance-dk
 prerequisites: [present-value, fv-of-regular-deposits]
 sources: [openstax-principles-of-finance-tvm, openstax-algebra-trigonometry-2e]
 validAsOf: 2026-12-04
+useWhen: you are sizing a loan payment, valuing a stream of payments, or working out a spend-down from a pot.
+reference:
+  kind: toolkit
+  title: Present value of an annuity and the loan payment
+  sources: [openstax-principles-of-finance-tvm]

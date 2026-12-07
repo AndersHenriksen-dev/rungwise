@@ -3,3 +3,8 @@ area: ai-security
 prerequisites: [prompt-injection]
 sources: [owasp-llm-top10-2025, helpnet-owasp-2026]
 validAsOf: 2026-12-05
+useWhen: a model's output feeds a web page, database, shell or another system.
+reference:
+  kind: overview
+  title: Model output destinations and controls
+  sources: [owasp-llm-top10-2025]

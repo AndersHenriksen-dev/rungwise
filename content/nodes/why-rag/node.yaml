@@ -3,3 +3,4 @@ area: ai-retrieval
 prerequisites: []
 sources: [lewis-rag-2020, anthropic-contextual-retrieval]
 validAsOf: 2026-12-05
+useWhen: you are asked whether an assistant should answer from your own documents, or why a model keeps answering from general knowledge.

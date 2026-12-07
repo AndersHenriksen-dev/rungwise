@@ -3,3 +3,8 @@ area: ai-security
 prerequisites: [injection-defences, excessive-agency, output-handling]
 sources: [anthropic-prompt-injection-defenses, owasp-llm-top10-2025]
 validAsOf: 2026-12-05
+useWhen: you must test an AI system before launch or after a change.
+reference:
+  kind: overview
+  title: Red-team exercise and finding template
+  sources: [anthropic-prompt-injection-defenses, owasp-llm-top10-2025]

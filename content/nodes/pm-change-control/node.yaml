@@ -3,3 +3,8 @@ area: project-management
 prerequisites: [pm-scope-and-cut-list, pm-cost-baseline]
 sources: [uk-gov-change-control, nasa-swehb-authorizing-changes]
 validAsOf: 2026-12-07
+useWhen: someone asks to add or change something in an approved project and you need to price it, decide it and log it.
+reference:
+  kind: overview
+  title: Change request and change log
+  sources: [uk-gov-change-control, nasa-swehb-authorizing-changes]

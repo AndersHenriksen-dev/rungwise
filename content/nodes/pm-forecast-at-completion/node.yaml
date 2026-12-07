@@ -3,3 +3,8 @@ area: project-management
 prerequisites: [pm-earned-value]
 sources: [nasa-evm-glossary, gao-cost-guide-evm]
 validAsOf: 2026-12-07
+useWhen: the steering group asks what the project will cost in the end, and you need a forecast you can defend.
+reference:
+  kind: toolkit
+  title: Estimate at completion (EAC)
+  sources: [nasa-evm-glossary, gao-cost-guide-evm]

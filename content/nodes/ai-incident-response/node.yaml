@@ -3,3 +3,8 @@ area: ai-security
 prerequisites: [ai-security-rules]
 sources: [eu-dora, eu-dora-incident-rts, eu-ai-act, eu-gdpr, owasp-llm-top10-2025]
 validAsOf: 2026-12-05
+useWhen: an AI system leaks data or acts under attack and you need to contain, report and recover.
+reference:
+  kind: overview
+  title: "AI incident response: switches, logs and clocks"
+  sources: [eu-dora, eu-dora-incident-rts, eu-ai-act, eu-gdpr]

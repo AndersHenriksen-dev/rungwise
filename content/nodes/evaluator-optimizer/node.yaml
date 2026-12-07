@@ -3,3 +3,4 @@ area: agent-patterns
 prerequisites: [prompt-chaining]
 sources: [anthropic-building-effective-agents]
 validAsOf: 2026-12-04
+useWhen: output quality is not good enough on one pass and you are deciding whether a generate, check and revise loop is worth its cost.

@@ -3,3 +3,8 @@ area: personal-finance-dk
 prerequisites: [aktieindkomst-tax, after-tax-return]
 sources: [skat-investeringsbeviser, skat-koeb-og-salg-af-aktier, svmn-satser-personskatteloven]
 validAsOf: 2026-12-04
+useWhen: you are choosing between holdings taxed every year and holdings taxed only on sale, or reading why a fund is taxed as it is.
+reference:
+  kind: overview
+  title: Which tax clock applies
+  sources: [skat-investeringsbeviser]

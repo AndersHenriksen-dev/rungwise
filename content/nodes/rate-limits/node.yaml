@@ -3,3 +3,4 @@ area: ai-production
 prerequisites: [production-readiness]
 sources: [anthropic-rate-limits]
 validAsOf: 2026-12-05
+useWhen: a launch or bulk job returns 429 errors and you need to know which limit you hit and how to stay within it.

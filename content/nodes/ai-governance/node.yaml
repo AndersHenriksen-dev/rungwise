@@ -3,3 +3,8 @@ area: ai-adoption
 prerequisites: [ai-operating-model]
 sources: [nist-ai-rmf, eu-ai-act]
 validAsOf: 2026-12-05
+useWhen: "you need to register an AI use, decide how much review it needs, or answer a supervisor asking which AI systems the company runs."
+reference:
+  kind: overview
+  title: "AI register and tiered approval"
+  sources: [nist-ai-rmf, eu-ai-act]

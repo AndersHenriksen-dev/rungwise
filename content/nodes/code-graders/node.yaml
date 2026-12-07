@@ -3,3 +3,4 @@ area: ai-evaluation
 prerequisites: [building-eval-sets]
 sources: [anthropic-agent-evals]
 validAsOf: 2026-12-05
+useWhen: "you are deciding whether an AI output can be graded by a program, or a correct answer keeps failing a string comparison."

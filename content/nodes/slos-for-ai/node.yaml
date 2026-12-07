@@ -3,3 +3,8 @@ area: ai-production
 prerequisites: [production-readiness]
 sources: [google-sre-embracing-risk]
 validAsOf: 2026-12-05
+useWhen: someone asks how reliable an AI feature must be, or a provider outage has used up part of the month's allowed failures.
+reference:
+  kind: toolkit
+  title: Service level indicators, objectives and error budgets
+  sources: [google-sre-embracing-risk]

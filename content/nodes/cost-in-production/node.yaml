@@ -3,3 +3,8 @@ area: ai-production
 prerequisites: [rate-limits]
 sources: [anthropic-batch-processing, anthropic-rate-limits, anthropic-pricing]
 validAsOf: 2026-12-05
+useWhen: an AI feature bill rises or a budget is capped and you need to find the cause and pick the cost levers.
+reference:
+  kind: overview
+  title: Cost levers for AI in production
+  sources: [anthropic-batch-processing, anthropic-rate-limits, anthropic-pricing]

@@ -3,3 +3,8 @@ area: ai-automation-choices
 prerequisites: []
 sources: [anthropic-building-effective-agents]
 validAsOf: 2026-12-05
+useWhen: someone proposes AI for a process and you need to place the idea among scripts, rules, RPA, machine learning and agents.
+reference:
+  kind: overview
+  title: The automation spectrum
+  sources: [anthropic-building-effective-agents]

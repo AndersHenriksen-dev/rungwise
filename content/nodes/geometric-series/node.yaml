@@ -3,3 +3,4 @@ area: maths-foundation
 prerequisites: [exponents-and-roots]
 sources: [openstax-algebra-trigonometry-2e]
 validAsOf: 2026-12-04
+useWhen: you are checking where a savings, loan or discounting formula comes from, or summing terms that each grow by the same factor.

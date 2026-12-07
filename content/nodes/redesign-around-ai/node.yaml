@@ -3,3 +3,8 @@ area: ai-automation-choices
 prerequisites: [process-mapping, hybrid-pipelines]
 sources: [hammer-reengineering-1990]
 validAsOf: 2026-12-05
+useWhen: an AI project only speeds up one step and you want to redesign the whole process around what AI makes possible.
+reference:
+  kind: toolkit
+  title: Hammer's principles for reengineering
+  sources: [hammer-reengineering-1990]

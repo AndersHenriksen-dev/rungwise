@@ -3,3 +3,8 @@ area: personal-finance-dk
 prerequisites: [geometric-series, matching-periods]
 sources: [openstax-principles-of-finance-tvm, openstax-algebra-trigonometry-2e]
 validAsOf: 2026-12-04
+useWhen: you are working out what a monthly savings or pension plan will be worth, or how much of it is growth.
+reference:
+  kind: toolkit
+  title: Future value of regular deposits (annuity)
+  sources: [openstax-principles-of-finance-tvm]

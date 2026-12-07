@@ -3,3 +3,8 @@ area: ai-security
 prerequisites: [prompt-injection]
 sources: [anthropic-prompt-injection-defenses, owasp-llm-top10-2025]
 validAsOf: 2026-12-05
+useWhen: you are designing an agent that reads untrusted content and need to limit the damage of a successful injection.
+reference:
+  kind: overview
+  title: Prompt injection defence layers
+  sources: [anthropic-prompt-injection-defenses]

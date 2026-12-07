@@ -3,3 +3,8 @@ area: agent-patterns
 prerequisites: [prompt-chaining]
 sources: [anthropic-building-effective-agents]
 validAsOf: 2026-12-04
+useWhen: a multi-step pipeline fails more often than any single step suggests, or you need the per-step accuracy a target end-to-end rate demands.
+reference:
+  kind: overview
+  title: Reliability over many steps
+  sources: [anthropic-building-effective-agents]

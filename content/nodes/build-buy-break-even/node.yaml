@@ -3,3 +3,8 @@ area: ai-vendors
 prerequisites: [where-lock-in-hides]
 sources: [anthropic-pricing]
 validAsOf: 2026-12-07
+useWhen: a build or buy debate for an AI tool is going on opinion, and you need the volume at which the two routes cross.
+reference:
+  kind: overview
+  title: Build or buy break-even
+  sources: [anthropic-pricing]

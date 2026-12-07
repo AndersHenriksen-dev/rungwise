@@ -3,3 +3,8 @@ area: ai-retrieval
 prerequisites: [rag-failure-modes]
 sources: [eu-gdpr, anthropic-contextual-retrieval]
 validAsOf: 2026-12-05
+useWhen: you are approving a RAG assistant over internal documents and need to check access control, freshness and personal data.
+reference:
+  kind: overview
+  title: RAG governance checks
+  sources: [eu-gdpr]

@@ -3,3 +3,8 @@ area: ai-regulation
 prerequisites: [ai-act-risk-tiers]
 sources: [eu-ai-act, eu-ai-omnibus]
 validAsOf: 2026-12-05
+useWhen: someone quotes an AI Act deadline and you need to check which date applies to your system.
+reference:
+  kind: overview
+  title: AI Act dates after the Omnibus
+  sources: [eu-ai-act, eu-ai-omnibus]

@@ -3,3 +3,8 @@ area: ai-automation-choices
 prerequisites: [rules-scripts-rpa, ml-vs-llms]
 sources: [anthropic-building-effective-agents]
 validAsOf: 2026-12-05
+useWhen: you have a process to automate and need to pick between rules, machine learning, a language model and an agent.
+reference:
+  kind: overview
+  title: Choosing the automation tool
+  sources: [anthropic-building-effective-agents]

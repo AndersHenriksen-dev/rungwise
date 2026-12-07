@@ -1,5 +1,10 @@
 title: "The business case"
 area: project-management
 prerequisites: [pm-cost-baseline, pm-cost-of-delay]
-sources: [digst-statens-business-case-vejledning, oes-statens-it-projektmodel, fm-diskonteringsrente-2021, hmt-green-book-2026]
+sources: [digst-statens-business-case-vejledning, oes-statens-it-projektmodel, fm-diskonteringsrente-2021, hmt-green-book-2026, hmt-green-book-discount-rate-review-2026]
 validAsOf: 2026-12-07
+useWhen: someone asks whether a project is worth doing, or you must compare cost, benefit and timing on one page.
+reference:
+  kind: toolkit
+  title: Net present value (NPV)
+  sources: [digst-statens-business-case-vejledning, hmt-green-book-2026]

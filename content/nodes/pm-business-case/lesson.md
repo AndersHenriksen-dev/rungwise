@@ -23,7 +23,7 @@ The Danish guide defines the net present value as total costs plus total benefit
 
 ### Which rate
 
-The Finance Ministry's socio-economic discount rate has been 3.5% for years 0 to 35 since January 2021 (it was 4% before). The business case guide says future items are discounted, but I could not find the rate in the guide itself, so 3.5% below is an example rate. Use the rate your organisation prescribes. For comparison, the UK Green Book sets 3.0% (in real terms) for years 1 to 30.
+The Finance Ministry's socio-economic discount rate has been 3.5% for years 0 to 35 since January 2021 (it was 4% before). The business case guide says future items are discounted, but I could not find the rate in the guide itself, so 3.5% below is an example rate. Use the rate your organisation prescribes. For comparison, the UK Green Book sets 3.0% (in real terms) for years 1 to 30, cut from 3.5% after HM Treasury's 2026 discount rate review.
 
 ## Worked example
 

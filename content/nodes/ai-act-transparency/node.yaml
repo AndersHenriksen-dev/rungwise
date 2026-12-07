@@ -3,3 +3,8 @@ area: ai-regulation
 prerequisites: [ai-act-risk-tiers]
 sources: [eu-ai-act]
 validAsOf: 2026-12-05
+useWhen: you ship a chatbot or generated content and need to know what you must disclose and who owes it.
+reference:
+  kind: overview
+  title: Article 50 transparency duties
+  sources: [eu-ai-act]

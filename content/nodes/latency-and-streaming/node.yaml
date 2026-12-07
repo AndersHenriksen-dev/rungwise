@@ -3,3 +3,4 @@ area: ai-production
 prerequisites: [production-readiness]
 sources: [anthropic-api-errors, anthropic-rate-limits]
 validAsOf: 2026-12-05
+useWhen: users say an AI feature feels slow, or you must size workers and set timeouts for calls that take seconds.

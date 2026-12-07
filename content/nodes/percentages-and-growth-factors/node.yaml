@@ -3,3 +3,4 @@ area: maths-foundation
 prerequisites: []
 sources: [openstax-algebra-trigonometry-2e]
 validAsOf: 2026-12-04
+useWhen: you are chaining percentage changes, undoing a markup or loss, or judging how much of a gain is needed to recover.

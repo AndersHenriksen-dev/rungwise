@@ -3,3 +3,8 @@ area: personal-finance-dk
 prerequisites: [positivlisten-and-etfs]
 sources: [skat-aktiesparekonto, svmn-beloebsgraenser-2026-2027, svmn-skatteaftale-2026]
 validAsOf: 2026-12-04
+useWhen: you are deciding whether to fill the aktiesparekonto before saving elsewhere, or need its tax and deposit cap.
+reference:
+  kind: overview
+  title: Aktiesparekonto rules and caps
+  sources: [skat-aktiesparekonto,svmn-beloebsgraenser-2026-2027]

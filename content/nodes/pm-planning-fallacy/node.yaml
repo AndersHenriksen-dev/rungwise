@@ -3,3 +3,8 @@ area: project-management
 prerequisites: [pm-estimating]
 sources: [buehler-planning-fallacy-1994, flyvbjerg-public-works-2002, flyvbjerg-nobel-2006, flyvbjerg-it-black-swans-2011, oes-it-raadet-statusrapport-2024]
 validAsOf: 2026-12-07
+useWhen: a plan looks careful but you suspect it is too low, and you need a budget that reflects how similar projects ended.
+reference:
+  kind: toolkit
+  title: Reference class forecasting
+  sources: [flyvbjerg-nobel-2006]

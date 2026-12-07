@@ -3,3 +3,8 @@ area: personal-finance-dk
 prerequisites: [after-tax-return, matching-periods]
 sources: [openstax-principles-of-finance-tvm]
 validAsOf: 2026-12-04
+useWhen: you are turning a projection into today's money, or checking what a return is worth after inflation and tax.
+reference:
+  kind: overview
+  title: Real return and where it applies
+  sources: [openstax-principles-of-finance-tvm]

@@ -3,3 +3,8 @@ area: agent-patterns
 prerequisites: [tokens-and-cost-model]
 sources: [anthropic-prompt-caching, anthropic-pricing]
 validAsOf: 2026-12-04
+useWhen: an LLM bill is dominated by repeated input and you are deciding where to put breakpoints, or a cache hit rate has dropped to zero.
+reference:
+  kind: overview
+  title: Prompt caching prices and break-even
+  sources: [anthropic-prompt-caching]

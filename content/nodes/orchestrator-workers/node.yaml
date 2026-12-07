@@ -3,3 +3,4 @@ area: agent-patterns
 prerequisites: [parallelisation, agent-loop]
 sources: [anthropic-building-effective-agents, anthropic-multi-agent-research]
 validAsOf: 2026-12-04
+useWhen: a task cannot be split in advance and you are deciding whether a lead agent should delegate subtasks to workers at run time.
