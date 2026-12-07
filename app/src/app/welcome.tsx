@@ -3,16 +3,17 @@ import { useEffect, useState } from "react";
 import { BackHandler, Platform } from "react-native";
 import { Screen } from "@/components/screen";
 import { INTRO_PAGES } from "@/onboarding/copy";
-import { markWelcomed, useWelcomed } from "@/onboarding/first-run";
+import { markGreeted, markWelcomed, useGreeted, useWelcomed } from "@/onboarding/first-run";
 import { FrontPage } from "@/onboarding/front-page";
 import { IntroPageView } from "@/onboarding/intro-pages";
 
-/** The front page, then the intro pages one at a time. -1 is the front page. */
+/** The front page, then the intro pages one at a time the first time. -1 is the front page. */
 const FRONT = -1;
 
 export default function WelcomeScreen() {
   const router = useRouter();
   const welcomed = useWelcomed();
+  const greeted = useGreeted();
   const [step, setStep] = useState(FRONT);
 
   // Android's back button steps back through the intro instead of closing the app.
@@ -27,12 +28,20 @@ export default function WelcomeScreen() {
   }, [step]);
 
   const finish = () => {
+    markGreeted();
     markWelcomed();
     router.replace("/");
   };
 
   // Typing /welcome or going back after the intro lands on the path: the intro is once only.
-  if (welcomed) return <Redirect href="/" />;
+  if (welcomed && greeted) return <Redirect href="/" />;
+  // Each launch, and each return after a long idle, opens on the front page. Get started then opens the path.
+  if (welcomed)
+    return (
+      <Screen>
+        <FrontPage onGetStarted={finish} />
+      </Screen>
+    );
   const page = INTRO_PAGES[step];
   return (
     <Screen>
