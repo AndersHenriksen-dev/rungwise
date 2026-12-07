@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What defines a prompt chain?
   options:
-    - { text: "Fixed steps written in code, each model call working on the previous step's output", correct: true }
-    - { text: "A model that decides at run time which step to take next", correct: false }
-    - { text: "Several model calls on the same input, run at once and merged", correct: false }
-    - { text: "One call with a long prompt listing every step", correct: false }
+    - { text: "Fixed steps written in code, each call working on the previous output", correct: true }
+    - { text: "A model that decides at run time which step to take next, in a loop", correct: false }
+    - { text: "Several model calls on the same input, run side by side and then merged", correct: false }
+    - { text: "One model call with a long prompt that lists every step in order", correct: false }
   explanation: The steps are known in advance. A model choosing its own next step is an agent; parallel calls on one input is fan-out.
 
 - id: tradeoff
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: According to Anthropic's guide, what does a prompt chain trade?
   options:
-    - { text: "Latency for accuracy", correct: true }
-    - { text: "Accuracy for lower cost", correct: false }
-    - { text: "Flexibility for speed", correct: false }
-    - { text: "Observability for accuracy", correct: false }
+    - { text: "Latency for accuracy, as steps run one after another", correct: true }
+    - { text: "Accuracy for lower cost, as each call is cheaper", correct: false }
+    - { text: "Flexibility for speed, as steps are fixed in code", correct: false }
+    - { text: "Observability for accuracy, as intermediate output is hidden", correct: false }
   explanation: Each call does an easier task, at the price of running the steps one after another.
 
 - id: gate-is
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: In a prompt chain, what is a gate?
   options:
-    - { text: "A programmatic check between steps that decides to continue, retry or stop", correct: true }
-    - { text: "A model call that rewrites the previous output", correct: false }
-    - { text: "The rate limit between two API calls", correct: false }
-    - { text: "The final step that formats the output", correct: false }
+    - { text: "A code check between steps that decides to continue, retry or stop", correct: true }
+    - { text: "A second model call between steps that rewrites the previous output", correct: false }
+    - { text: "The rate limit that spaces out two calls to the API in a row", correct: false }
+    - { text: "The final step of the chain, which formats the output", correct: false }
   explanation: A gate is ordinary code, cheap and deterministic, such as a schema or count check.
 
 - id: total-latency
@@ -51,10 +51,10 @@
   format: multipleChoice
   prompt: Why does a chain of narrow calls often beat one call that does everything?
   options:
-    - { text: "Each call holds one objective with its own instructions, and each step can be tested and prompted alone", correct: true }
-    - { text: "Shorter prompts always produce better answers", correct: false }
-    - { text: "Chains use fewer tokens in total", correct: false }
-    - { text: "Models cannot follow more than one instruction per call", correct: false }
+    - { text: "Each call holds one objective, so each step can be tested and prompted alone", correct: true }
+    - { text: "Shorter prompts always produce better answers, whatever the task is and whatever they leave out", correct: false }
+    - { text: "Chains usually use fewer tokens in total, since each call carries less of the task", correct: false }
+    - { text: "Models cannot follow more than one instruction per call, however it is worded", correct: false }
   explanation: Narrow steps are easier to get right and give an intermediate output to inspect. They usually cost more tokens, not fewer.
 
 - id: lost-info
@@ -74,10 +74,10 @@
   format: multipleChoice
   prompt: A chain's final answers are wrong 6% of the time. What does the chain give you that one large call would not?
   options:
-    - { text: "An intermediate output after every step, so you can find and eval the step that fails", correct: true }
-    - { text: "Automatic retries of the failing step", correct: false }
-    - { text: "A lower error rate by construction", correct: false }
-    - { text: "Nothing; both are black boxes", correct: false }
+    - { text: "An output after every step, so you can find and eval the failing step", correct: true }
+    - { text: "Automatic retries of any failing step, which usually need no gate or code", correct: false }
+    - { text: "A guaranteed lower error rate, because each step is a smaller task", correct: false }
+    - { text: "Nothing, because a chain and one large call are equally opaque inside", correct: false }
   explanation: Every hand-off is a place to look and a place to build a step-level eval.
 
 - id: structured-handoff
@@ -85,13 +85,13 @@
   format: scenario
   prompt: "Step 1 of a chain returns free text that step 2 must read. Option A asks step 1 for JSON with a schema. Option B adds \"be clear\" to step 1's prompt. Which is better, and why?"
   options:
-    - { text: "Option A", correct: true }
-    - { text: "Option B", correct: false }
-    - { text: "Neither matters", correct: false }
+    - { text: "Option A, asking step 1 for JSON that follows a schema", correct: true }
+    - { text: "Option B, adding a line to ask step 1 to be clear", correct: false }
+    - { text: "Neither, since the format of a hand-off does not matter", correct: false }
   reasons:
-    - { text: "A schema gives the gate something to check and step 2 a predictable input", correct: true }
-    - { text: "JSON is cheaper per token", correct: false }
-    - { text: "Free text cannot be passed between calls", correct: false }
+    - { text: "A schema gives the gate something to check, and step 2 a predictable input", correct: true }
+    - { text: "JSON is cheaper per token than free text, which cuts the total cost of the whole chain", correct: false }
+    - { text: "Free text cannot be passed from one call to the next without being parsed by code", correct: false }
   explanation: Structured hand-offs make gates possible and stop the next prompt from misreading the input.
 
 # apply
@@ -152,13 +152,13 @@
   format: scenario
   prompt: "A chain: classify (cheap, 10% errors), research (expensive, 2% errors), format (cheap, 1% errors). You can afford one gate. Where should it go?"
   options:
-    - { text: "After classify, before research", correct: true }
-    - { text: "After research, before format", correct: false }
-    - { text: "After format, at the end", correct: false }
+    - { text: "After classify, before the costly research step", correct: true }
+    - { text: "After research, before the cheap format step", correct: false }
+    - { text: "After format, once the whole run has finished", correct: false }
   reasons:
-    - { text: "It catches the most error-prone step before the expensive one builds on it", correct: true }
-    - { text: "The last step is where errors are easiest to see", correct: false }
-    - { text: "Expensive steps need checking most, whatever their error rate", correct: false }
+    - { text: "It catches the most error-prone step before the expensive one builds on its output", correct: true }
+    - { text: "The last step is where errors are easiest to see, so catching them there is best", correct: false }
+    - { text: "Expensive steps need checking most, whatever their error rate happens to be", correct: false }
   explanation: A gate is worth most after a high error rate and before a high cost.
 
 - id: chain-misfit
@@ -166,10 +166,10 @@
   format: multipleChoice
   prompt: Which task is the worst fit for a fixed prompt chain?
   options:
-    - { text: "Debugging a failing deployment, where the next check depends on what the last one found", correct: true }
-    - { text: "Writing a product description, then translating it into four languages", correct: false }
-    - { text: "Outlining a report, checking the outline, then writing the report", correct: false }
-    - { text: "Extracting invoice fields, validating them, then posting them to a ledger", correct: false }
+    - { text: "Debugging a failing deployment, where each check depends on the last finding", correct: true }
+    - { text: "Writing a product description, then translating it into four other languages in turn", correct: false }
+    - { text: "Outlining a report, checking the outline against criteria, then writing the report", correct: false }
+    - { text: "Extracting invoice fields, validating them in code, then posting them if they pass", correct: false }
   explanation: A chain needs steps known in advance. When the next step depends on findings, use a router or an agent.
 
 - id: model-per-step
@@ -193,13 +193,13 @@
   format: scenario
   prompt: "A one-call summariser is right 93% of the time. A three-step chain is right 97% and takes 2.5 times as long. Users read the summaries the next morning. Which do you ship?"
   options:
-    - { text: "The chain", correct: true }
-    - { text: "The single call", correct: false }
-    - { text: "Neither until both reach 99%", correct: false }
+    - { text: "The chain, since the longer wait costs nothing here", correct: true }
+    - { text: "The single call, since it is faster and cheaper", correct: false }
+    - { text: "Neither, until both are right 99% of the time", correct: false }
   reasons:
-    - { text: "Nobody waits for the result, so the latency cost is close to zero and errors fall by more than half", correct: true }
-    - { text: "Chains are always more accurate", correct: false }
-    - { text: "Single calls cannot summarise long documents", correct: false }
+    - { text: "Nobody waits for the result, and errors fall by more than half, from 7% to 3%", correct: true }
+    - { text: "Chains are always more accurate than a single call, whatever task they are given", correct: false }
+    - { text: "Single calls cannot summarise documents as long as those in this job", correct: false }
   explanation: The chain's price is latency. Where latency does not matter, the accuracy gain is nearly free.
 
 - id: gate-vs-model-check
@@ -209,7 +209,7 @@
   options:
     - { text: "A few lines of code that count sections and title lengths", correct: true }
     - { text: "A second model call asking whether the outline looks right", correct: false }
-    - { text: "A human review of every outline", correct: false }
+    - { text: "A human review of every outline before the next step", correct: false }
     - { text: "No gate; tell the outline step to follow the rules", correct: false }
   explanation: When the rule can be written as code, a code check is free, exact and fast. Save model judges for what code cannot check.
 

@@ -9,10 +9,10 @@
     up: 1 + p
   prompt: A balance falls by {p:pct}. Which number do you multiply the balance by to get the new value?
   options:
-    - { text: "{down:d2}", correct: true }
-    - { text: "{up:d2}", correct: false }
-    - { text: "{p:d2}", correct: false }
-    - { text: "-{p:d2}", correct: false }
+    - { text: "{down:d2}, which is 1 − {p:d2}", correct: true }
+    - { text: "{up:d2}, which is 1 + {p:d2}", correct: false }
+    - { text: "{p:d2}, the size of the fall itself", correct: false }
+    - { text: "-{p:d2}, a negative number to multiply by", correct: false }
   explanation: A fall of {p:pct} means r = -{p:d2}, so the factor is 1 + r = {down:d2}. Multiplying by {p:d2} would give the size of the fall, not what is left.
 
 - id: growth-factor-number
@@ -52,7 +52,7 @@
     - { text: "It rose {dp} percentage points, which is a rise of {rel:pct}", correct: true }
     - { text: "It rose {dp} percent, which is a rise of {rel:pct} percentage points", correct: false }
     - { text: "It rose {dp} percentage points, which is also a rise of {dp}%", correct: false }
-    - { text: "It rose {rel:pct} percentage points", correct: false }
+    - { text: "It rose {rel:pct} percentage points, which is {dp} percent of the old rate", correct: false }
   explanation: Points compare by subtraction ({b:pct} − {a:pct} = {dp} percentage points). Percent compares by division ({b:pct} ÷ {a:pct} − 1 = {rel:pct}).
 
 # understand
@@ -81,14 +81,14 @@
     f: (1 + p) * (1 - p)
   prompt: Shop A raises a price by {p:pct} and later discounts it by {p:pct}. Shop B discounts the same starting price by {p:pct} and later raises it by {p:pct}. Which ends up cheaper?
   options:
-    - { text: "They end at the same price", correct: true }
-    - { text: "Shop A", correct: false }
-    - { text: "Shop B", correct: false }
+    - { text: "They end at exactly the same price", correct: true }
+    - { text: "Shop A ends up the cheaper one", correct: false }
+    - { text: "Shop B ends up the cheaper one", correct: false }
   reasons:
-    - { text: "Both apply the same two factors, and the order of a multiplication does not matter", correct: true }
-    - { text: "In shop A the discount is taken from a higher price, so it removes more", correct: false }
-    - { text: "In shop B the rise acts on a lower price, so it adds less", correct: false }
-    - { text: "The two changes cancel in both shops, so both are back at the start", correct: false }
+    - { text: "Both shops apply the same two factors, and order does not change a product", correct: true }
+    - { text: "A's discount comes off a higher price, so it removes more and A ends cheaper", correct: false }
+    - { text: "B's rise acts on a lower price, so it adds less and B ends up cheaper", correct: false }
+    - { text: "The two changes cancel in each shop, so each is back at the starting price", correct: false }
   explanation: Both prices end at the start × {f:d4}. Each claim about bases is true on its own, but the two effects offset exactly. Neither is back at the start.
 
 - id: wrong-base
@@ -115,10 +115,10 @@
   format: multipleChoice
   prompt: After a 30% loss you need more than a 30% gain to break even. Why?
   options:
-    - { text: "The gain is earned on the smaller amount left after the loss", correct: true }
-    - { text: "Losses are taxed more heavily than gains", correct: false }
-    - { text: "Percentage gains are always smaller than percentage losses of the same size", correct: false }
-    - { text: "Fees are charged on the loss before the recovery starts", correct: false }
+    - { text: "The gain works on the smaller amount that is left after the loss", correct: true }
+    - { text: "Losses are usually taxed at a higher rate than gains are", correct: false }
+    - { text: "Percentage gains are always smaller than losses of the same size", correct: false }
+    - { text: "Fees are charged on the loss before the recovery can start", correct: false }
   explanation: After the loss you hold 0.7 of the start. To get back you need a factor of 1 ÷ 0.7 = 1.43, a 43% gain, because it works on 70, not 100.
 
 # apply
@@ -187,9 +187,9 @@
     - { text: "Fund Y", correct: true }
     - { text: "Fund X", correct: false }
   reasons:
-    - { text: "The loss in X is taken from a larger base, so the swing costs more than X's higher average adds", correct: true }
-    - { text: "X has the higher average yearly return, and the average decides the result", correct: false }
-    - { text: "Two years is too short for the average to matter, so the steadier fund wins by default", correct: false }
+    - { text: "X's loss is taken from a larger base, which costs more than its higher average adds", correct: true }
+    - { text: "X has the higher average yearly return, and the average alone decides which ends higher", correct: false }
+    - { text: "Two years is too short for any swing to matter, so the steadier fund wins by default", correct: false }
   explanation: X ends at {fx:d4} times the start, Y at {fy:d4}. An average of yearly returns ignores that each change acts on a different base.
 
 - id: recovery-working
@@ -228,7 +228,7 @@
     - { text: "Both are correct; they measure the same change in two ways", correct: true }
     - { text: "Only the points headline is correct; a rate cannot rise by {rel:pct}", correct: false }
     - { text: "Only the percent headline is correct; points are not a unit of change", correct: false }
-    - { text: "Neither is correct; the rise is {b:pct}", correct: false }
+    - { text: "Neither is correct; the honest figure is the new level of {b:pct}", correct: false }
   explanation: The rate rose by {b:pct} − {a:pct} = {dp} points, which is {rel:pct} of the old rate. A headline that wants the change to look big picks the percent.
 
 # evaluate
@@ -247,9 +247,9 @@
     - { text: "Offer A", correct: false }
     - { text: "They cost the same", correct: false }
   reasons:
-    - { text: "A's second discount is taken from an already reduced price, so A only takes off {combined:pct}", correct: true }
-    - { text: "Two discounts in a row add up to more than their sum", correct: false }
-    - { text: "Discounts add, so both take off the same amount", correct: false }
+    - { text: "A's second discount comes off a lower price, so A only takes off {combined:pct}", correct: true }
+    - { text: "Two discounts in a row always take off more than their sum, so Offer A beats B", correct: false }
+    - { text: "Discounts simply add up, so both offers take off the same share of the price", correct: false }
   explanation: Offer A leaves (1 − {p1:d2}) × (1 − {p2:d2}) of the price, a total discount of {combined:pct}. Offer B takes off {sum:pct}.
 
 - id: brochure-average
@@ -264,10 +264,10 @@
     tot: (1 + u) * (1 - d) - 1
   prompt: A fund returned +{u:pct} and then −{d:pct}. Its brochure says it "averaged {avg:pct1} a year". Which statement is the fairest?
   options:
-    - { text: "The average is computed correctly, but your money changed by {tot:pct1} in total, less than two years at {avg:pct1}", correct: true }
-    - { text: "The brochure is right, and you earned {twice:pct1} in total", correct: false }
+    - { text: "The average is computed right, but your money changed by {tot:pct1} in total", correct: true }
+    - { text: "The brochure is right, so you earned {twice:pct1} in total over the two years", correct: false }
     - { text: "The brochure is wrong, because an average of a gain and a loss is always zero", correct: false }
-    - { text: "Your money grew by exactly {avg:pct1} in total", correct: false }
+    - { text: "Your money grew by exactly {avg:pct1} in total, as the brochure says", correct: false }
   explanation: (1 + {u:d2}) × (1 − {d:d2}) − 1 = {tot:pct1}. The simple average ignores that the loss was taken from a larger base.
 
 - id: when-adding-misleads
@@ -275,8 +275,8 @@
   format: multipleChoice
   prompt: A friend judges funds by adding up their yearly percentage returns. When does this mislead the most?
   options:
-    - { text: "When the returns are large and swing between gains and losses", correct: true }
-    - { text: "When the returns are small and all positive", correct: false }
-    - { text: "When the fund is held for exactly one year", correct: false }
-    - { text: "Never, because percentages add exactly", correct: false }
+    - { text: "When returns are large and swing between gains and losses", correct: true }
+    - { text: "When the returns are small and all of them are positive", correct: false }
+    - { text: "When the fund is held for exactly one year, as a single return", correct: false }
+    - { text: "Never, because percentages add exactly, whatever the sizes", correct: false }
   explanation: Adding ignores the cross terms. Two returns a and b compound to a + b + ab, and ab is largest, and most negative, when big gains meet big losses.

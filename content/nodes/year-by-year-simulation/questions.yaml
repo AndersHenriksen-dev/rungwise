@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: How do you check that a simulation table is built correctly?
   options:
-    - { text: "Run it with constant inputs and check that the last row matches the closed formula", correct: true }
-    - { text: "Check that every row is larger than the one before", correct: false }
-    - { text: "Compare the result with last year's plan", correct: false }
-    - { text: "Round every cell to whole kroner", correct: false }
+    - { text: "Run it with constant inputs and compare the last row with the closed formula", correct: true }
+    - { text: "Check that each closing balance is larger than the year before it, since growth compounds", correct: false }
+    - { text: "Compare its final balance with last year's version of the same plan and see if they match", correct: false }
+    - { text: "Round every cell to whole kroner and check that each row still adds up exactly", correct: false }
   explanation: With nothing varying, the table and the formula describe the same plan, so they must agree to the krone before you let anything change.
 
 - id: one-row
@@ -42,10 +42,10 @@
   format: multipleChoice
   prompt: A lump sum is invested for five years with nothing added or withdrawn. Does the order of the yearly returns change the end value?
   options:
-    - { text: "No, because the growth factors multiply, and multiplication does not depend on order", correct: true }
-    - { text: "Yes, good years first always ends higher", correct: false }
-    - { text: "Yes, bad years first always ends higher", correct: false }
-    - { text: "Only if the average return is negative", correct: false }
+    - { text: "No, because the growth factors multiply and multiplication ignores order", correct: true }
+    - { text: "Yes, a good year first compounds for longer, so that order always ends higher", correct: false }
+    - { text: "Yes, bad years first cost less in the long run, so that order usually ends higher", correct: false }
+    - { text: "Only when the average return is negative, because losses compound in a different way", correct: false }
   explanation: "100,000 × 1.2 × 0.9 is the same as 100,000 × 0.9 × 1.2. Order only matters once money flows in or out between the years."
 
 # understand
@@ -65,9 +65,9 @@
     - { text: "Path A, good year first", correct: false }
     - { text: "They end the same", correct: false }
   reasons:
-    - { text: "Only the first deposit is invested in year 2, so the year-2 return is the one that counts: {badfirst:kr} against {goodfirst:kr}", correct: true }
-    - { text: "Good years first always compound more", correct: false }
-    - { text: "Both paths have the same average, so the result must be equal", correct: false }
+    - { text: "Year 2's return acts on the first deposit: {badfirst:kr} against {goodfirst:kr}", correct: true }
+    - { text: "Good years first compound for longer, so path A always ends ahead of path B", correct: false }
+    - { text: "Both paths share the same average return, so the end values must be equal", correct: false }
   explanation: "The year-1 return acts on an empty account, since the first deposit arrives at the end of year 1. With money flowing in, the returns that arrive when the balance is largest matter most."
 
 - id: end-of-year-deposit
@@ -75,10 +75,10 @@
   format: multipleChoice
   prompt: In the lesson's table, why does the year's deposit earn no return in the year it is made?
   options:
-    - { text: "The table assumes deposits arrive at the end of the year, matching the end-of-period formulas", correct: true }
-    - { text: "Deposits are never invested in their first year", correct: false }
-    - { text: "Tax takes the first year's return on deposits", correct: false }
-    - { text: "It is an error in the table", correct: false }
+    - { text: "The table puts deposits at the end of the year, matching the end-of-period formulas", correct: true }
+    - { text: "Deposits are never invested in their first year, which is how all savings accounts work", correct: false }
+    - { text: "Tax takes the whole first-year return on any new deposit, leaving nothing to earn", correct: false }
+    - { text: "It is an error in the table that the closed formulas share, so the two still agree", correct: false }
   explanation: The order of steps is a modelling choice. End-of-year deposits keep the table consistent with the formulas it is reconciled against.
 
 - id: cost-on-return
@@ -106,10 +106,10 @@
   format: multipleChoice
   prompt: Why can a closed formula with one average return not show the effect of the order of returns?
   options:
-    - { text: "Every order of the same returns has the same average, so the formula gives them all the same result", correct: true }
-    - { text: "Because averages are always too high", correct: false }
-    - { text: "Because the formula ignores deposits", correct: false }
-    - { text: "It can, if you use the geometric average", correct: false }
+    - { text: "Every order of the same returns has the same average, so the formula sees them alike", correct: true }
+    - { text: "Because averages are always too high, so the formula overstates every path alike", correct: false }
+    - { text: "Because the annuity formula ignores deposits, and the order only matters for them", correct: false }
+    - { text: "It can, if you use the geometric average, which weights the later years more heavily", correct: false }
   explanation: Even the geometric average is the same for every order. Only a path that applies each return to the balance of its year can see when the good and bad years fell.
 
 # apply
@@ -196,13 +196,13 @@
   format: scenario
   prompt: "With constant inputs, your table ends at 272,009 kr but the closed formula gives 264,642 kr. What should you do?"
   options:
-    - { text: "Find the error in the table before letting any input vary", correct: true }
-    - { text: "Trust the table, since it is more detailed", correct: false }
-    - { text: "Average the two results", correct: false }
+    - { text: "Find the cell rule that is wrong before letting any input vary", correct: true }
+    - { text: "Trust the table, since it models more detail than the formula does", correct: false }
+    - { text: "Average the two results, since the truth is likely between them", correct: false }
   reasons:
-    - { text: "With nothing varying both describe the same plan, so a gap means a cell rule is wrong, such as deposits earning a return in their first year", correct: true }
-    - { text: "Tables always come out higher than formulas", correct: false }
-    - { text: "Rounding explains gaps of this size", correct: false }
+    - { text: "With constant inputs both describe the same plan, so a gap means a cell rule is wrong", correct: true }
+    - { text: "Tables always come out higher than formulas, so a gap of this size is normal", correct: false }
+    - { text: "Rounding can explain gaps of this size, so the table is probably fine as it is", correct: false }
   explanation: A gap of 7,367 kr is far beyond rounding. Here it is exactly what deposits at the start of each year would give. Other common causes are costs on the wrong base, or a rate typed into one cell differently from the input.
 
 - id: tax-on-balance
@@ -231,10 +231,10 @@
   format: multipleChoice
   prompt: A retirement plan uses one average return in the annuity formula to show the pot lasting 30 years. What is the main weakness?
   options:
-    - { text: "With withdrawals, bad years early can empty the pot sooner than the average suggests, and the formula cannot show it", correct: true }
-    - { text: "The annuity formula only works for savers", correct: false }
-    - { text: "The average return is always too low", correct: false }
-    - { text: "None; the average return captures all paths", correct: false }
+    - { text: "Bad years early can empty the pot sooner than the average return suggests", correct: true }
+    - { text: "The annuity formula only works while saving, so it cannot model withdrawals", correct: false }
+    - { text: "The average return is always too low, so the pot lasts longer than shown", correct: false }
+    - { text: "None, since an average return already captures every path", correct: false }
   explanation: The formula treats every year as average. With money leaving the pot, the order of the actual returns decides how long it lasts.
 
 - id: choose-tool
@@ -245,9 +245,9 @@
     - { text: "A year-by-year table", correct: true }
     - { text: "The closed future value formula", correct: false }
   reasons:
-    - { text: "Each rule is one cell in a table, while the formula assumes everything stays constant", correct: true }
-    - { text: "Formulas are always more accurate than tables", correct: false }
-    - { text: "Tables cannot handle thresholds", correct: false }
+    - { text: "Each rule becomes one cell rule, while the formula needs constant inputs", correct: true }
+    - { text: "Formulas are always more accurate than tables, whatever the plan looks like", correct: false }
+    - { text: "Tables cannot handle thresholds or allowances, so those need a separate calculation", correct: false }
   explanation: Once several inputs change over time, a closed formula needs new algebra for each, or has none. A table needs one column each.
 
 - id: judge-single-path
@@ -255,8 +255,8 @@
   format: multipleChoice
   prompt: A table run with 6% every year shows a pot lasting exactly 30 years. How much should you rely on it?
   options:
-    - { text: "It is one path with no bad years, so it shows what happens if returns are smooth, not how likely the plan is to work", correct: true }
-    - { text: "Fully, because the table is exact", correct: false }
-    - { text: "Not at all, because tables are less accurate than formulas", correct: false }
-    - { text: "Fully, as long as 6% is the long-run average", correct: false }
+    - { text: "It is one smooth path, so it says nothing about how likely the plan is to work", correct: true }
+    - { text: "Fully, because the table is exact and every figure in it is correct arithmetic", correct: false }
+    - { text: "Not at all, because tables are always less accurate than the closed formulas", correct: false }
+    - { text: "Fully, provided 6% is the long-run average, since the average decides the outcome", correct: false }
   explanation: A smooth path hides sequence risk. Running many paths with varied returns, the subject of the next rung, shows how often the plan holds up.

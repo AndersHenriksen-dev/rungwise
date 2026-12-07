@@ -5,9 +5,9 @@
   prompt: What does time to first token measure?
   options:
     - { text: "How long until the first words of the answer appear", correct: true }
-    - { text: "How long the whole answer takes", correct: false }
-    - { text: "How long the model took to train", correct: false }
-    - { text: "The time to count tokens", correct: false }
+    - { text: "How long the model takes to write the whole answer", correct: false }
+    - { text: "How long the provider took to train the model", correct: false }
+    - { text: "How long the service takes to count the input tokens", correct: false }
   explanation: It drives how responsive a feature feels.
 
 - id: p95
@@ -15,11 +15,11 @@
   format: multipleChoice
   prompt: What does p95 latency describe?
   options:
-    - { text: "The time within which 95% of requests finish; the slowest 1 in 20 take longer", correct: true }
-    - { text: "The average latency", correct: false }
-    - { text: "The fastest request", correct: false }
-    - { text: "95 milliseconds", correct: false }
-  explanation: Percentiles show the tail.
+    - { text: "The time within which 95% of requests finish", correct: true }
+    - { text: "The average latency across all requests in the period", correct: false }
+    - { text: "The time of the single fastest request this week", correct: false }
+    - { text: "The time within which only 5% of requests finish", correct: false }
+  explanation: "Percentiles show the tail: the slowest 1 in 20 requests take longer than p95."
 
 - id: little
   depth: remember
@@ -27,9 +27,9 @@
   prompt: What does Little's law say?
   options:
     - { text: "Concurrency equals arrival rate times time in the system", correct: true }
-    - { text: "Latency halves when traffic doubles", correct: false }
-    - { text: "Cost equals tokens times price", correct: false }
-    - { text: "Errors grow with model size", correct: false }
+    - { text: "Latency halves each time traffic doubles on the service", correct: false }
+    - { text: "Cost equals the tokens used times the price per token", correct: false }
+    - { text: "Errors grow in proportion to the size of the model", correct: false }
   explanation: Long calls mean many open at once.
 
 - id: stream-retry
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: According to Anthropic's documentation, does the SDK retry an error that occurs in the middle of a stream?
   options:
-    - { text: "No", correct: true }
-    - { text: "Yes, always 10 times", correct: false }
-    - { text: "Yes, but only on weekends", correct: false }
-    - { text: "Streams cannot have errors", correct: false }
+    - { text: "No, the app has to decide what to do", correct: true }
+    - { text: "Yes, up to 10 times, with a growing delay", correct: false }
+    - { text: "Yes, but only when the status code was 529", correct: false }
+    - { text: "Streams cannot have errors once they start", correct: false }
   explanation: The application must handle it.
 
 # understand
@@ -49,32 +49,32 @@
   format: multipleChoice
   prompt: How does streaming change the user's experience?
   options:
-    - { text: "They start reading after the first token instead of waiting for the full answer", correct: true }
-    - { text: "The total time is halved", correct: false }
-    - { text: "Answers become shorter", correct: false }
-    - { text: "Errors disappear", correct: false }
-  explanation: Perceived speed improves; total time does not.
+    - { text: "They can start reading after the first token", correct: true }
+    - { text: "The total time to finish the answer is roughly halved", correct: false }
+    - { text: "Answers become shorter because they are cut off earlier", correct: false }
+    - { text: "Errors can no longer happen once the stream starts", correct: false }
+  explanation: Perceived speed improves because reading starts at the first token; total time does not.
 
 - id: tail
   depth: understand
   format: multipleChoice
   prompt: Why does AI latency have a long tail?
   options:
-    - { text: "Some answers are much longer, some use more reasoning, and the provider is sometimes busy", correct: true }
-    - { text: "Networks are always slow", correct: false }
-    - { text: "Users type slowly", correct: false }
-    - { text: "It does not have one", correct: false }
-  explanation: Averages hide it.
+    - { text: "Answer length and reasoning vary, and the provider can be busy", correct: true }
+    - { text: "Slow networks add the same delay to every request, whatever its length", correct: false }
+    - { text: "Users type slowly, which stretches the time of some requests", correct: false }
+    - { text: "It does not have one, as most requests take about the average", correct: false }
+  explanation: Some answers are much longer, some use more reasoning, and the provider is sometimes busy. Averages hide it.
 
 - id: long-request
   depth: understand
   format: multipleChoice
   prompt: Why is streaming recommended for long-running requests?
   options:
-    - { text: "A long non-streaming request can time out before any response starts", correct: true }
-    - { text: "Streaming is cheaper per token", correct: false }
-    - { text: "Long requests are not allowed otherwise", correct: false }
-    - { text: "It uses fewer tokens", correct: false }
+    - { text: "A long request that does not stream can time out first", correct: true }
+    - { text: "Streaming is cheaper per token than a normal request", correct: false }
+    - { text: "Streamed replies are cached, so repeat calls cost nothing", correct: false }
+    - { text: "Streaming uses fewer tokens for the same answer", correct: false }
   explanation: The stream keeps the connection active.
 
 - id: checks
@@ -83,9 +83,9 @@
   prompt: What is the design challenge of output checks with streaming?
   options:
     - { text: "Text reaches the user before the full answer can be checked", correct: true }
-    - { text: "Streams cannot be read by code", correct: false }
-    - { text: "Checks become free", correct: false }
-    - { text: "There is no challenge", correct: false }
+    - { text: "Code cannot read a stream until the whole answer is done", correct: false }
+    - { text: "Checks can add so much cost that streaming is simply not worth using", correct: false }
+    - { text: "Streaming sends text in a format that checks cannot parse", correct: false }
   explanation: Check the finished text, or be able to cut the stream.
 
 # apply
@@ -120,9 +120,9 @@
   prompt: A feature's p99 latency is 20 seconds. Which timeout fits best?
   options:
     - { text: "About 30 seconds, then the fallback path", correct: true }
-    - { text: "2 seconds", correct: false }
-    - { text: "No timeout", correct: false }
-    - { text: "10 minutes", correct: false }
+    - { text: "2 seconds, so that users never wait for long", correct: false }
+    - { text: "No timeout, because the model always replies in the end", correct: false }
+    - { text: "10 minutes, so that even the slowest call can finish", correct: false }
   explanation: Above p99, short enough not to hold workers for minutes.
 
 - id: order
@@ -154,10 +154,10 @@
   format: multipleChoice
   prompt: Total answer time is too slow, and the answers average 900 tokens. Which change most directly reduces it?
   options:
-    - { text: "Ask for shorter answers, since total time follows output length", correct: true }
-    - { text: "Use a longer system prompt", correct: false }
-    - { text: "Add more servers on your side", correct: false }
-    - { text: "Turn off logging", correct: false }
+    - { text: "Ask for shorter answers, as total time follows length", correct: true }
+    - { text: "Use a longer system prompt to guide the model faster", correct: false }
+    - { text: "Add more servers on your side to speed up generation", correct: false }
+    - { text: "Turn off logging so each request has less to do", correct: false }
   explanation: Output tokens drive generation time.
 
 - id: workers
@@ -165,10 +165,10 @@
   format: multipleChoice
   prompt: Traffic stays the same, but average call time doubles after a change. What happens to your service?
   options:
-    - { text: "The number of open calls roughly doubles, needing more workers and memory", correct: true }
-    - { text: "Nothing changes", correct: false }
-    - { text: "Open calls halve", correct: false }
-    - { text: "Costs fall", correct: false }
+    - { text: "Open calls roughly double, needing more workers and memory", correct: true }
+    - { text: "Nothing changes, since the provider does the heavy work", correct: false }
+    - { text: "Open calls halve, because each call finishes later", correct: false }
+    - { text: "Costs fall because each call now holds more of the work", correct: false }
   explanation: Little's law.
 
 # evaluate
@@ -178,12 +178,12 @@
   prompt: "Customers find the AI chat slow. p50 is 6 seconds, mostly waiting for full answers, and answers average 500 tokens. What do you recommend first?"
   options:
     - { text: "Stream answers and ask for more concise replies", correct: true }
-    - { text: "Switch to the largest model", correct: false }
-    - { text: "Add a longer loading animation", correct: false }
+    - { text: "Switch to the largest model for faster answers", correct: false }
+    - { text: "Add a longer loading animation to hide the wait", correct: false }
   reasons:
     - { text: "Streaming cuts perceived wait and shorter answers cut total time", correct: true }
-    - { text: "Larger models are always faster", correct: false }
-    - { text: "Animations change latency", correct: false }
+    - { text: "Larger models always write long answers faster than small ones", correct: false }
+    - { text: "A longer loading animation shortens the real time of each call", correct: false }
   explanation: Attack both perceived and actual time.
 
 - id: no-stream
@@ -191,10 +191,10 @@
   format: multipleChoice
   prompt: When might a team choose not to stream answers?
   options:
-    - { text: "When every answer must pass a check before any of it is shown", correct: true }
-    - { text: "Whenever answers are short", correct: false }
-    - { text: "Never; streaming is always required", correct: false }
-    - { text: "When users are internal", correct: false }
+    - { text: "When each answer must be checked before any is shown", correct: true }
+    - { text: "Whenever answers are short enough to read at once", correct: false }
+    - { text: "Never, since streaming is required for every feature", correct: false }
+    - { text: "When the users are internal staff, not customers", correct: false }
   explanation: Some regulated answers must be checked whole first.
 
 - id: report
@@ -202,8 +202,8 @@
   format: multipleChoice
   prompt: What latency figures should a weekly report to management show?
   options:
-    - { text: "p50 and p95 of time to first token and total time, against the SLO", correct: true }
-    - { text: "Only the average", correct: false }
-    - { text: "Only the fastest request", correct: false }
-    - { text: "Only the number of requests", correct: false }
+    - { text: "p50 and p95 for first token and total time, against the SLO", correct: true }
+    - { text: "Only the average of total time, to keep the report short", correct: false }
+    - { text: "The fastest request each day, since that shows the best case users get", correct: false }
+    - { text: "The number of requests handled, since it shows demand", correct: false }
   explanation: Typical and tail, for both numbers.

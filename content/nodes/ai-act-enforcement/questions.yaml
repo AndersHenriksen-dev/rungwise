@@ -5,9 +5,9 @@
   prompt: Who supervises and fines providers of general-purpose AI models?
   options:
     - { text: "The Commission, through the AI Office", correct: true }
-    - { text: "Each national data protection authority", correct: false }
-    - { text: "The European Central Bank", correct: false }
-    - { text: "Notified bodies", correct: false }
+    - { text: "Each national data protection authority in the member state", correct: false }
+    - { text: "The European Central Bank, together with national banks", correct: false }
+    - { text: "Notified bodies, which usually assess each model's conformity", correct: false }
   explanation: AI systems go to national market surveillance authorities.
 
 - id: fin-msa
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: By default, which authority is the market surveillance authority for high-risk systems used by a bank in direct connection with its financial services?
   options:
-    - { text: "The national financial supervisor of that bank", correct: true }
-    - { text: "The AI Office", correct: false }
-    - { text: "The national data protection authority", correct: false }
-    - { text: "The national consumer ombudsman", correct: false }
+    - { text: "The financial supervisor already responsible for that bank", correct: true }
+    - { text: "The AI Office, which handles all high-risk systems in banks", correct: false }
+    - { text: "The national data protection authority for each member state", correct: false }
+    - { text: "The national consumer ombudsman, as the body for complaints", correct: false }
   explanation: Article 74(6); a member state may designate another authority with coordination.
 
 - id: middle-tier
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What is the fine cap for breaching most provider and deployer duties, for a company that is not an SME?
   options:
-    - { text: "EUR 15 million or 3% of worldwide turnover, whichever is higher", correct: true }
-    - { text: "EUR 35 million or 7%, whichever is higher", correct: false }
-    - { text: "EUR 7.5 million or 1%, whichever is higher", correct: false }
-    - { text: "EUR 15 million or 3%, whichever is lower", correct: false }
+    - { text: "EUR 15 million or 3% of turnover, whichever is higher", correct: true }
+    - { text: "EUR 35 million or 7% of turnover, whichever is higher", correct: false }
+    - { text: "EUR 7.5 million or 1% of turnover, whichever is higher", correct: false }
+    - { text: "EUR 15 million or 3% of turnover, whichever is lower", correct: false }
   explanation: 35 million or 7% is for prohibitions, 7.5 million or 1% for misleading information.
 
 - id: explain-right
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: What does the AI Act's right to explanation give a person affected by a decision based on a high-risk Annex III system?
   options:
-    - { text: "A clear and meaningful explanation of the system's role in the decision and the main elements of the decision", correct: true }
-    - { text: "A copy of the model's weights", correct: false }
-    - { text: "An automatic reversal of the decision", correct: false }
-    - { text: "Compensation from the provider", correct: false }
+    - { text: "A clear explanation of the system's role in the decision and its main elements", correct: true }
+    - { text: "A copy of the model's weights, so the person can check the decision", correct: false }
+    - { text: "An automatic reversal of the decision, whatever its outcome was", correct: false }
+    - { text: "Compensation from the provider for any decision that went against them", correct: false }
   explanation: It applies where the decision has legal or similarly significant effects.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: How do the fine caps differ for SMEs, including start-ups?
   options:
-    - { text: "The lower of the fixed amount and the turnover share applies, instead of the higher", correct: true }
-    - { text: "SMEs cannot be fined", correct: false }
-    - { text: "SMEs pay half of the higher amount", correct: false }
-    - { text: "SMEs face only warnings for two years", correct: false }
+    - { text: "The lower of the two amounts applies, instead of the higher", correct: true }
+    - { text: "SMEs cannot be fined under the Act, only warned in writing", correct: false }
+    - { text: "SMEs pay half of whichever amount is higher in the tier", correct: false }
+    - { text: "SMEs face only warnings during their first two years in business", correct: false }
   explanation: The Omnibus extended this to small mid-caps for the lower two tiers.
 
 - id: caps-not-tariffs
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why are the fine figures described as caps rather than tariffs?
   options:
-    - { text: "Authorities set the actual fine by gravity, duration, people affected, cooperation and mitigation", correct: true }
-    - { text: "Fines are always the maximum", correct: false }
-    - { text: "Fines are fixed by the AI Office for all", correct: false }
-    - { text: "Only the turnover share is ever used", correct: false }
+    - { text: "Authorities weigh gravity, duration, cooperation and any mitigation", correct: true }
+    - { text: "Fines always equal the cap, whatever the circumstances", correct: false }
+    - { text: "The AI Office fixes one amount for every operator in the EU", correct: false }
+    - { text: "Only the turnover share is used, and the fixed amount is dropped", correct: false }
   explanation: Behaviour before and after a breach moves the fine.
 
 - id: complaint
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Who can lodge a complaint with a market surveillance authority under the AI Act?
   options:
-    - { text: "Any person with grounds to believe the Act has been infringed", correct: true }
-    - { text: "Only people directly harmed", correct: false }
-    - { text: "Only competitors", correct: false }
-    - { text: "Only other authorities", correct: false }
+    - { text: "Any person with grounds to believe the Act was infringed", correct: true }
+    - { text: "Only people who were directly harmed by the infringement", correct: false }
+    - { text: "Only competitors who can show a loss of market share", correct: false }
+    - { text: "Persons harmed, once they have first complained to the operator", correct: false }
   explanation: Complaints feed enforcement, alongside inspections.
 
 - id: same-supervisor
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: What is the practical effect of Article 74(6) for a bank?
   options:
-    - { text: "AI Act supervision of its high-risk systems comes through its existing financial supervisory relationship", correct: true }
-    - { text: "Its AI systems are not supervised", correct: false }
-    - { text: "It must create a new regulator relationship for AI", correct: false }
-    - { text: "Only the ECB supervises its AI", correct: false }
+    - { text: "AI supervision comes through its existing financial supervisor", correct: true }
+    - { text: "Its AI systems fall outside any supervision, being internal", correct: false }
+    - { text: "It must open a new relationship with a separate AI regulator", correct: false }
+    - { text: "Only the ECB supervises its AI, not the national authority", correct: false }
   explanation: The supervisor that already reviews its models also checks AI Act duties.
 
 # apply
@@ -127,10 +127,10 @@
   format: multipleChoice
   prompt: A rejected applicant asks a bank to explain a loan decision that used a high-risk credit model. What must the explanation cover under the AI Act?
   options:
-    - { text: "The role the system played in the decision and the main elements of the decision", correct: true }
-    - { text: "The model's full source code", correct: false }
-    - { text: "Nothing, since a human signed off", correct: false }
-    - { text: "Only the applicant's score", correct: false }
+    - { text: "The system's role in the decision and its main elements", correct: true }
+    - { text: "The model's source code, so the applicant can verify the score", correct: false }
+    - { text: "Nothing, since a human signed off on the final decision", correct: false }
+    - { text: "Only the applicant's score, without how it was reached", correct: false }
   explanation: GDPR rights on automated decisions apply alongside this.
 
 # analyse
@@ -151,10 +151,10 @@
   format: multipleChoice
   prompt: Two deployers breach the same duty. One followed the instructions, kept logs and reported promptly; the other ignored a known risk. How will fines likely differ?
   options:
-    - { text: "The first will likely face a lower fine, since cooperation and mitigation weigh in", correct: true }
-    - { text: "Both pay the cap", correct: false }
-    - { text: "The first pays more for reporting", correct: false }
-    - { text: "Neither can be fined", correct: false }
+    - { text: "The first likely pays less, since mitigation counts", correct: true }
+    - { text: "Both will pay the cap, as they breached the same duty", correct: false }
+    - { text: "The first pays more, because reporting admits the breach", correct: false }
+    - { text: "Neither can be fined, as the breach was not intentional", correct: false }
   explanation: The caps are maxima; conduct moves the amount.
 
 - id: smc-prohibited
@@ -162,10 +162,10 @@
   format: multipleChoice
   prompt: A small mid-cap uses a prohibited practice and argues the lower-of rule caps its fine. What is wrong?
   options:
-    - { text: "For small mid-caps, the Omnibus extended the lower-of rule to the other two tiers, not to prohibited practices", correct: true }
-    - { text: "Nothing; small mid-caps are always on the lower rule", correct: false }
-    - { text: "Small mid-caps cannot be fined", correct: false }
-    - { text: "The rule only applies to models", correct: false }
+    - { text: "The lower-of rule covers small mid-caps in two tiers, not prohibitions", correct: true }
+    - { text: "Nothing is wrong, as small mid-caps are always on the lower rule in every tier", correct: false }
+    - { text: "Small mid-caps cannot be fined for a prohibited practice under the Act", correct: false }
+    - { text: "The lower-of rule only applies to model providers, not to ordinary companies", correct: false }
   explanation: SMEs, including start-ups, keep the lower-of rule for all tiers.
 
 # evaluate
@@ -174,10 +174,10 @@
   format: multipleChoice
   prompt: With a limited budget, which investment most reduces a bank's AI Act enforcement risk?
   options:
-    - { text: "A register with retrievable classification records, assessments, logs and oversight evidence", correct: true }
-    - { text: "A reserve fund for fines", correct: false }
-    - { text: "Insurance against AI Act fines", correct: false }
-    - { text: "A public statement of compliance", correct: false }
+    - { text: "A register of classification records, assessments, logs and oversight evidence", correct: true }
+    - { text: "A reserve fund sized to cover the top fine tier for every system", correct: false }
+    - { text: "Insurance cover that pays out if an AI Act fine is imposed on the bank", correct: false }
+    - { text: "A public statement of compliance with the AI Act, signed by the board", correct: false }
   explanation: Enforcement starts with requests for records.
 
 - id: explain-design
@@ -185,13 +185,13 @@
   format: scenario
   prompt: "A bank's credit model is accurate but its vendor cannot say which factors drove each decision. Is that acceptable for the AI Act?"
   options:
-    - { text: "No", correct: true }
-    - { text: "Yes", correct: false }
-    - { text: "Only for loans under EUR 10,000", correct: false }
+    - { text: "No, it cannot show the main elements of a decision", correct: true }
+    - { text: "Yes, accuracy is what the Act asks of a credit model", correct: false }
+    - { text: "Only for small loans, under a threshold set by the bank", correct: false }
   reasons:
-    - { text: "The bank must be able to explain the system's role and the main elements of each decision to affected people", correct: true }
-    - { text: "Accuracy removes the explanation duty", correct: false }
-    - { text: "Explanations are only owed to regulators", correct: false }
+    - { text: "Affected people are owed the system's role and main elements of the decision", correct: true }
+    - { text: "High accuracy removes the explanation duty once error rates are low", correct: false }
+    - { text: "Explanations are owed only to the regulators on their request, not to applicants", correct: false }
   explanation: Explainability is a procurement requirement for high-risk credit models.
 
 - id: which-regulator
@@ -199,8 +199,8 @@
   format: multipleChoice
   prompt: A bank's AI team wants to engage early with the authority on a borderline high-risk classification. Who is the natural first contact?
   options:
-    - { text: "Its financial supervisor, as the default market surveillance authority for its financial services AI", correct: true }
-    - { text: "The AI Office", correct: false }
-    - { text: "A notified body", correct: false }
-    - { text: "The European Parliament", correct: false }
+    - { text: "Its financial supervisor, the default authority for its AI", correct: true }
+    - { text: "The AI Office, since it handles every borderline classification", correct: false }
+    - { text: "A notified body, since it decides on classification disputes", correct: false }
+    - { text: "The European Parliament, which sets the classification rules", correct: false }
   explanation: The AI Office is for general-purpose models, not a bank's systems.

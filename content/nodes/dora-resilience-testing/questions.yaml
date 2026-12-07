@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: How often must ICT systems supporting critical or important functions be tested under DORA's programme?
   options:
-    - { text: "At least once a year", correct: true }
-    - { text: "Every three years", correct: false }
-    - { text: "Only after incidents", correct: false }
-    - { text: "Every five years", correct: false }
+    - { text: "At least once a year, for every such system", correct: true }
+    - { text: "Every three years, in line with the TLPT cycle", correct: false }
+    - { text: "Only after a major incident has occurred", correct: false }
+    - { text: "Every five years, with a yearly desk review", correct: false }
   explanation: Every three years is the TLPT cycle for selected entities.
 
 - id: tlpt-freq
@@ -15,9 +15,9 @@
   format: multipleChoice
   prompt: How often must an identified entity carry out threat-led penetration testing?
   options:
-    - { text: "At least every three years", correct: true }
-    - { text: "Every year", correct: false }
-    - { text: "Every ten years", correct: false }
+    - { text: "At least every three years, in a live test", correct: true }
+    - { text: "Every year, as part of the yearly programme", correct: false }
+    - { text: "Every ten years, aligned to the strategy cycle", correct: false }
     - { text: "Only when the supervisor finds a breach", correct: false }
   explanation: The supervisor identifies which entities must run TLPT.
 
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Which framework does DORA's TLPT method build on?
   options:
-    - { text: "TIBER-EU", correct: true }
-    - { text: "ISO 27001", correct: false }
+    - { text: "TIBER-EU, the EU red-teaming framework", correct: true }
+    - { text: "ISO 27001, the information security standard", correct: false }
     - { text: "The NIST AI Risk Management Framework", correct: false }
-    - { text: "Basel III", correct: false }
+    - { text: "Basel III, the banking capital framework", correct: false }
   explanation: Threat Intelligence-Based Ethical Red Teaming.
 
 - id: external
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: An entity uses internal testers for TLPT. How often must it use external testers?
   options:
-    - { text: "For every third test", correct: true }
-    - { text: "Never", correct: false }
-    - { text: "For every test", correct: false }
-    - { text: "Every ten years", correct: false }
+    - { text: "For every third test, by an outside team", correct: true }
+    - { text: "Never, since independent internal testers are enough", correct: false }
+    - { text: "For every single test, with no internal testing", correct: false }
+    - { text: "Once every ten years, when the supervisor asks", correct: false }
   explanation: Credit institutions classified as significant under the ECB's supervision must use only external testers.
 
 # understand
@@ -50,9 +50,9 @@
   prompt: Why does TLPT run on live production systems?
   options:
     - { text: "It tests the real defences and functions an attacker would face", correct: true }
-    - { text: "Test environments are prohibited", correct: false }
-    - { text: "It is cheaper", correct: false }
-    - { text: "Supervisors require downtime", correct: false }
+    - { text: "Test environments are banned by DORA for all critical functions", correct: false }
+    - { text: "It is usually cheaper than building a realistic test copy", correct: false }
+    - { text: "Supervisors require downtime to measure the recovery time", correct: false }
   explanation: The safeguards and rules of engagement matter more as a result.
 
 - id: resilience
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why do regression evaluations and failover drills belong in a DORA testing programme?
   options:
-    - { text: "Resilience means the function keeps working, not only that attackers stay out", correct: true }
-    - { text: "They are security tests", correct: false }
-    - { text: "DORA only covers attacks", correct: false }
-    - { text: "They replace penetration tests", correct: false }
+    - { text: "They show the function keeps working, not only that attackers stay out", correct: true }
+    - { text: "They are security tests that sit under the penetration testing rules", correct: false }
+    - { text: "DORA only covers cyber attacks, so these tests are voluntary extras", correct: false }
+    - { text: "They replace penetration tests once the system uses AI models", correct: false }
   explanation: A silent model regression is a resilience failure.
 
 - id: provider-in
@@ -72,9 +72,9 @@
   prompt: Why must critical-function contracts require the provider to take part in TLPT?
   options:
     - { text: "The provider's systems are part of the function the red team tests", correct: true }
-    - { text: "Providers run the TLPT", correct: false }
-    - { text: "To share the cost", correct: false }
-    - { text: "Providers are exempt otherwise", correct: false }
+    - { text: "Providers run the TLPT themselves, as the independent testers", correct: false }
+    - { text: "To split the cost of the red team between bank and provider", correct: false }
+    - { text: "Providers are otherwise exempt from every DORA duty and test", correct: false }
   explanation: A model API behind a critical function is in scope.
 
 - id: proportion
@@ -83,9 +83,9 @@
   prompt: How are test types chosen for the basic programme?
   options:
     - { text: "Risk-based and proportionate to size, complexity and criticality", correct: true }
-    - { text: "The same list for every entity", correct: false }
-    - { text: "Chosen by the ICT vendor", correct: false }
-    - { text: "Only penetration tests count", correct: false }
+    - { text: "The same fixed list applies to every entity, whatever its size", correct: false }
+    - { text: "The ICT vendor picks them for each bank it serves, to avoid bias", correct: false }
+    - { text: "Only penetration tests count, as other tests are optional extras", correct: false }
   explanation: The programme must still be comprehensive.
 
 # apply
@@ -95,9 +95,9 @@
   prompt: Which test fits the risk that a retrieved document tricks a support agent into revealing data?
   options:
     - { text: "Adversarial testing with poisoned documents in the retrieval index", correct: true }
-    - { text: "A network port scan", correct: false }
-    - { text: "A load test", correct: false }
-    - { text: "A source code licence review", correct: false }
+    - { text: "A network port scan of the servers that host the whole assistant stack", correct: false }
+    - { text: "A load test at several times the usual peak customer traffic", correct: false }
+    - { text: "A licence review of the open source code the assistant relies on", correct: false }
   explanation: Indirect prompt injection comes through retrieved content.
 
 - id: tlpt-cycles
@@ -128,12 +128,12 @@
   prompt: "A bank's credit assistant depends on one model API. Which test best checks DORA resilience for that dependency?"
   options:
     - { text: "A failover drill to the fallback model or process, with timings", correct: true }
-    - { text: "A penetration test of the bank's website", correct: false }
-    - { text: "A review of the vendor's marketing", correct: false }
+    - { text: "A penetration test of the bank's public website and its login page", correct: false }
+    - { text: "A review of the vendor's marketing claims about its uptime", correct: false }
   reasons:
-    - { text: "It shows the function keeps working when the provider fails", correct: true }
-    - { text: "Website tests cover all dependencies", correct: false }
-    - { text: "Vendors guarantee availability", correct: false }
+    - { text: "It shows the function keeps working when the provider fails entirely", correct: true }
+    - { text: "Website tests cover all the dependencies behind the assistant", correct: false }
+    - { text: "Vendors usually guarantee availability, so no drill is needed", correct: false }
   explanation: Record the drill as evidence.
 
 # analyse
@@ -154,10 +154,10 @@
   format: multipleChoice
   prompt: A supervisor asks for evidence of AI testing. The bank has test reports but no record of fixes. What is missing?
   options:
-    - { text: "Proof that findings were remediated and retested", correct: true }
-    - { text: "Nothing", correct: false }
-    - { text: "The model's source code", correct: false }
-    - { text: "Marketing materials", correct: false }
+    - { text: "Proof that each finding was remediated and retested", correct: true }
+    - { text: "Nothing is missing, as reports alone satisfy a supervisor", correct: false }
+    - { text: "The full source code of the model and the vendor's weights", correct: false }
+    - { text: "A summary of the vendor's marketing materials on testing", correct: false }
   explanation: DORA requires weaknesses to be remediated, not only found.
 
 - id: scope-tlpt
@@ -165,10 +165,10 @@
   format: multipleChoice
   prompt: A bank's TLPT scope excludes its customer-facing AI agent with tool access. Why is that a weakness?
   options:
-    - { text: "Threat intelligence includes attacks on language model applications, so the agent is a realistic path", correct: true }
-    - { text: "TLPT must cover every system", correct: false }
-    - { text: "AI agents are always critical", correct: false }
-    - { text: "None", correct: false }
+    - { text: "Attackers target language model apps, so the agent is a realistic path", correct: true }
+    - { text: "TLPT must cover every system the bank runs, however minor its role", correct: false }
+    - { text: "AI agents are always classed as critical functions under the DORA text", correct: false }
+    - { text: "Not a weakness, because TLPT covers only core banking systems", correct: false }
   explanation: Scope should follow realistic threats to critical functions.
 
 # evaluate
@@ -177,10 +177,10 @@
   format: multipleChoice
   prompt: A bank has budget for one new AI test type this year. Its main AI is a retrieval assistant used by advisers on customer files. Which gives most value?
   options:
-    - { text: "Adversarial tests for prompt injection and data leakage through retrieval", correct: true }
-    - { text: "A load test at ten times peak traffic", correct: false }
-    - { text: "A user satisfaction survey", correct: false }
-    - { text: "A review of the model's architecture paper", correct: false }
+    - { text: "Adversarial tests for prompt injection and leakage through retrieval", correct: true }
+    - { text: "A load test at ten times peak traffic, to check the retrieval index", correct: false }
+    - { text: "A user satisfaction survey covering the advisers' views on speed", correct: false }
+    - { text: "A review of the research paper that describes the model architecture", correct: false }
   explanation: Retrieval over customer files makes injection and leakage the top risks.
 
 - id: who-tests
@@ -188,13 +188,13 @@
   format: scenario
   prompt: "The team that built an AI agent offers to test it for DORA. Is that acceptable?"
   options:
-    - { text: "Not alone", correct: true }
-    - { text: "Yes, fully", correct: false }
-    - { text: "Yes, if the vendor agrees", correct: false }
+    - { text: "Not on its own; an independent party must test", correct: true }
+    - { text: "Yes, the builders can test it fully themselves", correct: false }
+    - { text: "Yes, if the model vendor agrees to the plan", correct: false }
   reasons:
     - { text: "Tests must be run by independent parties without conflicts of interest", correct: true }
-    - { text: "Builders know the system best, so they must test it", correct: false }
-    - { text: "Only vendors may test", correct: false }
+    - { text: "Builders know the system best, so the programme should use them alone", correct: false }
+    - { text: "Only vendors may test an AI system, since they own the model weights", correct: false }
   explanation: The builders can supply test cases; an independent team runs and judges them.
 
 - id: regression-claim
@@ -202,8 +202,8 @@
   format: multipleChoice
   prompt: A colleague says model regressions are a quality issue, not a DORA issue. How strong is that?
   options:
-    - { text: "Weak; a silent regression in a critical function is a resilience failure DORA's testing should catch", correct: true }
-    - { text: "Strong; DORA only covers cyber attacks", correct: false }
-    - { text: "Strong; regressions are the vendor's problem", correct: false }
-    - { text: "Weak only for public bodies", correct: false }
+    - { text: "Weak; a silent regression is a resilience failure DORA's tests cover", correct: true }
+    - { text: "Strong; DORA covers only cyber attacks, not how well a model works", correct: false }
+    - { text: "Strong; regressions are the vendor's problem and never the bank's own", correct: false }
+    - { text: "Weak, but only for entities selected for TLPT by the supervisor", correct: false }
   explanation: Operational resilience covers the function working as intended.

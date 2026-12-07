@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: In the example, how did work time compare with elapsed time?
   options:
-    - { text: "About 75 minutes of work against about 9 working days elapsed", correct: true }
-    - { text: "Work and elapsed time were equal", correct: false }
-    - { text: "Work took 9 days, elapsed time 75 minutes", correct: false }
-    - { text: "Neither was measured", correct: false }
+    - { text: "About 75 minutes of work over about 9 working days", correct: true }
+    - { text: "About 75 hours of work spread over about 9 working days", correct: false }
+    - { text: "Work and elapsed time were both about 9 working days", correct: false }
+    - { text: "About 9 days of work, with about 75 minutes elapsed", correct: false }
   explanation: Waiting dominated.
 
 - id: keep-scorecard
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What happened to the validated credit scorecard in the redesign?
   options:
-    - { text: "It was kept", correct: true }
-    - { text: "It was replaced by a language model", correct: false }
-    - { text: "It was removed", correct: false }
-    - { text: "It was turned into rules", correct: false }
+    - { text: "It was kept, as a validated model on structured data", correct: true }
+    - { text: "It was replaced by a language model that reads each file", correct: false }
+    - { text: "It was removed, as underwriters now judge every case", correct: false }
+    - { text: "It was converted into a set of rules in the flow", correct: false }
   explanation: Validated structured scoring stays with classic ML.
 
 - id: letter
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Which tool produces the offer letter in the new flow?
   options:
-    - { text: "A script filling a template", correct: true }
-    - { text: "A language model", correct: false }
-    - { text: "An underwriter", correct: false }
-    - { text: "RPA", correct: false }
+    - { text: "A script filling a template from system data", correct: true }
+    - { text: "A language model writing each letter afresh", correct: false }
+    - { text: "An underwriter who writes each offer by hand", correct: false }
+    - { text: "RPA bots clicking through the old letter system", correct: false }
   explanation: Structured data into a template.
 
 - id: act
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: Why must the redesign document AI Act duties?
   options:
-    - { text: "Credit scoring of natural persons is high-risk under the AI Act", correct: true }
-    - { text: "All loan letters are high-risk", correct: false }
-    - { text: "Scripts are high-risk", correct: false }
-    - { text: "It does not need to", correct: false }
+    - { text: "Credit scoring of people is high-risk under the AI Act", correct: true }
+    - { text: "Every letter sent by a bank counts as high-risk under the AI Act", correct: false }
+    - { text: "Any script that fills a template counts as high-risk by itself", correct: false }
+    - { text: "It need not, since the redesign sits outside the AI Act", correct: false }
   explanation: The duties attach to the use.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why could the completeness check step be removed?
   options:
-    - { text: "Checking documents on upload removes the reason it existed", correct: true }
-    - { text: "Completeness no longer matters", correct: false }
-    - { text: "Customers stopped uploading", correct: false }
-    - { text: "The scorecard checks completeness", correct: false }
+    - { text: "Checking on upload removes the reason the step existed", correct: true }
+    - { text: "Completeness no longer matters for credit decisions", correct: false }
+    - { text: "Customers simply stopped sending incomplete documents", correct: false }
+    - { text: "The scorecard now checks completeness of each file", correct: false }
   explanation: Move checks to the front.
 
 - id: data-entry
@@ -61,9 +61,9 @@
   prompt: Why was data entry a step to remove rather than speed up?
   options:
     - { text: "It existed only to move data from PDFs into the system", correct: true }
-    - { text: "Data entry is always wrong", correct: false }
-    - { text: "Typists were unavailable", correct: false }
-    - { text: "The system had no fields", correct: false }
+    - { text: "Typed data is always wrong, so speed would not help", correct: false }
+    - { text: "Typists were unavailable, so the step often stalled", correct: false }
+    - { text: "The system had no input fields for income figures", correct: false }
   explanation: Capture information once, at the source.
 
 - id: signoff
@@ -71,22 +71,22 @@
   format: multipleChoice
   prompt: Why change sign-off from every loan to a risk-based limit?
   options:
-    - { text: "The rule was set for older volumes; risk-based routing keeps scrutiny where it matters", correct: true }
-    - { text: "Sign-offs are illegal", correct: false }
-    - { text: "Managers asked for it", correct: false }
-    - { text: "Large loans are safer", correct: false }
-  explanation: Keep controls, drop outdated ones.
+    - { text: "Risk-based routing keeps scrutiny where it matters", correct: true }
+    - { text: "Sign-offs are no longer allowed under lending rules", correct: false }
+    - { text: "Managers asked to be freed from approving small loans", correct: false }
+    - { text: "Large loans are safer than small ones, so they need less checking", correct: false }
+  explanation: The rule was set when volumes were lower. Keep controls, drop outdated ones.
 
 - id: sample
   depth: understand
   format: multipleChoice
   prompt: Why review a random sample of automatic decisions weekly?
   options:
-    - { text: "It is a control that catches silent errors in the automated path", correct: true }
-    - { text: "To slow down decisions", correct: false }
-    - { text: "Customers request it", correct: false }
-    - { text: "Scripts need it to run", correct: false }
-  explanation: Automation needs ongoing checks.
+    - { text: "It catches silent errors in the automated path", correct: true }
+    - { text: "It makes automatic decisions slower on purpose", correct: false }
+    - { text: "Customers request it when they are refused", correct: false }
+    - { text: "Scripts need a weekly sample to keep running", correct: false }
+  explanation: A sample is a control on the automated path; automation needs ongoing checks.
 
 # apply
 - id: rework-days
@@ -156,10 +156,10 @@
   format: multipleChoice
   prompt: Six months after launch, defaults on automatic decisions are 2.4% against 1.5% on underwriter decisions for similar scores. What should happen?
   options:
-    - { text: "Investigate the automated path, such as extraction errors or routing rules, and tighten them", correct: true }
-    - { text: "Nothing; automation is faster", correct: false }
-    - { text: "Stop all lending", correct: false }
-    - { text: "Raise the limits", correct: false }
+    - { text: "Investigate the automated path, such as extraction and routing", correct: true }
+    - { text: "Nothing, since faster decisions justify a slightly higher default rate", correct: false }
+    - { text: "Stop all lending until the automated path is rebuilt from scratch", correct: false }
+    - { text: "Raise the automatic limits so that more cases skip underwriters", correct: false }
   explanation: That is why the comparison is monitored.
 
 - id: bolt-version
@@ -167,11 +167,11 @@
   format: multipleChoice
   prompt: A rival plan adds AI only to the data entry step, cutting 20 minutes to 2. What does the map predict?
   options:
-    - { text: "Elapsed time barely moves, since queues, sign-offs and rework remain", correct: true }
-    - { text: "Elapsed time halves", correct: false }
-    - { text: "Rework disappears", correct: false }
-    - { text: "Sign-offs speed up", correct: false }
-  explanation: A bolt-on speeds a step, not the process.
+    - { text: "Elapsed time barely moves, as queues and rework remain", correct: true }
+    - { text: "Elapsed time halves, since data entry was the main delay", correct: false }
+    - { text: "Rework disappears automatically since typing errors end", correct: false }
+    - { text: "Sign-offs speed up, as decisions arrive better prepared", correct: false }
+  explanation: A bolt-on speeds a step, not the process. Sign-offs and rework still set the elapsed time.
 
 # evaluate
 - id: replace-uw
@@ -179,13 +179,13 @@
   format: scenario
   prompt: "A sponsor asks to send every application through the automatic path and drop underwriters. What do you advise?"
   options:
-    - { text: "Keep underwriters for unusual and large cases", correct: true }
-    - { text: "Drop underwriters", correct: false }
-    - { text: "Send everything to underwriters", correct: false }
+    - { text: "Keep underwriters for unusual and large cases, routed by rules", correct: true }
+    - { text: "Drop underwriters, since the automatic path handles the full range of cases", correct: false }
+    - { text: "Send everything to underwriters and skip the automatic path", correct: false }
   reasons:
-    - { text: "Judgement and accountability are needed where cases do not fit the rules", correct: true }
-    - { text: "Models handle every case well", correct: false }
-    - { text: "Automation never helps", correct: false }
+    - { text: "Odd cases need judgement and a person who is accountable", correct: true }
+    - { text: "Models cope with unusual cases as well as routine ones", correct: false }
+    - { text: "Automation does not help with routine cases at all", correct: false }
   explanation: Route by complexity.
 
 - id: measures
@@ -193,10 +193,10 @@
   format: multipleChoice
   prompt: Which set of measures best shows whether the redesign works?
   options:
-    - { text: "Elapsed time, rework rate, extraction accuracy, routing share, sample review results and default rates", correct: true }
-    - { text: "Number of AI calls", correct: false }
-    - { text: "Underwriter headcount only", correct: false }
-    - { text: "Customer survey only", correct: false }
+    - { text: "Elapsed time, rework, extraction accuracy, routing, reviews and defaults", correct: true }
+    - { text: "The number of AI calls made, tokens used and model uptime each month", correct: false }
+    - { text: "Underwriter headcount only, since savings are what justifies the work", correct: false }
+    - { text: "Customer satisfaction only, measured by one survey after launch", correct: false }
   explanation: Speed, quality and risk together.
 
 - id: transfer
@@ -204,8 +204,8 @@
   format: multipleChoice
   prompt: What carries over from this example to other processes?
   options:
-    - { text: "The method: map, question each step, choose tools by part, rebuild flow and controls", correct: true }
-    - { text: "The exact numbers", correct: false }
-    - { text: "Using a scorecard everywhere", correct: false }
-    - { text: "Removing all sign-offs", correct: false }
-  explanation: The numbers are illustrative; the method is general.
+    - { text: "The method: map, question steps, choose tools, rebuild flow", correct: true }
+    - { text: "The exact times and volumes, which hold in most banks", correct: false }
+    - { text: "Using a classic scorecard as the decision in every process", correct: false }
+    - { text: "Removing every sign-off, since each one only adds waiting time", correct: false }
+  explanation: "The numbers are illustrative; the method of mapping, questioning steps, choosing tools and rebuilding the flow with its controls is general."

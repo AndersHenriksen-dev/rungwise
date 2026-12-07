@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is the pilot trap?
   options:
-    - { text: "Successful pilots that never reach production", correct: true }
-    - { text: "Pilots that fail on accuracy", correct: false }
-    - { text: "Pilots that run over budget", correct: false }
-    - { text: "Pilots that are stopped early", correct: false }
+    - { text: "Pilots that succeed but never reach production", correct: true }
+    - { text: "Pilots that fail on accuracy and are abandoned", correct: false }
+    - { text: "Pilots that run over budget before finishing", correct: false }
+    - { text: "Pilots stopped early after a poor interim review", correct: false }
   explanation: The causes are mostly outside the model.
 
 - id: path
@@ -16,9 +16,9 @@
   prompt: Which sequence describes the production path?
   options:
     - { text: "Harden, readiness gate, staged rollout, operate and monitor", correct: true }
-    - { text: "Demo, launch, celebrate", correct: false }
-    - { text: "Buy licences, send an email, done", correct: false }
-    - { text: "Monitor, harden, pilot, launch", correct: false }
+    - { text: "Launch to everyone, harden, then run a readiness gate", correct: false }
+    - { text: "Staged rollout, harden, readiness gate, then operate", correct: false }
+    - { text: "Operate and monitor, harden, readiness gate, then staged rollout", correct: false }
   explanation: Monitoring feeds back into hardening.
 
 - id: manage
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: Which two owners should be named before the readiness gate?
   options:
-    - { text: "A business owner for the value and a technical owner for running it", correct: true }
-    - { text: "The vendor and the CEO", correct: false }
-    - { text: "The innovation team and the pilot users", correct: false }
-    - { text: "Legal and procurement", correct: false }
+    - { text: "A business owner for value and a technical owner for running it", correct: true }
+    - { text: "The vendor's account manager and the company's chief executive", correct: false }
+    - { text: "The innovation team that ran the pilot and its volunteer users", correct: false }
+    - { text: "The legal team and the procurement team that signed the contract", correct: false }
   explanation: Missing ownership is the most common cause of the trap.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why does a scale-up budget that covers only more licences and tokens stall?
   options:
-    - { text: "Integration, support, monitoring, compliance and migrations were skipped in the pilot and still need doing", correct: true }
-    - { text: "Licences cannot be scaled", correct: false }
-    - { text: "Tokens get more expensive at scale", correct: false }
-    - { text: "Models stop working at scale", correct: false }
+    - { text: "The pilot skipped integration, support and compliance work that remains", correct: true }
+    - { text: "Models degrade in production, so the budget must go to retraining them", correct: false }
+    - { text: "Licences cannot be scaled beyond pilot size, so only vendors can fix it", correct: false }
+    - { text: "Token prices rise sharply at scale, which is the main cause of stalls", correct: false }
   explanation: The invisible work is most of the work.
 
 - id: long-tail
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why do the 15% of unusual cases often decide whether a tool helps?
   options:
-    - { text: "Wrong answers on them cause most harm and rework; the tool must detect them and route them to people", correct: true }
-    - { text: "They are the most profitable cases", correct: false }
-    - { text: "Pilots always include them", correct: false }
-    - { text: "Regulators only check unusual cases", correct: false }
+    - { text: "Errors there cause most harm, so they must be detected and routed to people", correct: true }
+    - { text: "They are the most profitable cases, so any error on them costs the most revenue", correct: false }
+    - { text: "Regulators only inspect unusual cases, so those drive the compliance risk", correct: false }
+    - { text: "They make up most of the volume, so average accuracy depends on them", correct: false }
   explanation: Graceful handling of the tail is a design goal.
 
 - id: staged
@@ -72,9 +72,9 @@
   prompt: Why roll out to one team or region at a time?
   options:
     - { text: "Problems appear at a scale where they can be paused and fixed", correct: true }
-    - { text: "It is cheaper to license", correct: false }
-    - { text: "Regulators require it", correct: false }
-    - { text: "Users prefer waiting", correct: false }
+    - { text: "Licences are usually cheaper when bought one team at a time", correct: false }
+    - { text: "Regulators require every AI rollout to go region by region", correct: false }
+    - { text: "Users prefer waiting, so resistance is lower if launch dates slip", correct: false }
   explanation: Watch the same metrics as the pilot at each stage.
 
 - id: no-scale
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why can stopping after a successful pilot be a good outcome?
   options:
-    - { text: "Value at scale, a new vendor product or a failed capture plan can make scaling not worth it", correct: true }
-    - { text: "Pilots should always stop", correct: false }
-    - { text: "Successful pilots cannot be scaled", correct: false }
-    - { text: "It saves the innovation budget", correct: false }
+    - { text: "Scaled value may shrink, a vendor may cover it, or capture may fail", correct: true }
+    - { text: "Pilots should always stop at the pilot, since scaling adds only risk", correct: false }
+    - { text: "A successful pilot cannot be scaled because its data was hand-picked", correct: false }
+    - { text: "Stopping saves the innovation budget, which is the main reason to do it", correct: false }
   explanation: A stated reason makes it a success of the process.
 
 # apply
@@ -107,10 +107,10 @@
   format: multipleChoice
   prompt: Which item belongs in the evidence for a readiness gate?
   options:
-    - { text: "Accuracy on an evaluation set extended with the pilot's edge cases, plus a rollback plan", correct: true }
-    - { text: "Pilot users' testimonials only", correct: false }
-    - { text: "The vendor's marketing deck", correct: false }
-    - { text: "A launch date chosen by marketing", correct: false }
+    - { text: "Accuracy on an evaluation set with the pilot's edge cases, and a rollback plan", correct: true }
+    - { text: "Testimonials from pilot users, which show that adoption will hold", correct: false }
+    - { text: "The vendor's published benchmark scores, taken as proof for your data", correct: false }
+    - { text: "A launch date agreed with marketing, plus a list of target customers", correct: false }
   explanation: The gate asks for evidence at production scale.
 
 - id: rollout-steps
@@ -130,12 +130,12 @@
   prompt: "In production, the model is unsure about a case or is unavailable. What should happen?"
   options:
     - { text: "Route the case to a person, with any partial output as a start", correct: true }
-    - { text: "Force the model to answer anyway", correct: false }
-    - { text: "Drop the case", correct: false }
+    - { text: "Force the model to answer anyway so that automation stays high at all times", correct: false }
+    - { text: "Drop the case and log it for the next quarterly review", correct: false }
   reasons:
     - { text: "Pausing for human input on blockers keeps the system under control", correct: true }
-    - { text: "Models are never unsure", correct: false }
-    - { text: "Dropped cases have no cost", correct: false }
+    - { text: "Models are never unsure, so the fallback only matters in outages", correct: false }
+    - { text: "Dropped cases usually have no cost, so nothing is lost by skipping them", correct: false }
   explanation: Fallbacks are designed, not improvised.
 
 # analyse
@@ -157,9 +157,9 @@
   prompt: Accuracy was 95% in the pilot and is 86% in the first production region. What is the most likely reason?
   options:
     - { text: "Production sees the long tail of cases the pilot did not", correct: true }
-    - { text: "The model got worse overnight", correct: false }
-    - { text: "Production users are less skilled", correct: false }
-    - { text: "Monitoring is broken", correct: false }
+    - { text: "The model's weights degrade steadily once it goes live", correct: false }
+    - { text: "Production users are less skilled at writing prompts", correct: false }
+    - { text: "Monitoring counts the same cases twice, which inflates errors", correct: false }
   explanation: Extend the evaluation set with production cases.
 
 - id: volunteers
@@ -167,10 +167,10 @@
   format: multipleChoice
   prompt: Adoption was 90% in the pilot and is 45% after rollout. What changed?
   options:
-    - { text: "The pilot had enthusiastic volunteers; production has every user, including sceptics", correct: true }
-    - { text: "The tool was removed", correct: false }
-    - { text: "Licences ran out", correct: false }
-    - { text: "Nothing; it is noise", correct: false }
+    - { text: "Volunteers ran the pilot; production includes every user, sceptics too", correct: true }
+    - { text: "The tool was quietly withdrawn from half the teams once the rollout began", correct: false }
+    - { text: "Licences ran out, so a large share of users lost access to the tool", correct: false }
+    - { text: "Nothing real changed; a drop of that size is usually just random noise", correct: false }
   explanation: Adoption needs change work, covered later in this area.
 
 # evaluate
@@ -179,13 +179,13 @@
   format: scenario
   prompt: "A sponsor wants to skip the security review to launch a month earlier, since the pilot had no incidents. What do you advise?"
   options:
-    - { text: "Keep the review", correct: true }
-    - { text: "Skip it", correct: false }
-    - { text: "Do it after launch", correct: false }
+    - { text: "Keep the review, and launch once it is passed", correct: true }
+    - { text: "Skip it, since the pilot showed no incidents at all", correct: false }
+    - { text: "Launch now and do the review after launch", correct: false }
   reasons:
-    - { text: "A pilot's small, friendly scope hides risks that production will meet, such as injection and wider data access", correct: true }
-    - { text: "Security reviews never find anything", correct: false }
-    - { text: "Pilots prove systems are secure", correct: false }
+    - { text: "A small, friendly pilot hides risks production will meet, like injection", correct: true }
+    - { text: "Security reviews rarely find anything that a pilot has not already shown", correct: false }
+    - { text: "A pilot with no incidents proves the system is secure at any scale", correct: false }
   explanation: No incidents in a pilot is weak evidence about production.
 
 - id: maintain-budget
@@ -193,10 +193,10 @@
   format: multipleChoice
   prompt: Which commitment best prevents a launched system from decaying?
   options:
-    - { text: "A named technical owner with a yearly budget for evaluation, migrations and fixes", correct: true }
-    - { text: "A launch party", correct: false }
-    - { text: "A one-time handover document", correct: false }
-    - { text: "A promise from the vendor", correct: false }
+    - { text: "A named technical owner with a yearly budget for evaluation and fixes", correct: true }
+    - { text: "A launch party that marks the handover and keeps the project team engaged", correct: false }
+    - { text: "A one-time handover document that explains how the system was built", correct: false }
+    - { text: "A vendor's promise of support for as long as the licence is paid", correct: false }
   explanation: Systems without owners degrade quietly.
 
 - id: tail-design
@@ -204,8 +204,8 @@
   format: multipleChoice
   prompt: Which design for unusual cases is strongest?
   options:
-    - { text: "Detect low confidence or unusual inputs and route them to people with the partial output", correct: true }
-    - { text: "Answer every case to maximise automation", correct: false }
-    - { text: "Reject unusual cases back to customers", correct: false }
-    - { text: "Ignore them in monitoring", correct: false }
+    - { text: "Flag unusual inputs and send them to people along with the partial output", correct: true }
+    - { text: "Answer every case, however unusual, to keep automation as high as possible", correct: false }
+    - { text: "Reject unusual cases back to customers and ask them to rephrase", correct: false }
+    - { text: "Leave unusual cases out of monitoring so averages stay representative", correct: false }
   explanation: Automation rate is not the goal; good outcomes are.

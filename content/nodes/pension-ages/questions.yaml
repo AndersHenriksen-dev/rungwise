@@ -5,9 +5,9 @@
   prompt: According to borger.dk's table, what is the folkepensionsalder for someone born in 1971 or later?
   options:
     - { text: "70, and it may rise further", correct: true }
-    - { text: "67", correct: false }
-    - { text: "65", correct: false }
-    - { text: "72, fixed by law", correct: false }
+    - { text: "Usually 67, as for the earlier cohorts", correct: false }
+    - { text: "65, the age most people retire at", correct: false }
+    - { text: "72, fixed by law for all later cohorts", correct: false }
   explanation: The table gives 70 for 1971 or later and marks it as indicative, since the age follows life expectancy.
 
 - id: new-scheme-gap
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: For a pension scheme created in 2020, when is the earliest payout age?
   options:
-    - { text: "3 years before folkepensionsalder", correct: true }
-    - { text: "5 years before folkepensionsalder", correct: false }
-    - { text: "Age 60", correct: false }
-    - { text: "At folkepensionsalder", correct: false }
+    - { text: "3 years before folkepensionsalder, for schemes from 2018", correct: true }
+    - { text: "5 years before folkepensionsalder, for schemes from 2007", correct: false }
+    - { text: "Age 60, as for any scheme made before 2007", correct: false }
+    - { text: "At folkepensionsalder, with no earlier option for anyone", correct: false }
   explanation: Schemes from 1 January 2018 use 3 years before. Schemes from May 2007 to 2017 use 5 years; older ones, 60.
 
 - id: old-scheme
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What is the earliest payout age for a scheme created before 1 May 2007?
   options:
-    - { text: "60", correct: true }
-    - { text: "65", correct: false }
-    - { text: "5 years before folkepensionsalder", correct: false }
-    - { text: "67", correct: false }
+    - { text: "Age 60, unlike later schemes", correct: true }
+    - { text: "Age 65, the same for all schemes", correct: false }
+    - { text: "5 years before folkepensionsalder, like 2007 schemes", correct: false }
+    - { text: "Age 67, the same as folkepensionsalder", correct: false }
   explanation: Schemes created before 1 May 2007 can pay out from 60.
 
 - id: why-indicative
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: Why does borger.dk call its folkepensionsalder table indicative?
   options:
-    - { text: "The age is linked to average life expectancy and can be raised", correct: true }
-    - { text: "Each municipality sets its own age", correct: false }
-    - { text: "The age depends on your income", correct: false }
-    - { text: "It applies only to people living abroad", correct: false }
+    - { text: "The age follows life expectancy, so it can be raised", correct: true }
+    - { text: "Each municipality can adjust the age for its own residents", correct: false }
+    - { text: "The age depends on your income and how long you have worked", correct: false }
+    - { text: "It applies only to people who retire early, not to others", correct: false }
   explanation: The link to life expectancy means later cohorts may get a higher age than the table shows.
 
 # understand
@@ -53,9 +53,9 @@
     - { text: "The 2022 scheme, from 65", correct: false }
     - { text: "Both from 67", correct: false }
   reasons:
-    - { text: "Schemes from 2007 to 2017 use 5 years before folkepensionsalder; schemes from 2018 use 3", correct: true }
-    - { text: "Newer schemes always pay out earlier", correct: false }
-    - { text: "Payout age depends only on birth year", correct: false }
+    - { text: "The 2012 scheme is under the 5-year rule, the 2022 one under the 3-year rule", correct: true }
+    - { text: "Newer schemes pay out earlier, as the rules get more generous over time", correct: false }
+    - { text: "Payout age depends only on birth year, so both schemes start together", correct: false }
   explanation: The 2012 scheme pays from 70 − 5 = 65, the 2022 scheme from 70 − 3 = 67.
 
 - id: bridge-meaning
@@ -63,10 +63,10 @@
   format: multipleChoice
   prompt: What are the "bridge years" in a retirement plan?
   options:
-    - { text: "The years between stopping work and folkepensionsalder, funded from your own savings", correct: true }
-    - { text: "The years a ratepension pays out", correct: false }
-    - { text: "The 7 years with the higher aldersopsparing limit", correct: false }
-    - { text: "The years after folkepensionsalder", correct: false }
+    - { text: "The years from when you stop working until folkepensionsalder", correct: true }
+    - { text: "The years a ratepension pays out, from 10 to 30 in total", correct: false }
+    - { text: "The working years before payout age, when contributions are deducted", correct: false }
+    - { text: "The years after folkepensionsalder when the state pension is paid", correct: false }
   explanation: Before the state pension starts, your own pensions and savings carry all the spending.
 
 - id: wrong-fixed-age
@@ -86,10 +86,10 @@
   format: multipleChoice
   prompt: Why might it pay to keep a small pension scheme created in 2005 instead of merging it into a new one?
   options:
-    - { text: "It can pay out from 60, years earlier than a new scheme", correct: true }
-    - { text: "Old schemes pay no PAL", correct: false }
-    - { text: "Old schemes have higher deduction caps", correct: false }
-    - { text: "Payouts from old schemes are tax-free", correct: false }
+    - { text: "Its payout age of 60 is earlier than a new scheme's", correct: true }
+    - { text: "Old schemes pay no PAL, so the return compounds faster", correct: false }
+    - { text: "Old schemes have higher deduction caps than new ones", correct: false }
+    - { text: "Payouts from old schemes are usually tax-free", correct: false }
   explanation: The payout age follows the scheme's creation date. Check how a transfer treats that age before merging.
 
 # apply
@@ -160,13 +160,13 @@
   format: scenario
   prompt: "A plan assumes folkepensionsalder 70 and a payout age of 67. The age is later raised to 71. What happens?"
   options:
-    - { text: "The payout age for schemes from 2018 moves to 68, and the bridge to folkepension also moves a year later", correct: true }
-    - { text: "Nothing changes for existing schemes", correct: false }
-    - { text: "Only the state pension moves", correct: false }
+    - { text: "The payout age moves to 68, and the folkepension starts a year later", correct: true }
+    - { text: "Little changes for schemes that already exist, as their terms are fixed", correct: false }
+    - { text: "Only the folkepension moves, while schemes keep their payout age of 67", correct: false }
   reasons:
-    - { text: "The payout age is defined as 3 years before folkepensionsalder, so it follows the change", correct: true }
-    - { text: "Payout ages are fixed when the scheme is created", correct: false }
-    - { text: "The bridge years shrink when the age rises", correct: false }
+    - { text: "It is defined as 3 years before folkepensionsalder, so it moves with it", correct: true }
+    - { text: "Payout ages are fixed at the date the scheme is created, so nothing moves", correct: false }
+    - { text: "A later folkepensionsalder shortens the bridge years, which offsets the change", correct: false }
   explanation: Because the payout age is set relative to folkepensionsalder, a higher folkepensionsalder delays both.
 
 - id: bridge-error
@@ -187,10 +187,10 @@
   format: multipleChoice
   prompt: A 28-year-old's plan assumes folkepensionsalder 67 "because that is what my parents got". How do you judge it?
   options:
-    - { text: "Risky: by borger.dk's table their age is 70 or later, so the plan underestimates the years to fund", correct: true }
-    - { text: "Fine, since the age is the same for everyone", correct: false }
-    - { text: "Too cautious; the age is falling", correct: false }
-    - { text: "Irrelevant to a savings plan", correct: false }
+    - { text: "Risky: their age is 70 or later by the table, so the plan understates the years to fund", correct: true }
+    - { text: "Fine: the age is the same for every cohort, so a parent's age is a safe guide", correct: false }
+    - { text: "Too cautious: the age is expected to fall, since the table is merely indicative", correct: false }
+    - { text: "Irrelevant: the age affects only the state pension, never your own savings needs", correct: false }
   explanation: The age depends on birth year and life expectancy. Using a parent's age understates how long savings must last.
 
 - id: judge-merge
@@ -198,12 +198,12 @@
   format: scenario
   prompt: "A provider offers to merge an old 2006 ratepension into your new scheme to save fees. You may want to retire early. What should you check first?"
   options:
-    - { text: "Whether the merge keeps the old scheme's payout age of 60", correct: true }
-    - { text: "Nothing; merging is always better", correct: false }
+    - { text: "Whether the merge keeps the payout age of 60", correct: true }
+    - { text: "Little: merging usually saves fees and keeps the scheme's terms", correct: false }
   reasons:
-    - { text: "The old scheme's payout age is a valuable right that a transfer might not keep", correct: true }
-    - { text: "Merging changes the PAL rate", correct: false }
-    - { text: "Old schemes cannot be merged by law", correct: false }
+    - { text: "The old scheme's early payout age is valuable and a transfer might lose it", correct: true }
+    - { text: "Merging moves the money to a higher PAL rate, which can cost more than fees save", correct: false }
+    - { text: "Old schemes cannot be merged by law, so the offer must be a mistake", correct: false }
   explanation: skat.dk's guide has rules for transfers that keep the original payout age. Lower fees are worth less than years of earlier access if you need them.
 
 - id: judge-no-outside
@@ -211,8 +211,8 @@
   format: multipleChoice
   prompt: Someone saving only in pensions plans to stop work at 60, with a folkepensionsalder of 70 and new schemes. What is the main weakness?
   options:
-    - { text: "Their pensions cannot pay until 67, so seven years have no income source", correct: true }
-    - { text: "Pensions cannot be paid before 70", correct: false }
-    - { text: "The plan pays too much tax", correct: false }
-    - { text: "None", correct: false }
+    - { text: "Pensions cannot pay until 67, leaving seven years unfunded", correct: true }
+    - { text: "Pensions cannot pay out before 70, so the gap is ten years", correct: false }
+    - { text: "The plan pays too much tax, as pension payouts are taxed twice", correct: false }
+    - { text: "None, because pension payouts can start from any age", correct: false }
   explanation: Retiring before the payout age needs savings outside pensions, such as an aktiesparekonto or custody account.

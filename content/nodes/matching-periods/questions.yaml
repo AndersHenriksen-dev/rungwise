@@ -54,10 +54,10 @@
     over: (1 + r / 12) ** 12 - 1
   prompt: A fund returns {r:pct} a year. Why is {naive:pct2} a month too high as its monthly rate?
   options:
-    - { text: "Twelve months of {naive:pct2} compound to {over:pct2}, more than the {r:pct} the fund earns", correct: true }
-    - { text: "Funds pay nothing in some months, so the average must be lower", correct: false }
-    - { text: "Monthly rates are always quoted after tax", correct: false }
-    - { text: "It is not too high; dividing by 12 is exact", correct: false }
+    - { text: "Compounded over all twelve months, {naive:pct2} gives {over:pct2}, more than the {r:pct} earned", correct: true }
+    - { text: "Funds usually pay nothing in some months, so the monthly average must be lower than that", correct: false }
+    - { text: "Monthly rates are always quoted after tax, so the pre-tax figure would be a bit smaller", correct: false }
+    - { text: "It is not too high; dividing by 12 is exact whenever interest is added every month", correct: false }
   explanation: Dividing ignores the compounding within the year. The exact monthly rate takes the 12th root of the yearly factor.
 
 - id: two-readings
@@ -74,8 +74,8 @@
     - { text: "They pay the same", correct: false }
   reasons:
     - { text: "N's monthly rate compounds to an effective {nominal_eff:pct2} a year", correct: true }
-    - { text: "Both quote the same number, so both pay the same", correct: false }
-    - { text: "Effective rates already include compounding, so E must be higher", correct: false }
+    - { text: "Both quote the same headline number, so both pay the same in the end", correct: false }
+    - { text: "Effective rates already include compounding, so E usually comes out higher", correct: false }
   explanation: Compare effective yearly rates. {j:pct} nominal, compounded monthly, is {nominal_eff:pct2} effective.
 
 - id: frequency-limits
@@ -89,9 +89,9 @@
   prompt: At a nominal {j:pct}, monthly compounding gives an effective {monthly:pct2} and daily compounding {daily:pct2}. What does this show?
   options:
     - { text: "More frequent compounding helps, but with fast-shrinking gains beyond monthly", correct: true }
-    - { text: "Daily compounding roughly doubles the effective rate", correct: false }
-    - { text: "Compounding frequency never matters", correct: false }
-    - { text: "Daily compounding lowers the effective rate", correct: false }
+    - { text: "Daily compounding roughly doubles the effective rate that monthly gives", correct: false }
+    - { text: "Compounding frequency never matters once the nominal rate is fixed", correct: false }
+    - { text: "Daily compounding lowers the effective rate, as each day's interest is so small", correct: false }
   explanation: The effective rate rises with frequency towards a limit (e^j − 1). Most of the gain comes from moving off yearly compounding.
 
 - id: unit-mismatch
@@ -182,10 +182,10 @@
   format: multipleChoice
   prompt: Which of these figures should you treat as an effective yearly rate?
   options:
-    - { text: "A fund's reported return of 7.2% for last year", correct: true }
+    - { text: "A fund's reported return of 7.2% over the last full year", correct: true }
     - { text: "A loan advertised at 4.5% a year, interest charged monthly", correct: false }
     - { text: "A savings account at 2% a year, interest added quarterly", correct: false }
-    - { text: "A credit card at 1.5% a month", correct: false }
+    - { text: "A credit card rate of 1.5% a month on the unpaid balance", correct: false }
   explanation: A fund's yearly return is the actual growth over the year, so it is already effective. The others are quoted per period or as nominal rates with a frequency.
 
 - id: annualise-error
@@ -220,9 +220,9 @@
     - { text: "Account B", correct: false }
     - { text: "They pay the same", correct: false }
   reasons:
-    - { text: "B's effective rate is {eff_b:pct2}, still below {a:pct}", correct: true }
-    - { text: "Monthly compounding always beats yearly compounding", correct: false }
-    - { text: "B quotes a lower number, so it pays less by exactly that much", correct: false }
+    - { text: "B's effective rate is {eff_b:pct2}, still below A's {a:pct}", correct: true }
+    - { text: "Monthly compounding always beats yearly compounding, so B must pay more", correct: false }
+    - { text: "B quotes a lower number, so it pays less by exactly that gap each year", correct: false }
   explanation: Convert both to effective yearly rates before comparing. Frequency helps B, but not enough here.
 
 - id: spreadsheet-review
@@ -230,10 +230,10 @@
   format: multipleChoice
   prompt: A colleague's pension spreadsheet uses n = 360 months and r = 7% for a fund returning 7% a year. What is the best judgement?
   options:
-    - { text: "Badly wrong: it compounds 7% every month, so the result is wildly too high", correct: true }
-    - { text: "Slightly high, because 7% should be divided by 12", correct: false }
-    - { text: "Correct, since 360 months is 30 years", correct: false }
-    - { text: "Slightly low, because monthly compounding adds interest", correct: false }
+    - { text: "Badly wrong: 7% a month is compounded 360 times, so the result is huge", correct: true }
+    - { text: "Slightly high, because 7% should be divided by 12 and the rest is fine", correct: false }
+    - { text: "Correct, since 360 months is exactly 30 years and 7% is the fund's rate", correct: false }
+    - { text: "Slightly low, because monthly compounding adds interest that is not counted", correct: false }
   explanation: With r = 7% per month, the growth factor over 360 months is 1.07³⁶⁰, an absurd number. Use the monthly rate 1.07^(1/12) − 1.
 
 - id: best-period
@@ -243,6 +243,6 @@
   options:
     - { text: "Monthly periods with the exact monthly rate (1 + r)^(1/12) − 1", correct: true }
     - { text: "Yearly periods with 12 times the monthly deposit, paid at the start of each year", correct: false }
-    - { text: "Monthly periods with r ÷ 12", correct: false }
+    - { text: "Monthly periods with r ÷ 12 as the rate, since the error is the same every month", correct: false }
     - { text: "Yearly periods with the yearly return and the monthly deposit unchanged", correct: false }
   explanation: Matching the period to the deposits keeps the timing of every deposit right. Lumping a year's deposits at the start credits growth that never happened.

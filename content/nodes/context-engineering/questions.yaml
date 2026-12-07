@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What does Anthropic's context engineering post mean by context rot?
   options:
-    - { text: "As tokens in the window grow, the model's ability to recall what is in it falls", correct: true }
-    - { text: "Cached context expires after 5 minutes", correct: false }
-    - { text: "Old messages are deleted by the API", correct: false }
-    - { text: "Models forget their training data over time", correct: false }
+    - { text: "Recall of what is in the window falls as its token count grows", correct: true }
+    - { text: "Cached context expires after a short time, so earlier turns are lost", correct: false }
+    - { text: "Old messages are deleted by the API once the window is nearly full", correct: false }
+    - { text: "Models slowly forget their training data as they are used over time", correct: false }
   explanation: It appears across models, more gently in some, so context is a finite resource with diminishing returns.
 
 - id: three-techniques
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Which three techniques does the post give for tasks that outgrow a context window?
   options:
-    - { text: "Compaction, structured note-taking and sub-agents", correct: true }
-    - { text: "Larger windows, more tools and higher effort", correct: false }
-    - { text: "Caching, batching and routing", correct: false }
-    - { text: "Fine-tuning, RAG and voting", correct: false }
+    - { text: "Compaction, structured note-taking and sub-agents with clean windows", correct: true }
+    - { text: "Larger windows, a wider tool set and higher reasoning effort", correct: false }
+    - { text: "Caching, batching and routing of requests between several models", correct: false }
+    - { text: "Fine-tuning, retrieval over documents and majority voting on answers", correct: false }
   explanation: Compaction summarises, notes live outside the window, and sub-agents explore in clean windows.
 
 - id: lightest
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What does the post call one of the safest, lightest forms of compaction?
   options:
-    - { text: "Clearing old tool results from deep in the history", correct: true }
-    - { text: "Deleting the system prompt", correct: false }
-    - { text: "Dropping the user's messages", correct: false }
-    - { text: "Lowering effort", correct: false }
+    - { text: "Clearing old tool results once they are deep in the history", correct: true }
+    - { text: "Deleting the system prompt once the task is under way", correct: false }
+    - { text: "Dropping all of the user's messages after the first turn", correct: false }
+    - { text: "Lowering effort so that fewer tokens are produced per turn", correct: false }
   explanation: Once a result is far back, the agent rarely needs its raw text again.
 
 - id: jit
@@ -37,11 +37,11 @@
   format: multipleChoice
   prompt: In just-in-time retrieval, what does the agent keep in context instead of the data itself?
   options:
-    - { text: "Lightweight references such as file paths, stored queries or links, loaded with tools when needed", correct: true }
-    - { text: "Embeddings of every document", correct: false }
-    - { text: "A summary of the whole corpus", correct: false }
-    - { text: "Nothing; it re-reads everything each turn", correct: false }
-  explanation: Claude Code uses search tools such as glob and grep rather than loading a codebase up front.
+    - { text: "Lightweight references such as file paths, stored queries or links", correct: true }
+    - { text: "Embeddings of every document, searched at the start of the run", correct: false }
+    - { text: "A summary of the whole corpus, rewritten at the start of each turn", correct: false }
+    - { text: "Nothing at all, since it re-reads the whole corpus on every turn", correct: false }
+  explanation: "The agent loads data with tools when it needs it. Claude Code uses search tools such as glob and grep rather than loading a codebase up front."
 
 # understand
 - id: altitude
@@ -61,10 +61,10 @@
   format: multipleChoice
   prompt: A model now has a 1M-token window. Does that make context engineering unnecessary?
   options:
-    - { text: "No: recall still falls as the window fills, and every token is paid for on every turn", correct: true }
-    - { text: "Yes: everything fits, so nothing needs to be chosen", correct: false }
-    - { text: "Yes, as long as prompt caching is on", correct: false }
-    - { text: "No, but only because of the price", correct: false }
+    - { text: "No: recall still falls as the window fills, and tokens cost on every turn", correct: true }
+    - { text: "Yes: everything fits, so nothing needs to be chosen about the context at all", correct: false }
+    - { text: "Yes, as long as prompt caching is on, since cached tokens cost nothing", correct: false }
+    - { text: "No, but only because of the price, since recall does not change", correct: false }
   explanation: A bigger window raises the ceiling; the smallest high-signal context still works best.
 
 - id: choose-technique
@@ -72,13 +72,13 @@
   format: scenario
   prompt: "A coding agent works through a migration with clear milestones over several sessions. Which technique fits best, and why?"
   options:
-    - { text: "Structured note-taking", correct: true }
-    - { text: "Compaction only", correct: false }
-    - { text: "Loading the whole repository up front", correct: false }
+    - { text: "Structured note-taking in a progress file", correct: true }
+    - { text: "Compaction only, summarising as the window fills", correct: false }
+    - { text: "Loading the whole repository up front each session", correct: false }
   reasons:
-    - { text: "Notes outside the window survive compaction and new sessions, and milestones give them a natural shape", correct: true }
-    - { text: "Notes are cheaper than tool calls", correct: false }
-    - { text: "Compaction cannot run in coding agents", correct: false }
+    - { text: "Notes outside the window survive compaction, and across new sessions", correct: true }
+    - { text: "Notes are cheaper than tool calls, so they cost less to run", correct: false }
+    - { text: "Compaction cannot run in coding agents, so notes are the only choice", correct: false }
   explanation: The post matches notes to iterative work with milestones, compaction to long conversations, sub-agents to parallel research.
 
 - id: thinking-fills
@@ -86,10 +86,10 @@
   format: multipleChoice
   prompt: A thinking-heavy agent hits its context limit long before its visible transcript looks long. Why?
   options:
-    - { text: "Current models keep earlier thinking blocks in the history, where they count as input", correct: true }
-    - { text: "Thinking tokens are counted twice", correct: false }
-    - { text: "The summary of thinking is stored separately", correct: false }
-    - { text: "Tool definitions grow every turn", correct: false }
+    - { text: "Earlier thinking blocks stay in the history and count as input too", correct: true }
+    - { text: "Thinking tokens are billed but never counted against the window", correct: false }
+    - { text: "The summary of thinking is stored in a separate window of its own", correct: false }
+    - { text: "Tool definitions grow by a few hundred tokens on every single turn", correct: false }
   explanation: Watch the input token count, not the length of what you see.
 
 # apply
@@ -127,10 +127,10 @@
   format: multipleChoice
   prompt: You write the summarisation prompt for compacting a debugging session. What should it tell the model to keep?
   options:
-    - { text: "Decisions made, bugs still open and their evidence, files changed, and the next step", correct: true }
-    - { text: "Every tool output, word for word", correct: false }
-    - { text: "Only the user's first message", correct: false }
-    - { text: "The thinking from every turn", correct: false }
+    - { text: "Decisions made, open bugs with their evidence, files changed and next steps", correct: true }
+    - { text: "Every tool output, word for word, so that nothing from the session can be lost", correct: false }
+    - { text: "The user's first message alone, since the rest can be worked out again", correct: false }
+    - { text: "The thinking from every turn, copied in full, since it records the reasoning", correct: false }
   explanation: Keep what a fresh window needs to continue; drop raw output that can be fetched again.
 
 - id: jit-steps
@@ -162,24 +162,24 @@
   format: scenario
   prompt: "A support agent answers from a 300-page policy handbook that changes weekly. Option A puts the whole handbook in every prompt. Option B gives a search tool over it. Which is better, and why?"
   options:
-    - { text: "Option B", correct: true }
-    - { text: "Option A", correct: false }
-    - { text: "They are equivalent with caching", correct: false }
+    - { text: "Option B, a search tool over the handbook", correct: true }
+    - { text: "Option A, the whole handbook in each prompt", correct: false }
+    - { text: "They are equivalent with caching on, since cost is the same", correct: false }
   reasons:
-    - { text: "Each answer needs a few sections; loading all of them wastes attention and tokens, and search reads the current version", correct: true }
-    - { text: "Search tools are always more accurate", correct: false }
-    - { text: "Handbooks cannot be cached", correct: false }
-  explanation: Caching lowers the price of A but not the attention cost. Load what the question needs.
+    - { text: "Each answer needs a few sections, and search reads the current version", correct: true }
+    - { text: "Search tools are always more accurate than reading the text directly", correct: false }
+    - { text: "Handbooks cannot be cached, so the whole text is billed in full each time", correct: false }
+  explanation: "Loading all 300 pages wastes attention and tokens on every answer. Caching lowers the price of A but not the attention cost. Load what the question needs."
 
 - id: subagent-or-compact
   depth: analyse
   format: multipleChoice
   prompt: An agent's window fills mostly with raw search results from exploring 30 sources, of which it uses 4. Which technique fits best?
   options:
-    - { text: "Sub-agents that search in their own windows and return short findings", correct: true }
-    - { text: "Compaction every 5 turns", correct: false }
-    - { text: "A larger context window", correct: false }
-    - { text: "Higher effort", correct: false }
+    - { text: "Sub-agents that search in their own windows and return findings", correct: true }
+    - { text: "Compaction every 5 turns, so the raw results are summarised soon", correct: false }
+    - { text: "A larger context window, so all 30 sources fit in one place", correct: false }
+    - { text: "Higher effort, so the agent reads the 30 sources more carefully", correct: false }
   explanation: The detail is needed only while searching. Keeping it out of the lead agent's window entirely beats summarising it later.
 
 # evaluate
@@ -188,13 +188,13 @@
   format: scenario
   prompt: "Compaction at 40,000 tokens cuts a legal research agent's cost by 70%, but reviewers find it now misses earlier contract clauses in 6% of cases. What do you do?"
   options:
-    - { text: "Keep compaction but make the summary keep clause references, or move findings to notes, then re-measure", correct: true }
-    - { text: "Ship it; 70% is a large saving", correct: false }
-    - { text: "Turn compaction off for good", correct: false }
+    - { text: "Keep compaction, but make the summary keep clause references, then re-measure", correct: true }
+    - { text: "Ship it as it is, since a 70% saving outweighs a 6% miss rate in research", correct: false }
+    - { text: "Turn compaction off for good, since the saving is not worth any misses", correct: false }
   reasons:
-    - { text: "The loss comes from what the summary drops, which is fixable without giving up the saving", correct: true }
-    - { text: "Compaction always loses information, so it is never acceptable", correct: false }
-    - { text: "Missed clauses do not matter in research", correct: false }
+    - { text: "The loss comes from what the summary drops, which can be fixed", correct: true }
+    - { text: "Compaction tends to lose information, so it is rarely acceptable here", correct: false }
+    - { text: "Missed clauses do not matter in research, so the saving is all that counts", correct: false }
   explanation: Tune what is kept before trading accuracy for cost in a domain where a miss is expensive.
 
 - id: prompt-growth
@@ -202,19 +202,19 @@
   format: multipleChoice
   prompt: Over six months a system prompt has grown to 14,000 tokens of rules, each added after an incident. Accuracy is drifting down. What is the best next step?
   options:
-    - { text: "Rewrite it at the right altitude: principles and a few examples, tested against the incident cases", correct: true }
-    - { text: "Add more rules for the new failures", correct: false }
-    - { text: "Move to a model with a larger window", correct: false }
-    - { text: "Raise effort to max", correct: false }
-  explanation: Accreted rules become brittle and contradictory and spend attention on every turn.
+    - { text: "Rewrite it at the right altitude, with principles and a few examples", correct: true }
+    - { text: "Add more rules for the new failures, as each incident needs its own rule", correct: false }
+    - { text: "Move to a model with a larger window, so the rules all fit and are used", correct: false }
+    - { text: "Raise effort to max, so that the model follows every one of the rules", correct: false }
+  explanation: "Accreted rules become brittle and contradictory and spend attention on every turn. Test the rewrite against the incident cases."
 
 - id: hybrid
   depth: evaluate
   format: multipleChoice
   prompt: Which setup is the best default for a coding agent working in a large repository?
   options:
-    - { text: "Load a short project instructions file up front, and explore the rest with search and read tools", correct: true }
-    - { text: "Load the whole repository into the window", correct: false }
-    - { text: "Load nothing, not even project instructions", correct: false }
-    - { text: "Embed the repository and inject the top 50 chunks every turn", correct: false }
+    - { text: "Load a short instructions file up front, then explore with search tools", correct: true }
+    - { text: "Load the whole repository into the window up front, so it never has to search", correct: false }
+    - { text: "Skip the short project instructions file, and let the agent find the context itself", correct: false }
+    - { text: "Embed the repository and inject the top 50 chunks into every single turn", correct: false }
   explanation: A small, always-relevant context up front plus just-in-time exploration is the hybrid the post describes.

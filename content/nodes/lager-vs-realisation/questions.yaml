@@ -5,9 +5,9 @@
   prompt: What does the lagerprincip tax?
   options:
     - { text: "The change in value over each year, whether you sell or not", correct: true }
-    - { text: "Only gains on units you sell", correct: false }
-    - { text: "Only dividends paid out", correct: false }
-    - { text: "The total value of the holding each year", correct: false }
+    - { text: "Only gains on units you sell, taxed in the year of the sale", correct: false }
+    - { text: "Only the dividends paid out, taxed in the year they are received", correct: false }
+    - { text: "The total value of the holding each year, as a wealth tax", correct: false }
   explanation: Lager taxes the year's change in value, realised or not. Realisation taxes only gains on sale.
 
 - id: which-clock-shares
@@ -26,8 +26,8 @@
   format: multipleChoice
   prompt: Which clock applies to an accumulating investeringsselskab (an investment company that does not pay out)?
   options:
-    - { text: "Lager", correct: true }
-    - { text: "Realisation", correct: false }
+    - { text: "Lager, on the yearly change in value", correct: true }
+    - { text: "Realisation, when the units are sold", correct: false }
     - { text: "Realisation, with yearly tax on dividends only", correct: false }
     - { text: "No tax until the fund closes", correct: false }
   explanation: skat.dk lists investment companies under the lager principle. Whether the gain is aktieindkomst or kapitalindkomst depends on skat's share-based list.
@@ -51,10 +51,10 @@
   format: multipleChoice
   prompt: At the same flat tax rate, why does realisation usually leave more money than lager after many years?
   options:
-    - { text: "The tax that lager would take each year stays invested and compounds until the sale", correct: true }
-    - { text: "Realisation uses a lower tax rate", correct: false }
-    - { text: "Lager also taxes the original deposit", correct: false }
-    - { text: "Realisation gains are partly tax-free", correct: false }
+    - { text: "The tax lager takes each year can stay invested and compound until the sale", correct: true }
+    - { text: "Realisation uses a lower tax rate on the same gain, which is why it wins", correct: false }
+    - { text: "Lager also taxes the original deposit each year, not just the gain on it", correct: false }
+    - { text: "Realisation gains are partly tax-free if the shares are held for long", correct: false }
   explanation: Deferral works like an interest-free loan of the tax. The rate is the same; the timing is not.
 
 - id: lager-needs-cash
@@ -62,13 +62,13 @@
   format: scenario
   prompt: "An accumulating fund under lager rose 60,000 kr this year. The owner sold nothing and received no money. What happens?"
   options:
-    - { text: "Tax on the 60,000 kr is due this year anyway", correct: true }
-    - { text: "Nothing is due until units are sold", correct: false }
-    - { text: "The fund pays the tax and reports it", correct: false }
+    - { text: "Tax on the 60,000 kr is due this year, even with no sale", correct: true }
+    - { text: "Nothing is due until some of the units are sold", correct: false }
+    - { text: "The fund pays the tax for the owner and simply reports it", correct: false }
   reasons:
-    - { text: "Lager taxes the change in value, so the owner pays from other money or sells units", correct: true }
-    - { text: "Gains without a sale are never taxed in Denmark", correct: false }
-    - { text: "Only distributing funds are taxed every year", correct: false }
+    - { text: "Lager taxes any rise in value, so the owner pays from other money", correct: true }
+    - { text: "Gains without a sale are not taxed in Denmark until the units are sold", correct: false }
+    - { text: "Only distributing funds are taxed every year, so this fund owes nothing", correct: false }
   explanation: The tax follows the value, not the cash. Plan for it before the bill arrives.
 
 - id: progression-twist
@@ -76,10 +76,10 @@
   format: multipleChoice
   prompt: How can lager beat realisation for aktieindkomst, despite losing the deferral benefit?
   options:
-    - { text: "Spreading gains over many years keeps more of them under each year's 27% limit, while one large sale pays 42% on most of the gain", correct: true }
-    - { text: "Lager has a lower rate than realisation", correct: false }
-    - { text: "Lager gains are indexed for inflation", correct: false }
-    - { text: "It cannot; realisation always wins", correct: false }
+    - { text: "Spread over many years, more of the gain stays under each year's 27% limit", correct: true }
+    - { text: "Lager is taxed at a lower rate than realisation, 17% instead of 27% on gains", correct: false }
+    - { text: "Lager gains are indexed for inflation each year, so less of them is taxed", correct: false }
+    - { text: "It cannot, because the deferral benefit always outweighs the two-step rate", correct: false }
   explanation: The two-step rate makes the year in which a gain lands matter. Large one-off sales can cost more than deferral saves.
 
 - id: realised-loss-timing
@@ -173,13 +173,13 @@
   format: scenario
   prompt: "A single person will invest 500,000 kr for 20 years at 7% and then sell everything in one year. Using 2026 rates throughout, the lesson found 1,351,729 kr under lager and 1,344,118 kr under realisation. Why does lager win here?"
   options:
-    - { text: "Because of the two-step rate", correct: true }
+    - { text: "Because of the two-step tax rate", correct: true }
     - { text: "Because lager has a lower rate", correct: false }
     - { text: "Because realisation taxes the deposit too", correct: false }
   reasons:
-    - { text: "The 1.43 million kr gain in one year is taxed at 42% above 79,400 kr, while lager's yearly gains stay mostly under the limit", correct: true }
-    - { text: "Lager is taxed as kapitalindkomst at a lower rate", correct: false }
-    - { text: "Realisation pays tax twice on the same gain", correct: false }
+    - { text: "A one-year gain of 1.43 million kr is mostly taxed at 42%, yearly lager gains much less", correct: true }
+    - { text: "Lager gains are often taxed as kapitalindkomst, which has a lower rate than 27%", correct: false }
+    - { text: "Realisation pays tax twice on the same gain, once at 27% and once at 42% on top", correct: false }
   explanation: The deferral benefit is real, but paying 42% instead of 27% on most of a large gain costs more. Selling over several years would shift the result back.
 
 - id: flat-rate-model
@@ -200,10 +200,10 @@
   format: multipleChoice
   prompt: An investor with 50,000 kr to invest for 30 years asks whether an accumulating ABIS fund (lager) or a distributing fund (realisation) is better for tax. How do you judge it?
   options:
-    - { text: "With small sums and yearly gains well under the limit, realisation's deferral usually wins, but costs and the fund itself matter more than the clock", correct: true }
-    - { text: "Lager always wins because losses are deducted at once", correct: false }
-    - { text: "Realisation always wins at any size", correct: false }
-    - { text: "Tax clocks make no difference over 30 years", correct: false }
+    - { text: "With a small sum, realisation usually wins, though costs matter as much as the clock", correct: true }
+    - { text: "Lager often wins, because it deducts losses at once and taxes less in total", correct: false }
+    - { text: "Realisation always wins at any size, since deferral beats the two-step rate every time", correct: false }
+    - { text: "The tax clock is irrelevant over 30 years, as both clocks tax the same gain", correct: false }
   explanation: The tax clock changes the result by percents of the end value. A difference in yearly costs of half a percentage point can matter as much, as the costs lesson shows.
 
 - id: judge-never-sell
@@ -211,12 +211,12 @@
   format: scenario
   prompt: "Someone holds a realisation-taxed fund with a large gain. A cheaper fund tracks the same index. They refuse to switch because selling triggers tax. Is that sound?"
   options:
-    - { text: "Not necessarily; compare the tax now with the lower costs over the remaining years", correct: true }
-    - { text: "Yes, never realise a gain", correct: false }
+    - { text: "Not necessarily: weigh the tax now against lower costs in later years", correct: true }
+    - { text: "Yes, a gain should not be realised while the fund can still be held", correct: false }
   reasons:
-    - { text: "The tax is deferred, not avoided, so the question is whether the cost saving over time beats the value of further deferral", correct: true }
-    - { text: "Gains become tax-free if never sold", correct: false }
-    - { text: "Switching always costs more than it saves", correct: false }
+    - { text: "Tax is deferred, not avoided, so lower costs must outweigh further deferral", correct: true }
+    - { text: "Gains become tax-free once the shares have been held for many years in a row", correct: false }
+    - { text: "Switching always costs more than it saves, as the tax bill is paid at once", correct: false }
   explanation: The tax will be paid at some point. Staying keeps the deferral but also the higher costs. A comparison of both paths decides it.
 
 - id: judge-cash-plan
@@ -224,8 +224,8 @@
   format: multipleChoice
   prompt: A student puts all savings into an accumulating fund taxed under lager and keeps no other cash. What is the main weakness?
   options:
-    - { text: "A good year brings a tax bill with no cash to pay it, forcing a sale", correct: true }
-    - { text: "Lager funds cannot fall in value", correct: false }
-    - { text: "Students cannot own lager-taxed funds", correct: false }
-    - { text: "There is no weakness", correct: false }
+    - { text: "A good year brings a tax bill and no cash to pay it", correct: true }
+    - { text: "Lager funds cannot lose value, so every year is taxed", correct: false }
+    - { text: "Students are not allowed to own funds taxed under lager", correct: false }
+    - { text: "There is no weakness, as lager tax is paid by the fund itself", correct: false }
   explanation: Lager tax is due on gains you have not received. Keep cash for it, or accept selling units to pay.

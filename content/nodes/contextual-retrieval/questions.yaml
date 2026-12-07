@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What does contextual retrieval add to each chunk?
   options:
-    - { text: "A short model-written context, about 50 to 100 tokens, prepended before indexing", correct: true }
-    - { text: "The whole document", correct: false }
-    - { text: "A summary replacing the chunk", correct: false }
-    - { text: "A random ID", correct: false }
+    - { text: "A short model-written context of 50 to 100 tokens, placed before the chunk", correct: true }
+    - { text: "The whole document, attached in full to every chunk before it is indexed", correct: false }
+    - { text: "A short summary that replaces the chunk, so only the summary is searched", correct: false }
+    - { text: "A random ID that links each chunk to the file it was cut from", correct: false }
   explanation: The context is used for both embeddings and BM25.
 
 - id: reduction
@@ -38,9 +38,9 @@
   prompt: What one-time cost did Anthropic estimate for generating contexts with prompt caching?
   options:
     - { text: "About USD 1.02 per million document tokens", correct: true }
-    - { text: "About USD 1,000 per document", correct: false }
-    - { text: "Nothing at all", correct: false }
-    - { text: "About USD 100 per chunk", correct: false }
+    - { text: "About USD 1,000 for each document, because every chunk needs its own call", correct: false }
+    - { text: "Nothing at all, since prompt caching makes every call free of charge", correct: false }
+    - { text: "About USD 100 for each chunk, which grows with the length of the document", correct: false }
   explanation: Under their stated chunk and document size assumptions.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why does a prepended context help retrieval?
   options:
-    - { text: "It restores facts such as company and period that the chunk lost when cut from its document", correct: true }
-    - { text: "It makes chunks shorter", correct: false }
-    - { text: "It changes the question", correct: false }
-    - { text: "It removes the need for embeddings", correct: false }
+    - { text: "It restores facts like company and period that the chunk lost when cut", correct: true }
+    - { text: "It makes chunks shorter, so the index is smaller and every search is quicker to run", correct: false }
+    - { text: "It changes the question into the wording that the chunk uses", correct: false }
+    - { text: "It removes the need for embeddings, since the context is matched by keywords", correct: false }
   explanation: The chunk becomes findable by its real subject.
 
 - id: caching
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why does prompt caching make contextual retrieval affordable?
   options:
-    - { text: "Each document is loaded once and reused for all its chunks' context calls", correct: true }
-    - { text: "It makes chunks smaller", correct: false }
-    - { text: "It skips the model calls", correct: false }
-    - { text: "It removes BM25", correct: false }
+    - { text: "Each document can be loaded once and reused for all of its chunks' context calls", correct: true }
+    - { text: "It makes chunks smaller, so each context call needs fewer tokens to read", correct: false }
+    - { text: "It skips all of the model calls, and so the contexts are produced for free", correct: false }
+    - { text: "It usually removes BM25, which is what made the method expensive before", correct: false }
   explanation: Every call needs the whole document.
 
 - id: when
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Where does contextual retrieval help most?
   options:
-    - { text: "Many similar documents whose chunks depend on titles and headings", correct: true }
-    - { text: "Short self-contained FAQ entries", correct: false }
-    - { text: "Single-page documents", correct: false }
-    - { text: "Image archives", correct: false }
+    - { text: "Many similar documents whose chunks depend on their titles and headings", correct: true }
+    - { text: "Short self-contained FAQ entries, where each answer stands on its own", correct: false }
+    - { text: "Single-page documents, which have no earlier text to supply any context", correct: false }
+    - { text: "Image archives, where there is no written text to prepend a context to", correct: false }
   explanation: Quarterly filings are the classic case.
 
 - id: recurring
@@ -83,9 +83,9 @@
   prompt: When does the context-generation cost recur?
   options:
     - { text: "When documents change and must be re-indexed", correct: true }
-    - { text: "On every question", correct: false }
-    - { text: "Every day regardless", correct: false }
-    - { text: "Never", correct: false }
+    - { text: "On each question that a user asks the assistant", correct: false }
+    - { text: "Every day, regardless of whether any document has changed", correct: false }
+    - { text: "Never, because the contexts are made once and reused for ever", correct: false }
   explanation: It is an indexing cost, not a query cost.
 
 # apply
@@ -119,9 +119,9 @@
   prompt: "A chunk reads: 'The limit is 80% of the property value.' Which context makes it most findable?"
   options:
     - { text: "This chunk is from the 2026 retail lending policy, section 4.2, on loan-to-value limits for holiday homes.", correct: true }
-    - { text: "This is a chunk.", correct: false }
-    - { text: "Important information follows.", correct: false }
-    - { text: "Page 12.", correct: false }
+    - { text: "This chunk is from a document, and it states a limit that applies to some property.", correct: false }
+    - { text: "This chunk is an important extract that all staff must read before they approve any loan.", correct: false }
+    - { text: "This chunk is from page 12 of the file, near the end of the section on property.", correct: false }
   explanation: Name the document, section and subject.
 
 - id: steps
@@ -154,9 +154,9 @@
   prompt: A team adds contextual retrieval to a set of 300 short FAQ answers and sees no gain. Why?
   options:
     - { text: "FAQ answers are already self-contained, so there was little context to restore", correct: true }
-    - { text: "The method never works", correct: false }
-    - { text: "FAQs cannot be embedded", correct: false }
-    - { text: "The cost was too low", correct: false }
+    - { text: "The method never works on text, and no gain is ever seen on any collection", correct: false }
+    - { text: "FAQ answers cannot be embedded, so the added context was never searched", correct: false }
+    - { text: "The context cost was too low, so the model wrote contexts that were too short", correct: false }
   explanation: Use it where chunks depend on their document.
 
 - id: report
@@ -165,9 +165,9 @@
   prompt: A vendor quotes "67% fewer retrieval failures" for its product. What should you ask?
   options:
     - { text: "Under what setup and metric, and what it does on your own eval set", correct: true }
-    - { text: "Nothing; 67% is proven", correct: false }
-    - { text: "Whether it uses a larger model", correct: false }
-    - { text: "Whether the number is rounded", correct: false }
+    - { text: "Nothing, because 67% is proven to hold in every setting", correct: false }
+    - { text: "Whether it uses a larger model, since size usually decides retrieval quality", correct: false }
+    - { text: "Whether the number is rounded, since only the exact figure can be used", correct: false }
   explanation: Anthropic's 67% included reranking and was measured on their datasets.
 
 # evaluate
@@ -176,13 +176,13 @@
   format: scenario
   prompt: "A policy assistant indexes 400 million tokens of quarterly reports and policies, and many failures involve chunks that lack the company or period. Should you add contextual retrieval?"
   options:
-    - { text: "Yes, test it on the eval set; the one-time cost is about USD 410", correct: true }
-    - { text: "No, it is too expensive", correct: false }
-    - { text: "No, switch to a larger answer model instead", correct: false }
+    - { text: "Yes, test it on the eval set first; the one-time cost is likely about USD 410", correct: true }
+    - { text: "Not yet, since the cost grows with each document it is applied to", correct: false }
+    - { text: "No, switch to a larger answer model, which can recover the lost period", correct: false }
   reasons:
-    - { text: "The failures match what it fixes, and the cost is small next to the benefit", correct: true }
-    - { text: "Context generation costs thousands per document", correct: false }
-    - { text: "Answer models fix retrieval", correct: false }
+    - { text: "The failures match what it fixes, and the cost is likely small next to the benefit", correct: true }
+    - { text: "Context generation costs thousands of dollars for each document it covers", correct: false }
+    - { text: "Answer models can fix retrieval, so a larger one will find the missing chunks", correct: false }
   explanation: "400 × 1.02 ≈ USD 408."
 
 - id: stack
@@ -190,10 +190,10 @@
   format: multipleChoice
   prompt: Which retrieval stack had the lowest failure rate in Anthropic's tests?
   options:
-    - { text: "Contextual embeddings, contextual BM25 and reranking", correct: true }
-    - { text: "Standard embeddings only", correct: false }
-    - { text: "Contextual embeddings only", correct: false }
-    - { text: "BM25 only", correct: false }
+    - { text: "Contextual embeddings, contextual BM25 and reranking together", correct: true }
+    - { text: "Standard embeddings only, which had the lowest rate in the tests", correct: false }
+    - { text: "Contextual embeddings only, with no keyword index or reranking", correct: false }
+    - { text: "BM25 alone, which found more relevant chunks than the other set-ups", correct: false }
   explanation: 1.9% failure, a 67% reduction.
 
 - id: verify
@@ -202,7 +202,7 @@
   prompt: What is the right way to decide whether contextual retrieval helps your system?
   options:
     - { text: "Compare recall on your eval set before and after", correct: true }
-    - { text: "Trust the published numbers", correct: false }
-    - { text: "Ask users after launch", correct: false }
-    - { text: "Check whether costs rise", correct: false }
+    - { text: "Trust the published numbers, since they come from careful tests on many sets", correct: false }
+    - { text: "Ask users after launch whether answers seem better than they were", correct: false }
+    - { text: "Check whether costs rise, since a higher bill shows that the method works", correct: false }
   explanation: Measure on your own data.

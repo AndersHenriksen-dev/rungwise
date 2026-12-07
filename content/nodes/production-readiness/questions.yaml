@@ -5,9 +5,9 @@
   prompt: How much notice does Anthropic give before retiring a publicly released model?
   options:
     - { text: "At least 60 days", correct: true }
-    - { text: "At least 7 days", correct: false }
-    - { text: "At least 2 years", correct: false }
-    - { text: "None", correct: false }
+    - { text: "At least 30 days", correct: false }
+    - { text: "At least 6 months", correct: false }
+    - { text: "At least 14 days", correct: false }
   explanation: Retirement follows the provider's schedule, not yours.
 
 - id: overloaded
@@ -16,9 +16,9 @@
   prompt: Which HTTP status does the Claude API return when it is overloaded across all users?
   options:
     - { text: "529", correct: true }
-    - { text: "404", correct: false }
-    - { text: "401", correct: false }
-    - { text: "200", correct: false }
+    - { text: "429", correct: false }
+    - { text: "500", correct: false }
+    - { text: "408", correct: false }
   explanation: 429 is a rate limit, 500 an internal error, 529 overload.
 
 - id: three-outcomes
@@ -27,9 +27,9 @@
   prompt: Which three outcomes should every model call be designed for?
   options:
     - { text: "A good answer, an unusable answer, and an error or timeout", correct: true }
-    - { text: "Fast, medium and slow", correct: false }
-    - { text: "Cheap, normal and expensive", correct: false }
-    - { text: "Short, medium and long", correct: false }
+    - { text: "A fast answer, a slow answer, and a cached answer", correct: false }
+    - { text: "A cheap call, a normal call, and an expensive call", correct: false }
+    - { text: "A short answer, a medium answer, and a long answer", correct: false }
   explanation: The last two need a fallback path.
 
 - id: checklist
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: Which item belongs on the readiness checklist?
   options:
-    - { text: "Model and prompt versions are pinned, with a plan for the next retirement", correct: true }
-    - { text: "The feature has a launch video", correct: false }
-    - { text: "The model is the largest available", correct: false }
-    - { text: "The prompt is under 100 words", correct: false }
+    - { text: "Versions are pinned, with a plan for the next model retirement", correct: true }
+    - { text: "The model is the largest one the provider offers, whatever the cost", correct: false }
+    - { text: "The prompt is kept under 100 words so that calls stay cheap", correct: false }
+    - { text: "Every user is asked to rate the feature on launch day", correct: false }
   explanation: Versions must be explicit.
 
 # understand
@@ -49,32 +49,32 @@
   format: multipleChoice
   prompt: Why is the model provider a different kind of dependency from your own database?
   options:
-    - { text: "You do not control its capacity, limits, outages or retirement schedule", correct: true }
-    - { text: "It is always slower", correct: false }
-    - { text: "It never fails", correct: false }
-    - { text: "It stores your data permanently", correct: false }
-  explanation: Design around what you cannot control.
+    - { text: "You do not control its capacity, limits or schedule", correct: true }
+    - { text: "It is usually slower than a database, whatever the query", correct: false }
+    - { text: "It returns the same output every time, so it is easy to test", correct: false }
+    - { text: "It is hosted by your own team, which makes it easier to fix", correct: false }
+  explanation: "Design around what you cannot control: capacity, limits, outages and the retirement schedule."
 
 - id: silent
   depth: understand
   format: multipleChoice
   prompt: Why can quality problems in an AI service go unnoticed?
   options:
-    - { text: "Output varies and can drift while every call still returns a 200 success", correct: true }
-    - { text: "AI services have no logs", correct: false }
-    - { text: "Users never complain", correct: false }
-    - { text: "Quality cannot change", correct: false }
-  explanation: A successful call is not a correct answer.
+    - { text: "Output can drift while every call still returns a success", correct: true }
+    - { text: "Providers usually publish a quality score for each customer's calls", correct: false }
+    - { text: "Users report problems straight away, so drift is always seen", correct: false }
+    - { text: "Quality only changes when the team changes the prompt", correct: false }
+  explanation: A 200 status is not a correct answer, and output varies from call to call.
 
 - id: not-bugs
   depth: understand
   format: multipleChoice
   prompt: Why should 429 and 529 errors be planned for rather than treated as bugs?
   options:
-    - { text: "They come from limits and load at the provider and will happen at scale", correct: true }
-    - { text: "They only happen in testing", correct: false }
-    - { text: "They mean your code is wrong", correct: false }
-    - { text: "They can be switched off", correct: false }
+    - { text: "They come from provider limits and load, and will occur at scale", correct: true }
+    - { text: "They appear only in testing and vanish once the code is fixed", correct: false }
+    - { text: "They mean a bug in your request, so the code must be corrected", correct: false }
+    - { text: "They can be switched off for good by asking the provider's support team", correct: false }
   explanation: Plan the user's experience when they occur.
 
 - id: cost-shape
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: How does the cost shape of an AI service differ from a normal one?
   options:
-    - { text: "It is per call and per token, so it moves with usage and can spike", correct: true }
-    - { text: "It is fixed per month", correct: false }
-    - { text: "It falls as usage grows", correct: false }
-    - { text: "It is free after launch", correct: false }
+    - { text: "Per call and per token, so it moves with usage and can spike", correct: true }
+    - { text: "It is mostly fixed, like servers, and does not change with usage", correct: false }
+    - { text: "It is charged per user seat, so it is easy to predict", correct: false }
+    - { text: "It falls steadily as usage grows, so spikes are rare", correct: false }
   explanation: Cost needs monitoring like uptime.
 
 # apply
@@ -107,9 +107,9 @@
   prompt: A loan FAQ assistant's model call times out. What is a good designed outcome?
   options:
     - { text: "Show the relevant FAQ links and offer to contact an adviser", correct: true }
-    - { text: "Show the raw error code", correct: false }
-    - { text: "Keep the spinner forever", correct: false }
-    - { text: "Return an empty answer", correct: false }
+    - { text: "Show the raw error code so the user can report it to support", correct: false }
+    - { text: "Keep the spinner on screen until the model finally answers", correct: false }
+    - { text: "Return an empty answer and record the failure in the logs", correct: false }
   explanation: The user should still be able to move forward.
 
 - id: which-row
@@ -118,9 +118,9 @@
   prompt: A model your feature uses is deprecated with a retirement date. Which difference from normal services is this?
   options:
     - { text: "Parts are retired on the provider's schedule", correct: true }
-    - { text: "Latency grows with output", correct: false }
-    - { text: "Cost is per call", correct: false }
-    - { text: "Output varies", correct: false }
+    - { text: "Latency grows with the length of the answer", correct: false }
+    - { text: "Cost is charged per call and per token used", correct: false }
+    - { text: "Output can vary from one call to the next", correct: false }
   explanation: Plan migrations ahead.
 
 - id: order
@@ -152,10 +152,10 @@
   format: multipleChoice
   prompt: An outage at the provider took a bank's AI feature down for 2 hours. What does this show?
   options:
-    - { text: "The design lacked a fallback for a dependency it does not control", correct: true }
-    - { text: "Providers should never fail", correct: false }
-    - { text: "AI should not be used", correct: false }
-    - { text: "Nothing could be done", correct: false }
+    - { text: "It had no fallback for a dependency it does not control", correct: true }
+    - { text: "Providers must be held to a flawless record before any use", correct: false }
+    - { text: "AI is too unreliable to use in customer features at all", correct: false }
+    - { text: "A 2-hour outage is normal, so nothing could be done to prepare", correct: false }
   explanation: The outage was outside the bank's control; the impact was not.
 
 - id: green
@@ -164,9 +164,9 @@
   prompt: Dashboards show 100% successful calls, yet complaints about wrong answers rise. What is missing?
   options:
     - { text: "Monitoring of answer quality, not just call success", correct: true }
-    - { text: "More servers", correct: false }
-    - { text: "A faster model", correct: false }
-    - { text: "Nothing, the dashboard is right", correct: false }
+    - { text: "More servers to handle the extra complaint volume", correct: false }
+    - { text: "A faster model to cut the time each answer takes", correct: false }
+    - { text: "Nothing, since a fully green dashboard means answers are fine", correct: false }
   explanation: Success codes do not measure correctness.
 
 # evaluate
@@ -175,24 +175,24 @@
   format: scenario
   prompt: "A product owner wants to launch an AI feature next week. It passed its pilot, but there is no tracing, no fallback and no on-call owner. What do you advise?"
   options:
-    - { text: "Delay a short time to add the missing readiness items, or launch to a small group only", correct: true }
-    - { text: "Launch to all customers next week", correct: false }
-    - { text: "Cancel the feature", correct: false }
+    - { text: "Add the missing items first, or launch to a small group only", correct: true }
+    - { text: "Launch to all customers next week and add the items if problems appear", correct: false }
+    - { text: "Cancel the feature until a full redesign has been approved", correct: false }
   reasons:
-    - { text: "Without them, the first failure will be invisible, unhandled and unowned", correct: true }
-    - { text: "A passed pilot proves production readiness", correct: false }
-    - { text: "Pilots never predict production", correct: false }
-  explanation: The pilot answered whether it works, not whether it can be run.
+    - { text: "The first failure would be unseen, unhandled and unowned", correct: true }
+    - { text: "A passed pilot already proves the feature is ready to run", correct: false }
+    - { text: "A pilot result expires once real customers start using it", correct: false }
+  explanation: The pilot answered whether it works, not whether it can be run. Delaying briefly or launching small both fit.
 
 - id: biggest
   depth: evaluate
   format: multipleChoice
   prompt: For a customer-facing feature, which readiness item matters most if you can only do one first?
   options:
-    - { text: "A failure path the customer can use when the model call fails", correct: true }
-    - { text: "A detailed cost dashboard", correct: false }
-    - { text: "A prompt style guide", correct: false }
-    - { text: "A model comparison report", correct: false }
+    - { text: "A failure path customers use when a model call fails", correct: true }
+    - { text: "A detailed cost dashboard for each feature and each team", correct: false }
+    - { text: "A prompt style guide that every author agrees to follow", correct: false }
+    - { text: "A model comparison report covering all current options", correct: false }
   explanation: Customers meet failures directly.
 
 - id: sre
@@ -200,8 +200,8 @@
   format: multipleChoice
   prompt: Is classic site reliability engineering still relevant to AI features?
   options:
-    - { text: "Yes, and it needs additions for quality, cost and model retirement", correct: true }
-    - { text: "No, AI replaces it", correct: false }
-    - { text: "Only for databases", correct: false }
-    - { text: "Only for websites without AI", correct: false }
+    - { text: "Yes, with added signals for quality, cost and retirement", correct: true }
+    - { text: "No, AI features are monitored by the provider's own tools instead", correct: false }
+    - { text: "Only for databases and servers, not for model calls", correct: false }
+    - { text: "Only for older websites that contain no AI components", correct: false }
   explanation: The old discipline plus new signals.

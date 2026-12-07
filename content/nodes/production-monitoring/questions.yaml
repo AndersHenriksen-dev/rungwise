@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: Which are the four golden signals in Google's SRE book?
   options:
-    - { text: "Latency, traffic, errors and saturation", correct: true }
-    - { text: "Cost, users, revenue and growth", correct: false }
-    - { text: "CPU, memory, disk and network", correct: false }
-    - { text: "Quality, safety, tone and length", correct: false }
+    - { text: "Latency, traffic, errors and saturation levels", correct: true }
+    - { text: "Cost, users, revenue and customer growth", correct: false }
+    - { text: "CPU, memory, disk and network bandwidth", correct: false }
+    - { text: "Quality, safety, tone and answer length", correct: false }
   explanation: Watch them for any user-facing system.
 
 - id: saturation
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What does saturation mean for an AI feature?
   options:
-    - { text: "How close you are to rate limits, spend limits and worker capacity", correct: true }
-    - { text: "How many colours the interface uses", correct: false }
-    - { text: "How full the training data is", correct: false }
-    - { text: "How happy users are", correct: false }
+    - { text: "How close you are to rate, spend and worker capacity limits", correct: true }
+    - { text: "How much of the training data the model has absorbed", correct: false }
+    - { text: "How satisfied users are with the speed of answers", correct: false }
+    - { text: "How full the prompt cache is after a long session", correct: false }
   explanation: Near the limits, failures start.
 
 - id: page-rule
@@ -27,9 +27,9 @@
   prompt: When should an alert page a person, according to the SRE book's advice?
   options:
     - { text: "Only for problems that are real, urgent and need a human", correct: true }
-    - { text: "For every log line", correct: false }
-    - { text: "Once a day regardless", correct: false }
-    - { text: "Never", correct: false }
+    - { text: "For every log line that mentions an error, a warning or a retry", correct: false }
+    - { text: "Once a day at a fixed time, whether or not it matters", correct: false }
+    - { text: "Never, since a dashboard will always be read in time", correct: false }
   explanation: Too many alerts get ignored.
 
 - id: ai-signal
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: Which is an AI-specific signal to monitor?
   options:
-    - { text: "Share of answers cut off by the token limit", correct: true }
-    - { text: "Office temperature", correct: false }
-    - { text: "Number of meetings", correct: false }
-    - { text: "Disk brand", correct: false }
+    - { text: "Share of answers cut off by the token limit each hour", correct: true }
+    - { text: "Free disk space left on the server that stores the logs each day", correct: false }
+    - { text: "Uptime of the office network during working hours", correct: false }
+    - { text: "Number of staff in the on-call rota this month", correct: false }
   explanation: Finish reasons show truncation.
 
 # understand
@@ -50,9 +50,9 @@
   prompt: Why should wrong answers count as errors for an AI feature?
   options:
     - { text: "A call can succeed technically and still fail the user", correct: true }
-    - { text: "To make the numbers look worse", correct: false }
-    - { text: "Providers bill for wrong answers", correct: false }
-    - { text: "They are easy to count", correct: false }
+    - { text: "It can make the error numbers look worse than they really are", correct: false }
+    - { text: "Providers bill extra for answers that turn out wrong", correct: false }
+    - { text: "Wrong answers are easier to count than failed calls", correct: false }
   explanation: Success codes do not measure correctness.
 
 - id: symptoms
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why alert on symptoms users feel rather than every internal cause?
   options:
-    - { text: "Symptoms show real impact, and cause alerts multiply into noise", correct: true }
-    - { text: "Causes cannot be measured", correct: false }
-    - { text: "Symptoms are cheaper to store", correct: false }
-    - { text: "Users prefer it", correct: false }
+    - { text: "Symptoms show real user impact, and cause alerts pile up as noise", correct: true }
+    - { text: "Internal causes cannot be measured, but symptoms always can be", correct: false }
+    - { text: "Symptoms are cheaper to store than internal cause metrics", correct: false }
+    - { text: "Cause alerts are usually forbidden by the SRE book's rules", correct: false }
   explanation: Investigate causes after the page.
 
 - id: mix
@@ -72,9 +72,9 @@
   prompt: Why monitor the input mix?
   options:
     - { text: "A shift means the model meets cases it was not tested on", correct: true }
-    - { text: "It sets the price", correct: false }
-    - { text: "It speeds up answers", correct: false }
-    - { text: "It is required for billing", correct: false }
+    - { text: "It sets the price that the provider bills for each token used", correct: false }
+    - { text: "It makes answers faster when the inputs are short", correct: false }
+    - { text: "The provider requires it to be reported for billing", correct: false }
   explanation: New topics or languages can lower quality.
 
 - id: runbook
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why link each alert to a runbook?
   options:
-    - { text: "The on-call person knows what to check and which switches to use", correct: true }
-    - { text: "Runbooks silence alerts", correct: false }
-    - { text: "It is a formality", correct: false }
-    - { text: "It replaces monitoring", correct: false }
+    - { text: "The on-call person sees at once what to check and which switch to use", correct: true }
+    - { text: "A runbook silences the alert until someone has read it", correct: false }
+    - { text: "It is a formality that auditors ask to see, nothing more", correct: false }
+    - { text: "It replaces monitoring, because the steps catch problems first", correct: false }
   explanation: Fast, consistent responses.
 
 # apply
@@ -119,9 +119,9 @@
   prompt: Which alert should page the on-call person at night?
   options:
     - { text: "Errors for the customer assistant above 5% for 10 minutes", correct: true }
-    - { text: "One slow request", correct: false }
-    - { text: "Weekly quality sample is due", correct: false }
-    - { text: "A new model was announced", correct: false }
+    - { text: "A single slow request from one user at some point in the afternoon", correct: false }
+    - { text: "The weekly quality sample falling due on Friday morning", correct: false }
+    - { text: "Announcement of a new model by the provider this week", correct: false }
   explanation: Real, urgent and needs a human.
 
 - id: order
@@ -153,10 +153,10 @@
   format: multipleChoice
   prompt: On-call staff get 120 alerts a week and ignore most. What is the fix?
   options:
-    - { text: "Cut alerts to real, urgent, actionable symptoms and move the rest to dashboards", correct: true }
-    - { text: "Add more alerts", correct: false }
-    - { text: "Hire more on-call staff", correct: false }
-    - { text: "Turn off all alerts", correct: false }
+    - { text: "Cut alerts to real, urgent symptoms and move the rest to dashboards", correct: true }
+    - { text: "Add more alerts, so that fewer problems are missed by the on-call team", correct: false }
+    - { text: "Hire more on-call staff, so that every alert gets an answer", correct: false }
+    - { text: "Turn off all alerts and rely on customers to report faults", correct: false }
   explanation: Noise trains people to ignore alerts.
 
 - id: green-wrong
@@ -164,10 +164,10 @@
   format: multipleChoice
   prompt: Latency, traffic, errors and saturation are all normal, but complaints double. Which signal should you look at next?
   options:
-    - { text: "Quality samples and the input mix", correct: true }
-    - { text: "Server CPU", correct: false }
-    - { text: "The provider's share price", correct: false }
-    - { text: "Office attendance", correct: false }
+    - { text: "Quality samples and the mix of inputs the model gets", correct: true }
+    - { text: "Server CPU and memory use during the hours when complaints doubled", correct: false }
+    - { text: "The provider's share price over the past quarter", correct: false }
+    - { text: "Attendance in the office on the days of complaints", correct: false }
   explanation: The golden signals miss wrong answers and drift.
 
 # evaluate
@@ -176,13 +176,13 @@
   format: scenario
   prompt: "A team launching its first AI feature has budget for monitoring work for two weeks. What should they build?"
   options:
-    - { text: "Golden signals plus fallback rate, cost per task and a weekly quality sample, with a few actionable alerts and runbooks", correct: true }
-    - { text: "A dashboard with every metric the tools can produce", correct: false }
-    - { text: "Only a monthly cost report", correct: false }
+    - { text: "Golden signals, cost per task, a weekly quality sample and a few alerts", correct: true }
+    - { text: "A dashboard of every metric the tools can produce, with alerts on each", correct: false }
+    - { text: "Just a monthly cost report, plus a review of complaints each quarter", correct: false }
   reasons:
-    - { text: "It covers availability, cost and quality with alerts that lead to action", correct: true }
-    - { text: "More charts always mean better monitoring", correct: false }
-    - { text: "Cost is the only risk", correct: false }
+    - { text: "It covers availability, cost and quality, with alerts that are tied to action", correct: true }
+    - { text: "More charts always mean better monitoring, so nothing should be left out", correct: false }
+    - { text: "Cost is the biggest real risk, so quality and availability can be left unchecked", correct: false }
   explanation: Few signals, well chosen, tied to action.
 
 - id: quality-alert
@@ -190,10 +190,10 @@
   format: multipleChoice
   prompt: Should a weekly quality sample page someone at night when it drops?
   options:
-    - { text: "No: it goes to a review, while fast proxies such as complaint spikes can trigger an earlier sample", correct: true }
-    - { text: "Yes, always", correct: false }
-    - { text: "Quality should not be monitored", correct: false }
-    - { text: "Only on weekends", correct: false }
+    - { text: "No, it goes to a review, unless a fast proxy triggers an early sample", correct: true }
+    - { text: "Yes, always, since a quality drop is the most urgent thing a team can know", correct: false }
+    - { text: "No, quality should be left unmonitored, as only latency matters", correct: false }
+    - { text: "Only on weekends, because fewer customers are online then to notice", correct: false }
   explanation: Slow signals drive reviews, not pages.
 
 - id: budget-link
@@ -201,8 +201,8 @@
   format: multipleChoice
   prompt: Why connect quality drops to the error budget?
   options:
-    - { text: "A slow drop in quality then counts against releases just like an outage", correct: true }
-    - { text: "To hide outages", correct: false }
-    - { text: "Budgets only measure cost", correct: false }
-    - { text: "It is not useful", correct: false }
+    - { text: "A slow drop in quality then uses up budget, just like an outage", correct: true }
+    - { text: "To hide short outages by averaging them with quality scores", correct: false }
+    - { text: "Budgets only measure spend, so quality drops count for nothing", correct: false }
+    - { text: "It is not useful, because quality never affects reliability", correct: false }
   explanation: Quality is part of reliability for AI.

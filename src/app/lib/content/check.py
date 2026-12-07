@@ -12,6 +12,7 @@ from collections import Counter
 from collections.abc import Iterable, Mapping
 from datetime import date, timedelta
 
+from app.lib.content.cues import check_cues
 from app.lib.content.expressions import ExpressionError, evaluate, names_in, parse
 from app.lib.content.load import AreaFile, Content, Node, Question, load_content
 from app.lib.content.templates import PLACEHOLDER, draw_values, format_value, render_text
@@ -317,6 +318,7 @@ def check_content(content: Content, today: date) -> list[str]:
     """Run every check and return every problem found."""
     rng = random.Random(CONFIG.seed)
     problems = check_references(content) + check_graph(content) + check_freshness(content, today)
+    problems += check_cues(content)
     for node in content.nodes:
         problems += check_lesson(node) + check_question_counts(node)
         for question in node.questions:

@@ -120,6 +120,24 @@ kroner on a five-figure amount needs `relative: 0.005` or `absolute: 1`.
 **Multiple choice distractors** can be templates too, and the best ones are the results of real mistakes: simple
 instead of compound interest, the nominal instead of the real rate, end-of-period instead of start-of-period deposits.
 
+## Answers that give themselves away
+
+A learner who has never read the lesson should do no better than chance on a choice list. Writers tend to make the
+right option the longest, the most careful ("usually", "can") or the only one without an "always" or "never", and a
+learner soon learns to pick it without reading the question. So:
+
+- Shorten the right option to its point and put the detail in the explanation.
+- Give the wrong options the same shape, length and level of detail: real mistakes, related ideas from the lesson
+  used in the wrong place, or the right idea with one part wrong. They must stay clearly wrong to someone who knows.
+- Spread hedges and absolutes over right and wrong options alike.
+- Vary which option is longest. The right one should be the longest in about one list in four, and the shortest in
+  about as many.
+
+The checker fails a list whose right option is more than 1.25 times as long as the longest wrong one (or more than 12
+characters longer, whichever allows more), and an area where picking the longest option, the shortest, the only
+hedged one or the only one without an absolute word is right more than 15 percentage points above blind guessing,
+over at least 20 lists. The numbers are in `src/app/config/content/cues.yaml`.
+
 ## Visuals
 
 A lesson can draw its worked example. Write a fenced block with the info string `visual` and a YAML body between the
@@ -167,6 +185,8 @@ and fails on:
   zero, a non-finite value, two options that render the same text, or a bare `{name}` whose value has more than 2
   decimals (it would show rounded, so give it a format such as `d3`);
 - a Danish fact without a source checked within the last year;
+- a choice list that gives its answer away by length, or an area where a naive strategy such as "pick the longest
+  option" beats guessing (see above);
 - a visual block that is not valid YAML, does not match the schema, or has a flow edge to an unknown node
   (`app.lib.content.visuals.check_visuals`).
 

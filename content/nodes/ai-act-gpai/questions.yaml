@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Which is one of the Article 53 duties for every general-purpose model provider?
   options:
-    - { text: "Publish a sufficiently detailed summary of the training content", correct: true }
-    - { text: "Run a conformity assessment with a notified body", correct: false }
-    - { text: "Register each downstream user", correct: false }
-    - { text: "Keep logs of every prompt for six months", correct: false }
+    - { text: "Publish a detailed summary of the training content", correct: true }
+    - { text: "Run a conformity assessment with a notified body first", correct: false }
+    - { text: "Register each downstream user with the AI Office", correct: false }
+    - { text: "Keep logs of all prompts for at least six months", correct: false }
   explanation: The others are documentation, downstream information and a copyright policy.
 
 - id: gpai-date
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: Which duty applies only to models with systemic risk?
   options:
-    - { text: "Model evaluation including documented adversarial testing", correct: true }
-    - { text: "A copyright compliance policy", correct: false }
-    - { text: "A training content summary", correct: false }
-    - { text: "Technical documentation", correct: false }
+    - { text: "Model evaluation with documented adversarial testing", correct: true }
+    - { text: "A copyright compliance policy for the training data", correct: false }
+    - { text: "A published summary of the content used in training", correct: false }
+    - { text: "Technical documentation kept ready for the authorities", correct: false }
   explanation: Article 55 adds evaluation, risk mitigation, incident reporting and cybersecurity.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why does a bank that builds a chatbot on a vendor model usually have no Chapter V duties?
   options:
-    - { text: "It provides a system, not a model; the model duties stay with the model provider", correct: true }
-    - { text: "Banks are exempt from the AI Act", correct: false }
-    - { text: "Chatbots are not AI systems", correct: false }
-    - { text: "Chapter V only applies outside the EU", correct: false }
+    - { text: "It provides a system; the model duties stay with the model provider", correct: true }
+    - { text: "Banks are exempt from the AI Act when they use vendor models from outside", correct: false }
+    - { text: "Chatbots are not AI systems under the Act, so no duties arise for them", correct: false }
+    - { text: "Chapter V applies only to providers established outside the EU, not to banks", correct: false }
   explanation: The bank's duties are at system level, such as its tier, transparency and, if relevant, high-risk duties.
 
 - id: open-source-limits
@@ -61,9 +61,9 @@
   prompt: What does the open-source exemption NOT cover for a model without systemic risk?
   options:
     - { text: "The copyright policy and the training content summary", correct: true }
-    - { text: "Technical documentation for authorities", correct: false }
-    - { text: "Information for downstream providers", correct: false }
-    - { text: "Anything; all duties are exempt", correct: false }
+    - { text: "The technical documentation kept ready for the authorities", correct: false }
+    - { text: "Information for downstream providers about the model's limits", correct: false }
+    - { text: "Any duty at all, since open-source models are exempt from all", correct: false }
   explanation: Open source with public weights is exempt from points (a) and (b) only.
 
 - id: downstream-info
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why should a bank's contract with a model vendor require the Article 53 downstream information?
   options:
-    - { text: "The bank needs it to understand the model's limits and meet its own system duties", correct: true }
-    - { text: "It lets the bank resell the model", correct: false }
-    - { text: "It transfers the model duties to the bank", correct: false }
-    - { text: "It is needed for the vendor's tax filing", correct: false }
+    - { text: "The bank needs it to understand limits and meet its own duties", correct: true }
+    - { text: "It lets the bank resell the model under its own brand name", correct: false }
+    - { text: "It passes the model provider's Article 53 duties to the bank on signing", correct: false }
+    - { text: "It is required for the vendor's tax filing and financial audit", correct: false }
   explanation: The information duty exists to support downstream providers.
 
 - id: designation
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Can a model below 10^25 FLOP have systemic risk?
   options:
-    - { text: "Yes, if the Commission designates it as having equivalent capabilities or impact", correct: true }
-    - { text: "No; compute is the only test", correct: false }
-    - { text: "Only if it is open source", correct: false }
-    - { text: "Only if it has over 1 million users", correct: false }
+    - { text: "Yes, if the Commission designates it for equivalent capability", correct: true }
+    - { text: "Not unless it passes the compute threshold, which is the test used", correct: false }
+    - { text: "Only if it is open source and widely used by EU banks", correct: false }
+    - { text: "Only if it has over 1 million registered users in the EU", correct: false }
   explanation: Article 51(1)(b) allows designation using the Annex XIII criteria.
 
 # apply
@@ -118,9 +118,9 @@
   prompt: A bank builds a retrieval-augmented assistant on a vendor model and offers it to customers. What is it?
   options:
     - { text: "Provider of the assistant system, not of the model", correct: true }
-    - { text: "Provider of the general-purpose model", correct: false }
-    - { text: "Only a deployer of the model", correct: false }
-    - { text: "Outside the AI Act", correct: false }
+    - { text: "Provider of the general-purpose model it is built on", correct: false }
+    - { text: "Only a deployer of the model, with no system duties", correct: false }
+    - { text: "Outside the AI Act, since the model comes from a vendor", correct: false }
   explanation: Retrieval does not modify the model; the system is the bank's.
 
 - id: gpai-check
@@ -152,10 +152,10 @@
   format: multipleChoice
   prompt: A bank trains a transformer from scratch to classify transaction descriptions into 40 categories, using 10^21 FLOP. Is it a general-purpose model?
   options:
-    - { text: "Unlikely; it is narrow and far below the indicative compute criterion", correct: true }
-    - { text: "Yes; all transformers are general-purpose", correct: false }
-    - { text: "Yes, because it uses language", correct: false }
-    - { text: "Only if it is open source", correct: false }
+    - { text: "Unlikely; it is narrow and far below the compute indication", correct: true }
+    - { text: "Yes, because every transformer is a general-purpose model by design", correct: false }
+    - { text: "Yes, because it processes language, which makes it general in scope", correct: false }
+    - { text: "Only if the bank releases the weights as open source", correct: false }
   explanation: Generality and compute both point away.
 
 - id: copyright
@@ -163,10 +163,10 @@
   format: multipleChoice
   prompt: An open-weights model provider says the open-source exemption means it needs no copyright policy. What is wrong?
   options:
-    - { text: "The exemption covers documentation and downstream information, not the copyright policy", correct: true }
-    - { text: "Nothing; open source is fully exempt", correct: false }
-    - { text: "Open-weights models must be closed", correct: false }
-    - { text: "Copyright is outside EU law", correct: false }
+    - { text: "It exempts documentation duties but not the copyright policy", correct: true }
+    - { text: "Nothing is wrong, as open-source models are exempt from all duties", correct: false }
+    - { text: "Open-weights models must be closed to benefit from any exemption", correct: false }
+    - { text: "Copyright is a national matter and so falls outside the Act's duties", correct: false }
   explanation: Article 53(2) exempts points (a) and (b) only.
 
 # evaluate
@@ -175,13 +175,13 @@
   format: scenario
   prompt: "A bank chooses between two model vendors with similar quality. One signs the General-Purpose AI Code of Practice and supplies full downstream documentation; the other does neither. Which is the lower-risk choice?"
   options:
-    - { text: "The signatory vendor", correct: true }
-    - { text: "The non-signatory vendor", correct: false }
-    - { text: "No difference", correct: false }
+    - { text: "The signatory vendor, which supplies full documentation", correct: true }
+    - { text: "The non-signatory vendor, since it is likely to be cheaper", correct: false }
+    - { text: "Neither, since the two carry the same risk for the bank", correct: false }
   reasons:
-    - { text: "The bank depends on that information to meet its own system duties, and the Code eases showing compliance", correct: true }
-    - { text: "Signatories are exempt from fines", correct: false }
-    - { text: "The bank becomes the model provider otherwise", correct: false }
+    - { text: "The bank needs the information for its system duties, and the Code helps show compliance", correct: true }
+    - { text: "Signatories are exempt from Commission fines, so the bank is shielded from liability", correct: false }
+    - { text: "The bank would itself become the model provider if it picked the non-signatory vendor", correct: false }
   explanation: The Code is voluntary, but the downstream information duty is not.
 
 - id: big-finetune
@@ -189,10 +189,10 @@
   format: multipleChoice
   prompt: A bank considers retraining an open model with half its original training compute to build a Danish financial model. What should weigh in the decision?
   options:
-    - { text: "It would become provider of a new general-purpose model, with Article 53 duties and possibly systemic-risk duties", correct: true }
-    - { text: "Nothing changes legally", correct: false }
-    - { text: "It becomes a deployer only", correct: false }
-    - { text: "The original provider keeps all duties", correct: false }
+    - { text: "It would become the provider of a new model, with Article 53 duties at least", correct: true }
+    - { text: "Little changes legally, because a fine-tuned model stays the vendor's", correct: false }
+    - { text: "It becomes only a deployer of the model, with duties for its own use", correct: false }
+    - { text: "The original provider keeps all the model duties, whatever the retraining uses", correct: false }
   explanation: Above a third of the compute, the modifier is treated as a provider.
 
 - id: threshold-claim
@@ -200,8 +200,8 @@
   format: multipleChoice
   prompt: A vendor says its model is "outside the AI Act" because it is below 10^25 FLOP. How strong is the claim?
   options:
-    - { text: "Weak; below 10^25 means no presumed systemic risk, but Article 53 duties still apply", correct: true }
-    - { text: "Strong; the Act starts at 10^25", correct: false }
-    - { text: "Strong, if the model is closed", correct: false }
-    - { text: "Weak only for open-source models", correct: false }
+    - { text: "Weak; below 10^25 means no presumed systemic risk, not no duties", correct: true }
+    - { text: "Strong, because the Act's duties start at 10^25 operations", correct: false }
+    - { text: "Strong, provided the vendor keeps the model weights closed and private", correct: false }
+    - { text: "Weak, but only for models released under an open-source licence", correct: false }
   explanation: The threshold separates the two duty levels, not in and out.

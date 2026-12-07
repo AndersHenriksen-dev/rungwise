@@ -5,9 +5,9 @@
   prompt: What was Hammer's 1990 advice in the Harvard Business Review?
   options:
     - { text: "Don't automate, obliterate", correct: true }
-    - { text: "Automate every step", correct: false }
-    - { text: "Outsource all processes", correct: false }
-    - { text: "Never use computers for processes", correct: false }
+    - { text: "Automate first, then redesign it later", correct: false }
+    - { text: "Outsource every process to specialist firms", correct: false }
+    - { text: "Never use computers in any process", correct: false }
   explanation: Redesign instead of speeding up old processes.
 
 - id: source
@@ -16,9 +16,9 @@
   prompt: Which of Hammer's principles fits a model reading documents as the customer uploads them?
   options:
     - { text: "Capture information once, at the source", correct: true }
-    - { text: "Add a sign-off for every step", correct: false }
-    - { text: "Separate checking from doing", correct: false }
-    - { text: "Combine results at the end", correct: false }
+    - { text: "Put a sign-off after every separate step", correct: false }
+    - { text: "Separate the checking from the doing", correct: false }
+    - { text: "Combine the parallel results only at the end", correct: false }
   explanation: Nobody retypes the data later.
 
 - id: ford
@@ -27,9 +27,9 @@
   prompt: In Hammer's Ford example, what headcount reduction did the redesign achieve where introduced?
   options:
     - { text: "75%, against a first plan of 20%", correct: true }
-    - { text: "20%", correct: false }
-    - { text: "5%", correct: false }
-    - { text: "100%", correct: false }
+    - { text: "20%, against a first plan of 75%", correct: false }
+    - { text: "45%, against a first plan of 20%", correct: false }
+    - { text: "90%, against a first plan of 20%", correct: false }
   explanation: Redesign changed the scale of the gain.
 
 - id: keep
@@ -38,9 +38,9 @@
   prompt: What does a redesign keep?
   options:
     - { text: "The controls that matter, rebuilt into the new flow", correct: true }
-    - { text: "Every existing step", correct: false }
-    - { text: "Every sign-off layer", correct: false }
-    - { text: "Nothing from the old process", correct: false }
+    - { text: "Every existing step, so that nothing is lost in change", correct: false }
+    - { text: "Every sign-off layer, since each one protects the bank", correct: false }
+    - { text: "Little from the old process, so the design starts clean", correct: false }
   explanation: Remove steps, not accountability.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why does a bolt-on often deliver little?
   options:
-    - { text: "The faster step still feeds the same queues, handoffs and sign-offs", correct: true }
-    - { text: "AI is too slow", correct: false }
-    - { text: "Bolt-ons are illegal", correct: false }
-    - { text: "Models cannot do single steps", correct: false }
+    - { text: "The faster step still feeds the same queues and sign-offs", correct: true }
+    - { text: "Models are too slow to speed up a single step in practice", correct: false }
+    - { text: "Bolt-ons are not allowed under most financial regulation", correct: false }
+    - { text: "Models only work on whole processes, never on single steps", correct: false }
   explanation: The process, not the step, sets the outcome.
 
 - id: why-step
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why ask why each step exists?
   options:
-    - { text: "If AI removes the reason for a step, the step can be removed rather than sped up", correct: true }
-    - { text: "To document the process", correct: false }
-    - { text: "To blame the step owner", correct: false }
-    - { text: "Regulators require it", correct: false }
+    - { text: "A step whose reason AI removes can be dropped, not sped up", correct: true }
+    - { text: "To list every step owner, so blame for delays can be placed", correct: false }
+    - { text: "To document every step for the audit file, nothing more", correct: false }
+    - { text: "Because regulators require each step to be justified", correct: false }
   explanation: Many steps only move, wait for or recheck information.
 
 - id: front-checks
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why move checks to the front of the process?
   options:
-    - { text: "Problems are caught on arrival, so rework loops disappear", correct: true }
-    - { text: "Checks are cheaper at the front", correct: false }
-    - { text: "Customers prefer checks", correct: false }
-    - { text: "Back offices are closing", correct: false }
+    - { text: "Problems are caught on arrival, so fewer cases loop back", correct: true }
+    - { text: "Checks always cost less to run at the front than later", correct: false }
+    - { text: "Customers prefer being checked before anything else happens", correct: false }
+    - { text: "Back offices are closing, so checks have to move forward", correct: false }
   explanation: Rework is often the biggest lever.
 
 - id: harder
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why is redesign harder than a bolt-on?
   options:
-    - { text: "It crosses departments, changes roles and needs a sponsor who owns the whole process", correct: true }
-    - { text: "It needs bigger models", correct: false }
-    - { text: "It is always more expensive to run", correct: false }
-    - { text: "It cannot be measured", correct: false }
+    - { text: "It crosses departments and needs one sponsor for the process", correct: true }
+    - { text: "It needs much larger and costlier models than a bolt-on does", correct: false }
+    - { text: "It always costs more to run each case once it is live", correct: false }
+    - { text: "Its results cannot be measured against any baseline", correct: false }
   explanation: Harder, and usually where the value is.
 
 # apply
@@ -122,9 +122,9 @@
   prompt: A claim passes through five specialists in turn. A redesign gives one handler the whole case, with AI preparing documents. Which principle is this?
   options:
     - { text: "Organise around outcomes, not tasks", correct: true }
-    - { text: "Capture information once", correct: false }
-    - { text: "Link parallel activities", correct: false }
-    - { text: "Add sign-offs", correct: false }
+    - { text: "Capture information once, at the source", correct: false }
+    - { text: "Link parallel activities while they run", correct: false }
+    - { text: "Add a sign-off layer for each specialist", correct: false }
   explanation: One owner from start to finish.
 
 - id: steps
@@ -156,10 +156,10 @@
   format: multipleChoice
   prompt: After moving document checks to upload, rework fell from 35% to 5%. Why did elapsed time fall so much?
   options:
-    - { text: "Each avoided loop removed a full round of waiting and work", correct: true }
-    - { text: "The model got faster", correct: false }
-    - { text: "Customers sent fewer applications", correct: false }
-    - { text: "Staff worked longer hours", correct: false }
+    - { text: "Each avoided loop cut a full round of waiting and work", correct: true }
+    - { text: "The model itself got faster, so every step took less time", correct: false }
+    - { text: "Customers submitted far fewer applications than before", correct: false }
+    - { text: "Staff worked longer hours, which cleared the waiting queues", correct: false }
   explanation: Loops multiply delay.
 
 - id: no-sponsor
@@ -168,9 +168,9 @@
   prompt: A redesign across sales, credit and operations stalls because each head guards their own steps. What is missing?
   options:
     - { text: "A sponsor who owns the whole process end to end", correct: true }
-    - { text: "A better model", correct: false }
-    - { text: "More process maps", correct: false }
-    - { text: "A larger budget for each team", correct: false }
+    - { text: "A better model for each department's own steps", correct: false }
+    - { text: "More process maps showing each department's steps", correct: false }
+    - { text: "A larger budget for each team's own improvements", correct: false }
   explanation: Cross-department change needs a single owner.
 
 # evaluate
@@ -179,13 +179,13 @@
   format: scenario
   prompt: "A bank can bolt AI onto its KYC review step in 2 months for a 10% faster process, or redesign onboarding in 9 months for a 60% faster one. What do you advise?"
   options:
-    - { text: "Redesign, possibly starting with the bolt-on as a first step if it fits the new design", correct: true }
-    - { text: "Only the bolt-on", correct: false }
-    - { text: "Neither", correct: false }
+    - { text: "Redesign, with the bolt-on first only if it fits the design", correct: true }
+    - { text: "Only the bolt-on, since it is live in 2 months and low risk", correct: false }
+    - { text: "Neither for now; wait until models might improve before deciding", correct: false }
   reasons:
-    - { text: "The redesign holds most of the value; a bolt-on helps only if it survives into the new flow", correct: true }
-    - { text: "Faster delivery always wins", correct: false }
-    - { text: "Redesigns never succeed", correct: false }
+    - { text: "Most value sits in the redesign, and a bolt-on helps if it fits", correct: true }
+    - { text: "Faster delivery usually wins, so the 2-month option is better", correct: false }
+    - { text: "Redesigns rarely succeed in banks, so the effort is wasted", correct: false }
   explanation: Avoid bolt-ons that the redesign will throw away.
 
 - id: controls
@@ -193,19 +193,19 @@
   format: multipleChoice
   prompt: A redesign removes three manual sign-offs on payments. What must replace them?
   options:
-    - { text: "Controls built into the flow: limits, segregation of duties and an audit trail", correct: true }
-    - { text: "Nothing; fewer steps is the goal", correct: false }
-    - { text: "A model's judgement alone", correct: false }
-    - { text: "A monthly email to management", correct: false }
-  explanation: Remove steps, not accountability.
+    - { text: "Built-in controls: limits, segregation of duties, an audit trail", correct: true }
+    - { text: "Nothing, since fewer steps and sign-offs is the whole point", correct: false }
+    - { text: "The model's own judgement alone, tuned on past payment data", correct: false }
+    - { text: "A monthly summary email to management on payment totals", correct: false }
+  explanation: "Remove steps, not accountability: the limits, segregation of duties and audit trail are rebuilt into the flow."
 
 - id: roles
   depth: evaluate
   format: multipleChoice
   prompt: After a redesign, clerks who typed data will handle exceptions. What is most needed?
   options:
-    - { text: "Training for judgement work and new measures of performance", correct: true }
-    - { text: "Faster keyboards", correct: false }
-    - { text: "The old targets", correct: false }
-    - { text: "Nothing", correct: false }
+    - { text: "Training for judgement work, and new performance measures", correct: true }
+    - { text: "Faster tools for the typing and checking they did before", correct: false }
+    - { text: "The old typing-volume targets, kept so output stays steady", correct: false }
+    - { text: "Nothing extra, since clerks already know the cases well", correct: false }
   explanation: Redesigned roles need new skills and measures.

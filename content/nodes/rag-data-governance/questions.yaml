@@ -5,9 +5,9 @@
   prompt: When should access control be applied in RAG?
   options:
     - { text: "At retrieval, before any passage reaches the model", correct: true }
-    - { text: "After the answer is written", correct: false }
-    - { text: "Only at login", correct: false }
-    - { text: "Never; the model decides", correct: false }
+    - { text: "After the answer is written, by scanning its text", correct: false }
+    - { text: "Only at login, since the session then stays trusted", correct: false }
+    - { text: "Never, because the model decides what each user sees", correct: false }
   explanation: Filter, then generate.
 
 - id: erasure
@@ -16,9 +16,9 @@
   prompt: Which GDPR article gives the right to erasure that must reach the index too?
   options:
     - { text: "Article 17", correct: true }
+    - { text: "Article 32", correct: false }
+    - { text: "Article 5(1)(c)", correct: false }
     - { text: "Article 4", correct: false }
-    - { text: "Article 50", correct: false }
-    - { text: "Article 99", correct: false }
   explanation: Index, embeddings and logs included.
 
 - id: minimisation
@@ -27,9 +27,9 @@
   prompt: Which principle says to index only what the use case needs?
   options:
     - { text: "Data minimisation, Article 5(1)(c) GDPR", correct: true }
-    - { text: "Storage limitation", correct: false }
-    - { text: "Accuracy", correct: false }
-    - { text: "Transparency", correct: false }
+    - { text: "Storage limitation, Article 5(1)(e) GDPR", correct: false }
+    - { text: "Integrity and security, Article 32 GDPR", correct: false }
+    - { text: "The right to erasure, Article 17 GDPR", correct: false }
   explanation: A policy assistant has no need for customer files.
 
 - id: metadata
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: Where do a chunk's access rights come from?
   options:
-    - { text: "The source system's permissions, stored as chunk metadata", correct: true }
-    - { text: "The model's judgement", correct: false }
-    - { text: "The user's own claim", correct: false }
-    - { text: "Nowhere; chunks are public", correct: false }
+    - { text: "The source system's permissions, copied as metadata", correct: true }
+    - { text: "The model's own judgement of how sensitive each text is", correct: false }
+    - { text: "Whatever the asking user says they may read in the app", correct: false }
+    - { text: "Nowhere, since chunks are treated as public by default", correct: false }
   explanation: Permissions travel with the content.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why not rely on the model to withhold restricted text it has been given?
   options:
-    - { text: "Once a passage is in the prompt, it can appear in the answer", correct: true }
-    - { text: "Models always reveal everything", correct: false }
-    - { text: "It is too expensive", correct: false }
-    - { text: "Models cannot read restricted text", correct: false }
+    - { text: "Once it is in the prompt, it can appear in the answer", correct: true }
+    - { text: "Models often reveal all text they are given, in full", correct: false }
+    - { text: "It is too expensive to run at scale for every query", correct: false }
+    - { text: "Models cannot read text that is marked as restricted", correct: false }
   explanation: Prevent, do not hope.
 
 - id: all-paths
@@ -61,9 +61,9 @@
   prompt: Why must filters cover every search path, including caches?
   options:
     - { text: "Any unfiltered path can deliver restricted chunks", correct: true }
-    - { text: "To make search faster", correct: false }
-    - { text: "Caches hold only public data", correct: false }
-    - { text: "It is optional", correct: false }
+    - { text: "It makes search faster across all stored chunks", correct: false }
+    - { text: "Caches hold only public data, so only search matters", correct: false }
+    - { text: "It is optional if the main search path is filtered", correct: false }
   explanation: One gap is enough for a leak.
 
 - id: sync
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why does the speed of permission sync matter?
   options:
-    - { text: "A document stays readable through the index until the change reaches it", correct: true }
-    - { text: "It affects answer quality", correct: false }
-    - { text: "It lowers costs", correct: false }
-    - { text: "It does not matter", correct: false }
+    - { text: "Access stays open in the index until the change arrives", correct: true }
+    - { text: "It affects answer quality more than any other setting", correct: false }
+    - { text: "A faster sync mainly lowers the cost of the index", correct: false }
+    - { text: "It does not matter, since permissions rarely change", correct: false }
   explanation: A weekly refresh can expose a document for a week.
 
 - id: logs
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why can question and answer logs contain personal data?
   options:
-    - { text: "Staff paste customer details into questions, and answers may repeat them", correct: true }
-    - { text: "Logs store the model weights", correct: false }
-    - { text: "They never can", correct: false }
-    - { text: "Logs include passwords by default", correct: false }
+    - { text: "Staff paste customer details into their questions", correct: true }
+    - { text: "Logs store the model weights along with each answer", correct: false }
+    - { text: "They never can, because logs hold only anonymous text", correct: false }
+    - { text: "Logs include passwords by default for every user", correct: false }
   explanation: Logs need retention and access rules too.
 
 # apply
@@ -117,10 +117,10 @@
   format: multipleChoice
   prompt: A team proposes indexing all shared drives for a policy assistant "in case". What do you advise?
   options:
-    - { text: "Index only approved policy sources", correct: true }
-    - { text: "Index everything", correct: false }
-    - { text: "Index everything but hide it in answers", correct: false }
-    - { text: "Index nothing", correct: false }
+    - { text: "Index only the approved policy sources, with owners", correct: true }
+    - { text: "Index everything, since more content gives better answers", correct: false }
+    - { text: "Index everything but tell the model to hide private parts", correct: false }
+    - { text: "Index nothing, because shared drives are never safe", correct: false }
   explanation: Minimise, and approve each source.
 
 - id: hr
@@ -128,13 +128,13 @@
   format: scenario
   prompt: "An HR assistant indexes salary letters. A manager asks about a colleague's salary. What should stop the answer?"
   options:
-    - { text: "Retrieval filters that exclude documents the manager may not read", correct: true }
-    - { text: "An instruction telling the model not to share salaries", correct: false }
-    - { text: "Nothing; the manager is senior", correct: false }
+    - { text: "Retrieval filters that drop any document the manager may not read", correct: true }
+    - { text: "An instruction that tells the model never to share any salaries", correct: false }
+    - { text: "Nothing, because a senior manager can see staff pay", correct: false }
   reasons:
-    - { text: "Access control enforced before the prompt cannot be talked around", correct: true }
-    - { text: "Instructions reliably stop disclosure", correct: false }
-    - { text: "Seniority grants all access", correct: false }
+    - { text: "A filter applied before the prompt cannot be talked around", correct: true }
+    - { text: "A clear instruction in the prompt reliably stops disclosure", correct: false }
+    - { text: "Seniority in the bank automatically grants access to all files", correct: false }
   explanation: Filter at retrieval.
 
 # analyse
@@ -155,10 +155,10 @@
   format: multipleChoice
   prompt: A document was deleted from the source two months ago but is still cited in answers. What is wrong?
   options:
-    - { text: "Deletions do not propagate to the index", correct: true }
-    - { text: "The model memorised it", correct: false }
-    - { text: "Users saved it", correct: false }
-    - { text: "Nothing", correct: false }
+    - { text: "Deletions at the source do not reach the index", correct: true }
+    - { text: "The model memorised the document during training", correct: false }
+    - { text: "Users saved copies of it and keep quoting it", correct: false }
+    - { text: "Nothing, since two months is a normal delay", correct: false }
   explanation: Deletion must reach the index promptly.
 
 - id: retention
@@ -166,10 +166,10 @@
   format: multipleChoice
   prompt: Source complaints are deleted after 5 years, but the index and logs keep everything forever. Which principle is broken?
   options:
-    - { text: "Storage limitation, Article 5(1)(e) GDPR", correct: true }
-    - { text: "Data minimisation only", correct: false }
-    - { text: "None", correct: false }
-    - { text: "The right to object", correct: false }
+    - { text: "Storage limitation, Article 5(1)(e) of the GDPR", correct: true }
+    - { text: "Data minimisation, Article 5(1)(c) GDPR", correct: false }
+    - { text: "None, as index copies fall outside retention rules", correct: false }
+    - { text: "The right to object, Article 21 of the GDPR", correct: false }
   explanation: Copies must not outlive the source's retention.
 
 # evaluate
@@ -178,13 +178,13 @@
   format: scenario
   prompt: "A business unit wants to add the board papers archive to the company-wide assistant next week. What do you require first?"
   options:
-    - { text: "Source approval, permission mapping and sync, and a test as restricted users", correct: true }
-    - { text: "Nothing; add it", correct: false }
-    - { text: "Only a disclaimer in the answers", correct: false }
+    - { text: "Source approval, permission sync and a test as every restricted user", correct: true }
+    - { text: "Nothing extra; the business unit owns it, so add it", correct: false }
+    - { text: "Only a disclaimer in the answers, saying content is confidential", correct: false }
   reasons:
-    - { text: "Sensitive sources need access controls proven before they are searchable", correct: true }
-    - { text: "Board papers are public", correct: false }
-    - { text: "Disclaimers prevent leaks", correct: false }
+    - { text: "Sensitive sources need proven access controls before any searching", correct: true }
+    - { text: "Board papers are public documents, so no controls are needed", correct: false }
+    - { text: "A disclaimer in each answer is enough to prevent any leak", correct: false }
   explanation: Governance before indexing.
 
 - id: checklist
@@ -192,10 +192,10 @@
   format: multipleChoice
   prompt: Which question belongs in a RAG governance review?
   options:
-    - { text: "How fast do deletions and permission changes reach the index?", correct: true }
-    - { text: "Which colour is the chat window?", correct: false }
-    - { text: "How many GPUs are used?", correct: false }
-    - { text: "Which prompt sounds friendliest?", correct: false }
+    - { text: "How fast do deletions and permission changes sync?", correct: true }
+    - { text: "Which colour scheme and font suit the chat window?", correct: false }
+    - { text: "How many GPUs does each answer use on average?", correct: false }
+    - { text: "Which wording makes the prompt sound friendliest?", correct: false }
   explanation: Sync speed decides exposure.
 
 - id: owner
@@ -203,8 +203,8 @@
   format: multipleChoice
   prompt: Who should own the content quality of each indexed source?
   options:
-    - { text: "A named business owner for that source", correct: true }
-    - { text: "The AI team for all sources", correct: false }
-    - { text: "The vendor", correct: false }
-    - { text: "Nobody", correct: false }
+    - { text: "A named business owner who answers for that source", correct: true }
+    - { text: "The AI team, which owns all sources centrally", correct: false }
+    - { text: "The vendor of the model, which supplies the content", correct: false }
+    - { text: "Nobody, since content quality is not measurable", correct: false }
   explanation: Content stays a business responsibility.

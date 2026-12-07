@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What role do human graders play in an eval suite?
   options:
-    - { text: "The reference that model and code graders are calibrated against", correct: true }
-    - { text: "A last resort when code fails to run", correct: false }
-    - { text: "Only for grammar checks", correct: false }
-    - { text: "They are not needed once a judge exists", correct: false }
+    - { text: "The reference that other graders are calibrated against", correct: true }
+    - { text: "A last resort used only when code graders fail to run at all", correct: false }
+    - { text: "A check for grammar and tone and not much beyond that", correct: false }
+    - { text: "A step that is optional once a model judge is in place", correct: false }
   explanation: The gold standard, but slow and costly.
 
 - id: kappa-range
@@ -16,9 +16,9 @@
   prompt: What does a Cohen's kappa of 0 mean?
   options:
     - { text: "Agreement no better than chance", correct: true }
-    - { text: "Perfect agreement", correct: false }
-    - { text: "Total disagreement on every item", correct: false }
-    - { text: "No answers were graded", correct: false }
+    - { text: "Perfect agreement between the two graders", correct: false }
+    - { text: "Total disagreement on every single item", correct: false }
+    - { text: "No answers were graded at all", correct: false }
   explanation: 1 is perfect; 0 is chance level.
 
 - id: unsure
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What should guidelines tell a grader to do when unsure?
   options:
-    - { text: "Flag the item rather than guess", correct: true }
-    - { text: "Pass it", correct: false }
-    - { text: "Fail it", correct: false }
-    - { text: "Skip it silently", correct: false }
+    - { text: "Flag the item, not guess", correct: true }
+    - { text: "Pass it, since doubt favours the system", correct: false }
+    - { text: "Fail it, since doubt is a sign of error", correct: false }
+    - { text: "Skip it silently and move on", correct: false }
   explanation: Flags show where criteria need work.
 
 - id: who
@@ -38,9 +38,9 @@
   prompt: Who should grade whether a credit memo describes covenants correctly?
   options:
     - { text: "A credit analyst", correct: true }
-    - { text: "Any general annotator", correct: false }
-    - { text: "The model that wrote it", correct: false }
-    - { text: "A copy editor", correct: false }
+    - { text: "Any general annotator who has been trained", correct: false }
+    - { text: "The same model that wrote the memo", correct: false }
+    - { text: "A copy editor who checks style", correct: false }
   explanation: Domain judgement needs domain experts.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why can raw agreement mislead when 90% of answers pass?
   options:
-    - { text: "Two graders marking everything as a pass would agree 90% of the time without reading", correct: true }
-    - { text: "Raw agreement is always too low", correct: false }
-    - { text: "Passes cannot be compared", correct: false }
-    - { text: "It ignores grader names", correct: false }
+    - { text: "Two graders passing everything would agree 90% of the time unread", correct: true }
+    - { text: "Raw agreement always comes out too low for anyone to use", correct: false }
+    - { text: "Pass grades are not able to be compared with one another", correct: false }
+    - { text: "It ignores which grader gave which of the grades, in every case", correct: false }
   explanation: Kappa corrects for chance agreement.
 
 - id: disagree-cause
@@ -62,7 +62,7 @@
   options:
     - { text: "Unclear criteria", correct: true }
     - { text: "Careless graders", correct: false }
-    - { text: "Too many examples", correct: false }
+    - { text: "Too many worked examples", correct: false }
     - { text: "Short answers", correct: false }
   explanation: A pilot round exposes unclear criteria.
 
@@ -72,9 +72,9 @@
   prompt: Two experts agree on 85% of answers. Why is it unrealistic to demand 99% agreement from a model judge with one expert?
   options:
     - { text: "Human agreement sets the ceiling the task allows", correct: true }
-    - { text: "Model judges are always worse than people", correct: false }
-    - { text: "99% is illegal", correct: false }
-    - { text: "Experts are always wrong 15% of the time", correct: false }
+    - { text: "Model judges are worse than people at this task", correct: false }
+    - { text: "A rate as high as 99% is not allowed by any law", correct: false }
+    - { text: "Experts are wrong 15% of the time on every task", correct: false }
   explanation: A judge at 85% does about as well as a second expert.
 
 - id: blind
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why hide which system produced an answer when experts compare two?
   options:
-    - { text: "So graders are not swayed by expectations about either system", correct: true }
-    - { text: "To save time", correct: false }
-    - { text: "Because the names are long", correct: false }
-    - { text: "Regulators require anonymity", correct: false }
+    - { text: "So graders are not swayed by expectations of either system", correct: true }
+    - { text: "It usually saves a little time for each grader as they work", correct: false }
+    - { text: "The names of the systems are long and awkward to write", correct: false }
+    - { text: "Some regulators require full anonymity in all grading", correct: false }
   explanation: Blind comparison reduces bias.
 
 # apply
@@ -118,13 +118,13 @@
   format: scenario
   prompt: "In a pilot round, two experts reach a kappa of 0.3 on 'the letter answers the complaint'. What next?"
   options:
-    - { text: "Discuss disagreements, sharpen the criterion with examples and re-pilot", correct: true }
-    - { text: "Start grading at scale", correct: false }
-    - { text: "Replace the experts", correct: false }
+    - { text: "Discuss the disagreements, sharpen the criterion with examples and re-pilot", correct: true }
+    - { text: "Start grading at scale, because a pilot is only a trial run for the real work", correct: false }
+    - { text: "Replace both experts, as they cannot be made to agree on this criterion", correct: false }
   reasons:
     - { text: "Low agreement usually means the criterion is unclear", correct: true }
-    - { text: "0.3 is excellent agreement", correct: false }
-    - { text: "Disagreement always means careless graders", correct: false }
+    - { text: "A kappa of 0.3 is regarded as excellent agreement for experts", correct: false }
+    - { text: "Disagreement is always a sign of careless graders at work", correct: false }
   explanation: Fix the guidelines before scaling.
 
 - id: steps
@@ -156,10 +156,10 @@
   format: multipleChoice
   prompt: Experts grade only answers that customers complained about and find a 40% error rate. What is wrong with using that as the system's error rate?
   options:
-    - { text: "The sample is skewed toward failures; grade a random sample", correct: true }
-    - { text: "Nothing; it is the true rate", correct: false }
-    - { text: "Complaints are always wrong", correct: false }
-    - { text: "40% is too low to matter", correct: false }
+    - { text: "The sample leans toward failures, so grade a random one", correct: true }
+    - { text: "Nothing is wrong, since it is the true error rate of the system", correct: false }
+    - { text: "Complaints are nearly always mistaken in what they claim", correct: false }
+    - { text: "A 40% error rate is too low to matter in practice, so ignore it", correct: false }
   explanation: Complaint-driven samples overstate errors.
 
 - id: high-raw
@@ -167,10 +167,10 @@
   format: multipleChoice
   prompt: Two graders agree on 92% of items, but kappa is 0.2. What is the most likely explanation?
   options:
-    - { text: "Nearly all items get the same grade, so most agreement is by chance", correct: true }
-    - { text: "The calculation is wrong", correct: false }
-    - { text: "The graders are excellent", correct: false }
-    - { text: "Kappa only works for three graders", correct: false }
+    - { text: "Nearly all items get one grade, so most agreement is chance", correct: true }
+    - { text: "The kappa calculation has most likely been done wrongly here", correct: false }
+    - { text: "The graders are excellent, and the kappa is merely low by habit", correct: false }
+    - { text: "Kappa is only valid when exactly three graders are used at once", correct: false }
   explanation: High raw agreement can hide weak real agreement.
 
 # evaluate
@@ -180,12 +180,12 @@
   prompt: "You have 20 hours of expert time a month. Where should it go?"
   options:
     - { text: "Calibrating the model judge and grading judgement-heavy samples", correct: true }
-    - { text: "Checking formats code could check", correct: false }
-    - { text: "Grading every answer", correct: false }
+    - { text: "Checking formats that a simple code grader could also check", correct: false }
+    - { text: "Grading every answer that the system gave over the whole month", correct: false }
   reasons:
     - { text: "Scarce expert time belongs where only experts can decide", correct: true }
-    - { text: "Experts are best at format checks", correct: false }
-    - { text: "Every answer can be graded in 20 hours", correct: false }
+    - { text: "Experts are the best people for routine format checks", correct: false }
+    - { text: "Any answer set can be graded in 20 hours by a team of experts", correct: false }
   explanation: Let code and judges cover the rest.
 
 - id: judge-good
@@ -193,10 +193,10 @@
   format: multipleChoice
   prompt: Experts agree with each other on 82% of items. A judge agrees with the experts on 80%. How should you read this?
   options:
-    - { text: "The judge is close to the human ceiling and is usable, with ongoing checks", correct: true }
-    - { text: "The judge is poor because it is below 99%", correct: false }
-    - { text: "The experts should be replaced by the judge with no further checks", correct: false }
-    - { text: "The numbers cannot be compared", correct: false }
+    - { text: "The judge is near the human ceiling, so usable with ongoing checks", correct: true }
+    - { text: "The judge is poor, because its agreement rate is below 99%", correct: false }
+    - { text: "The experts can be replaced by the judge with no further checks", correct: false }
+    - { text: "The two agreement numbers cannot be compared in any way", correct: false }
   explanation: Compare the judge with the human ceiling.
 
 - id: guideline-change
@@ -205,7 +205,7 @@
   prompt: Guidelines were revised in March and pass rates jumped. What practice lets you tell whether the system improved?
   options:
     - { text: "Recording the guideline version with every grade", correct: true }
-    - { text: "Deleting old grades", correct: false }
-    - { text: "Asking graders what they remember", correct: false }
-    - { text: "Ignoring the jump", correct: false }
+    - { text: "Deleting all of the old grades each time", correct: false }
+    - { text: "Asking graders what they still remember of the old rules", correct: false }
+    - { text: "Ignoring the jump until the next round of grading", correct: false }
   explanation: Traceable grades separate system changes from grading changes.

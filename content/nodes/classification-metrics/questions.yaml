@@ -5,9 +5,9 @@
   prompt: What does precision measure?
   options:
     - { text: "The share of flags that were right", correct: true }
-    - { text: "The share of true cases that were flagged", correct: false }
-    - { text: "The share of all cases classified correctly", correct: false }
-    - { text: "The speed of the classifier", correct: false }
+    - { text: "The share of true cases that the system flagged", correct: false }
+    - { text: "The share of all cases that were classified correctly", correct: false }
+    - { text: "The share of cases handled within the time limit", correct: false }
   explanation: TP ÷ (TP + FP).
 
 - id: recall-def
@@ -16,8 +16,8 @@
   prompt: What does recall measure?
   options:
     - { text: "The share of true cases that were flagged", correct: true }
-    - { text: "The share of flags that were right", correct: false }
-    - { text: "How often the system is retrained", correct: false }
+    - { text: "The share of flags that turned out right", correct: false }
+    - { text: "How often the system is retrained each year", correct: false }
     - { text: "The share of negatives correctly cleared", correct: false }
   explanation: TP ÷ (TP + FN).
 
@@ -27,8 +27,8 @@
   prompt: In fraud detection, what is a false positive?
   options:
     - { text: "A good transaction flagged as fraud", correct: true }
-    - { text: "A fraud let through", correct: false }
-    - { text: "A fraud correctly flagged", correct: false }
+    - { text: "A fraud that was let through", correct: false }
+    - { text: "A fraud that was correctly flagged", correct: false }
     - { text: "A good transaction let through", correct: false }
   explanation: A false alarm.
 
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: What does F1 assume about misses and false alarms?
   options:
-    - { text: "That they matter equally", correct: true }
-    - { text: "That misses cost ten times more", correct: false }
-    - { text: "That false alarms cost nothing", correct: false }
-    - { text: "Nothing; it uses business costs", correct: false }
+    - { text: "That a miss and a false alarm matter equally", correct: true }
+    - { text: "That a miss costs about ten times a false alarm", correct: false }
+    - { text: "That a false alarm costs the business nothing", correct: false }
+    - { text: "That a false alarm costs ten times a miss", correct: false }
   explanation: Business costs rarely match that assumption.
 
 # understand
@@ -50,9 +50,9 @@
   prompt: Why is accuracy a poor metric when 0.1% of transactions are fraud?
   options:
     - { text: "Flagging nothing scores 99.9%", correct: true }
-    - { text: "Accuracy cannot be computed for fraud", correct: false }
-    - { text: "Accuracy is always below 50%", correct: false }
-    - { text: "Fraud models do not output labels", correct: false }
+    - { text: "Accuracy cannot be computed for fraud labels", correct: false }
+    - { text: "Accuracy is nearly always below 50% in fraud work", correct: false }
+    - { text: "Fraud models do not usually output yes or no labels", correct: false }
   explanation: Rare classes need precision and recall.
 
 - id: tradeoff
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: What usually happens to precision when a system flags more cases to raise recall?
   options:
-    - { text: "It falls, because more false alarms are included", correct: true }
-    - { text: "It rises too", correct: false }
-    - { text: "It does not change", correct: false }
-    - { text: "It becomes undefined", correct: false }
+    - { text: "It usually falls, as more false alarms are included", correct: true }
+    - { text: "It rises as well, since more true cases are found", correct: false }
+    - { text: "It does not change, since precision ignores the extra flags", correct: false }
+    - { text: "It becomes undefined once the flag count goes up", correct: false }
   explanation: Recall and precision trade against each other.
 
 - id: base-rate
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why check precision at the real base rate rather than on a balanced test set?
   options:
-    - { text: "Rare true cases mean many more false alarms than a balanced set shows", correct: true }
-    - { text: "Balanced sets are illegal", correct: false }
-    - { text: "Recall changes with base rate", correct: false }
-    - { text: "Precision does not depend on base rate", correct: false }
+    - { text: "Rare true cases mean far more false alarms than a balanced set shows", correct: true }
+    - { text: "Balanced sets are not allowed by most regulators in finance", correct: false }
+    - { text: "Recall also shifts with the base rate of the cases, so both must be set", correct: false }
+    - { text: "Precision does not depend on the base rate of the cases at all", correct: false }
   explanation: Precision depends heavily on how common true cases are.
 
 - id: threshold
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: What should decide where a flagging threshold is set?
   options:
-    - { text: "The cost of a miss against the cost of a false alarm, within risk limits", correct: true }
-    - { text: "Whatever maximises F1", correct: false }
-    - { text: "A default of 0.5", correct: false }
-    - { text: "The vendor's recommendation", correct: false }
+    - { text: "The cost of a miss against a false alarm, within risk limits", correct: true }
+    - { text: "Whatever setting happens to maximise F1 for the model", correct: false }
+    - { text: "A default cut-off of 0.5, as is usual for most scores", correct: false }
+    - { text: "The vendor's own recommendation, which is based on its tests", correct: false }
   explanation: Minimise expected cost.
 
 # apply
@@ -165,10 +165,10 @@
   format: multipleChoice
   prompt: A triage model confuses 'complaint' with 'fraud report' in 8% of complaints. Why does this matter more than confusing 'complaint' with 'general enquiry'?
   options:
-    - { text: "The two errors send cases to very different processes with different costs and duties", correct: true }
-    - { text: "It does not; all errors are equal", correct: false }
-    - { text: "Fraud reports are rarer", correct: false }
-    - { text: "General enquiries are never handled", correct: false }
+    - { text: "The two errors send cases to different processes with different duties", correct: true }
+    - { text: "It does not matter, since all of the errors count the same in cost", correct: false }
+    - { text: "Fraud reports are usually much rarer than general enquiries are", correct: false }
+    - { text: "General enquiries are rarely handled by anyone at all in a bank", correct: false }
   explanation: Look at where confusions go, not only how many.
 
 - id: high-recall
@@ -176,10 +176,10 @@
   format: multipleChoice
   prompt: A vendor shows 99% recall for its fraud model, but says nothing about precision. What should you ask for?
   options:
-    - { text: "Precision at your base rate, since flagging almost everything also gives high recall", correct: true }
-    - { text: "Nothing; 99% recall is enough", correct: false }
-    - { text: "Accuracy", correct: false }
-    - { text: "The training data size only", correct: false }
+    - { text: "Precision at your base rate, as flagging nearly all cases gives high recall", correct: true }
+    - { text: "Nothing more, since a 99% recall figure is already enough to decide", correct: false }
+    - { text: "Accuracy on a balanced set, which settles the whole question", correct: false }
+    - { text: "Only the size of the data that the model was trained on", correct: false }
   explanation: Recall alone can be bought with false alarms.
 
 # evaluate
@@ -189,12 +189,12 @@
   prompt: "Missing a sanctions hit could mean a regulatory breach; a false alarm costs a few minutes of review. Which threshold policy fits?"
   options:
     - { text: "Favour high recall and accept more false alarms", correct: true }
-    - { text: "Maximise precision", correct: false }
-    - { text: "Maximise accuracy", correct: false }
+    - { text: "Push precision as high as it can go, whatever the misses", correct: false }
+    - { text: "Push accuracy as high as it can go over all the cases", correct: false }
   reasons:
-    - { text: "A miss costs far more than a false alarm, so expected cost favours recall", correct: true }
-    - { text: "False alarms are the costlier error here", correct: false }
-    - { text: "Accuracy is best for rare cases", correct: false }
+    - { text: "A miss costs far more than a false alarm, so cost favours recall", correct: true }
+    - { text: "False alarms are the costlier error here, so favour precision", correct: false }
+    - { text: "Accuracy is the most reliable guide whenever true cases are rare", correct: false }
   explanation: Costs decide the threshold.
 
 - id: f1-choice
@@ -203,9 +203,9 @@
   prompt: System A has higher F1, system B has lower expected cost at your error costs. Which do you choose?
   options:
     - { text: "B, because expected cost reflects your real trade-off", correct: true }
-    - { text: "A, because F1 is the standard", correct: false }
-    - { text: "Neither", correct: false }
-    - { text: "Whichever is newer", correct: false }
+    - { text: "A, because F1 is the standard measure for such a choice", correct: false }
+    - { text: "Neither, since the two cannot be compared at all", correct: false }
+    - { text: "Whichever of the two systems is the newer", correct: false }
   explanation: F1 treats misses and false alarms as equal.
 
 - id: claim-check
@@ -213,8 +213,8 @@
   format: multipleChoice
   prompt: Which evidence best shows a claims triage model is ready?
   options:
-    - { text: "Per-class precision and recall on a production-like sample, with costed errors", correct: true }
-    - { text: "Overall accuracy on a balanced set", correct: false }
-    - { text: "F1 on the vendor's benchmark", correct: false }
-    - { text: "A demo on five claims", correct: false }
+    - { text: "Per-class precision and recall on a production-like sample, with costs", correct: true }
+    - { text: "Overall accuracy on a balanced set of claims from the last year", correct: false }
+    - { text: "F1 on the vendor's own benchmark made of public claims data", correct: false }
+    - { text: "A live demo that runs on five claims picked by the vendor", correct: false }
   explanation: Per class, at the real base rate, with costs.

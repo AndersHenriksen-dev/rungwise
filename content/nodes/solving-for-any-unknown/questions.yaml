@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Which tool brings the number of periods n out of (1 + r)ⁿ?
   options:
-    - { text: "A logarithm: n = ln(x) ÷ ln(1 + r)", correct: true }
-    - { text: "A square root", correct: false }
-    - { text: "Dividing by r", correct: false }
-    - { text: "Bisection is the only way", correct: false }
+    - { text: "A logarithm, as in n = ln(x) ÷ ln(1 + r)", correct: true }
+    - { text: "A square root of the growth factor", correct: false }
+    - { text: "Dividing both sides by r", correct: false }
+    - { text: "Bisection is the only way to do it", correct: false }
   explanation: Taking logarithms turns the exponent into a factor, since ln((1 + r)ⁿ) = n × ln(1 + r).
 
 - id: lump-rate
@@ -40,10 +40,10 @@
   format: multipleChoice
   prompt: What does bisection do when solving for a rate?
   options:
-    - { text: "It traps the answer between a rate that gives too little and one that gives too much, then halves the gap repeatedly", correct: true }
-    - { text: "It divides the goal by two and solves each half", correct: false }
-    - { text: "It averages the yearly and monthly rates", correct: false }
-    - { text: "It halves the number of periods until the formula works", correct: false }
+    - { text: "It traps the answer between a low and a high rate, then halves the gap again and again", correct: true }
+    - { text: "It divides the goal by two and solves each half of the plan separately, then adds the halves", correct: false }
+    - { text: "It averages the yearly and monthly rates, then uses that average as the answer", correct: false }
+    - { text: "It halves the number of periods again and again until the closed formula can be used", correct: false }
   explanation: Because the balance rises steadily with the rate, each test tells you which half of the interval holds the answer.
 
 # understand
@@ -54,10 +54,10 @@
     m: { values: [196.7, 138.9, 151.2] }
   prompt: The formula says a goal is reached after {m:d1} months. How many months should the plan show?
   options:
-    - { text: "Round up to the next whole month, because the balance only reaches the goal at the end of a whole period", correct: true }
-    - { text: "Round to the nearest month", correct: false }
-    - { text: "Round down, since the goal is nearly reached", correct: false }
-    - { text: "Keep the decimal; months can be split", correct: false }
+    - { text: "Round up to the next whole month, since the goal is only reached at the end of a period", correct: true }
+    - { text: "Round to the nearest month, since that is the closest whole number to the formula's answer", correct: false }
+    - { text: "Round down, since the goal is nearly reached by the end of the previous month", correct: false }
+    - { text: "Keep the decimal, since months can be split and deposits can come on any day", correct: false }
   explanation: Deposits and returns arrive at the end of each period. After the whole part of {m:d1} months the balance is still short of the goal.
 
 - id: double-the-deposit
@@ -77,9 +77,9 @@
     - { text: "It halves exactly", correct: false }
     - { text: "It falls by more than half", correct: false }
   reasons:
-    - { text: "Growth does more of the work in a long plan, so the shorter plan loses some of it: {n2:d1} years", correct: true }
-    - { text: "Twice the deposits always means half the time", correct: false }
-    - { text: "Larger deposits earn a higher rate", correct: false }
+    - { text: "Growth does more of the work in a long plan, which the shorter plan loses: {n2:d1} years", correct: true }
+    - { text: "Twice the deposits always means exactly half the time, because the plan is proportional", correct: false }
+    - { text: "Larger deposits earn a higher rate, so the goal comes more than twice as fast", correct: false }
   explanation: "In the longer plan, compounding supplies a larger share of the goal. Halving the time gives growth less to do, so the deposits must cover more of it: {n2:d1} years, not {n1:d1} ÷ 2."
 
 - id: mixed-periods
@@ -106,10 +106,10 @@
   format: multipleChoice
   prompt: Why can bisection be trusted to find the rate in a saving plan?
   options:
-    - { text: "The final balance rises steadily as the rate rises, so a single rate hits the goal", correct: true }
-    - { text: "Because the formula is linear in r", correct: false }
-    - { text: "Because rates are always between 0% and 10%", correct: false }
-    - { text: "It is only an estimate and cannot be trusted", correct: false }
+    - { text: "The balance rises steadily with the rate, so only one rate hits the goal", correct: true }
+    - { text: "The formula is linear in r, so halving the interval lands exactly on the answer", correct: false }
+    - { text: "Rates are always between 0% and 10%, so the search can never go wrong in practice", correct: false }
+    - { text: "It is only an estimate, so it cannot be trusted, but nothing better exists for rates", correct: false }
   explanation: A higher rate grows every deposit more, so the balance only goes up with r. Each test then points to one side, and the interval shrinks towards the one answer.
 
 # apply
@@ -204,8 +204,8 @@
     - { text: "Exactly {mid:pct1}", correct: false }
   reasons:
     - { text: "The midpoint still falls short of the goal, so a higher rate is needed", correct: true }
-    - { text: "The balance falls as the rate rises", correct: false }
-    - { text: "The midpoint is always the answer after one step", correct: false }
+    - { text: "The balance falls as the rate rises, so a lower rate is needed to reach the goal", correct: false }
+    - { text: "The midpoint is always the answer after one step, as it sits halfway", correct: false }
   explanation: "{fvmid:kr} is below {goal:kr}, so {mid:pct1} becomes the new lower bound. The search then continues between {mid:pct1} and {hi:pct}."
 
 - id: head-start-not-grown
@@ -240,10 +240,10 @@
     r: ((fv / pv) ** (1 / n) - 1) * 100
   prompt: Someone wants to turn {pv:kr} into {fv:kr} in {n} years with no further deposits. The solved rate is {r:d1}% a year. How do you judge the plan?
   options:
-    - { text: "Unrealistic: that return is well above what a diversified share portfolio has delivered over long periods, so the plan needs deposits or more time", correct: true }
-    - { text: "Fine, since the formula is exact", correct: false }
-    - { text: "Fine, as long as the money is in a savings account", correct: false }
-    - { text: "Too cautious; the rate could be lower", correct: false }
+    - { text: "Unrealistic: that return is well above long-run share returns, so deposits or time must change", correct: true }
+    - { text: "Fine, since the formula is exact, and an exact answer shows that the plan will work out", correct: false }
+    - { text: "Fine, as long as the money is kept in a bank savings account that is safe and insured", correct: false }
+    - { text: "Too cautious, since the rate needed could be much lower once fees and tax are ignored", correct: false }
   explanation: The algebra gives the rate the goal needs, not a rate the market offers. A required return above long-run share returns is a sign to change the inputs you control.
 
 - id: deposit-or-return
@@ -262,9 +262,9 @@
     - { text: "Save {p1:kr} a month", correct: true }
     - { text: "Save {p2:kr} and count on {r2:pct}", correct: false }
   reasons:
-    - { text: "It still reaches the goal if returns disappoint, while the cheaper plan only works if returns average {r2:pct} or more", correct: true }
-    - { text: "Higher deposits always earn higher returns", correct: false }
-    - { text: "The lower rate is guaranteed by law", correct: false }
+    - { text: "It needs only {r1:pct} to work; the other plan fails if returns fall below {r2:pct}", correct: true }
+    - { text: "Higher deposits always earn higher returns, so the plan with larger deposits wins", correct: false }
+    - { text: "The cheaper plan is better, since saving less always leaves more to spend today", correct: false }
   explanation: The deposit is under your control; the return is not. Planning on a modest rate and saving more leaves room for bad years.
 
 - id: judge-plug-back

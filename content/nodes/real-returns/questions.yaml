@@ -5,9 +5,9 @@
   prompt: Which formula gives the exact real return from a nominal return r and inflation π?
   options:
     - { text: "(1 + r) ÷ (1 + π) − 1", correct: true }
-    - { text: "r − π", correct: false }
+    - { text: "r − π, the plain difference", correct: false }
     - { text: "(1 + r) × (1 − π) − 1", correct: false }
-    - { text: "r ÷ π", correct: false }
+    - { text: "r ÷ π, the ratio of the rates", correct: false }
   explanation: Buying power grows by the ratio of the money factor to the price factor. r − π is only an approximation.
 
 - id: real-rate-number
@@ -27,10 +27,10 @@
   format: multipleChoice
   prompt: Cash that earns 0% while prices rise 3% a year has what real return?
   options:
-    - { text: "About −2.9% a year", correct: true }
+    - { text: "About −2.9% a year, as each krone buys less", correct: true }
     - { text: "0%, since the amount in kroner does not change", correct: false }
-    - { text: "+3%, since prices are moving", correct: false }
-    - { text: "Exactly −3% a year", correct: false }
+    - { text: "+3%, since prices rise and cash holds its value", correct: false }
+    - { text: "Exactly −3% a year, the inflation rate itself", correct: false }
   explanation: 1 ÷ 1.03 − 1 = −2.91%. The kroner stay the same, but each buys less.
 
 - id: tax-order
@@ -39,9 +39,9 @@
   prompt: In which order do you apply a yearly tax and inflation to get the real after-tax return?
   options:
     - { text: "Tax the nominal return first, then divide by the inflation factor", correct: true }
-    - { text: "Deflate first, then tax the real return", correct: false }
-    - { text: "Subtract tax and inflation from the return in any order", correct: false }
-    - { text: "Tax does not matter for real returns", correct: false }
+    - { text: "Deflate first, then tax the real return that is left over", correct: false }
+    - { text: "Subtract tax and inflation from the return, in either order", correct: false }
+    - { text: "Tax has no effect on real returns, only inflation does", correct: false }
   explanation: Tax is charged on the nominal return, including the part that only keeps up with inflation, so it must come first.
 
 # understand
@@ -50,10 +50,10 @@
   format: multipleChoice
   prompt: Why is the real return found by dividing factors, not by subtracting rates?
   options:
-    - { text: "It counts baskets of goods: money grows by 1 + r while each basket costs 1 + π times as much", correct: true }
-    - { text: "Because inflation is always smaller than returns", correct: false }
-    - { text: "Because subtraction gives a negative number", correct: false }
-    - { text: "Dividing is a rounding convention; subtraction is equally exact", correct: false }
+    - { text: "It counts baskets: money grows by 1 + r, each basket costs 1 + π times more", correct: true }
+    - { text: "Because inflation is always smaller than returns, so division is fine", correct: false }
+    - { text: "Because subtraction would give a negative number whenever inflation is above 2%", correct: false }
+    - { text: "Dividing is a rounding convention, and subtraction is equally exact in practice", correct: false }
   explanation: The number of baskets you can buy is money divided by price. That ratio is (1 + r) ÷ (1 + π).
 
 - id: approx-error
@@ -71,9 +71,9 @@
     - { text: "E is right", correct: false }
     - { text: "Both are equally right", correct: false }
   reasons:
-    - { text: "Subtraction overstates the real rate by the factor 1 + π, which is large at high inflation: {approx:pct2} against {exact:pct2}", correct: true }
-    - { text: "Subtraction understates the real rate when inflation is high", correct: false }
-    - { text: "The two only differ when the nominal return is negative", correct: false }
+    - { text: "Subtraction overstates the real rate by 1 + π: {approx:pct2} vs {exact:pct2}", correct: true }
+    - { text: "Subtraction understates the real rate whenever inflation is high, as it is here", correct: false }
+    - { text: "The two only differ when the nominal return is below inflation, not here", correct: false }
   explanation: The exact real rate is (r − π) ÷ (1 + π). At low inflation the gap is tiny; at high inflation it compounds into real money.
 
 - id: two-routes
@@ -89,10 +89,10 @@
     real: pv * ((1 + r) / (1 + p)) ** n
   prompt: "{pv:kr} grows at {r:pct} for {n} years to {nominal:kr}. With inflation at {p:pct}, what is that worth in today's kroner?"
   options:
-    - { text: "{real:kr}, by dividing by (1 + {p:d3})^{n} or growing at the real rate", correct: true }
-    - { text: "{nominal:kr}, since kroner are kroner", correct: false }
-    - { text: "{pv:kr}, since inflation cancels growth", correct: false }
-    - { text: "It cannot be known without future prices", correct: false }
+    - { text: "{real:kr}, from deflating by (1 + {p:d3})^{n}", correct: true }
+    - { text: "{nominal:kr}, since a krone is a krone at any date", correct: false }
+    - { text: "{pv:kr}, since inflation cancels growth over long periods", correct: false }
+    - { text: "It cannot be known without a forecast of future prices", correct: false }
   explanation: Deflating the future amount and growing at the real rate give the same {real:kr}. Planning with an assumed inflation rate is what makes this possible.
 
 - id: tax-on-inflation
@@ -198,10 +198,10 @@
     real: (1 + d) / (1 + p) - 1
   prompt: A deposit account pays {d:pct} a year while inflation is {p:pct}. What happens to the money's buying power?
   options:
-    - { text: "It falls by about {real:pct2} a year, even though the balance grows in kroner", correct: true }
-    - { text: "It grows by {d:pct} a year", correct: false }
-    - { text: "It is unchanged, since the balance never falls", correct: false }
-    - { text: "It falls by exactly {p:pct} a year", correct: false }
+    - { text: "It falls by about {real:pct2} a year, though the balance grows", correct: true }
+    - { text: "It grows by {d:pct} a year, the same as the balance", correct: false }
+    - { text: "It stays unchanged, since the balance in kroner never falls", correct: false }
+    - { text: "It falls by exactly {p:pct} a year, the inflation rate itself", correct: false }
   explanation: (1 + {d:d3}) ÷ (1 + {p:d3}) − 1 is negative. Growth in kroner below inflation is a real loss.
 
 - id: inflation-raises-tax
@@ -223,9 +223,9 @@
     - { text: "World H", correct: false }
     - { text: "The same in both", correct: false }
   reasons:
-    - { text: "Tax hits the inflation part of the nominal return too: {after_low:pct2} in L against {after_high:pct2} in H", correct: true }
-    - { text: "Higher inflation raises nominal returns, which raises real after-tax returns", correct: false }
-    - { text: "Real returns are the same, so taxes must be the same", correct: false }
+    - { text: "Tax hits the inflation part of the nominal return too: {after_low:pct2} in L, {after_high:pct2} in H", correct: true }
+    - { text: "Higher inflation lifts nominal returns, and that always lifts real after-tax returns too", correct: false }
+    - { text: "The real return before tax is equal in both, so the real return after tax must be equal", correct: false }
   explanation: The higher the inflation, the more of the nominal return is taxed without adding buying power.
 
 # evaluate
@@ -240,10 +240,10 @@
     today: fv / (1 + p) ** n
   prompt: A pension statement projects {fv:kr} in {n} years and does not say whether this is in today's money. What should you do?
   options:
-    - { text: "Find out; if it is in future kroner, it buys about what {today:kr} buys today at 2% inflation", correct: true }
-    - { text: "Assume it is in today's money, as projections always are", correct: false }
-    - { text: "Ignore inflation, since it cancels out over long periods", correct: false }
-    - { text: "Divide by {n} to get the yearly inflation effect", correct: false }
+    - { text: "Find out; if it is in future kroner, it is worth about {today:kr} today", correct: true }
+    - { text: "Assume it is in today's money, since projections are nearly always stated that way", correct: false }
+    - { text: "Ignore inflation, since it all cancels out over a long enough period", correct: false }
+    - { text: "Divide the projection by {n} to get the yearly effect of inflation", correct: false }
   explanation: The two readings differ by a factor of (1.02)^{n}. Without knowing which one you have, you cannot judge whether the plan is enough.
 
 - id: judge-deposit-safety
@@ -259,13 +259,13 @@
     real_s: ((1 + s) / (1 + p)) ** n
   prompt: "For money you will not need for {n} years, a friend prefers a deposit at {d:pct} over a stock fund expected to return {s:pct}, calling the deposit \"safe\". With {p:pct} inflation, which judgement is fairest?"
   options:
-    - { text: "The deposit is safe in kroner but expected to lose buying power", correct: true }
-    - { text: "The deposit is safe in every sense", correct: false }
-    - { text: "Both are equally risky", correct: false }
+    - { text: "Safe in kroner, but over all those years it likely loses buying power", correct: true }
+    - { text: "The deposit is safe in every sense, as its balance can never fall in kroner", correct: false }
+    - { text: "Both are equally risky, as each one only grows in value over a long horizon", correct: false }
   reasons:
-    - { text: "Expected buying power after {n} years: {real_d:d2} times today's with the deposit, {real_s:d2} with the fund", correct: true }
-    - { text: "Inflation does not affect bank deposits", correct: false }
-    - { text: "The fund is guaranteed to return {s:pct}", correct: false }
+    - { text: "Buying power after all {n} years: {real_d:d2} for the deposit, {real_s:d2} for the fund", correct: true }
+    - { text: "Inflation does not touch bank deposits, because their balances never fall in kroner terms", correct: false }
+    - { text: "The fund is guaranteed to return {s:pct} a year, so it is the risk-free choice", correct: false }
   explanation: The fund's return is uncertain, but the deposit's loss of buying power is close to certain. Over long horizons both risks matter.
 
 - id: indexed-pension
@@ -273,8 +273,8 @@
   format: multipleChoice
   prompt: A payout is promised as "20,000 kr a month for life, fixed". Over a 25-year retirement with 2% inflation, how should you judge it?
   options:
-    - { text: "Its buying power falls steadily: the last payment buys about 61% of the first", correct: true }
-    - { text: "Fixed means its value is protected", correct: false }
-    - { text: "Inflation only matters before retirement", correct: false }
-    - { text: "It gains value, because prices fall over time", correct: false }
+    - { text: "Buying power falls: the last payment buys about 61% of the first", correct: true }
+    - { text: "Fixed means the value is protected, since the amount never changes", correct: false }
+    - { text: "Inflation only matters while you are saving, not once payouts begin", correct: false }
+    - { text: "It gains value over time, because prices usually fall in the long run", correct: false }
   explanation: 1 ÷ 1.02²⁵ = 0.61. A fixed nominal payment is a falling real payment.

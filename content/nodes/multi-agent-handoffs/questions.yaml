@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What separates a subagent from a handoff?
   options:
-    - { text: "A subagent reports back to its caller, who stays in charge; a handoff transfers ownership to the receiver", correct: true }
-    - { text: "Subagents use smaller models", correct: false }
-    - { text: "Handoffs run in parallel; subagents never do", correct: false }
-    - { text: "Subagents cannot use tools", correct: false }
+    - { text: "A subagent reports back and the caller stays in charge; a handoff moves ownership", correct: true }
+    - { text: "A subagent always runs on a smaller model, while a handoff reuses the sender's model", correct: false }
+    - { text: "A handoff runs several agents in parallel, while a subagent runs strictly one at a time", correct: false }
+    - { text: "A subagent cannot use tools of its own, so it only answers from the task string", correct: false }
   explanation: A subagent is called like a tool. After a handoff, the sender steps out.
 
 - id: sub-receives
@@ -16,9 +16,9 @@
   prompt: In the Claude Agent SDK (as of 2026-12-04), which of these does a non-fork subagent NOT receive?
   options:
     - { text: "The parent's conversation history and tool results", correct: true }
-    - { text: "Its own system prompt", correct: false }
-    - { text: "The task string from the caller", correct: false }
-    - { text: "Its tool definitions", correct: false }
+    - { text: "Its own system prompt, which defines the specialised role it was given", correct: false }
+    - { text: "The task string that the caller wrote for it, usually with paths and errors", correct: false }
+    - { text: "Its tool definitions, together with the project instructions", correct: false }
   explanation: The window starts fresh; the task string is the only content passed from parent to subagent.
 
 - id: three-reasons
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Which reasons does the Agent SDK give for using subagents?
   options:
-    - { text: "Context isolation, parallel runs, and specialised instructions with tool restrictions", correct: true }
-    - { text: "Lower cost, larger windows and better models", correct: false }
-    - { text: "Caching, batching and routing", correct: false }
-    - { text: "Persistent memory and scheduling", correct: false }
+    - { text: "Context isolation, parallel runs, specialised instructions and tool restrictions", correct: true }
+    - { text: "Lower total cost, larger windows for every agent, and shared memory between agents", correct: false }
+    - { text: "Prompt caching, request batching, and routing between cheap and strong models", correct: false }
+    - { text: "Persistent memory across sessions, scheduled runs, and automatic retries on failure", correct: false }
   explanation: Isolation keeps intermediate output out of the parent; restrictions limit what each agent can do.
 
 - id: depth-default
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: By default, how many layers of subagents below the main agent can Claude Code spawn?
   options:
-    - { text: "3", correct: true }
-    - { text: "1", correct: false }
-    - { text: "10", correct: false }
-    - { text: "Unlimited", correct: false }
+    - { text: "Three layers below the main agent", correct: true }
+    - { text: "One layer, so subagents cannot spawn others", correct: false }
+    - { text: "Ten layers below the main agent", correct: false }
+    - { text: "No limit unless a user sets one", correct: false }
   explanation: The depth is configurable; each layer repeats prefixes and adds a hop where context can be lost.
 
 # understand
@@ -61,10 +61,10 @@
   format: multipleChoice
   prompt: Does running a search-heavy job in a subagent reduce the total tokens a system uses?
   options:
-    - { text: "Usually not: it keeps the parent's window small, but the subagent pays its own prefix and work", correct: true }
-    - { text: "Yes: subagent tokens are not billed", correct: false }
-    - { text: "Yes: isolation always halves token use", correct: false }
-    - { text: "No: subagents double every tool call", correct: false }
+    - { text: "Usually not: the parent's window stays small, but the subagent pays its own prefix and work", correct: true }
+    - { text: "Yes, because the work leaves the parent's window, those tokens are no longer billed", correct: false }
+    - { text: "Yes: isolation typically halves total token use for any search-heavy job", correct: false }
+    - { text: "No: every subagent doubles each tool call, so total tokens rise sharply", correct: false }
   explanation: Isolation protects the parent's context and quality; the bill usually rises.
 
 - id: one-owner
@@ -72,13 +72,13 @@
   format: scenario
   prompt: "After a handoff from triage to billing, both agents still have a refund tool and both believe the refund is theirs. What is the risk, and the fix?"
   options:
-    - { text: "A double refund; give the state one owner and remove the tool from the sender", correct: true }
-    - { text: "No risk; agents coordinate automatically", correct: false }
-    - { text: "Slower replies; add caching", correct: false }
+    - { text: "A double refund; the state needs one owner and the sender loses the tool", correct: true }
+    - { text: "Only slower replies, since both agents repeat the same lookup; add caching", correct: false }
+    - { text: "Little risk, because agents usually coordinate on shared state by themselves", correct: false }
   reasons:
     - { text: "Two agents acting on the same state without a single owner can both act", correct: true }
-    - { text: "Handoffs copy the tool calls, so both run once", correct: false }
-    - { text: "The API blocks duplicate tool calls", correct: false }
+    - { text: "Handoffs copy the sender's tool calls, so each refund call runs once", correct: false }
+    - { text: "The API blocks duplicate tool calls, so a second refund always fails", correct: false }
   explanation: Each piece of state should have exactly one owner at a time.
 
 - id: least-privilege
@@ -86,10 +86,10 @@
   format: multipleChoice
   prompt: An agent reads inbound supplier emails and can also create payments. What is the safer split?
   options:
-    - { text: "A reader agent with read-only tools that hands structured requests to a payment agent behind a check", correct: true }
-    - { text: "One agent with a warning in its prompt about phishing", correct: false }
-    - { text: "Two agents that both have payment tools, for redundancy", correct: false }
-    - { text: "No split; agents ignore instructions in emails", correct: false }
+    - { text: "A read-only reader agent that passes structured requests to a payment agent behind a check", correct: true }
+    - { text: "One agent that keeps both tools, with a detailed phishing warning at the top of its prompt", correct: false }
+    - { text: "Two agents that both hold payment tools, so each one can double-check the other", correct: false }
+    - { text: "No split, since agents ignore instructions hidden inside emails whenever the prompt is firm", correct: false }
   explanation: Separate the agent exposed to untrusted input from the agent that acts, and check what crosses.
 
 # apply
@@ -124,10 +124,10 @@
   format: multipleChoice
   prompt: Which handoff payload from a triage agent to a billing agent is best?
   options:
-    - { text: "Customer id, the charge in question, what triage already checked, and the customer's exact request", correct: true }
-    - { text: "\"Customer has a billing problem\"", correct: false }
-    - { text: "The full transcript plus triage's system prompt", correct: false }
-    - { text: "Nothing; billing should ask the customer again", correct: false }
+    - { text: "Customer id, the charge in question, what triage checked, and the exact request", correct: true }
+    - { text: "A short note that the customer has a billing problem, with their name and email", correct: false }
+    - { text: "The full transcript and triage's system prompt, so billing has every detail", correct: false }
+    - { text: "Nothing at all; billing should ask the customer to explain the problem again", correct: false }
   explanation: A structured summary carries what the receiver needs, without the cost of the whole history.
 
 - id: hop-limit
@@ -159,10 +159,10 @@
   format: multipleChoice
   prompt: A small change to a lead agent's prompt makes subagents start duplicating searches. What does this illustrate, and what follows?
   options:
-    - { text: "Emergent behaviour across agents; test the whole system and keep traces at every boundary", correct: true }
-    - { text: "Subagents ignore the lead, so the change was irrelevant", correct: false }
-    - { text: "The subagent model is too small", correct: false }
-    - { text: "Prompt changes never affect other agents", correct: false }
+    - { text: "Emergent behaviour: test the whole system and keep traces at every boundary", correct: true }
+    - { text: "The subagents ignore the lead agent, so the prompt change was irrelevant here", correct: false }
+    - { text: "A sign the subagent model is too small, so the fix is to upgrade the subagents", correct: false }
+    - { text: "A one-off bug: prompt changes never spread beyond the single agent they were made in", correct: false }
   explanation: Anthropic's research post reports exactly this kind of unpredictable interaction.
 
 - id: when-neither
@@ -170,13 +170,13 @@
   format: scenario
   prompt: "A task needs 6 tool calls, all on the same small set of files, with results each step needs. Someone proposes three subagents. Good idea?"
   options:
-    - { text: "No", correct: true }
-    - { text: "Yes", correct: false }
-    - { text: "Only with handoffs instead", correct: false }
+    - { text: "No, keep it in one agent with good tools", correct: true }
+    - { text: "Yes, split it so every subagent handles two calls", correct: false }
+    - { text: "Only if the subagents pass work by handoff instead", correct: false }
   reasons:
-    - { text: "The context is small and shared, so boundaries add prefixes and hops with nothing to isolate", correct: true }
-    - { text: "Subagents cannot read files", correct: false }
-    - { text: "Six tool calls exceed one agent's limit", correct: false }
+    - { text: "The context is small and shared, so boundaries add cost and leave nothing to isolate", correct: true }
+    - { text: "Subagents cannot read files, so each one would need a separate copy of them", correct: false }
+    - { text: "Six tool calls exceed what one agent can do before it must hand off to another", correct: false }
   explanation: One agent with good tools is cheaper when the work is small and the context shared.
 
 # evaluate
@@ -186,12 +186,12 @@
   prompt: "A coding agent must review a large diff for security issues before continuing its own work. Which design fits best?"
   options:
     - { text: "A read-only security subagent that returns a list of findings", correct: true }
-    - { text: "Hand the whole session to a security agent and stop", correct: false }
-    - { text: "Do the review in the main window", correct: false }
+    - { text: "Hand the whole session to a security agent that then owns all later work", correct: false }
+    - { text: "Do the full review in the main window, where the diff is already loaded", correct: false }
   reasons:
-    - { text: "The review's detail stays out of the main window, the reviewer cannot change code, and the caller stays in charge", correct: true }
-    - { text: "Subagents are more accurate than main agents", correct: false }
-    - { text: "Handoffs cannot carry diffs", correct: false }
+    - { text: "The review detail stays out of the main window, and the reviewer cannot edit code", correct: true }
+    - { text: "Subagents are always more accurate than main agents, since their window starts empty", correct: false }
+    - { text: "Handoffs cannot carry large diffs, so a subagent must pass them on", correct: false }
   explanation: Isolation plus restriction is the subagent's sweet spot; ownership never needed to move.
 
 - id: trace-need
@@ -199,10 +199,10 @@
   format: multipleChoice
   prompt: A multi-agent system gives a wrong answer. Which logging lets you find where it went wrong?
   options:
-    - { text: "The task string and final report at every boundary, plus each agent's own trace", correct: true }
-    - { text: "Only the final answer", correct: false }
-    - { text: "Only the lead agent's trace", correct: false }
-    - { text: "Token counts per agent", correct: false }
+    - { text: "Each boundary's task string and report, plus every agent's own trace", correct: true }
+    - { text: "Only the final answer, kept with the original user request and a timestamp", correct: false }
+    - { text: "Only the lead agent's trace, since subagent detail never matters for failures", correct: false }
+    - { text: "Token counts and latency per agent, which show where each run spent its budget", correct: false }
   explanation: Most multi-agent failures happen at boundaries, in what was passed and what was lost.
 
 - id: cost-claim
@@ -210,8 +210,8 @@
   format: multipleChoice
   prompt: "\"Moving research into subagents cut our main agent's context by 80%, so it cut our bill by 80%.\" What is wrong?"
   options:
-    - { text: "The subagents' own prefixes and work are billed too; total tokens likely rose", correct: true }
-    - { text: "Nothing; context size is the bill", correct: false }
-    - { text: "Subagent tokens are billed at double rate", correct: false }
-    - { text: "Main agents are not billed", correct: false }
+    - { text: "Subagent prefixes and work are billed too, so total tokens likely rose", correct: true }
+    - { text: "Nothing is wrong, since the bill follows the size of the main context", correct: false }
+    - { text: "Subagent tokens are billed at a doubled rate, so the bill rose instead", correct: false }
+    - { text: "Main agents are not billed for context, only for the tools they call", correct: false }
   explanation: Isolation moves tokens out of one window; it does not remove them from the invoice.

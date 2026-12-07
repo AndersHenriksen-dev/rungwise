@@ -5,9 +5,9 @@
   prompt: How should a process be mapped?
   options:
     - { text: "By following real cases with the people who do the work", correct: true }
-    - { text: "From the written procedure alone", correct: false }
-    - { text: "From the organisation chart", correct: false }
-    - { text: "By asking the vendor", correct: false }
+    - { text: "From the written procedure, checked once by the process owner", correct: false }
+    - { text: "From the organisation chart, adding the system names", correct: false }
+    - { text: "By asking the vendor to model it from their template", correct: false }
   explanation: The real process includes workarounds the manual misses.
 
 - id: flow-eff
@@ -16,9 +16,9 @@
   prompt: What is flow efficiency?
   options:
     - { text: "Work time divided by elapsed time", correct: true }
-    - { text: "Cases per employee", correct: false }
-    - { text: "Cost per case", correct: false }
-    - { text: "Error rate per step", correct: false }
+    - { text: "Cases completed per employee per month", correct: false }
+    - { text: "Total cost divided by cases handled", correct: false }
+    - { text: "Share of steps that sent a case back", correct: false }
   explanation: It is often a few percent.
 
 - id: record
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Which should be recorded for each step?
   options:
-    - { text: "Work time, waiting time, inputs, outputs and rework rate", correct: true }
-    - { text: "Only who does it", correct: false }
-    - { text: "Only the system used", correct: false }
-    - { text: "Only the cost", correct: false }
+    - { text: "Work time, waiting time, inputs, outputs and rework", correct: true }
+    - { text: "Only who does it and the system used, since time varies", correct: false }
+    - { text: "Only the cost per case, which sets the business case", correct: false }
+    - { text: "Staff opinions on how hard each step feels, with no numbers", correct: false }
   explanation: Waiting and rework are usually the big levers.
 
 - id: baseline
@@ -38,9 +38,9 @@
   prompt: What are the mapping numbers used for afterwards?
   options:
     - { text: "The baseline for the business case and for measuring the redesign", correct: true }
-    - { text: "Staff appraisals", correct: false }
-    - { text: "Nothing", correct: false }
-    - { text: "Vendor selection only", correct: false }
+    - { text: "Ranking staff by how fast each person works on cases", correct: false }
+    - { text: "Picking a vendor, which is the only use they have", correct: false }
+    - { text: "Little; they are archived once the design starts", correct: false }
   explanation: Without a baseline, results cannot be measured.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why does speeding up a work step often barely change elapsed time?
   options:
-    - { text: "Most elapsed time is waiting, not work", correct: true }
-    - { text: "AI is slow", correct: false }
-    - { text: "Work steps cannot be sped up", correct: false }
-    - { text: "Elapsed time is not measurable", correct: false }
+    - { text: "Most of the elapsed time is spent waiting, not working", correct: true }
+    - { text: "Models run slower than the people they replace", correct: false }
+    - { text: "Work steps are often fixed by regulation and cannot be sped up", correct: false }
+    - { text: "Elapsed time is too noisy to measure per case", correct: false }
   explanation: Remove waits and handoffs to change elapsed time.
 
 - id: handoffs
@@ -61,9 +61,9 @@
   prompt: What does each handoff add to a process?
   options:
     - { text: "A queue and a chance to lose context", correct: true }
-    - { text: "Quality", correct: false }
-    - { text: "Speed", correct: false }
-    - { text: "Nothing", correct: false }
+    - { text: "Speed, because specialists work in parallel", correct: false }
+    - { text: "Nothing, since the work itself stays the same", correct: false }
+    - { text: "Lower cost, since each person does less work", correct: false }
   explanation: Fewer handoffs, shorter process.
 
 - id: rework
@@ -72,9 +72,9 @@
   prompt: Why is the rework rate often the biggest lever?
   options:
     - { text: "Each loop adds a full round of waiting and work", correct: true }
-    - { text: "Rework is free", correct: false }
-    - { text: "It is easy to measure only", correct: false }
-    - { text: "Regulators require it", correct: false }
+    - { text: "It is the easiest number to collect on a map", correct: false }
+    - { text: "Regulators set a cap on rework rates for banks", correct: false }
+    - { text: "Rework is cheap, so removing it needs little effort", correct: false }
   explanation: Getting it right first time cuts loops.
 
 - id: manual
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why is the written procedure only a starting point?
   options:
-    - { text: "Real work includes workarounds, side spreadsheets and emails it never mentions", correct: true }
-    - { text: "Procedures are always wrong", correct: false }
-    - { text: "Procedures are secret", correct: false }
-    - { text: "It is too long to read", correct: false }
+    - { text: "Real work has workarounds and side spreadsheets it omits", correct: true }
+    - { text: "Procedures are confidential and hard to get hold of", correct: false }
+    - { text: "Procedures are usually too long to read in full", correct: false }
+    - { text: "Procedures describe other banks' processes, not yours", correct: false }
   explanation: Map what happens.
 
 # apply
@@ -120,9 +120,9 @@
   prompt: The same customer address is typed into the CRM, the loan system and a spreadsheet. What kind of waste is this?
   options:
     - { text: "Information captured more than once", correct: true }
-    - { text: "A rework loop", correct: false }
-    - { text: "An outdated check", correct: false }
-    - { text: "A handoff", correct: false }
+    - { text: "A rework loop that sends cases back", correct: false }
+    - { text: "An outdated check kept from an older process", correct: false }
+    - { text: "A handoff that adds a queue between teams", correct: false }
   explanation: Capture it once, at the source.
 
 - id: map-steps
@@ -154,10 +154,10 @@
   format: multipleChoice
   prompt: A team plans AI to cut a 30-minute review step to 5 minutes. The case takes 15 days end to end, mostly waiting for sign-off. What will customers notice?
   options:
-    - { text: "Very little, since the wait dominates", correct: true }
-    - { text: "A 6-fold faster process", correct: false }
-    - { text: "A slower process", correct: false }
-    - { text: "Fewer errors automatically", correct: false }
+    - { text: "Very little, since most of the 15 days is spent waiting", correct: true }
+    - { text: "A process about six times faster from start to end", correct: false }
+    - { text: "A slower process, if the quicker review adds errors", correct: false }
+    - { text: "Noticeably fewer errors, since the review is automated", correct: false }
   explanation: Map before choosing the target.
 
 - id: old-check
@@ -165,10 +165,10 @@
   format: multipleChoice
   prompt: Every payment over EUR 1,000 needs a manager's sign-off, a limit set in 1998. Mapping shows it rejects 0.1% of payments. What does this suggest?
   options:
-    - { text: "The check may be outdated; review its limit or replace it with an automated control", correct: true }
-    - { text: "Add a second sign-off", correct: false }
-    - { text: "Use AI to speed up the manager", correct: false }
-    - { text: "Nothing", correct: false }
+    - { text: "It may be outdated: review the limit or automate the control", correct: true }
+    - { text: "It is working, so a second sign-off should usually be added", correct: false }
+    - { text: "The manager is the bottleneck, so AI should speed up each sign-off", correct: false }
+    - { text: "Nothing, since a rule from 1998 must stay unchanged", correct: false }
   explanation: Some checks exist because of an older process.
 
 # evaluate
@@ -177,13 +177,13 @@
   format: scenario
   prompt: "Mapping shows: 40% of applications are sent back for missing documents, each adding 5 days. Where do you aim first?"
   options:
-    - { text: "Get documents complete at submission, such as checking them as they are uploaded", correct: true }
-    - { text: "Speed up the document check step with AI", correct: false }
-    - { text: "Hire more checkers", correct: false }
+    - { text: "Check documents on upload so submissions arrive complete", correct: true }
+    - { text: "Use AI to make the document check step several times faster", correct: false }
+    - { text: "Hire more checkers so each incomplete file waits less time", correct: false }
   reasons:
-    - { text: "Removing the rework loop cuts elapsed time far more than speeding a step", correct: true }
-    - { text: "Faster checking removes the loop", correct: false }
-    - { text: "More staff remove the waiting for documents", correct: false }
+    - { text: "A removed loop saves more elapsed time than a faster step", correct: true }
+    - { text: "A faster document check removes the resubmission loop itself", correct: false }
+    - { text: "More staff means customers stop leaving documents out", correct: false }
   explanation: The biggest lever is usually the loop.
 
 - id: skip-map
@@ -191,10 +191,10 @@
   format: multipleChoice
   prompt: A sponsor wants to skip mapping and go straight to building an AI tool. What is the strongest argument against?
   options:
-    - { text: "Without the map, you may speed up a step that barely affects outcomes and have no baseline", correct: true }
-    - { text: "Mapping is required by law", correct: false }
-    - { text: "AI tools cannot be built without maps", correct: false }
-    - { text: "Mapping is cheaper than building", correct: false }
+    - { text: "You may speed up a step that barely matters, with no baseline", correct: true }
+    - { text: "The law requires a process map before any AI tool is deployed", correct: false }
+    - { text: "Most AI tools cannot be built or tested without a finished process map", correct: false }
+    - { text: "Mapping always costs less than building, so it must come first", correct: false }
   explanation: The map points to the real lever.
 
 - id: who-map
@@ -202,8 +202,8 @@
   format: multipleChoice
   prompt: Who should be involved in mapping?
   options:
-    - { text: "The people who do the work, with someone who can measure and challenge", correct: true }
-    - { text: "Only senior managers", correct: false }
-    - { text: "Only the IT team", correct: false }
-    - { text: "Only the vendor", correct: false }
+    - { text: "The people doing the work, plus a measurer and challenger", correct: true }
+    - { text: "Senior managers only, since they own the process and its results", correct: false }
+    - { text: "The IT team only, since they know every system involved", correct: false }
+    - { text: "The vendor only, since they bring best practice from elsewhere", correct: false }
   explanation: The doers know the real process.

@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: Which error should not be retried?
   options:
-    - { text: "400 invalid request", correct: true }
-    - { text: "529 overloaded", correct: false }
-    - { text: "429 rate limit with a retry-after header", correct: false }
-    - { text: "A dropped connection", correct: false }
+    - { text: "400 invalid request, which fails the same way again", correct: true }
+    - { text: "529 overloaded, which can clear within seconds", correct: false }
+    - { text: "A 429 with a retry-after header, once the wait is over", correct: false }
+    - { text: "A dropped connection, which may well succeed next time", correct: false }
   explanation: A malformed request fails again; the others are temporary.
 
 - id: header
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What should a client do when a response has a retry-after header?
   options:
-    - { text: "Wait that many seconds before retrying", correct: true }
-    - { text: "Retry immediately", correct: false }
-    - { text: "Never retry", correct: false }
-    - { text: "Switch to a new API key", correct: false }
+    - { text: "Wait that many seconds before sending the retry", correct: true }
+    - { text: "Retry at once, then back off if it fails again", correct: false }
+    - { text: "Never retry, since the header means a permanent failure", correct: false }
+    - { text: "Switch to a new API key and send the request again", correct: false }
   explanation: Earlier retries may fail.
 
 - id: jitter
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What is jitter in a retry strategy?
   options:
-    - { text: "Random variation added to each wait", correct: true }
-    - { text: "Doubling the wait each time", correct: false }
-    - { text: "Retrying on a different model", correct: false }
-    - { text: "A type of network error", correct: false }
+    - { text: "A random variation added to each wait time", correct: true }
+    - { text: "Doubling the wait after every failed attempt", correct: false }
+    - { text: "Retrying the request on a different model", correct: false }
+    - { text: "A kind of network error caused by weak signal", correct: false }
   explanation: It spreads out retries from many clients.
 
 - id: idem
@@ -38,9 +38,9 @@
   prompt: What makes an action idempotent?
   options:
     - { text: "Doing it twice has the same effect as doing it once", correct: true }
-    - { text: "It is fast", correct: false }
-    - { text: "It never fails", correct: false }
-    - { text: "It is logged", correct: false }
+    - { text: "It completes quickly enough to be retried safely", correct: false }
+    - { text: "It cannot fail, so no retry is ever needed", correct: false }
+    - { text: "Each attempt is written to a log for later review", correct: false }
   explanation: A unique key lets the receiver ignore duplicates.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why does backoff without jitter still cause trouble?
   options:
-    - { text: "Clients that failed together retry together, in synchronised waves", correct: true }
-    - { text: "It waits too long", correct: false }
-    - { text: "It costs more tokens", correct: false }
-    - { text: "It is not allowed", correct: false }
+    - { text: "Clients that failed together retry together in waves", correct: true }
+    - { text: "The waits grow too long, so users give up and leave", correct: false }
+    - { text: "Each retry costs more tokens than the first attempt", correct: false }
+    - { text: "Providers reject any retry that follows a fixed delay", correct: false }
   explanation: Jitter breaks up the waves.
 
 - id: layers
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why retry at one layer only?
   options:
-    - { text: "Retries at several layers multiply the calls to a struggling service", correct: true }
-    - { text: "Only one layer can see errors", correct: false }
-    - { text: "SDKs forbid it", correct: false }
-    - { text: "It makes logs shorter", correct: false }
+    - { text: "They multiply the calls to a struggling service", correct: true }
+    - { text: "Only one layer is able to see an error response", correct: false }
+    - { text: "SDKs forbid retries when another layer also retries", correct: false }
+    - { text: "It keeps the logs shorter and easier to read", correct: false }
   explanation: 3 retries at 2 layers can mean 16 calls.
 
 - id: payment
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why is retrying a payment tool call dangerous without idempotency?
   options:
-    - { text: "If the first call succeeded but the reply was lost, the retry pays again", correct: true }
-    - { text: "Payments cannot fail", correct: false }
-    - { text: "Retries are slower", correct: false }
-    - { text: "It uses more tokens", correct: false }
+    - { text: "A lost reply to a successful call leads to a second payment", correct: true }
+    - { text: "Payment calls fail more often than any text-generation call", correct: false }
+    - { text: "Retried payments run slower and may time out again", correct: false }
+    - { text: "Each retry uses more tokens, which raises the cost of the payment", correct: false }
   explanation: A unique payment reference prevents duplicates.
 
 - id: cap
@@ -83,9 +83,9 @@
   prompt: Why cap the number of retries?
   options:
     - { text: "Endless retries are a runaway cost and leave the user stuck", correct: true }
-    - { text: "Providers ban more than one retry", correct: false }
-    - { text: "Retries never work", correct: false }
-    - { text: "It improves answer quality", correct: false }
+    - { text: "Providers ban any client that retries more than once", correct: false }
+    - { text: "Retries never help, because failures are always permanent", correct: false }
+    - { text: "A cap raises the quality of the answer that finally arrives", correct: false }
   explanation: After the cap, go to the fallback.
 
 # apply
@@ -118,11 +118,11 @@
   format: multipleChoice
   prompt: An agent's tool sends a transfer. How do you make retries safe?
   options:
-    - { text: "Generate a unique transfer reference once and send it with every attempt", correct: true }
-    - { text: "Generate a new reference on each retry", correct: false }
-    - { text: "Never send transfers", correct: false }
-    - { text: "Retry faster", correct: false }
-  explanation: The bank ignores a duplicate reference.
+    - { text: "Create one unique reference and send it with every attempt", correct: true }
+    - { text: "Create a fresh reference for each attempt, to avoid clashes", correct: false }
+    - { text: "Ask the model to check whether it already sent the transfer", correct: false }
+    - { text: "Retry only after a long wait, so any duplicate is rare", correct: false }
+  explanation: A unique reference generated once lets the bank ignore a duplicate.
 
 - id: order
   depth: apply
@@ -153,10 +153,10 @@
   format: multipleChoice
   prompt: After a 2-minute provider blip, traffic to the provider spikes to 10 times normal and recovery is slow. What is the likely cause?
   options:
-    - { text: "Retries without backoff and jitter, possibly at several layers", correct: true }
-    - { text: "Users suddenly asked more questions", correct: false }
-    - { text: "The model got larger", correct: false }
-    - { text: "The cache filled up", correct: false }
+    - { text: "Retries without backoff or jitter, maybe at several layers", correct: true }
+    - { text: "Real users suddenly asking far more questions than usual that week", correct: false }
+    - { text: "The provider's model growing larger after the incident", correct: false }
+    - { text: "The prompt cache filling up and slowing every call", correct: false }
   explanation: A retry storm.
 
 - id: email-twice
@@ -165,9 +165,9 @@
   prompt: Customers receive the same AI-drafted email twice after a network glitch. What is missing?
   options:
     - { text: "An idempotency key on the send action", correct: true }
-    - { text: "A larger model", correct: false }
-    - { text: "Streaming", correct: false }
-    - { text: "A longer timeout", correct: false }
+    - { text: "A larger model that writes safer drafts", correct: false }
+    - { text: "A longer timeout on every model call", correct: false }
+    - { text: "Streaming, so the draft appears sooner", correct: false }
   explanation: The retry repeated a completed action.
 
 # evaluate
@@ -176,33 +176,33 @@
   format: scenario
   prompt: "Your agent framework retries model calls 3 times, then calls the SDK, which retries 2 times, and the SDK calls the provider through a gateway that retries 3 times. What do you recommend?"
   options:
-    - { text: "Keep retries at one layer, the one closest to the provider, and switch them off elsewhere", correct: true }
-    - { text: "Keep all three for safety", correct: false }
-    - { text: "Add a fourth layer of retries", correct: false }
+    - { text: "Keep retries at the layer closest to the provider only", correct: true }
+    - { text: "Keep all three layers, since each adds some safety", correct: false }
+    - { text: "Add a fourth layer of retries around the gateway", correct: false }
   reasons:
-    - { text: "Stacked retries multiply calls to 48 per failing request and slow recovery", correct: true }
-    - { text: "More retries always mean more reliability", correct: false }
-    - { text: "Retries cost nothing", correct: false }
-  explanation: 4 × 3 × 4 = 48 calls in the worst case.
+    - { text: "Stacked retries mean up to 48 calls for every failing request", correct: true }
+    - { text: "More retries always mean more reliability, whatever the layer", correct: false }
+    - { text: "Retries cost nothing extra once the first call is made", correct: false }
+  explanation: Keep retries at one layer, closest to the provider, and switch them off elsewhere. 4 × 3 × 4 = 48 calls in the worst case.
 
 - id: mid-stream
   depth: evaluate
   format: multipleChoice
   prompt: A streamed answer to a customer stops halfway with an error. What is the best default?
   options:
-    - { text: "Show a clear notice and offer to retry, rather than leaving a cut-off answer as if complete", correct: true }
-    - { text: "Leave the half answer as it is", correct: false }
-    - { text: "Retry silently forever", correct: false }
-    - { text: "Close the app", correct: false }
-  explanation: The SDK will not retry it; the app must handle it.
+    - { text: "Show a notice that the answer stopped, and offer a retry", correct: true }
+    - { text: "Leave the half answer as it is, so the reader sees progress", correct: false }
+    - { text: "Retry silently in a loop until the full answer arrives", correct: false }
+    - { text: "Hide the whole answer and show a blank space instead", correct: false }
+  explanation: The SDK will not retry it; the app must show a clear notice and offer a retry rather than leave a cut-off answer looking complete.
 
 - id: not-retry
   depth: evaluate
   format: multipleChoice
   prompt: A 401 authentication error appears after a key rotation. Should the client retry?
   options:
-    - { text: "No: fix the credential; retries will fail the same way", correct: true }
-    - { text: "Yes, 10 times", correct: false }
-    - { text: "Yes, with jitter", correct: false }
-    - { text: "Yes, on a different model", correct: false }
+    - { text: "No, fix the credential, since a retry fails the same way", correct: true }
+    - { text: "Yes, with jitter, up to the retry cap, then fall back", correct: false }
+    - { text: "Yes, on a different model, which may accept the key", correct: false }
+    - { text: "Yes, ten times in a row, since a rotated key error will pass", correct: false }
   explanation: Request and credential errors are not temporary.

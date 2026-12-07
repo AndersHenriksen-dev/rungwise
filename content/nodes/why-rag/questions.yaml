@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What does retrieval-augmented generation do?
   options:
-    - { text: "Finds relevant passages in your documents and puts them in the prompt", correct: true }
-    - { text: "Retrains the model on your documents every night", correct: false }
-    - { text: "Generates new documents for the archive", correct: false }
-    - { text: "Removes the need for a model", correct: false }
+    - { text: "Retrieves relevant passages from your documents and puts them in the prompt", correct: true }
+    - { text: "Retrains the model on your documents each night so it learns them all", correct: false }
+    - { text: "Generates new summaries of your documents and stores them in a separate archive", correct: false }
+    - { text: "Replaces the language model with a keyword search over the documents", correct: false }
   explanation: The model then answers from those passages.
 
 - id: lewis
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What did Lewis et al. (2020) pair a language model with?
   options:
-    - { text: "A searchable index of documents, a non-parametric memory", correct: true }
-    - { text: "A rules engine", correct: false }
-    - { text: "A second language model", correct: false }
-    - { text: "A human reviewer", correct: false }
+    - { text: "A searchable index of documents, which acts as non-parametric memory", correct: true }
+    - { text: "A rules engine that checks every answer against fixed bank policies", correct: false }
+    - { text: "A second language model that rewrites the first model's answers afterwards", correct: false }
+    - { text: "A panel of human reviewers who write the answers for the model", correct: false }
   explanation: Parametric memory plus non-parametric memory.
 
 - id: threshold
@@ -27,9 +27,9 @@
   prompt: In its 2024 contextual retrieval post, below roughly what size did Anthropic suggest a knowledge base can go in the prompt in full?
   options:
     - { text: "About 200,000 tokens, roughly 500 pages", correct: true }
-    - { text: "About 2,000 tokens", correct: false }
-    - { text: "About 20 million tokens", correct: false }
-    - { text: "Any size", correct: false }
+    - { text: "About 2,000 tokens, which is only a few pages of text", correct: false }
+    - { text: "About 20 million tokens, roughly 50,000 pages of text", correct: false }
+    - { text: "Any size, because a prompt has no practical limit on length", correct: false }
   explanation: Prompt caching makes repeated use cheaper.
 
 - id: benefit
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: Which is a benefit of RAG named by Lewis et al.?
   options:
-    - { text: "Knowledge can be updated by changing documents, without retraining", correct: true }
-    - { text: "Models become smaller", correct: false }
-    - { text: "Prompts become shorter", correct: false }
-    - { text: "No evaluation is needed", correct: false }
+    - { text: "Knowledge can be updated by editing the documents, with no retraining", correct: true }
+    - { text: "Models often become much smaller because they no longer store any facts", correct: false }
+    - { text: "Prompts become shorter because the model no longer needs any instructions", correct: false }
+    - { text: "No evaluation is needed once answers carry source references", correct: false }
   explanation: Provenance and updating are the core benefits.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why can a model without RAG answer questions about your credit policy wrongly but fluently?
   options:
-    - { text: "It answers from general training knowledge, which may differ from your policy", correct: true }
-    - { text: "It cannot write about credit", correct: false }
-    - { text: "It always refuses", correct: false }
-    - { text: "It reads the policy but ignores it", correct: false }
+    - { text: "It answers from general training knowledge that may not match your policy", correct: true }
+    - { text: "It cannot write about credit at all, so it makes up the text that it returns", correct: false }
+    - { text: "It usually refuses, and people mistake the refusal for an answer", correct: false }
+    - { text: "It reads the policy in full but chooses to ignore what it says", correct: false }
   explanation: Fluency is not knowledge of your documents.
 
 - id: parametric
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why is knowledge stored in a model's parameters hard to manage?
   options:
-    - { text: "It is hard to inspect, update or trace to a source", correct: true }
-    - { text: "It is always out of date by one day", correct: false }
-    - { text: "It is stored on paper", correct: false }
-    - { text: "It is easy to edit", correct: false }
+    - { text: "It is hard to inspect, update or trace back to a source", correct: true }
+    - { text: "It is out of date by about one day, whenever it is trained", correct: false }
+    - { text: "It is kept in files that only the model vendor is able to read", correct: false }
+    - { text: "It is easy to edit, but each edit forces a full retraining run", correct: false }
   explanation: Documents are easier to change and cite.
 
 - id: citations
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why do source references matter in a bank's assistant?
   options:
-    - { text: "A person can check the answer against the passage it came from", correct: true }
-    - { text: "They make answers longer", correct: false }
-    - { text: "They are required by every model", correct: false }
-    - { text: "They hide errors", correct: false }
+    - { text: "A person can check the answer against its source passage", correct: true }
+    - { text: "They make answers longer, which most readers find more convincing", correct: false }
+    - { text: "Every model requires them, or it will refuse to give an answer", correct: false }
+    - { text: "They hide errors by pointing readers at a long source document", correct: false }
   explanation: Checkability is a core benefit.
 
 - id: when-needed
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: When does RAG become necessary rather than optional?
   options:
-    - { text: "When documents are too many to fit, change often, or must be filtered by who asks", correct: true }
-    - { text: "Whenever a model is used", correct: false }
-    - { text: "Only for images", correct: false }
-    - { text: "Only for small document sets", correct: false }
+    - { text: "When documents are too many to fit, change often, or are filtered by user", correct: true }
+    - { text: "Whenever staff want answers that usually sound more fluent and confident", correct: false }
+    - { text: "Only when the documents are images, which cannot go in a prompt as text", correct: false }
+    - { text: "Only when the document set is small enough for a person to read in a minute or two", correct: false }
   explanation: Otherwise the whole text may fit in the prompt.
 
 # apply
@@ -107,9 +107,9 @@
   prompt: A team's product terms are 150 pages and change twice a year. What is the simplest design?
   options:
     - { text: "Put the whole text in the prompt and use prompt caching", correct: true }
-    - { text: "Build a full RAG index with reranking", correct: false }
-    - { text: "Fine-tune a model on the terms", correct: false }
-    - { text: "Use no documents", correct: false }
+    - { text: "Build a full RAG index with chunking, embeddings and reranking", correct: false }
+    - { text: "Fine-tune a model on the terms every time they change", correct: false }
+    - { text: "Give the model no documents and trust its general knowledge", correct: false }
   explanation: 150 pages is well under about 500.
 
 - id: large
@@ -118,9 +118,9 @@
   prompt: A bank wants an assistant over 40,000 contracts that change daily. Which approach fits?
   options:
     - { text: "RAG over an index of the contracts", correct: true }
-    - { text: "Put all contracts in one prompt", correct: false }
-    - { text: "Rely on the model's training data", correct: false }
-    - { text: "Retrain the model daily", correct: false }
+    - { text: "Put all 40,000 contracts into one very large prompt", correct: false }
+    - { text: "Rely on what the model learned in its training data", correct: false }
+    - { text: "Retrain the model every day on the latest contracts", correct: false }
   explanation: Too large and too changeable to fit.
 
 - id: flow
@@ -152,10 +152,10 @@
   format: multipleChoice
   prompt: After a fee change, an assistant without RAG keeps quoting old fees. What is the root cause?
   options:
-    - { text: "The fees live in the model's training data, which cannot be updated by editing documents", correct: true }
-    - { text: "The fee schedule is wrong", correct: false }
-    - { text: "Customers ask badly", correct: false }
-    - { text: "The model is broken", correct: false }
+    - { text: "The fees live in training data, which editing documents cannot update", correct: true }
+    - { text: "The new fee schedule was itself written wrongly by the fees team", correct: false }
+    - { text: "Customers phrase their questions in ways the model cannot parse", correct: false }
+    - { text: "The model is faulty and always needs replacing with a newer one", correct: false }
   explanation: RAG lets you update knowledge by changing documents.
 
 - id: overbuilt
@@ -163,10 +163,10 @@
   format: multipleChoice
   prompt: A team built a vector database, chunking and reranking for a 60-page handbook. What is the main critique?
   options:
-    - { text: "It adds moving parts where putting the handbook in the prompt would do", correct: true }
-    - { text: "Handbooks cannot be indexed", correct: false }
-    - { text: "Reranking is always wrong", correct: false }
-    - { text: "Nothing; more is better", correct: false }
+    - { text: "It adds moving parts where putting all of the handbook in the prompt would do", correct: true }
+    - { text: "Handbooks of any length are too tightly structured for any tool to index them", correct: false }
+    - { text: "Reranking is always harmful, so it should never be used", correct: false }
+    - { text: "Nothing is wrong, because a more complex system is always better", correct: false }
   explanation: Choose the simplest design that works.
 
 # evaluate
@@ -176,12 +176,12 @@
   prompt: "Compliance wants an assistant over all EU and Danish financial regulation, about 30,000 pages, with answers staff can verify. What do you recommend?"
   options:
     - { text: "RAG with source references to the exact passages", correct: true }
-    - { text: "A model answering from training data", correct: false }
-    - { text: "All 30,000 pages in every prompt", correct: false }
+    - { text: "A model answering from what it learned in training", correct: false }
+    - { text: "All 30,000 pages placed in every single prompt", correct: false }
   reasons:
-    - { text: "The corpus is far too large for the prompt, and verification needs traceable sources", correct: true }
-    - { text: "Training data covers all regulation accurately", correct: false }
-    - { text: "Any amount of text fits in a prompt", correct: false }
+    - { text: "The corpus is far too large for any prompt, and staff need traceable sources to verify", correct: true }
+    - { text: "Training data covers all current regulation accurately and needs no sources", correct: false }
+    - { text: "Source passages would slow every answer, and staff prefer short replies without references", correct: false }
   explanation: Size and checkability both point to RAG.
 
 - id: value
@@ -189,10 +189,10 @@
   format: multipleChoice
   prompt: Which benefit of RAG matters most for a regulated firm?
   options:
-    - { text: "Answers can be traced to the source passage and checked", correct: true }
-    - { text: "Answers sound more confident", correct: false }
-    - { text: "It removes the need for review", correct: false }
-    - { text: "It makes models cheaper", correct: false }
+    - { text: "Answers can be traced to the source passage and checked by a reviewer", correct: true }
+    - { text: "Answers sound more confident, which reassures staff and clients alike", correct: false }
+    - { text: "It removes the need for human review of any answer it gives", correct: false }
+    - { text: "It usually makes every model cheaper to run than it was before", correct: false }
   explanation: Traceability supports oversight.
 
 - id: first-q
@@ -200,8 +200,8 @@
   format: multipleChoice
   prompt: A team proposes RAG for a new assistant. What is the best first question?
   options:
-    - { text: "How large is the knowledge, how often does it change, and must access be filtered by user?", correct: true }
-    - { text: "Which vector database is newest?", correct: false }
-    - { text: "How many GPUs do we own?", correct: false }
-    - { text: "Can we skip evaluation?", correct: false }
+    - { text: "How large is the knowledge, how often does it change, and who may see it?", correct: true }
+    - { text: "Which vector database is newest, and which vendor has the best demo?", correct: false }
+    - { text: "How many GPUs do we own, and could we rent more of them if needed?", correct: false }
+    - { text: "Can we skip evaluation, since retrieved passages are never wrong?", correct: false }
   explanation: The answers decide whether RAG is needed.

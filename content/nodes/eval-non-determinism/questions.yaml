@@ -5,9 +5,9 @@
   prompt: What does pass@k measure?
   options:
     - { text: "The chance that at least one of k trials succeeds", correct: true }
-    - { text: "The chance that all k trials succeed", correct: false }
-    - { text: "The average score over k tasks", correct: false }
-    - { text: "The pass rate on the k hardest tasks", correct: false }
+    - { text: "The chance that every one of the k trials succeeds", correct: false }
+    - { text: "The average score across the k hardest tasks", correct: false }
+    - { text: "The share of k tasks that pass on a first try", correct: false }
   explanation: It rises as k grows.
 
 - id: passhat
@@ -16,9 +16,9 @@
   prompt: What does pass^k measure?
   options:
     - { text: "The chance that all k trials succeed", correct: true }
-    - { text: "The chance that at least one trial succeeds", correct: false }
-    - { text: "The best score in k runs", correct: false }
-    - { text: "The number of trials needed to pass", correct: false }
+    - { text: "The chance that at least one of k trials succeeds", correct: false }
+    - { text: "The best single score reached across the k runs", correct: false }
+    - { text: "The number of trials needed before one passes", correct: false }
   explanation: It falls as k grows.
 
 - id: example
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: In Anthropic's example, what is pass^3 for a 75% per-trial rate?
   options:
-    - { text: "About 42%", correct: true }
-    - { text: "75%", correct: false }
-    - { text: "About 98%", correct: false }
-    - { text: "25%", correct: false }
+    - { text: "About 42%, since 0.75 cubed is roughly 0.42", correct: true }
+    - { text: "75%, the same as the per-trial rate", correct: false }
+    - { text: "About 98%, since one success in three is enough", correct: false }
+    - { text: "25%, the chance that a single trial fails", correct: false }
   explanation: 0.75 cubed is about 0.42.
 
 - id: trials-common
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: How many trials per task are common when outputs vary?
   options:
-    - { text: "Three to five", correct: true }
-    - { text: "Exactly one", correct: false }
-    - { text: "At least 100", correct: false }
-    - { text: "None", correct: false }
+    - { text: "Typically three to five trials per task", correct: true }
+    - { text: "Often just one, because trials only add cost", correct: false }
+    - { text: "At least 100, so the averages settle fully", correct: false }
+    - { text: "None, because the grader already averages", correct: false }
   explanation: Trials cost money; balance noise against cost.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Which two kinds of noise does a single trial per task mix?
   options:
-    - { text: "Which tasks were sampled, and which answer the model happened to give", correct: true }
-    - { text: "Grader cost and latency", correct: false }
-    - { text: "Prompt length and model size", correct: false }
-    - { text: "Human and machine error", correct: false }
+    - { text: "Which tasks were sampled, and which answer the model gave", correct: true }
+    - { text: "How much each grader costs, and how slow each call is", correct: false }
+    - { text: "The prompt length, and the size of the model used", correct: false }
+    - { text: "Mistakes made by humans, and mistakes made by machines", correct: false }
   explanation: Trials reduce the second.
 
 - id: retry-fit
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: When is pass@k the right metric?
   options:
-    - { text: "When the system can retry and a reliable check picks the good attempt", correct: true }
-    - { text: "When every answer reaches a customer", correct: false }
-    - { text: "Always", correct: false }
-    - { text: "When no check exists", correct: false }
+    - { text: "When the system retries and a check picks the good attempt", correct: true }
+    - { text: "When all answers go straight to a customer with no review", correct: false }
+    - { text: "Always, because retries never cost anything extra", correct: false }
+    - { text: "Only when no check exists to pick between attempts", correct: false }
   explanation: Code with tests is the classic case.
 
 - id: consistency
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why does pass^k matter for a customer-facing fee assistant?
   options:
-    - { text: "Every answer reaches a customer, so consistency is what counts", correct: true }
-    - { text: "Customers retry until they get the right answer", correct: false }
-    - { text: "Fees change every trial", correct: false }
-    - { text: "It is cheaper to compute", correct: false }
+    - { text: "Each answer reaches a customer, so consistency matters", correct: true }
+    - { text: "Customers retry until they get the right answer, so one pass is enough", correct: false }
+    - { text: "Fees change on every trial, so a single answer cannot be trusted", correct: false }
+    - { text: "It is cheaper to compute, which matters most for fee questions", correct: false }
   explanation: A 75% rate means a quarter of customers get a wrong fee.
 
 - id: settings
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why evaluate with production settings such as temperature?
   options:
-    - { text: "Different settings make a different system with different variation", correct: true }
-    - { text: "Settings do not matter", correct: false }
-    - { text: "Low temperature makes answers correct", correct: false }
-    - { text: "Graders need it", correct: false }
+    - { text: "Other settings make a different system, with different variation", correct: true }
+    - { text: "Settings do not change a system, only how it sounds", correct: false }
+    - { text: "Settings never matter once the prompt is fixed", correct: false }
+    - { text: "A low temperature makes answers correct, so evaluate there", correct: false }
   explanation: Measure the system you will run.
 
 # apply
@@ -131,13 +131,13 @@
   format: scenario
   prompt: "A code assistant generates 5 candidate fixes and keeps the first one that passes the test suite. Which metric describes its success?"
   options:
-    - { text: "pass@5", correct: true }
-    - { text: "pass^5", correct: false }
-    - { text: "Single-trial pass rate", correct: false }
+    - { text: "pass@5, any of five attempts passing", correct: true }
+    - { text: "pass^5, all five attempts passing", correct: false }
+    - { text: "Single-trial rate of the first attempt", correct: false }
   reasons:
-    - { text: "A reliable check picks a good attempt, so one success is enough", correct: true }
-    - { text: "All five must pass", correct: false }
-    - { text: "Only the first attempt counts", correct: false }
+    - { text: "A reliable check picks a good one, so any one success suffices", correct: true }
+    - { text: "All five candidates must pass, so one failure sinks the fix", correct: false }
+    - { text: "Only the first attempt counts, so later ones add nothing", correct: false }
   explanation: Retries with a check fit pass@k.
 
 # analyse
@@ -158,10 +158,10 @@
   format: multipleChoice
   prompt: A system's single-trial rate is 90%, but pass^5 is 59%. What does this tell you?
   options:
-    - { text: "It is inconsistent: across five runs, at least one is wrong 41% of the time", correct: true }
-    - { text: "It is broken", correct: false }
-    - { text: "The grader is wrong", correct: false }
-    - { text: "It is perfectly consistent", correct: false }
+    - { text: "It is inconsistent: five runs show a wrong answer 41% of the time", correct: true }
+    - { text: "It is broken, because 59% is far below the 90% single rate", correct: false }
+    - { text: "The grader is wrong, because the two rates should match", correct: false }
+    - { text: "It is perfectly consistent, since 59% is still above half", correct: false }
   explanation: 0.9 to the power 5 is about 0.59.
 
 - id: one-trial
@@ -169,10 +169,10 @@
   format: multipleChoice
   prompt: A prompt change moved a one-trial eval from 78% to 82%. Many tasks pass on some runs and fail on others. What is the risk?
   options:
-    - { text: "The change may be noise from the model's randomness; run more trials", correct: true }
-    - { text: "None; 4 points is clear", correct: false }
-    - { text: "The grader is too lenient", correct: false }
-    - { text: "Trials do not matter", correct: false }
+    - { text: "It may be randomness, not the change: run more trials", correct: true }
+    - { text: "Likely none, since a 4 point gain is clear even from one trial", correct: false }
+    - { text: "The grader is too lenient, so scores rise on every change", correct: false }
+    - { text: "More trials do not matter once the average is above 80%", correct: false }
   explanation: Averaging trials reduces that noise.
 
 # evaluate
@@ -181,13 +181,13 @@
   format: scenario
   prompt: "You are evaluating an assistant that will answer thousands of mortgage questions. What should headline the report?"
   options:
-    - { text: "Single-trial rate and a consistency measure such as pass^3", correct: true }
-    - { text: "pass@10", correct: false }
-    - { text: "The best answer seen", correct: false }
+    - { text: "Single-trial rate plus a consistency measure like pass^3", correct: true }
+    - { text: "pass@10, since it shows the best the system can do", correct: false }
+    - { text: "The best answer seen for each question across runs", correct: false }
   reasons:
-    - { text: "Each customer gets one answer, so consistency is what they experience", correct: true }
-    - { text: "Customers can retry until correct", correct: false }
-    - { text: "The best answer is what customers see", correct: false }
+    - { text: "Each customer gets one answer, so consistency is felt directly", correct: true }
+    - { text: "Customers can usually retry until the answer comes out right", correct: false }
+    - { text: "Only the best answer is shown, so the average does not matter", correct: false }
   explanation: Match the metric to use.
 
 - id: trials-budget
@@ -196,9 +196,9 @@
   prompt: Your eval budget is fixed. 70% of tasks pass every run and 10% fail every run. Where should extra trials go?
   options:
     - { text: "To the 20% of tasks whose results vary between runs", correct: true }
-    - { text: "Equally to all tasks", correct: false }
-    - { text: "To the tasks that always pass", correct: false }
-    - { text: "Nowhere; one trial is enough", correct: false }
+    - { text: "Equally to all tasks, to keep the design simple and fair", correct: false }
+    - { text: "To the tasks that always pass, to confirm them", correct: false }
+    - { text: "Nowhere, because one trial per task is enough", correct: false }
   explanation: Extra trials add information only where outcomes vary.
 
 - id: temp
@@ -206,8 +206,8 @@
   format: multipleChoice
   prompt: A team plans to evaluate at a low temperature and deploy at a higher one for more varied wording. What do you advise?
   options:
-    - { text: "Evaluate at the deployed settings, or deploy at the evaluated ones", correct: true }
-    - { text: "Fine; settings do not affect quality", correct: false }
-    - { text: "Evaluate at the highest temperature possible", correct: false }
-    - { text: "Skip evaluation", correct: false }
+    - { text: "Match them: evaluate at the settings you will deploy", correct: true }
+    - { text: "Fine, as temperature changes the wording but not quality", correct: false }
+    - { text: "Evaluate at the highest temperature available, to be safe", correct: false }
+    - { text: "Skip evaluation, since monitoring production is enough", correct: false }
   explanation: Measure the system you will run.

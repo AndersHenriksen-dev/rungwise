@@ -1,0 +1,19 @@
+# How far a choice list may lean towards its right answer before a learner can guess it without knowing the subject.
+# The rules are in docs/content-format.md, "Answers that give themselves away".
+
+# One list: the right option may be at most this many times as long as the longest wrong one, in characters...
+max_length_ratio: 1.25
+# ...or at most this many characters longer, whichever allows more, so "1,000" against "60" is no problem.
+length_slack: 12
+# One area: a naive strategy may be right at most this far above blind guessing (0.15 is 15 percentage points).
+# With 150 lists and 4 options, blind guessing lands within about 7 points of chance 95% of the time.
+max_cue_advantage: 0.15
+# A strategy that singles out one option in fewer lists than this is not judged: too few to tell bias from luck.
+min_lists: 20
+# Words that soften a claim. A learner who knows the "right answer is the careful one" trick picks the only option
+# holding one of these.
+hedge_words: [usually, often, may, might, can, could, typically, generally, some, depends, depending, most, likely,
+  tend, tends, mainly, partly, unless, if, sometimes, largely, mostly]
+# Words that overstate a claim. The same learner rules out every option holding one of these.
+absolute_words: [always, never, only, all, none, every, any, guarantee, guarantees, guaranteed, completely, entirely,
+  nothing, everything, "no"]

@@ -5,9 +5,9 @@
   prompt: Which belongs in a regression suite?
   options:
     - { text: "Every production failure that was fixed", correct: true }
-    - { text: "Tasks the system has never passed", correct: false }
-    - { text: "Public benchmark leaderboards", correct: false }
-    - { text: "Only new capability tasks", correct: false }
+    - { text: "Tasks the system has never managed to pass", correct: false }
+    - { text: "Public benchmark leaderboards for rival models", correct: false }
+    - { text: "Only brand new capability tasks the team wants to improve", correct: false }
   explanation: So fixed failures cannot come back unnoticed.
 
 - id: when-run
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: When should the regression suite run?
   options:
-    - { text: "On every change to a prompt, tool, retrieval source or model", correct: true }
-    - { text: "Once a year", correct: false }
-    - { text: "Only after customer complaints", correct: false }
-    - { text: "Only at launch", correct: false }
+    - { text: "On every change to a prompt, tool, source or model", correct: true }
+    - { text: "Once a year, together with the annual security review", correct: false }
+    - { text: "Only after customers have complained about a failure", correct: false }
+    - { text: "Only before launch, because later changes are small", correct: false }
   explanation: Like code tests on every commit.
 
 - id: hard-threshold
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What pass rate should hard constraints such as must-refuse cases require?
   options:
-    - { text: "100%, every time", correct: true }
-    - { text: "About 90%", correct: false }
-    - { text: "Whatever the last run scored", correct: false }
-    - { text: "No threshold", correct: false }
+    - { text: "100% on every run, with no allowed drop", correct: true }
+    - { text: "About 90%, which leaves room for some noise", correct: false }
+    - { text: "Whatever the last run happened to score", correct: false }
+    - { text: "No threshold, since they are judged by hand", correct: false }
   explanation: Hard constraints do not tolerate drops.
 
 - id: sat-example
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: Which saturation example does Anthropic's guide give?
   options:
-    - { text: "A coding benchmark moving from about 40% to over 80% in one year", correct: true }
-    - { text: "A maths test stuck at 10%", correct: false }
-    - { text: "A chatbot scoring 0%", correct: false }
-    - { text: "A benchmark that fell over time", correct: false }
+    - { text: "A coding benchmark going from about 40% to over 80% in a year", correct: true }
+    - { text: "A maths benchmark stuck near 10% across many model versions", correct: false }
+    - { text: "A chatbot test where the model scored 0% for a whole year", correct: false }
+    - { text: "A benchmark whose best scores fell over time as models improved", correct: false }
   explanation: Saturated evals stop showing improvement.
 
 # understand
@@ -50,9 +50,9 @@
   prompt: Why keep the regression suite fast and cheap?
   options:
     - { text: "A slow suite gets skipped, and then it protects nothing", correct: true }
-    - { text: "Fast suites are more accurate", correct: false }
-    - { text: "Graders time out", correct: false }
-    - { text: "Regulators require speed", correct: false }
+    - { text: "Fast suites are usually more accurate than slow ones", correct: false }
+    - { text: "Graders time out when a suite takes longer than a minute", correct: false }
+    - { text: "Regulators require a regression suite to be fast", correct: false }
   explanation: It must run on every change.
 
 - id: noise-threshold
@@ -61,9 +61,9 @@
   prompt: Why set allowed drops with error bars in mind?
   options:
     - { text: "So random noise does not block every change", correct: true }
-    - { text: "So real regressions pass", correct: false }
-    - { text: "Error bars do not apply to regression suites", correct: false }
-    - { text: "To make scores look stable", correct: false }
+    - { text: "So that real regressions are allowed to pass quietly", correct: false }
+    - { text: "Because error bars never apply to regression suites", correct: false }
+    - { text: "To make scores look more stable than they are", correct: false }
   explanation: Hard constraints still sit at 100%.
 
 - id: segment-worse
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why read model upgrade results by segment?
   options:
-    - { text: "A new model can be better on average and worse on your hardest segment", correct: true }
-    - { text: "Segments are always equal", correct: false }
-    - { text: "Overall averages are illegal", correct: false }
-    - { text: "It is faster", correct: false }
+    - { text: "A better average can hide a worse score on your hardest segment", correct: true }
+    - { text: "Segments often score the same, so splitting adds nothing", correct: false }
+    - { text: "Overall averages are not permitted in a regression review", correct: false }
+    - { text: "Reading by segment is faster than reading the average", correct: false }
   explanation: Averages hide segment drops.
 
 - id: prompts-change
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why expect to adjust prompts after a model upgrade?
   options:
-    - { text: "Instructions tuned for one model can work differently on the next", correct: true }
-    - { text: "New models ignore prompts", correct: false }
-    - { text: "Prompts expire", correct: false }
-    - { text: "Providers require new prompts", correct: false }
+    - { text: "Prompts tuned for one model may behave differently on the next", correct: true }
+    - { text: "Most new models ignore the prompt and fall back on their own defaults", correct: false }
+    - { text: "Prompts expire after a few months and have to be renewed", correct: false }
+    - { text: "Providers require a fresh prompt for each new model release", correct: false }
   explanation: The upgrade is a project, not a switch.
 
 # apply
@@ -131,13 +131,13 @@
   format: scenario
   prompt: "After a prompt change, one regression task fails. Reading the transcript, the new answer is correct and the old reference was wrong. What do you do?"
   options:
-    - { text: "Fix the reference answer and record why", correct: true }
-    - { text: "Revert the prompt", correct: false }
-    - { text: "Delete the task", correct: false }
+    - { text: "Fix the reference answer and record why it changed", correct: true }
+    - { text: "Revert the prompt change until the task passes again", correct: false }
+    - { text: "Delete the failing task so the suite stays green", correct: false }
   reasons:
-    - { text: "Eval tasks can be wrong; fix them with a record so changes are traceable", correct: true }
-    - { text: "References are never wrong", correct: false }
-    - { text: "Failing tasks are best removed", correct: false }
+    - { text: "Eval tasks are not infallible, so fix them and keep a record", correct: true }
+    - { text: "References are never wrong, so the new answer is the error", correct: false }
+    - { text: "Failing tasks are best removed, since they often block releases", correct: false }
   explanation: Read before reacting.
 
 # analyse
@@ -158,10 +158,10 @@
   format: multipleChoice
   prompt: Every capability task has passed for six months across three model versions. What does this show?
   options:
-    - { text: "The capability eval is saturated; graduate the tasks and add harder ones", correct: true }
-    - { text: "The system is perfect", correct: false }
-    - { text: "Evals are no longer needed", correct: false }
-    - { text: "The grader is broken", correct: false }
+    - { text: "It is saturated: graduate all the tasks and add harder ones", correct: true }
+    - { text: "The system is perfect, so no more tasks are needed", correct: false }
+    - { text: "Evals are no longer needed once every task passes", correct: false }
+    - { text: "The grader is probably broken, since nothing ever fails", correct: false }
   explanation: Renew capability tasks.
 
 - id: better-avg
@@ -169,10 +169,10 @@
   format: multipleChoice
   prompt: A new model is 3 points better overall but 9 points worse on loan documents with handwritten notes. What does this mean for the upgrade?
   options:
-    - { text: "Do not ship until the handwritten segment is fixed or handled another way", correct: true }
-    - { text: "Ship; the average is better", correct: false }
-    - { text: "The segment result is noise by definition", correct: false }
-    - { text: "Cancel all upgrades", correct: false }
+    - { text: "Hold off until the handwritten segment is fixed or handled", correct: true }
+    - { text: "Ship it, because the average is better by 3 points", correct: false }
+    - { text: "Treat the segment result as noise, since it is only one slice", correct: false }
+    - { text: "Cancel all model upgrades, because averages can hide risks", correct: false }
   explanation: Segment drops can matter more than averages.
 
 # evaluate
@@ -181,13 +181,13 @@
   format: scenario
   prompt: "The model you use retires in 4 weeks, and you have not tested a replacement. What is the lesson for next time?"
   options:
-    - { text: "Track retirement dates and start testing replacements months ahead", correct: true }
-    - { text: "Never use hosted models", correct: false }
-    - { text: "Ignore retirement notices", correct: false }
+    - { text: "Track retirement dates and test replacements months ahead", correct: true }
+    - { text: "Never use hosted models, so retirement cannot happen", correct: false }
+    - { text: "Ignore notices until the last week, then test quickly", correct: false }
   reasons:
-    - { text: "Upgrades need evals, prompt work and a staged rollout, which take weeks", correct: true }
-    - { text: "Hosted models never retire", correct: false }
-    - { text: "Retired models keep working", correct: false }
+    - { text: "Upgrades need evals, prompt work and a rollout, all taking weeks", correct: true }
+    - { text: "Hosted models never retire, so the notice was simply a mistake", correct: false }
+    - { text: "Retired models keep working, so a delay costs nothing at all", correct: false }
   explanation: Plan upgrades as projects.
 
 - id: threshold-design
@@ -195,10 +195,10 @@
   format: multipleChoice
   prompt: Which threshold policy is best for a 300-task regression suite?
   options:
-    - { text: "Hard constraints at 100%, other tasks may drop a small amount set from error bars, every drop read", correct: true }
-    - { text: "Block any change that loses a single task", correct: false }
-    - { text: "Allow any drop below 20 points", correct: false }
-    - { text: "No thresholds; just watch the trend", correct: false }
+    - { text: "Hard constraints at 100%, a small noise-based allowance on any other task", correct: true }
+    - { text: "Block any change that loses even a single task, whatever the noise", correct: false }
+    - { text: "Allow any drop up to 20 points on any task, since small drops are noise", correct: false }
+    - { text: "Set no thresholds at all and just watch the trend over weeks", correct: false }
   explanation: Strict where it matters, noise-aware elsewhere.
 
 - id: what-first
@@ -207,7 +207,7 @@
   prompt: You can only add one thing to a new system's regression suite this week. What gives most protection?
   options:
     - { text: "The must-refuse cases and forbidden actions", correct: true }
-    - { text: "A public benchmark", correct: false }
-    - { text: "Easy tasks it always passes", correct: false }
-    - { text: "Tasks it always fails", correct: false }
+    - { text: "A public benchmark chosen for its popularity", correct: false }
+    - { text: "Easy tasks the system always passes anyway", correct: false }
+    - { text: "Hard tasks it always fails, to show headroom", correct: false }
   explanation: Hard constraints guard the costliest failures.

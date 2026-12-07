@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is a trace?
   options:
-    - { text: "The record of one request from start to finish, made of timed spans", correct: true }
-    - { text: "A single log line", correct: false }
-    - { text: "A model's training data", correct: false }
-    - { text: "A monthly report", correct: false }
+    - { text: "The record of one request, made of timed steps called spans", correct: true }
+    - { text: "A single log line that is written whenever an error occurs in the app", correct: false }
+    - { text: "The training data a model learned from, stored for audits", correct: false }
+    - { text: "A monthly report that sums up usage across all features", correct: false }
   explanation: Each step is a span.
 
 - id: otel
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What do OpenTelemetry's semantic conventions for generative AI provide?
   options:
-    - { text: "Standard names for what to record on model calls, agent steps and tool calls", correct: true }
-    - { text: "A new language model", correct: false }
-    - { text: "A pricing table", correct: false }
-    - { text: "A prompt library", correct: false }
+    - { text: "Shared names for the data to record on model and tool calls", correct: true }
+    - { text: "A new open language model that monitoring tools can call to read traces", correct: false }
+    - { text: "A pricing table that compares model costs across vendors", correct: false }
+    - { text: "A prompt library that teams copy their system prompts from", correct: false }
   explanation: Shared names make traces portable across tools.
 
 - id: status
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What is the stability status of these conventions as of December 2026?
   options:
-    - { text: "In development, so names can still change", correct: true }
-    - { text: "Final and frozen", correct: false }
-    - { text: "Withdrawn", correct: false }
-    - { text: "A legal requirement", correct: false }
+    - { text: "Still in development, so some names can still change", correct: true }
+    - { text: "Final and frozen, so names will never change again", correct: false }
+    - { text: "Withdrawn by its authors, so tools have stopped using it", correct: false }
+    - { text: "A legal requirement for most banks that use AI models", correct: false }
   explanation: Plan for changes.
 
 - id: content
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: How do the conventions treat prompt and answer content?
   options:
-    - { text: "As sensitive, not captured by default; recording it is an opt-in", correct: true }
-    - { text: "As always recorded", correct: false }
-    - { text: "As public", correct: false }
-    - { text: "As forbidden to record", correct: false }
+    - { text: "Sensitive, so not captured by default, and recording it is an opt-in", correct: true }
+    - { text: "Public, so it is always recorded with every other attribute of the call", correct: false }
+    - { text: "Forbidden to record under any circumstances, even with consent", correct: false }
+    - { text: "Neutral, so it is stored by default and masked on request", correct: false }
   explanation: Content often holds personal data.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why record the provider's request ID?
   options:
-    - { text: "The provider's support needs it to investigate a specific call", correct: true }
-    - { text: "It sets the price", correct: false }
-    - { text: "It encrypts the call", correct: false }
-    - { text: "It is the user's ID", correct: false }
+    - { text: "Provider support needs it to investigate one specific call", correct: true }
+    - { text: "It sets the price that the provider bills for each call you make", correct: false }
+    - { text: "It encrypts the call between your app and the provider", correct: false }
+    - { text: "It is the end user's ID, used to group their requests", correct: false }
   explanation: Anthropic returns one with every response.
 
 - id: finish
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why record the finish reason?
   options:
-    - { text: "It shows answers cut off by the token limit", correct: true }
-    - { text: "It shows the user's satisfaction", correct: false }
-    - { text: "It sets the latency", correct: false }
-    - { text: "It is required for billing", correct: false }
+    - { text: "It shows answers that were cut off by the token limit", correct: true }
+    - { text: "It shows how satisfied the user was with the answer", correct: false }
+    - { text: "It sets the latency budget for the next model call in a trace", correct: false }
+    - { text: "It is required by the provider for billing each call", correct: false }
   explanation: A truncated answer can look complete to a user.
 
 - id: portable
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why use a standard like OpenTelemetry instead of a vendor's own format?
   options:
-    - { text: "Traces work across monitoring tools and vendors, avoiding lock-in", correct: true }
-    - { text: "It is always cheaper", correct: false }
-    - { text: "Vendors forbid their own formats", correct: false }
-    - { text: "It makes models faster", correct: false }
+    - { text: "Traces can move across tools and vendors, so lock-in is avoided", correct: true }
+    - { text: "It is always cheaper per span than any vendor format", correct: false }
+    - { text: "Vendors forbid their own formats once a standard exists", correct: false }
+    - { text: "It can make the models answer faster by trimming each trace", correct: false }
   explanation: Switching tools does not mean losing history.
 
 - id: gdpr
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why do logs with prompt content need GDPR care?
   options:
-    - { text: "Logs that contain personal data are personal data", correct: true }
-    - { text: "GDPR does not apply to logs", correct: false }
-    - { text: "Logs are always anonymous", correct: false }
-    - { text: "Only paper records count", correct: false }
+    - { text: "Logs that contain personal data are themselves personal data", correct: true }
+    - { text: "GDPR applies only to databases, not to log files", correct: false }
+    - { text: "Logs are anonymous once they are older than 30 days", correct: false }
+    - { text: "Only paper records and signed forms fall under GDPR", correct: false }
   explanation: Access control, retention limits and masking apply.
 
 # apply
@@ -119,10 +119,10 @@
   format: multipleChoice
   prompt: A customer complains about yesterday's answer. Which trace data lets you explain it fastest?
   options:
-    - { text: "Model, configuration version, retrieved documents and tool calls for that conversation", correct: true }
-    - { text: "The average latency for the day", correct: false }
-    - { text: "The total token bill", correct: false }
-    - { text: "The number of users", correct: false }
+    - { text: "Model, version, retrieved documents and tool calls for that conversation", correct: true }
+    - { text: "The average latency and error rate across every user that day", correct: false }
+    - { text: "The total token bill and the provider invoice for that month", correct: false }
+    - { text: "The count of users and requests the feature served over that week", correct: false }
   explanation: Replay what happened in that request.
 
 - id: order
@@ -155,9 +155,9 @@
   prompt: Traces record the model but not the configuration version. What can you not answer?
   options:
     - { text: "Which prompt and settings produced a given answer", correct: true }
-    - { text: "How many tokens were used", correct: false }
-    - { text: "Which model answered", correct: false }
-    - { text: "How long it took", correct: false }
+    - { text: "How many input and output tokens each call used", correct: false }
+    - { text: "Which model version responded to each request", correct: false }
+    - { text: "How long each step took, including time to first token", correct: false }
   explanation: Add a version attribute.
 
 - id: cost-split
@@ -165,10 +165,10 @@
   format: multipleChoice
   prompt: Finance asks which feature drove a cost rise. What makes this answerable?
   options:
-    - { text: "Token usage recorded per call with the feature and version on each trace", correct: true }
-    - { text: "The provider's monthly invoice alone", correct: false }
-    - { text: "Asking each team", correct: false }
-    - { text: "Average latency", correct: false }
+    - { text: "Tokens recorded per call, with feature and version on each trace", correct: true }
+    - { text: "The provider's monthly invoice, read on its own, line by line with finance", correct: false }
+    - { text: "Asking each team to estimate how much it used last month", correct: false }
+    - { text: "Average latency per feature, charted over the same period", correct: false }
   explanation: Attribute tokens to features.
 
 # evaluate
@@ -177,13 +177,13 @@
   format: scenario
   prompt: "Compliance wants full conversation content logged for every customer for 10 years. Engineering wants to log no content at all. What do you propose?"
   options:
-    - { text: "Metadata always; content only where needed, masked, access-controlled and kept for a defined period", correct: true }
-    - { text: "Everything for 10 years", correct: false }
-    - { text: "No content ever", correct: false }
+    - { text: "Metadata always; content only where strictly needed, masked and time-limited", correct: true }
+    - { text: "Keep all content for every customer for 10 years, as compliance asks", correct: false }
+    - { text: "Keep no content at all, as engineering asks, even for complaints", correct: false }
   reasons:
-    - { text: "It meets review and complaint needs while respecting data minimisation", correct: true }
-    - { text: "Storage is free and GDPR does not apply", correct: false }
-    - { text: "Content is never needed to investigate complaints", correct: false }
+    - { text: "It serves complaints and reviews while respecting data minimisation", correct: true }
+    - { text: "Storage is nearly free, and GDPR does not apply to stored log content", correct: false }
+    - { text: "Content is never needed, because metadata alone settles every complaint", correct: false }
   explanation: Balance investigation needs with minimisation.
 
 - id: standard
@@ -191,10 +191,10 @@
   format: multipleChoice
   prompt: The conventions are still in development. Should a bank use them now?
   options:
-    - { text: "Yes, with the expectation of updating names as they settle", correct: true }
-    - { text: "No, wait until they are final", correct: false }
-    - { text: "Only for non-AI systems", correct: false }
-    - { text: "Only if a regulator requires it", correct: false }
+    - { text: "Yes, and expect to update the attribute names as they settle", correct: true }
+    - { text: "No, wait until the conventions are final before using any", correct: false }
+    - { text: "Just for non-AI systems, where the names are already stable", correct: false }
+    - { text: "Only if a regulator requires it, since they may still change", correct: false }
   explanation: A moving standard beats a private one.
 
 - id: first
@@ -202,8 +202,8 @@
   format: multipleChoice
   prompt: A team has no tracing at all. What should it add first?
   options:
-    - { text: "One trace ID per request with model, version, tokens, latency and errors on each call", correct: true }
-    - { text: "Full content logging for every call", correct: false }
-    - { text: "A dashboard with 50 charts", correct: false }
-    - { text: "Nothing until an incident", correct: false }
+    - { text: "A trace ID per request, with model, version, tokens and errors", correct: true }
+    - { text: "Full prompt and answer logging for every call, kept for years", correct: false }
+    - { text: "A dashboard of 50 charts covering every metric a vendor offers", correct: false }
+    - { text: "Not yet, since tracing is best added once an incident has shown a need", correct: false }
   explanation: The basics answer most questions.

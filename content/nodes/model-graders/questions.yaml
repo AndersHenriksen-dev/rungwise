@@ -4,21 +4,21 @@
   format: multipleChoice
   prompt: How often did strong model judges agree with human preferences in Zheng et al. (2023)?
   options:
-    - { text: "More than 80% of the time, about as often as humans agree with each other", correct: true }
-    - { text: "About 50%, no better than chance", correct: false }
-    - { text: "100% of the time", correct: false }
-    - { text: "Less than 30%", correct: false }
-  explanation: Strong, but not a reason to skip calibration.
+    - { text: "Over 80% of the time, close to human-to-human rates", correct: true }
+    - { text: "About 50% of the time, which is no better than chance", correct: false }
+    - { text: "Nearly 100% of the time, as experts do", correct: false }
+    - { text: "Under 30% of the time, which was too low to be useful", correct: false }
+  explanation: "About as often as humans agree with each other. Strong, but not a reason to skip calibration."
 
 - id: position
   depth: remember
   format: multipleChoice
   prompt: What is position bias in a model judge?
   options:
-    - { text: "Favouring an answer because of where it appears, often first", correct: true }
-    - { text: "Favouring longer answers", correct: false }
-    - { text: "Favouring its own answers", correct: false }
-    - { text: "Favouring answers with citations", correct: false }
+    - { text: "Favouring an answer because of where it appears", correct: true }
+    - { text: "Favouring the longer answer of the pair shown", correct: false }
+    - { text: "Favouring the answers that its own model wrote", correct: false }
+    - { text: "Favouring answers that include a citation or link", correct: false }
   explanation: Swap the order to cancel it.
 
 - id: verbosity
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What is verbosity bias?
   options:
-    - { text: "Favouring longer answers even when they are not better", correct: true }
-    - { text: "Writing long verdicts", correct: false }
-    - { text: "Favouring the first answer", correct: false }
-    - { text: "Refusing to grade long answers", correct: false }
+    - { text: "Favouring longer answers even when not better", correct: true }
+    - { text: "Writing very long verdicts, not short ones", correct: false }
+    - { text: "Favouring whichever of the two answers is shown first", correct: false }
+    - { text: "Refusing to grade any answers that run very long", correct: false }
   explanation: State in the rubric that length is not a merit.
 
 - id: self
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: What is self-enhancement bias?
   options:
-    - { text: "A judge favouring answers from itself or its own model family", correct: true }
-    - { text: "A judge improving over time", correct: false }
-    - { text: "A model grading its own grader", correct: false }
-    - { text: "Favouring confident answers", correct: false }
+    - { text: "Favouring answers from itself or its own family", correct: true }
+    - { text: "Getting better at grading as time goes on", correct: false }
+    - { text: "Grading the grader that was set up to check it", correct: false }
+    - { text: "Favouring answers that sound confident and sure", correct: false }
   explanation: Where possible, use a different family as judge.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why give a judge specific yes or no criteria instead of asking for a 1 to 10 score?
   options:
-    - { text: "Binary checks are more consistent and easier to compare with human grades", correct: true }
-    - { text: "Judges cannot count to 10", correct: false }
-    - { text: "Scores are always too high", correct: false }
-    - { text: "It is cheaper", correct: false }
+    - { text: "Binary checks are steadier and easier to compare with human grades", correct: true }
+    - { text: "Judges are often unable to count as far as ten at all", correct: false }
+    - { text: "Numeric scores usually come out too high in most cases", correct: false }
+    - { text: "Yes or no checks are always cheaper to run than scores", correct: false }
   explanation: Vague scales give noisy grades.
 
 - id: source
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why must a faithfulness judge see the source document?
   options:
-    - { text: "Without it, the judge can only guess whether claims are supported", correct: true }
-    - { text: "Judges need long inputs", correct: false }
-    - { text: "It reduces cost", correct: false }
-    - { text: "It removes position bias", correct: false }
+    - { text: "Without it, the judge can only guess about support", correct: true }
+    - { text: "Judges generally need very long inputs in order to work well", correct: false }
+    - { text: "Showing it lowers the cost of each grade", correct: false }
+    - { text: "Showing it removes position bias from the pairs judged", correct: false }
   explanation: Give the judge what it needs to grade.
 
 - id: reason-first
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why ask the judge for a short reason before its verdict?
   options:
-    - { text: "Failures can be read and the judge's own mistakes spotted", correct: true }
-    - { text: "It makes verdicts more lenient", correct: false }
-    - { text: "Regulators require reasons", correct: false }
-    - { text: "It shortens the verdict", correct: false }
+    - { text: "Failures can be read and the judge's mistakes spotted", correct: true }
+    - { text: "It tends to make verdicts more lenient", correct: false }
+    - { text: "Some regulators require a written reason with each verdict", correct: false }
+    - { text: "It usually makes the final verdict shorter and cheaper", correct: false }
   explanation: Readable grades are checkable grades.
 
 - id: calibrate
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why compare a judge's grades with expert grades on a sample?
   options:
-    - { text: "Agreement shows whether the judge can be trusted, and disagreements show where to fix it", correct: true }
-    - { text: "To replace the experts entirely afterwards with no further checks", correct: false }
-    - { text: "To train the experts", correct: false }
-    - { text: "To make the judge faster", correct: false }
+    - { text: "Agreement shows trust, and disagreements show where to fix it", correct: true }
+    - { text: "It lets you drop the experts afterwards with no further checks", correct: false }
+    - { text: "It is a way of training the experts on the rubric", correct: false }
+    - { text: "It makes the judge run faster on later batches", correct: false }
   explanation: Repeat the check after changing the judge.
 
 # apply
@@ -119,10 +119,10 @@
   format: multipleChoice
   prompt: The judge prefers the longer answer in 85% of pairs, though experts prefer it in 50%. What should you change?
   options:
-    - { text: "State in the rubric that length is not a merit, and recheck against the experts", correct: true }
-    - { text: "Make all answers longer", correct: false }
-    - { text: "Ignore it", correct: false }
-    - { text: "Switch to judging one order only", correct: false }
+    - { text: "Say in the rubric that length is no merit, then recheck", correct: true }
+    - { text: "Make every answer longer, to match", correct: false }
+    - { text: "Ignore the gap, since judges are usually right", correct: false }
+    - { text: "Judge in one order only, so as to stop the length effect", correct: false }
   explanation: That is verbosity bias.
 
 - id: judge-setup
@@ -130,13 +130,13 @@
   format: scenario
   prompt: "You need to grade whether answers about fees match the official fee sheet. What do you give the judge?"
   options:
-    - { text: "The question, the answer, the fee sheet and specific criteria", correct: true }
-    - { text: "Only the answer", correct: false }
-    - { text: "The answer and 'is this good?'", correct: false }
+    - { text: "The question, answer, fee sheet and criteria", correct: true }
+    - { text: "Only the answer, so the judge is not swayed", correct: false }
+    - { text: "The answer and the single line 'is this good?'", correct: false }
   reasons:
-    - { text: "The judge needs the source and a rubric to grade correctness", correct: true }
-    - { text: "Judges know every fee sheet", correct: false }
-    - { text: "Vague prompts give the best grades", correct: false }
+    - { text: "The judge needs the source and a rubric to grade it", correct: true }
+    - { text: "Judges already know the fee sheet of every firm", correct: false }
+    - { text: "Vague prompts tend to give the most honest grades", correct: false }
   explanation: Give the judge what a human grader would need.
 
 # analyse
@@ -158,9 +158,9 @@
   prompt: A vendor's model judges its own answers against a rival's and wins 75% of pairs. Experts split 50 to 50. What is the likely cause?
   options:
     - { text: "Self-enhancement bias", correct: true }
-    - { text: "The experts are biased", correct: false }
-    - { text: "Position bias in the experts", correct: false }
-    - { text: "The rival is worse", correct: false }
+    - { text: "The experts are biased toward the rival's answers", correct: false }
+    - { text: "Position bias among the experts who graded", correct: false }
+    - { text: "The rival really is the worse of the two models", correct: false }
   explanation: Use a different family as judge, and calibrate.
 
 - id: drift
@@ -168,10 +168,10 @@
   format: multipleChoice
   prompt: After the judge's model was upgraded, pass rates rose 8 points with no change to the system. What happened?
   options:
-    - { text: "The judge changed; recalibrate it against expert grades", correct: true }
-    - { text: "The system improved", correct: false }
-    - { text: "The eval set changed", correct: false }
-    - { text: "Nothing; it is noise", correct: false }
+    - { text: "The judge changed, so recalibrate it on expert grades", correct: true }
+    - { text: "The system improved a little through the model upgrade", correct: false }
+    - { text: "The eval set was changed without anyone noticing it", correct: false }
+    - { text: "Nothing at all, since an 8 point rise is only noise", correct: false }
   explanation: A new judge is a new measuring instrument.
 
 # evaluate
@@ -180,13 +180,13 @@
   format: scenario
   prompt: "A manager wants to replace all expert review with a model judge to save cost. What do you advise?"
   options:
-    - { text: "Use the judge for scale, but keep experts grading a sample to calibrate it", correct: true }
-    - { text: "Replace all experts now", correct: false }
-    - { text: "Never use model judges", correct: false }
+    - { text: "Use the judge for scale, and keep experts grading a sample", correct: true }
+    - { text: "Replace the expert review now, to save as much cost as possible", correct: false }
+    - { text: "Do not use model judges for any grading task whatsoever", correct: false }
   reasons:
-    - { text: "Judges have biases and change with their model, so they need ongoing human checks", correct: true }
-    - { text: "Judges agree with humans 100% of the time", correct: false }
-    - { text: "Model judges never work", correct: false }
+    - { text: "Judges have biases and shift with their model, so need human checks", correct: true }
+    - { text: "Judges agree with humans so closely that such checks are a waste", correct: false }
+    - { text: "Model judges do not work well on any task of this kind at all", correct: false }
   explanation: Calibrate, then scale.
 
 - id: best-judge
@@ -194,10 +194,10 @@
   format: multipleChoice
   prompt: Which judge design is strongest for a customer letter?
   options:
-    - { text: "Specific criteria, the complaint and policy as context, a reason, and calibration on expert grades", correct: true }
-    - { text: "A 1 to 10 overall score with no context", correct: false }
-    - { text: "Counting polite words", correct: false }
-    - { text: "The letter-writing model grading itself", correct: false }
+    - { text: "Clear criteria, complaint and policy, a reason and calibration", correct: true }
+    - { text: "One overall score from 1 to 10, given with no context at all", correct: false }
+    - { text: "A count of polite words found in the text of the letter", correct: false }
+    - { text: "The same model that wrote the letter, grading its own work", correct: false }
   explanation: Rubric, context, reasons, calibration.
 
 - id: when-judge
@@ -205,8 +205,8 @@
   format: multipleChoice
   prompt: When is a model judge the right grader?
   options:
-    - { text: "When the answer needs judgement that code cannot check, and volume makes human grading costly", correct: true }
-    - { text: "Always, for every task", correct: false }
-    - { text: "Only for exact-match labels", correct: false }
-    - { text: "Only when no reference exists and no checks are possible", correct: false }
+    - { text: "When code cannot check it and volume makes people costly", correct: true }
+    - { text: "In each case, whatever the task or the volume involved may be", correct: false }
+    - { text: "Only for exact-match labels that have a single right answer", correct: false }
+    - { text: "Only when results must be identical on every single run", correct: false }
   explanation: Code where it works, a judge where judgement is needed, people to calibrate.

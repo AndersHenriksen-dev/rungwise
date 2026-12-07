@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: Which list gives the AI Act's tiers for AI systems?
   options:
-    - { text: "Prohibited, high-risk, transparency, minimal", correct: true }
-    - { text: "Low, medium, high, critical", correct: false }
-    - { text: "Unregulated, registered, certified, banned", correct: false }
-    - { text: "Personal, commercial, public, military", correct: false }
+    - { text: "Prohibited, high-risk, transparency and minimal risk", correct: true }
+    - { text: "Low risk, medium risk, high risk and critical risk", correct: false }
+    - { text: "Unregulated, registered, certified and banned systems", correct: false }
+    - { text: "Personal, commercial, public and military systems", correct: false }
   explanation: General-purpose models sit on a separate track beside these four.
 
 - id: where-high-risk
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Where does the AI Act list the use cases that make a system high-risk outside regulated products?
   options:
-    - { text: "Annex III", correct: true }
-    - { text: "Article 5", correct: false }
-    - { text: "Article 50", correct: false }
-    - { text: "Chapter V", correct: false }
+    - { text: "Annex III, which lists the high-risk use cases", correct: true }
+    - { text: "Article 5, which lists the banned practices", correct: false }
+    - { text: "Article 50, which sets the transparency duties", correct: false }
+    - { text: "Chapter V, which covers general-purpose models", correct: false }
   explanation: Article 5 is the prohibitions, Article 50 transparency, Chapter V general-purpose models.
 
 - id: gpai-track
@@ -27,9 +27,9 @@
   prompt: How does the AI Act treat general-purpose AI models such as large language models?
   options:
     - { text: "On a separate track with duties for the model provider", correct: true }
-    - { text: "As high-risk systems in every case", correct: false }
-    - { text: "As minimal risk, with no duties", correct: false }
-    - { text: "As prohibited unless licensed", correct: false }
+    - { text: "As high-risk systems in every case where they are used in the EU", correct: false }
+    - { text: "As minimal risk, so no duties fall on anyone building them", correct: false }
+    - { text: "As prohibited unless the provider holds a licence", correct: false }
   explanation: The model provider carries model duties; whoever builds a system on it carries system duties.
 
 - id: fraud
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: Annex III lists AI that evaluates the creditworthiness of natural persons as high-risk. What does it expressly exclude from that listing?
   options:
-    - { text: "Systems used to detect financial fraud", correct: true }
+    - { text: "Systems used for detecting financial fraud", correct: true }
     - { text: "Systems used by banks under 100 employees", correct: false }
-    - { text: "Mortgage lending", correct: false }
-    - { text: "Systems used for business loans to sole traders", correct: false }
+    - { text: "Loans made to sole traders and small firms", correct: false }
+    - { text: "Lending decisions on mortgages for households", correct: false }
   explanation: Fraud detection is carved out of point 5(b).
 
 # understand
@@ -50,12 +50,12 @@
   prompt: "An insurer's chatbot talks to customers and sets the price of their life insurance. Which duties apply?"
   options:
     - { text: "High-risk duties and transparency duties", correct: true }
-    - { text: "High-risk duties only", correct: false }
-    - { text: "Transparency duties only", correct: false }
+    - { text: "High-risk duties only, as chatting adds nothing", correct: false }
+    - { text: "Transparency duties alone, as it is a chatbot", correct: false }
   reasons:
-    - { text: "Duties stack: pricing life insurance is high-risk, and chatting with people triggers Article 50", correct: true }
-    - { text: "A system can only sit in one tier", correct: false }
-    - { text: "Chatbots are never high-risk", correct: false }
+    - { text: "Duties stack: life pricing is high-risk and a chatbot must disclose itself", correct: true }
+    - { text: "A system sits in one tier, and the highest tier wins outright", correct: false }
+    - { text: "Chatbots are never high-risk, whatever the job they are used for", correct: false }
   explanation: The flow gives the main tier; transparency is added on top.
 
 - id: purpose
@@ -64,9 +64,9 @@
   prompt: Why can the same language model be minimal risk in one company and high-risk in another?
   options:
     - { text: "The tier follows the intended purpose, not the technology", correct: true }
-    - { text: "Each company negotiates its tier with the regulator", correct: false }
-    - { text: "Larger companies are always high-risk", correct: false }
-    - { text: "The tier depends on the model's size", correct: false }
+    - { text: "Each company negotiates its tier with its national regulator", correct: false }
+    - { text: "Larger companies are always placed in a higher tier by size", correct: false }
+    - { text: "The tier depends mainly on how many parameters the model has", correct: false }
   explanation: Drafting marketing copy and screening CVs are different purposes.
 
 - id: minimal-duties
@@ -75,9 +75,9 @@
   prompt: A bank uses an internal code assistant, which is minimal risk. What still applies?
   options:
     - { text: "The AI literacy duty, and other law such as GDPR", correct: true }
-    - { text: "Nothing at all", correct: false }
-    - { text: "Conformity assessment", correct: false }
-    - { text: "Registration in the EU database", correct: false }
+    - { text: "Nothing at all, since minimal risk carries no duties", correct: false }
+    - { text: "A conformity assessment before the tool is used", correct: false }
+    - { text: "Registration of the assistant in the EU database", correct: false }
   explanation: AI literacy under Article 4 applies to providers and deployers whatever the tier.
 
 - id: order
@@ -85,10 +85,10 @@
   format: multipleChoice
   prompt: Why check for a prohibited practice before checking for high-risk?
   options:
-    - { text: "A prohibited use may not be built at all, so no high-risk work is worth doing on it", correct: true }
-    - { text: "Prohibited uses are easier to check", correct: false }
-    - { text: "The Act requires that order in writing", correct: false }
-    - { text: "High-risk duties replace prohibitions", correct: false }
+    - { text: "A banned use may not be built, so high-risk work on it is wasted", correct: true }
+    - { text: "Prohibited uses are simply easier to test than high-risk ones", correct: false }
+    - { text: "The Act states that order in Article 6 and fines any other order", correct: false }
+    - { text: "High-risk duties replace a prohibition if the system is registered", correct: false }
   explanation: The first yes in the flow decides the main tier.
 
 # apply
@@ -97,10 +97,10 @@
   format: multipleChoice
   prompt: Which bank use case is most likely high-risk?
   options:
-    - { text: "Scoring the creditworthiness of individuals applying for consumer loans", correct: true }
-    - { text: "Flagging card transactions that look fraudulent", correct: false }
-    - { text: "Summarising internal meeting notes", correct: false }
-    - { text: "Suggesting code completions to developers", correct: false }
+    - { text: "Scoring the creditworthiness of people applying for consumer loans", correct: true }
+    - { text: "Flagging card transactions that look fraudulent for later review", correct: false }
+    - { text: "Summarising internal meeting notes for staff in the legal team", correct: false }
+    - { text: "Suggesting code completions to developers inside their editor", correct: false }
   explanation: Creditworthiness of natural persons is in Annex III point 5(b); fraud detection is carved out.
 
 - id: hr-screen
@@ -109,9 +109,9 @@
   prompt: A company uses a language model to rank applicants for a job shortlist. Which tier?
   options:
     - { text: "High-risk, under the employment area of Annex III", correct: true }
-    - { text: "Minimal, since it only ranks", correct: false }
-    - { text: "Prohibited", correct: false }
-    - { text: "Transparency only", correct: false }
+    - { text: "Minimal, since it only ranks and a recruiter decides", correct: false }
+    - { text: "Prohibited, as it judges people on their personal traits", correct: false }
+    - { text: "Transparency only, as it is a general language model", correct: false }
   explanation: Recruitment and selection, including screening applications, is in Annex III point 4.
 
 - id: emotion-staff
@@ -120,9 +120,9 @@
   prompt: A call centre wants a model to infer agents' emotions from their voices to manage performance. Which tier?
   options:
     - { text: "Prohibited, as emotion recognition in the workplace", correct: true }
-    - { text: "High-risk, under employment", correct: false }
-    - { text: "Transparency only", correct: false }
-    - { text: "Minimal", correct: false }
+    - { text: "High-risk, as a tool for monitoring staff performance", correct: false }
+    - { text: "Transparency only, as emotion recognition is disclosed", correct: false }
+    - { text: "Minimal, since the agents consent to monitoring", correct: false }
   explanation: Article 5(1)(f) bans inferring emotions in the workplace except for medical or safety reasons.
 
 - id: tier-steps
@@ -154,10 +154,10 @@
   format: multipleChoice
   prompt: A team classified a language model as minimal risk last year for drafting emails. It is now also used to pre-screen loan applications. What follows?
   options:
-    - { text: "The new use must be classified on its own and is likely high-risk", correct: true }
-    - { text: "The earlier classification covers all uses of the model", correct: false }
-    - { text: "The model becomes prohibited", correct: false }
-    - { text: "Only the email use needs review", correct: false }
+    - { text: "The new use needs its own classification and is likely high-risk", correct: true }
+    - { text: "The earlier minimal rating stays valid for every later use of it", correct: false }
+    - { text: "The model itself becomes prohibited once it screens people", correct: false }
+    - { text: "Only the original email use needs a review, unless it changes", correct: false }
   explanation: Classification is per use case and repeated when the purpose changes.
 
 - id: model-vs-system
@@ -165,10 +165,10 @@
   format: multipleChoice
   prompt: A bank argues it has no AI Act duties for a credit tool because the underlying model is a general-purpose model with its own provider. What is wrong?
   options:
-    - { text: "The model provider's duties are separate; the bank's credit tool is a high-risk system with its own duties", correct: true }
-    - { text: "Nothing; general-purpose models cover their systems", correct: false }
-    - { text: "Only the bank's IT vendor has duties", correct: false }
-    - { text: "Credit tools are on the general-purpose track", correct: false }
+    - { text: "The model's duties are separate; the bank's credit tool has its own", correct: true }
+    - { text: "Nothing; a general-purpose model's provider covers all its downstream systems", correct: false }
+    - { text: "Only the bank's IT vendor has duties, since it runs the tool", correct: false }
+    - { text: "Credit tools sit on the general-purpose track like the model", correct: false }
   explanation: Models and systems are on different tracks with different duty holders.
 
 # evaluate
@@ -177,13 +177,13 @@
   format: scenario
   prompt: "A vendor says its credit scoring tool is not high-risk because it only prepares a score that a human then approves. The tool builds a profile of each applicant. Is the claim sound?"
   options:
-    - { text: "No", correct: true }
-    - { text: "Yes", correct: false }
-    - { text: "Yes, if the human approves fewer than half", correct: false }
+    - { text: "No, because the tool profiles applicants", correct: true }
+    - { text: "Yes, since a human takes the final decision", correct: false }
+    - { text: "Yes, but only if humans approve under half", correct: false }
   reasons:
-    - { text: "An Annex III system that profiles natural persons is always high-risk, whatever its preparatory role", correct: true }
-    - { text: "Human approval removes all AI Act duties", correct: false }
-    - { text: "Credit scoring is never high-risk", correct: false }
+    - { text: "An Annex III system that profiles people is always high-risk", correct: true }
+    - { text: "Human approval of each score removes the AI Act duties", correct: false }
+    - { text: "Credit scoring is never high-risk under any part of Annex III", correct: false }
   explanation: The Article 6(3) escape does not apply when the system profiles people.
 
 - id: portfolio-focus
@@ -191,10 +191,10 @@
   format: multipleChoice
   prompt: A bank has 40 AI use cases and a small compliance team. Where should it spend its first effort?
   options:
-    - { text: "Rule out prohibited uses, then classify and document the high-risk ones", correct: true }
-    - { text: "Add transparency notices to all 40 first", correct: false }
-    - { text: "Wait for every guideline before acting", correct: false }
-    - { text: "Treat all 40 as high-risk", correct: false }
+    - { text: "Rule out banned uses, then classify the high-risk ones", correct: true }
+    - { text: "Add transparency notices to the 40 use cases before anything else", correct: false }
+    - { text: "Wait until every Commission guideline is published before acting", correct: false }
+    - { text: "Treat all 40 use cases as high-risk and document each in full", correct: false }
   explanation: Prohibitions carry the highest fines; high-risk duties carry the most work.
 
 - id: treat-all-high
@@ -202,8 +202,8 @@
   format: multipleChoice
   prompt: A risk officer proposes treating every AI use as high-risk "to be safe". What is the strongest objection?
   options:
-    - { text: "It spends the heaviest duties on uses with little risk and slows useful low-risk work", correct: true }
-    - { text: "It is illegal to over-comply", correct: false }
-    - { text: "High-risk duties are cheap, so there is no objection", correct: false }
-    - { text: "Regulators will fine over-classification", correct: false }
+    - { text: "It puts heavy duties on low-risk uses and slows useful work", correct: true }
+    - { text: "Applying stricter duties than required is itself unlawful here", correct: false }
+    - { text: "High-risk duties are quick to run, so little effort is lost", correct: false }
+    - { text: "Regulators often fine firms for classifying uses too cautiously", correct: false }
   explanation: The tiers exist so effort follows harm.

@@ -5,9 +5,9 @@
   prompt: Who executes the operations of Anthropic's memory tool (as of 2026-12-04)?
   options:
     - { text: "Your application, against storage you control", correct: true }
-    - { text: "Anthropic's servers, in a managed memory store", correct: false }
-    - { text: "The model, inside its weights", correct: false }
-    - { text: "The user's browser", correct: false }
+    - { text: "Anthropic's servers, in a store it manages for you", correct: false }
+    - { text: "The model itself, which keeps facts inside its weights", correct: false }
+    - { text: "The user's browser, through a local storage cache", correct: false }
   explanation: The tool is client-side, so every safeguard lives in your handler.
 
 - id: kinds
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: A progress log saying what was done and what comes next is which kind of memory?
   options:
-    - { text: "Episodic", correct: true }
-    - { text: "Working", correct: false }
-    - { text: "Semantic", correct: false }
-    - { text: "Procedural", correct: false }
+    - { text: "Episodic memory, because it records what happened and what is next", correct: true }
+    - { text: "Working memory, since it holds this session's text", correct: false }
+    - { text: "Semantic memory, since it holds facts that were learned", correct: false }
+    - { text: "Procedural memory, since it says how to do the task", correct: false }
   explanation: Episodic memory records what happened; semantic holds facts; procedural holds how to do things.
 
 - id: traversal
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What must a memory handler do with every path it receives?
   options:
-    - { text: "Resolve it to canonical form and check it stays inside the memory directory", correct: true }
-    - { text: "Nothing; the model only sends valid paths", correct: false }
-    - { text: "Lower-case it", correct: false }
-    - { text: "Append .txt", correct: false }
+    - { text: "Resolve it to canonical form and check it stays inside the memory root", correct: true }
+    - { text: "Trust it when the model sends it, since the model only sends valid paths", correct: false }
+    - { text: "Reject any path that is not all lower case, then strip the file extension", correct: false }
+    - { text: "Append the memory root to it and open the result without further checks", correct: false }
   explanation: A path such as /memories/../../secrets.env escapes the directory unless the handler checks.
 
 - id: done-rule
@@ -38,9 +38,9 @@
   prompt: In the multisession pattern, when should a feature be marked done in the progress log?
   options:
     - { text: "Only after end-to-end verification shows it works", correct: true }
-    - { text: "When its code is written", correct: false }
-    - { text: "At the end of every session, whatever its state", correct: false }
-    - { text: "When the user asks", correct: false }
+    - { text: "As soon as the code for it is written and saved", correct: false }
+    - { text: "At the end of each session, whatever state the work is in", correct: false }
+    - { text: "Whenever the user asks to see an updated checklist", correct: false }
   explanation: The next session trusts the log; a false "done" is worse than no memory.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why is prompt injection more dangerous for an agent with memory?
   options:
-    - { text: "An injected instruction written to memory returns in every later session as if trusted", correct: true }
-    - { text: "Memory files run as code", correct: false }
-    - { text: "Memory disables the model's safety training", correct: false }
-    - { text: "It is not; memory resets each session", correct: false }
+    - { text: "A written injected instruction returns in every later session as if trusted", correct: true }
+    - { text: "Memory files can run as code, so a stored instruction executes on its own", correct: false }
+    - { text: "Memory switches off the model's safety training for the rest of the session", correct: false }
+    - { text: "It is not more dangerous, because memory is reset at the start of each session", correct: false }
   explanation: Without memory the attack dies with the session. Record sources and treat memory from untrusted input as untrusted.
 
 - id: conclusions
@@ -60,13 +60,13 @@
   format: scenario
   prompt: "Entry A: 40 lines of test logs from yesterday. Entry B: \"VAT bug: Danish locale dates; fixed in vat.ts; test added 2026-12-03\". Which makes better memory, and why?"
   options:
-    - { text: "Entry B", correct: true }
-    - { text: "Entry A", correct: false }
-    - { text: "Both equally", correct: false }
+    - { text: "Entry B, because it states the conclusion with a date", correct: true }
+    - { text: "Entry A, because the full logs keep every detail for later", correct: false }
+    - { text: "Both equally, since each one records the same bug", correct: false }
   reasons:
-    - { text: "It is a dated conclusion the next session can trust and use, at a fraction of the tokens", correct: true }
-    - { text: "Logs cannot be stored as files", correct: false }
-    - { text: "Shorter memory is always better", correct: false }
+    - { text: "It is a dated conclusion any later session can trust, and it uses far fewer tokens", correct: true }
+    - { text: "Logs cannot be stored as files, so only a short entry can ever be saved there", correct: false }
+    - { text: "Shorter memory is always better, so the entry with fewer words wins by default", correct: false }
   explanation: Write conclusions with dates and sources; raw logs can be re-generated if needed.
 
 - id: contradiction
@@ -87,9 +87,9 @@
   prompt: Why should a memory index read at session start stay small?
   options:
     - { text: "It is input on every turn of the session, and it spends attention on every call", correct: true }
-    - { text: "Large files cannot be read by the tool", correct: false }
-    - { text: "Memory is billed at output prices", correct: false }
-    - { text: "Only the first 100 lines are read", correct: false }
+    - { text: "Large files cannot be read by the memory tool, so a big index would fail outright", correct: false }
+    - { text: "Memory is billed at output prices, which are several times the input rate", correct: false }
+    - { text: "Only the first 100 lines of any memory file are ever read into the context", correct: false }
   explanation: Keep an index small and load details on demand.
 
 # apply
@@ -137,10 +137,10 @@
   format: multipleChoice
   prompt: Which requested path must the handler reject?
   options:
-    - { text: "/memories/notes/../../config/.env", correct: true }
-    - { text: "/memories/progress.md", correct: false }
-    - { text: "/memories/customers/4471.md", correct: false }
-    - { text: "/memories/index.md", correct: false }
+    - { text: "/memories/notes/archive/../../../config/.env", correct: true }
+    - { text: "/memories/projects/vat/progress-2026-12-03.md", correct: false }
+    - { text: "/memories/customers/4471/preferences.md", correct: false }
+    - { text: "/memories/notes/2026/december/index.md", correct: false }
   explanation: After resolving the dots it points outside /memories.
 
 # analyse
@@ -161,10 +161,10 @@
   format: multipleChoice
   prompt: A memory search for a returning customer fails because of an index outage and returns nothing. The agent greets them as new. What design flaw does this show?
   options:
-    - { text: "The agent cannot tell 'no memory' from 'memory unavailable'; the tool should return an error it can act on", correct: true }
-    - { text: "The memory file was too large", correct: false }
-    - { text: "Customers should re-introduce themselves", correct: false }
-    - { text: "The model is too small", correct: false }
+    - { text: "The agent cannot tell empty from unavailable; the tool should return a usable error", correct: true }
+    - { text: "The memory file was too large for the index to hold, so the search came back empty", correct: false }
+    - { text: "Customers should re-introduce themselves whenever the agent does not recognise them", correct: false }
+    - { text: "The model is too small to notice that a search tool returned an empty result", correct: false }
   explanation: A failure that looks like an empty result is a silent error, and silent errors compound.
 
 - id: personal-data
@@ -172,10 +172,10 @@
   format: multipleChoice
   prompt: A support agent's memory files contain customers' names, phone numbers and complaints. What follows?
   options:
-    - { text: "Memory is a personal data store: it needs a purpose, access control, retention limits and deletion on request", correct: true }
-    - { text: "Nothing; memory files are internal", correct: false }
-    - { text: "Only the model provider is responsible", correct: false }
-    - { text: "Encrypting the files removes all obligations", correct: false }
+    - { text: "It is a personal data store: it needs a purpose, access control and retention limits", correct: true }
+    - { text: "Privacy rules are unlikely to apply, since memory files are internal tooling", correct: false }
+    - { text: "Only the model provider is responsible for it, since its servers process the text", correct: false }
+    - { text: "Encrypting the files removes all obligations, since nobody else could read them", correct: false }
   explanation: The docs advise stripping sensitive data; whatever remains is still personal data under your retention rules.
 
 # evaluate
@@ -184,13 +184,13 @@
   format: scenario
   prompt: "A personal assistant's memory has grown to 4,000 short facts in one file read at every session start. What is the best change?"
   options:
-    - { text: "A small index read at start, with facts stored separately and searched on demand", correct: true }
-    - { text: "Keep one file; models handle long context", correct: false }
-    - { text: "Delete everything older than a week", correct: false }
+    - { text: "A small index read at start, with the facts kept apart and searched on demand", correct: true }
+    - { text: "Keep the single file, since current models handle long context well enough", correct: false }
+    - { text: "Delete every fact older than a week, so the single file stays short enough", correct: false }
   reasons:
-    - { text: "It cuts the tokens read every turn and the attention spent on irrelevant facts", correct: true }
-    - { text: "Files over 1,000 lines cannot be read", correct: false }
-    - { text: "Old facts are always wrong", correct: false }
+    - { text: "It cuts the tokens read every turn and the attention spent on unneeded facts", correct: true }
+    - { text: "Files longer than 1,000 lines can never be read by the memory tool at all", correct: false }
+    - { text: "Old facts are always wrong, so keeping them can only lower the answer quality", correct: false }
   explanation: Load what this session needs; expire what is never used.
 
 - id: who-writes-procedural
@@ -199,9 +199,9 @@
   prompt: Which policy for an agent's procedural memory (its standing instructions) is safest?
   options:
     - { text: "The agent proposes changes; a person approves them before they take effect", correct: true }
-    - { text: "The agent writes freely, since it knows what works", correct: false }
-    - { text: "Any tool result can append to it", correct: false }
-    - { text: "No procedural memory at all, ever", correct: false }
+    - { text: "The agent edits it freely, since it knows best which instructions work", correct: false }
+    - { text: "Any tool result may append a note to it, so it learns from each call", correct: false }
+    - { text: "No procedural memory at all, ever, so every session starts with a blank slate", correct: false }
   explanation: Procedural memory shapes every later session, so it deserves the strongest gate.
 
 - id: measure-memory
@@ -209,11 +209,11 @@
   format: scenario
   prompt: "How do you show that adding memory improved a coding agent?"
   options:
-    - { text: "Run the same multi-session tasks with and without memory, comparing success, turns and tokens", correct: true }
-    - { text: "Check that memory files are being written", correct: false }
-    - { text: "Ask the agent whether memory helped", correct: false }
+    - { text: "Run the same tasks with and without memory and compare success and cost", correct: true }
+    - { text: "Check that memory files are written after every session and grow over time", correct: false }
+    - { text: "Ask the agent whether memory helped, and use its own summary as the evidence", correct: false }
   reasons:
-    - { text: "Only a controlled comparison shows whether resuming from memory saves work without adding errors", correct: true }
-    - { text: "Written files prove the memory is used", correct: false }
-    - { text: "Agents report their own performance accurately", correct: false }
-  explanation: Memory can help or mislead; measure it like any other change.
+    - { text: "A controlled comparison shows whether memory saves work without adding errors", correct: true }
+    - { text: "Written files prove the memory is being used, so counting them is enough evidence", correct: false }
+    - { text: "Agents report their own performance accurately, so asking is a fair test", correct: false }
+  explanation: Memory can help or mislead; compare success, turns and tokens across the same multi-session tasks, like any other change.
