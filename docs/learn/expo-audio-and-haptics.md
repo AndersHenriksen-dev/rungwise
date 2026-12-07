@@ -25,13 +25,14 @@ selection (a tiny tick). An audio player is made once from a bundled asset and r
   on silent or vibrate).
 - The config plugin in `app/app.json` turns off the microphone and background playback, so the only permission it adds
   is `MODIFY_AUDIO_SETTINGS`.
-- `useJuice` (`app/src/components/use-juice.ts`) runs the moment in four beats. Wind-up, 650 ms (`charge` in
-  `celebrate.ts`): seven taps that speed up from light to heavy as the button cracks, a quiet crackle when the cracks
-  start, and the whoosh timed to end on the hit. With reduce motion the short 180 ms version (`windUp`) plays instead.
-  Impact: a heavy tap and a crack on the first of two 50 ms impact frames. Release: a success notification buzz, then a
-  fading rumble of heavy, medium and light taps, with the thud and the chime played together, timed to the flash, the
-  shake, the banner and two confetti bursts. Each firework adds a light tap and a quiet crackle. Reduce motion keeps the
-  taps and sounds and drops the movement, the impact frames and the flash.
+- `useJuice` (`app/src/components/use-juice.ts`) runs the moment in four beats. Wind-up, 1,000 ms (`charge` in
+  `celebrate.ts`): no taps, a quiet crackle when the cracks start, and the whoosh timed to end on the hit. expo-haptics
+  only plays taps of a fixed strength (light, medium, heavy), with no way to ramp intensity, so taps in the build-up
+  blur into the hit; silence before it makes the heavy tap stand out. With reduce motion the short 180 ms version
+  (`windUp`) plays instead. Impact: a heavy tap and a crack on the first of two 50 ms impact frames. Release: a success
+  notification buzz, then a fading rumble of heavy, medium and light taps, with the thud and the chime played together,
+  timed to the flash, the shake, the banner and two confetti bursts. Each firework adds a light tap and a quiet crackle.
+  Reduce motion keeps the taps and sounds and drops the movement, the impact frames and the flash.
 - Taps that speed up before a hit work like a drum roll: the brain expects the next one, so the heavy tap lands harder.
 - Short sounds layered in time read as one bigger event: the whoosh builds, the crack is the contact, the thud gives the
   weight and the chime the reward. Each sits in its own pitch range so they do not mask each other.

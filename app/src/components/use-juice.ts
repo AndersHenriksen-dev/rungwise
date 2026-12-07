@@ -8,27 +8,27 @@ import { celebrate, charge, impact, nudge, prepareCelebration, windUp } from "./
  * and the card is pulled down and squashed in the last CARD_WIND_UP_MS. With reduce motion there is nothing to watch,
  * so only the short QUIET_WIND_UP_MS of taps plays.
  */
-export const WIND_UP_MS = 650;
-const CARD_WIND_UP_MS = 250;
+export const WIND_UP_MS = 1000;
+const CARD_WIND_UP_MS = 450;
 const QUIET_WIND_UP_MS = 180;
 /** How long the button's pieces fly after the impact, in ms. */
-const SHARDS_MS = 650;
+const SHARDS_MS = 800;
 /** The button trembles harder as the charge builds, in dp, and swells a little just before it bursts. */
 const TREMBLE_DP = 3;
-const BULGE = 1.06;
+const BULGE = 1.12;
 /** The wind-up's squash (wider and flatter) and how far the card is pulled down, in dp. */
-const WIND_UP_SQUASH = { x: 1.08, y: 0.84 } as const;
-const WIND_UP_PULL = 14;
+const WIND_UP_SQUASH = { x: 1.2, y: 0.65 } as const;
+const WIND_UP_PULL = 24;
 /** How far the screen leans in during the wind-up, and how dark it gets (0 to 1). */
 const WIND_UP_ZOOM = 1.03;
 const DIM_PEAK = 0.45;
 /** How long each impact frame shows, in ms: about 3 frames at 60 Hz, long enough to register, short enough to sting. */
 export const IMPACT_FRAME_MS = 50;
 /** The release's stretch (taller and narrower) and how far the card springs up, in dp. */
-const RELEASE_STRETCH = { x: 0.86, y: 1.22 } as const;
-const RELEASE_LIFT = 10;
+const RELEASE_STRETCH = { x: 0.7, y: 1.5 } as const;
+const RELEASE_LIFT = 16;
 /** How long each confetti burst flies, in ms. */
-const BURST_MS = 1100;
+const BURST_MS = 1400;
 /** The second burst follows the first by this much, in ms, so the release lands as two hits. */
 const SECOND_BURST_DELAY_MS = 140;
 /** How long the white flash fades over, in ms, and how bright it starts (0 to 1): softer in the dark, where white glares. */
@@ -48,13 +48,13 @@ export const SPLIT_DP = 7;
 /** How big the score grows on the release, as a scale factor. */
 const SCORE_POP = 1.5;
 /** How long the light rays behind the card turn and fade, in ms, and how far they turn, in degrees. */
-const RAYS_MS = 1500;
+const RAYS_MS = 1900;
 const RAYS_TURN_DEG = 40;
 /** How long the release keeps its layers mounted, in ms: until the last firework has fallen. */
-const RELEASE_MS = 1900;
+const RELEASE_MS = 2300;
 /** The slow-motion tail: for the first SLOW_SHARE of a burst's time it runs at SLOW_RATE speed, then catches up. */
-const SLOW_SHARE = 0.14;
-const SLOW_RATE = 0.5;
+const SLOW_SHARE = 0.25;
+const SLOW_RATE = 0.35;
 
 /** One step of the shake: where the screen is pushed, as shares of SHAKE_DP (x) and SHAKE_KICK_DP (y). */
 export type ShakeStep = { readonly x: number; readonly y: number };
@@ -90,7 +90,7 @@ const TREMBLE = (() => {
   return { inputRange, outputRange, extrapolate: "clamp" as const };
 })();
 
-/** Time to progress for a slow-motion tail: half speed for the first 14% of the time, then a steady catch-up. */
+/** Time to progress for a slow-motion tail: 35% speed for the first 25% of the time, then a steady catch-up. */
 export function slowStart(t: number): number {
   const slowEnd = SLOW_SHARE * SLOW_RATE;
   if (t <= SLOW_SHARE) return t * SLOW_RATE;

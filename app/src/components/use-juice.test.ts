@@ -21,9 +21,9 @@ describe("shakePath", () => {
 });
 
 describe("slowStart", () => {
-  it("runs at half speed at first, then catches up to finish on time", () => {
+  it("runs slowly at first, then catches up to finish on time", () => {
     expect(slowStart(0)).toBe(0);
-    expect(slowStart(0.1)).toBeCloseTo(0.05);
+    expect(slowStart(0.1)).toBeCloseTo(0.035);
     expect(slowStart(1)).toBeCloseTo(1);
   });
 
