@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { DataProvider, isDemoMode } from "@/data";
+import { useHomeAfterIdle } from "@/navigation/home-after-idle";
 import { demoContentSource } from "@/screen-data/demo-source";
 import { useTheme } from "@/theme/theme";
 
@@ -15,6 +16,7 @@ const DEMO_CONTENT_SOURCE = isDemoMode()
 
 export default function RootLayout() {
   const theme = useTheme();
+  useHomeAfterIdle();
   return (
     <DataProvider contentSource={DEMO_CONTENT_SOURCE}>
       <SafeAreaProvider>
