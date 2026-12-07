@@ -18,7 +18,8 @@ uv run content-check
 - **One change per pull request,** on a branch from an up-to-date `main`. I squash merge, so the pull request title
   becomes the commit: write it as `tag(scope): Header`, for example `fix(content): Correct the 2027 deposit limit`.
 - **Code** follows the style guides in [.claude/reference/](.claude/reference/): `python-style.md` and
-  `typescript-style.md`. Tests sit next to the code they cover.
+  `typescript-style.md`. TypeScript tests sit next to the code they cover; Python tests sit at the same path under
+  `tests/`.
 - **Content** follows [docs/content/format.md](docs/content/format.md) and [docs/content/style.md](docs/content/style.md).
   Every fact cites a source in [content/sources.yaml](content/sources.yaml) with its licence. Copy facts, never text
   from a source that does not allow reuse. Danish rules come only from current official sources.
