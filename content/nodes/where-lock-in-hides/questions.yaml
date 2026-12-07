@@ -4,9 +4,9 @@
   format: multipleChoice
   prompt: What is lock-in?
   options:
-    - { text: "The cost of leaving a provider or product", correct: true }
-    - { text: "A security feature", correct: false }
-    - { text: "A type of contract", correct: false }
+    - { text: "The cost of leaving a provider", correct: true }
+    - { text: "A security feature of the API", correct: false }
+    - { text: "A type of long-term contract", correct: false }
     - { text: "A model that cannot be retired", correct: false }
   explanation: Some is unavoidable; unnoticed lock-in is the danger.
 
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What does switching embedding models require?
   options:
-    - { text: "Re-embedding every document, since vectors from different models are not compatible", correct: true }
-    - { text: "Nothing", correct: false }
-    - { text: "Only a new API key", correct: false }
-    - { text: "Renaming the index", correct: false }
+    - { text: "Embedding every document again", correct: true }
+    - { text: "Nothing beyond a new API key", correct: false }
+    - { text: "Renaming the existing index", correct: false }
+    - { text: "Moving the vectors to a new store", correct: false }
   explanation: Often the surprise in a switch.
 
 - id: mcp
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: How does the Model Context Protocol reduce lock-in?
   options:
-    - { text: "It describes tools in a provider-neutral way, so one tool server works with many clients", correct: true }
-    - { text: "It makes models free", correct: false }
-    - { text: "It stores embeddings", correct: false }
-    - { text: "It is a pricing standard", correct: false }
+    - { text: "It describes tools in a neutral way", correct: true }
+    - { text: "It makes every model free to use", correct: false }
+    - { text: "It stores embeddings for all providers", correct: false }
+    - { text: "It sets one price for all providers", correct: false }
   explanation: An open standard for tools.
 
 - id: portable
@@ -49,9 +49,9 @@
   format: multipleChoice
   prompt: Why route model calls through an internal gateway?
   options:
-    - { text: "A switch then changes one place, not every application", correct: true }
-    - { text: "It makes calls faster", correct: false }
-    - { text: "Providers require it", correct: false }
+    - { text: "A switch then changes one place", correct: true }
+    - { text: "It makes every call much faster", correct: false }
+    - { text: "Providers require one by contract", correct: false }
     - { text: "It removes the need for contracts", correct: false }
   explanation: Cheap insurance against lock-in.
 
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why do prompts create lock-in?
   options:
-    - { text: "They are tuned to one model's habits and may need rewriting and retesting on another", correct: true }
-    - { text: "Prompts are owned by the provider", correct: false }
-    - { text: "Prompts cannot be copied", correct: false }
-    - { text: "They do not create lock-in", correct: false }
+    - { text: "They are tuned to one model's habits", correct: true }
+    - { text: "The provider owns every prompt you write", correct: false }
+    - { text: "Prompts cannot be copied between tools", correct: false }
+    - { text: "They create no lock-in of any kind", correct: false }
   explanation: Retesting is the real cost.
 
 - id: source
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why keep the source text next to your vectors?
   options:
-    - { text: "So you can re-embed with another model without rebuilding the pipeline from the originals", correct: true }
-    - { text: "Vectors expire after a month", correct: false }
-    - { text: "It improves search speed", correct: false }
-    - { text: "It is required by law", correct: false }
+    - { text: "To re-embed with another model later", correct: true }
+    - { text: "Vectors expire after about a month", correct: false }
+    - { text: "It makes every search run much faster", correct: false }
+    - { text: "Data protection law requires it", correct: false }
   explanation: Vectors alone cannot be converted.
 
 - id: retire
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why do systems that are cheap to move also handle model retirements better?
   options:
-    - { text: "A retirement forces a migration, which uses the same steps as a switch", correct: true }
-    - { text: "Retirements never happen to them", correct: false }
-    - { text: "Providers give them more notice", correct: false }
-    - { text: "They do not", correct: false }
+    - { text: "A retirement forces the same steps as a switch", correct: true }
+    - { text: "Retirements never happen to portable systems", correct: false }
+    - { text: "Providers give portable systems more notice", correct: false }
+    - { text: "They do not handle retirements any better", correct: false }
   explanation: Portability pays twice.
 
 # apply
@@ -120,10 +120,10 @@
   format: multipleChoice
   prompt: A team calls the provider's SDK directly from 9 applications. Which mitigation fits first?
   options:
-    - { text: "Introduce an internal gateway the 9 applications call instead", correct: true }
-    - { text: "Build for two providers at once", correct: false }
-    - { text: "Sign a longer contract", correct: false }
-    - { text: "Do nothing", correct: false }
+    - { text: "An internal gateway for all 9", correct: true }
+    - { text: "Building for two providers at once", correct: false }
+    - { text: "A longer contract with the provider", correct: false }
+    - { text: "Nothing, since 9 is a small number", correct: false }
   explanation: Cheap and high-leverage.
 
 - id: order
@@ -155,10 +155,10 @@
   format: multipleChoice
   prompt: A team builds its agent's memory in a vendor-hosted feature with no export. What is the risk?
   options:
-    - { text: "Leaving the vendor means losing or rebuilding the memory", correct: true }
-    - { text: "Memory gets better over time", correct: false }
-    - { text: "No risk", correct: false }
-    - { text: "The model gets slower", correct: false }
+    - { text: "Leaving means losing the memory", correct: true }
+    - { text: "Memory improves with every session", correct: false }
+    - { text: "There is no risk in hosted memory", correct: false }
+    - { text: "The model answers more slowly", correct: false }
   explanation: Prefer state you hold where the effort is similar.
 
 - id: overdo
@@ -166,10 +166,10 @@
   format: multipleChoice
   prompt: A team builds every internal tool to run on two providers at once. What is the critique?
   options:
-    - { text: "It doubles work everywhere; that cost is worth it only for critical functions", correct: true }
-    - { text: "It is always right", correct: false }
-    - { text: "It increases lock-in", correct: false }
-    - { text: "It is forbidden", correct: false }
+    - { text: "Worth it only for critical functions", correct: true }
+    - { text: "It is right for every tool, always", correct: false }
+    - { text: "It increases lock-in instead of cutting it", correct: false }
+    - { text: "It is forbidden by most provider terms", correct: false }
   explanation: Match mitigation to criticality.
 
 # evaluate
@@ -178,13 +178,13 @@
   format: scenario
   prompt: "A provider raises prices 40% with 30 days' notice. Your credit memo tool calls it directly, uses three provider-only features and has no evaluation set. What do you take from this?"
   options:
-    - { text: "Pay for now, then add a gateway, an evaluation set and replacements for the features before the next change", correct: true }
-    - { text: "Switch providers within 30 days", correct: false }
-    - { text: "Nothing; prices always rise", correct: false }
+    - { text: "Pay now; cut lock-in before the next change", correct: true }
+    - { text: "Switch providers within the 30 days", correct: false }
+    - { text: "Do nothing, since prices always rise", correct: false }
   reasons:
-    - { text: "Without those, a switch in 30 days is unrealistic, but the next one need not be", correct: true }
-    - { text: "Switches take a day", correct: false }
-    - { text: "Lock-in cannot be reduced", correct: false }
+    - { text: "A 30-day switch is unrealistic without those parts", correct: true }
+    - { text: "A switch takes only a day with any provider", correct: false }
+    - { text: "Lock-in cannot be reduced once it exists", correct: false }
   explanation: Use the shock to cut future lock-in.
 
 - id: accept
@@ -192,10 +192,10 @@
   format: multipleChoice
   prompt: When is it fine to accept lock-in?
   options:
-    - { text: "When the benefit is clear and the switching cost is known and acceptable", correct: true }
-    - { text: "Never", correct: false }
-    - { text: "Always", correct: false }
-    - { text: "Only when nobody is looking", correct: false }
+    - { text: "When the benefit is clear and the cost known", correct: true }
+    - { text: "Never, since any lock-in is a failure", correct: false }
+    - { text: "Always, since lock-in cannot be avoided", correct: false }
+    - { text: "Only when nobody in audit is looking", correct: false }
   explanation: Chosen lock-in is a decision; unnoticed lock-in is a risk.
 
 - id: first

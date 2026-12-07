@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What do Anthropic's commercial terms say about training on customer content?
   options:
-    - { text: "Anthropic may not train models on customer content from its services", correct: true }
-    - { text: "Anthropic trains on all customer content", correct: false }
-    - { text: "Customers must opt out each month", correct: false }
-    - { text: "The terms do not mention it", correct: false }
+    - { text: "It may not train on customer content", correct: true }
+    - { text: "It may train on all content unless you pay more", correct: false }
+    - { text: "Customers must opt out of training every month", correct: false }
+    - { text: "The terms say nothing about it", correct: false }
   explanation: As of December 2026.
 
 - id: art28
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Under Anthropic's commercial terms, when do updates to the terms usually take effect?
   options:
-    - { text: "30 days after notice, sooner where law requires", correct: true }
-    - { text: "Immediately, always", correct: false }
-    - { text: "After 1 year", correct: false }
-    - { text: "Never", correct: false }
+    - { text: "30 days after notice", correct: true }
+    - { text: "Immediately, usually with no notice at all", correct: false }
+    - { text: "One year after they are announced", correct: false }
+    - { text: "Never; the terms cannot change", correct: false }
   explanation: A similar rule applies to fees.
 
 - id: ownership
@@ -39,8 +39,8 @@
   options:
     - { text: "The customer", correct: true }
     - { text: "Anthropic", correct: false }
-    - { text: "Nobody", correct: false }
-    - { text: "The public", correct: false }
+    - { text: "Nobody at all", correct: false }
+    - { text: "The public domain", correct: false }
   explanation: Anthropic assigns any rights it has in outputs.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why read the exclusions of an IP indemnity carefully?
   options:
-    - { text: "A claim based on your own inputs or modifications may not be covered", correct: true }
-    - { text: "Exclusions are always empty", correct: false }
-    - { text: "Indemnities cover everything", correct: false }
-    - { text: "They only matter for hardware", correct: false }
+    - { text: "Claims from your own inputs may be left out", correct: true }
+    - { text: "Exclusions are usually empty in standard terms", correct: false }
+    - { text: "Indemnities cover every possible claim", correct: false }
+    - { text: "They only matter for hardware contracts", correct: false }
   explanation: The headline promise is narrower than it looks.
 
 - id: dpa-why
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why is a missing data processing agreement a problem even if the model is excellent?
   options:
-    - { text: "Sending personal data to a processor without the Article 28 contract is a compliance gap", correct: true }
-    - { text: "It is not a problem", correct: false }
-    - { text: "It only affects price", correct: false }
-    - { text: "Models refuse data without it", correct: false }
+    - { text: "Personal data lacks its Article 28 contract", correct: true }
+    - { text: "It is not a problem as long as the model is good", correct: false }
+    - { text: "It only affects the price of the service", correct: false }
+    - { text: "Models refuse personal data without it", correct: false }
   explanation: Quality does not fix the legal basis.
 
 - id: change-notice
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why negotiate notice before the model behind a product changes?
   options:
-    - { text: "A model change can change quality, and you need time to retest", correct: true }
-    - { text: "Model changes are always improvements", correct: false }
-    - { text: "It lowers the price", correct: false }
-    - { text: "It is illegal to change models", correct: false }
+    - { text: "A new model can change quality", correct: true }
+    - { text: "Model changes are usually improvements", correct: false }
+    - { text: "It lowers the price of the service", correct: false }
+    - { text: "Changing models is illegal in the EU", correct: false }
   explanation: Rerun your test set before the switch.
 
 - id: cap
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why can a standard liability cap be a problem for a critical use?
   options:
-    - { text: "A cap of a few months of fees may be tiny next to the harm of a failure", correct: true }
-    - { text: "Caps are always unlimited", correct: false }
-    - { text: "Caps only apply to customers", correct: false }
-    - { text: "It is never a problem", correct: false }
+    - { text: "A few months of fees may be tiny next to the harm", correct: true }
+    - { text: "Caps are usually unlimited in standard AI contracts", correct: false }
+    - { text: "Caps only limit what the customer can owe", correct: false }
+    - { text: "It is no problem for a critical use", correct: false }
   explanation: Push for more or for carve-outs.
 
 # apply
@@ -117,10 +117,10 @@
   format: multipleChoice
   prompt: A product's terms allow the vendor to use your prompts to improve its models. You will send customer complaints. What do you do?
   options:
-    - { text: "Negotiate no training on your data, or do not send personal data", correct: true }
-    - { text: "Accept, since all vendors do it", correct: false }
-    - { text: "Send data and hope", correct: false }
-    - { text: "Ask the model to forget it", correct: false }
+    - { text: "Negotiate no training, or send no personal data", correct: true }
+    - { text: "Accept it, since every other vendor does the same", correct: false }
+    - { text: "Send the data anyway and hope for the best", correct: false }
+    - { text: "Ask the model to forget the data afterwards", correct: false }
   explanation: Close the gap in the contract first.
 
 - id: order
@@ -152,10 +152,10 @@
   format: multipleChoice
   prompt: Your prompts included a competitor's copyrighted text, and the output copied it. A claim arrives. Will a typical output indemnity help?
   options:
-    - { text: "Probably not: claims based on your own inputs are a common exclusion", correct: true }
-    - { text: "Yes, always", correct: false }
-    - { text: "Only on weekends", correct: false }
-    - { text: "Indemnities do not exist for AI", correct: false }
+    - { text: "Probably not; own inputs are often excluded", correct: true }
+    - { text: "Yes, indemnities usually cover every claim", correct: false }
+    - { text: "Yes, but only for claims on weekends", correct: false }
+    - { text: "No AI contract has an indemnity", correct: false }
   explanation: Read the exclusions.
 
 - id: retention
@@ -163,10 +163,10 @@
   format: multipleChoice
   prompt: A vendor keeps all prompts for 2 years by default. Your use involves account data. What follows?
   options:
-    - { text: "Negotiate shorter retention or zero retention where available, in line with data minimisation", correct: true }
-    - { text: "Nothing, retention is harmless", correct: false }
-    - { text: "Delete your own copies only", correct: false }
-    - { text: "Stop logging on your side", correct: false }
+    - { text: "Negotiate shorter or zero retention", correct: true }
+    - { text: "Nothing, since retention is harmless", correct: false }
+    - { text: "Delete only your own copies", correct: false }
+    - { text: "Stop all logging on your own side as well", correct: false }
   explanation: Retention is a data risk.
 
 # evaluate
@@ -175,13 +175,13 @@
   format: scenario
   prompt: "Legal says the standard terms of a model API are acceptable for an internal drafting tool, but you plan to use the same API for a credit decision aid next year. What do you advise?"
   options:
-    - { text: "Accept standard terms now, and plan a negotiation of change notice, service levels, liability and DORA clauses before the credit use", correct: true }
-    - { text: "Use standard terms for both", correct: false }
-    - { text: "Negotiate everything now before the drafting tool", correct: false }
+    - { text: "Standard now; negotiate before the credit use", correct: true }
+    - { text: "Standard terms for both uses, unchanged", correct: false }
+    - { text: "Negotiate every term before the drafting tool", correct: false }
   reasons:
-    - { text: "The needed terms depend on the use; the credit use is far more critical", correct: true }
-    - { text: "Terms never depend on the use", correct: false }
-    - { text: "Negotiation is always free and fast", correct: false }
+    - { text: "The terms needed depend on how critical the use is", correct: true }
+    - { text: "The terms needed rarely depend on what the use is", correct: false }
+    - { text: "Negotiation is always quick and free of cost", correct: false }
   explanation: Match the contract to the risk of the use.
 
 - id: priority
@@ -189,10 +189,10 @@
   format: multipleChoice
   prompt: With limited negotiating power, which term matters most for a customer-facing assistant handling personal data?
   options:
-    - { text: "A proper data processing agreement with no training on your data", correct: true }
-    - { text: "A discount", correct: false }
-    - { text: "The vendor's logo on the app", correct: false }
-    - { text: "A longer invoice period", correct: false }
+    - { text: "A DPA and no training on your data", correct: true }
+    - { text: "A discount on the yearly price", correct: false }
+    - { text: "The vendor's logo shown inside the app", correct: false }
+    - { text: "A longer period to pay invoices", correct: false }
   explanation: The legal basis comes first.
 
 - id: checklist
@@ -200,8 +200,8 @@
   format: multipleChoice
   prompt: Is the ten-question checklist worth using for a small internal tool?
   options:
-    - { text: "Yes, briefly: most answers are quick, and it catches data use problems early", correct: true }
-    - { text: "No, never", correct: false }
-    - { text: "Only for tools over 1 million kr", correct: false }
-    - { text: "Only after an incident", correct: false }
+    - { text: "Yes, briefly; it catches data problems", correct: true }
+    - { text: "No, not for small internal tools", correct: false }
+    - { text: "Only for tools costing over 1 million kr", correct: false }
+    - { text: "Only once an incident has happened", correct: false }
   explanation: Light use of the checklist is cheap.
