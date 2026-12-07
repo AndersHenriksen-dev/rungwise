@@ -14,6 +14,8 @@ import { parseVisual } from "./parse-visual";
 
 const NODES = join(__dirname, "..", "..", "..", "..", "content", "nodes");
 const WIDTHS = [300, 340, 380];
+/** Narrower than this, a box's label would need type below 9 dp. */
+const MIN_BOX = 56;
 
 function lessonVisuals(): { where: string; visual: Visual }[] {
   return readdirSync(NODES).flatMap((node) => {
@@ -44,11 +46,14 @@ function flowProblems(visual: Extract<Visual, { type: "flow" }>, width: number):
   const area = { x: 0, y: 0, width, height: layout.height };
   for (const [i, box] of layout.boxes.entries()) {
     if (!contains(area, box)) problems.push(`box ${box.id} leaves the picture`);
+    if (box.width < MIN_BOX) problems.push(`box ${box.id} is only ${Math.round(box.width)} dp wide`);
     for (const other of layout.boxes.slice(i + 1))
       if (overlaps(box, other)) problems.push(`boxes ${box.id} and ${other.id} overlap`);
   }
   for (const [i, arrow] of layout.arrows.entries()) {
     const name = `${arrow.from}->${arrow.to}`;
+    if (arrow.points.some((p) => p.x < 0 || p.y < 0 || p.x > width || p.y > layout.height))
+      problems.push(`arrow ${name} leaves the picture`);
     for (const box of layout.boxes)
       if (segments(arrow.points).some(([a, b]) => segmentHitsRect(a, b, inflate(box, -1))))
         problems.push(`arrow ${name} runs through box ${box.id}`);

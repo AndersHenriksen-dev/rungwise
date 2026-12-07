@@ -98,6 +98,17 @@ describe("layoutFlow", () => {
     expect(Math.min(...boxes.map((box) => box.width))).toBeGreaterThanOrEqual(56);
   });
 
+  it("keeps an arrow from a box back to itself inside the picture", () => {
+    const self = { ...loop, edges: [...loop.edges, { from: "task", to: "task" }] };
+    const { arrows, height } = layoutFlow(self, 320);
+    for (const point of arrows.flatMap((arrow) => arrow.points)) {
+      expect(point.x).toBeGreaterThanOrEqual(0);
+      expect(point.x).toBeLessThanOrEqual(320);
+      expect(point.y).toBeGreaterThanOrEqual(0);
+      expect(point.y).toBeLessThanOrEqual(height);
+    }
+  });
+
   it("skips an edge to a node that does not exist", () => {
     const broken = { ...loop, edges: [...loop.edges, { from: "out", to: "nowhere" }] };
     expect(layoutFlow(broken, 320).arrows).toHaveLength(4);

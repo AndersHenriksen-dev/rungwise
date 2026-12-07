@@ -90,6 +90,9 @@ const RUN_STEP = 6;
 /** The first turn in a gap runs this far from the box it leaves or enters. */
 const TURN_EDGE = 5;
 const HEAD = 7;
+/** Sweeps tried when reordering ranks to remove crossings, and spots tried along a run for a label (share of its length). */
+const ORDER_ROUNDS = 4;
+const LABEL_SPOTS = [0.5, 0.38, 0.62, 0.26, 0.74];
 const CORNER = 8;
 
 /** How wide an edge label's pill is drawn. */
@@ -210,7 +213,7 @@ export function orderRanks(levels: readonly (readonly string[])[], edges: readon
   let best = levels.map((level) => [...level]);
   let bestCount = crossings(best, edges);
   let current = best;
-  for (let round = 0; round < 4 && bestCount > 0; round++) {
+  for (let round = 0; round < ORDER_ROUNDS && bestCount > 0; round++) {
     current = sweep(sweep(current, edges, true), edges, false);
     const count = crossings(current, edges);
     if (count < bestCount) {
@@ -276,7 +279,7 @@ function placeLabel(
     .sort((one, other) => other.length - one.length || one.index - other.index);
   let best: { label: FlowLabel; cost: number } | undefined;
   for (const run of runs) {
-    for (const t of [0.5, 0.38, 0.62, 0.26, 0.74]) {
+    for (const t of LABEL_SPOTS) {
       const centre = { x: run.a.x + (run.b.x - run.a.x) * t, y: run.a.y + (run.b.y - run.a.y) * t };
       const label = { text, x: centre.x - width / 2, y: centre.y - PILL_HEIGHT / 2, width, height: PILL_HEIGHT };
       const margin = inflate(label, 2);
@@ -299,7 +302,7 @@ function placeLabel(
   );
 }
 
-/** Where the arrow ends sharing one side of a box sit along it, spread about its middle in the order of `keys`. */
+/** Where the arrow ends sharing one side of a box sit along it, spread about its middle in the order given. */
 function spread(centre: number, length: number, count: number, index: number): number {
   const step = Math.min(PORT_STEP, length / (count + 1));
   return centre + (index - (count - 1) / 2) * step;
@@ -341,11 +344,13 @@ export function layoutFlow(input: FlowInput, width: number): FlowLayout {
   const turns: { gap: number; near: "start" | "end"; key: string }[] = [];
   for (const { edge, index } of detours) {
     const isBack = stepOf(edge.to) <= stepOf(edge.from);
-    if (!isLast(edge.from)) {
+    // A box's arrow back to itself has no gap to turn in, so it always goes out and back by the lane side.
+    const self = edge.from === edge.to;
+    if (!self && !isLast(edge.from)) {
       const gap = isBack ? stepOf(edge.from) - 1 : stepOf(edge.from);
       turns.push({ gap, near: isBack ? "end" : "start", key: `${index}|out` });
     }
-    if (!isLast(edge.to)) {
+    if (!self && !isLast(edge.to)) {
       const gap = isBack ? stepOf(edge.to) : stepOf(edge.to) - 1;
       turns.push({ gap, near: isBack ? "start" : "end", key: `${index}|in` });
     }
@@ -423,8 +428,9 @@ export function layoutFlow(input: FlowInput, width: number): FlowLayout {
       return;
     }
     const isBack = to.rank <= from.rank;
-    const outFace: Face = from.last ? "c1" : isBack ? "m0" : "m1";
-    const inFace: Face = to.last ? "c1" : isBack ? "m1" : "m0";
+    const side = from.last || edge.from === edge.to;
+    const outFace: Face = side ? "c1" : isBack ? "m0" : "m1";
+    const inFace: Face = to.last || edge.from === edge.to ? "c1" : isBack ? "m1" : "m0";
     ends.push({ edge: index, face: outFace, key: outFace === "c1" ? to.m0 : laneAt(order), out: true });
     ends.push({ edge: index, face: inFace, key: inFace === "c1" ? from.m0 : laneAt(order), out: false });
   });

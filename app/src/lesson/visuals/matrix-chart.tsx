@@ -37,9 +37,10 @@ export function MatrixChart({ visual }: { visual: MatrixVisual }) {
             <Rect {...grid} fill={c("ground")} stroke={c("line")} />
             <Line x1={left + grid.width / 2} x2={left + grid.width / 2} y1={grid.y} y2={bottom} stroke={c("line")} />
             <Line x1={left} x2={right} y1={grid.y + grid.height / 2} y2={grid.y + grid.height / 2} stroke={c("line")} />
-            {corners.map((corner) => (
+            {corners.map((corner, index) => (
               <SvgText
-                key={corner.text}
+                // biome-ignore lint/suspicious/noArrayIndexKey: the four corners never reorder
+                key={index}
                 x={corner.anchor === "start" ? corner.x : corner.x + corner.width}
                 y={corner.baseline}
                 fill={c("muted")}
@@ -74,9 +75,10 @@ export function MatrixChart({ visual }: { visual: MatrixVisual }) {
             >
               {xTitle}
             </SvgText>
-            {dots.map((dot) => [
+            {dots.map((dot, index) => [
               <Circle
-                key={`d${dot.label.text}`}
+                // biome-ignore lint/suspicious/noArrayIndexKey: items keep the lesson's order
+                key={`d${index}`}
                 cx={dot.x}
                 cy={dot.y}
                 r={dot.r}
@@ -85,7 +87,8 @@ export function MatrixChart({ visual }: { visual: MatrixVisual }) {
                 strokeWidth={dot.highlight ? 1.5 : 0}
               />,
               <SvgText
-                key={`l${dot.label.text}`}
+                // biome-ignore lint/suspicious/noArrayIndexKey: as above
+                key={`l${index}`}
                 x={dot.label.anchor === "start" ? dot.label.x : dot.label.x + dot.label.width}
                 y={dot.label.baseline}
                 fill={c("ink")}
