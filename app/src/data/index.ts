@@ -5,6 +5,7 @@ export { packContentSource } from "./content-remote";
 export type { ContentSource, ManifestEntry } from "./content-update";
 export { httpContentSource } from "./content-update";
 export {
+  useAllLessons,
   useAnswerLog,
   useAreas,
   useConceptEdges,

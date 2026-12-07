@@ -15,7 +15,7 @@ import yaml
 from pydantic import Field, TypeAdapter
 
 from app.lib.schema.content_pack_schema import Topic
-from app.lib.schema.lesson_schema import Lesson
+from app.lib.schema.lesson_schema import Kind, Lesson, Reference
 from app.lib.schema.question_schema import (
     MultipleChoiceQuestion,
     NumericQuestion,
@@ -32,10 +32,20 @@ Question = Annotated[
 ]
 
 
+class ReferenceFile(Strict):
+    """The `reference:` entry of `node.yaml`: what kind of card `reference.md` is, its heading and its sources."""
+
+    kind: Kind
+    title: str
+    sources: list[str]
+
+
 class NodeFile(Strict):
     """`node.yaml`: what the folder name and the lesson file do not already say about a node."""
 
     title: str
+    useWhen: str | None = None
+    reference: ReferenceFile | None = None
     area: str
     prerequisites: list[str] = Field(default_factory=list)
     sources: list[str]
@@ -83,6 +93,13 @@ def _read_yaml(path: Path) -> object:
         return yaml.safe_load(file)
 
 
+def _read_reference(folder: Path, meta: NodeFile) -> Reference | None:
+    if meta.reference is None:
+        return None
+    body = (folder / "reference.md").read_text(encoding="utf-8")
+    return Reference(kind=meta.reference.kind, title=meta.reference.title, body=body, sources=meta.reference.sources)
+
+
 def _read_node(folder: Path) -> Node:
     node_id = folder.name
     meta = TypeAdapter(NodeFile).validate_python(_read_yaml(folder / "node.yaml"))
@@ -90,9 +107,11 @@ def _read_node(folder: Path) -> Node:
         id=node_id,
         nodeId=node_id,
         title=meta.title,
+        useWhen=meta.useWhen,
         body=(folder / "lesson.md").read_text(encoding="utf-8"),
         sources=meta.sources,
         validAsOf=meta.validAsOf,
+        reference=_read_reference(folder, meta),
     )
     raw_questions = TypeAdapter(list[dict[str, object]]).validate_python(_read_yaml(folder / "questions.yaml"))
     questions = [

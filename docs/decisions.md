@@ -293,3 +293,7 @@ Append one line each: what I chose, and the reason. Include the options I chose 
   option is over 1.25 times the longest wrong one, and an area where the longest, shortest, only hedged or only
   unqualified option beats blind guessing by more than 15 points. After the rewrite the longest option is right in 20%.
 - CI is one job per event (pull request: `checks`; push to `main`: `release`), skips branch pushes and main pushes that change no content or app code, and cancels superseded runs, because 4 days of 6 jobs on every push and pull request billed 2,055 minutes against a free 2,000 a month.
+- Lessons double as work reference: a one-line `useWhen` and an optional card per rung, either a toolkit (a named,
+  published method used as its source states it, cited) or an overview of a field, listed in a Notes tab. Cards are
+  optional because a made-up framework is worse than none. Stars live in localStorage, like the settings, so no
+  migration; sharing uses the system share sheet, so no new native module.

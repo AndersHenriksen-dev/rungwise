@@ -20,6 +20,7 @@ const lessonRows = new Map(
       .map((lesson) => ({ ...lesson, area: SAMPLE_PACK.area, body: lesson })),
   ]),
 );
+const ALL_LESSONS = [...lessonRows.values()].flat();
 const questionRows = SAMPLE_PACK.questions.map((question) => ({
   id: question.id,
   nodeId: question.nodeId,
@@ -49,6 +50,7 @@ export const dataMock = {
   useConceptEdges: () => EDGES,
   useSources: () => SOURCES,
   useLessons: (nodeId: string) => lessonRows.get(nodeId) ?? NONE,
+  useAllLessons: () => ALL_LESSONS,
   useQuestions: (nodeId: string) => byNode.get(nodeId) ?? NONE,
   useQuestionsForNodes: (nodeIds: readonly string[]) =>
     nodeIds.length === 0 ? NONE : questionRows.filter((row) => nodeIds.includes(row.nodeId)),

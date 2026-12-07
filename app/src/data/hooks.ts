@@ -26,6 +26,12 @@ export function useLessons(nodeId: string) {
   return useLiveQuery(db.select().from(lessons).where(eq(lessons.nodeId, nodeId)), [nodeId]).data;
 }
 
+/** Every installed lesson, live, for the Notes tab's search across all of them. */
+export function useAllLessons() {
+  const { db } = useDataContext();
+  return useLiveQuery(db.select().from(lessons)).data;
+}
+
 /** The questions of one node, live. `body` holds the full question as the content pack had it. */
 export function useQuestions(nodeId: string) {
   const { db } = useDataContext();
