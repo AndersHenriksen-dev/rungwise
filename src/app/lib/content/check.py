@@ -33,6 +33,8 @@ class CheckConfig(Strict):
 
     content_dir: str
     max_lesson_words: int
+    max_use_when_words: int
+    max_reference_words: int
     max_prerequisites: int
     questions_per_depth: dict[str, int]
     template_draws: int
@@ -79,6 +81,7 @@ def check_references(content: Content) -> list[str]:
             problems.append(f"{where}: on no area's route")
         problems += [f"{where}: unknown prerequisite {p}" for p in node.meta.prerequisites if p not in node_ids]
         cited = list(node.meta.sources) + [s for q in node.questions for s in (q.sources or [])]
+        cited += node.lesson.reference.sources if node.lesson.reference else []
         problems += [f"{where}: unknown source {s}" for s in cited if s not in source_ids]
     return problems
 
@@ -133,13 +136,17 @@ def check_freshness(content: Content, today: date) -> list[str]:
     return problems + [f"{where} is {day}, in the future" for where, day in dated if day > today]
 
 
+def _word_count(text: str) -> int:
+    return len(re.findall(r"\S+", text))
+
+
 def check_lesson(node: Node) -> list[str]:
     """The lesson is within the word limit and holds no placeholder braces, which the app would show raw.
 
     Every visual block in it must render too. A visual block's YAML counts neither as words nor as placeholders.
     """
     prose = without_visuals(node.lesson.body)
-    words = len(re.findall(r"\S+", prose))
+    words = _word_count(prose)
     problems = []
     if words > CONFIG.max_lesson_words:
         problems.append(f"nodes/{node.id}/lesson.md: {words} words, at most {CONFIG.max_lesson_words}")
@@ -160,14 +167,18 @@ UNSUPPORTED_MARKDOWN = {
 }
 
 
-def check_lesson_markdown(node: Node) -> list[str]:
-    """The lesson uses only the Markdown subset the app reads, listed in docs/content-format.md."""
+def _markdown_problems(markdown: str, where: str) -> list[str]:
     return [
-        f"nodes/{node.id}/lesson.md:{number}: {name}, which the app cannot show"
-        for number, line in enumerate(without_visuals(node.lesson.body).splitlines(), start=1)
+        f"{where}:{number}: {name}, which the app cannot show"
+        for number, line in enumerate(without_visuals(markdown).splitlines(), start=1)
         for pattern, name in UNSUPPORTED_MARKDOWN.items()
         if pattern.search(line)
     ]
+
+
+def check_lesson_markdown(node: Node) -> list[str]:
+    """The lesson uses only the Markdown subset the app reads, listed in docs/content-format.md."""
+    return _markdown_problems(node.lesson.body, f"nodes/{node.id}/lesson.md")
 
 
 # Math in a lesson: $$...$$ as a whole paragraph, or $...$ inside a line. An escaped \$ is a literal dollar sign.
@@ -187,15 +198,43 @@ def _math_problems(line: str, alone: bool) -> list[str]:
     return [f"\\{name}, a TeX command the app does not render" for name in sorted(commands - set(CONFIG.tex_commands))]
 
 
-def check_lesson_math(node: Node) -> list[str]:
-    """Lesson math uses the delimiters and TeX commands listed in docs/content-format.md."""
-    lines = without_visuals(node.lesson.body).splitlines()
+def _math_lines(markdown: str, where: str) -> list[str]:
+    lines = without_visuals(markdown).splitlines()
     padded = ["", *lines, ""]
     return [
-        f"nodes/{node.id}/lesson.md:{number}: {problem}"
+        f"{where}:{number}: {problem}"
         for number, line in enumerate(lines, start=1)
         for problem in _math_problems(line, alone=padded[number - 1].strip() == "" and padded[number + 1].strip() == "")
     ]
+
+
+def check_lesson_math(node: Node) -> list[str]:
+    """Lesson math uses the delimiters and TeX commands listed in docs/content-format.md."""
+    return _math_lines(node.lesson.body, f"nodes/{node.id}/lesson.md")
+
+
+def check_reference(node: Node) -> list[str]:
+    """The use-when line and the reference card are short, and the card is in the lesson's Markdown subset.
+
+    The rules are in docs/content-style.md: one sentence on when to come back, and a card that is read cold.
+    """
+    problems: list[str] = []
+    use_when = node.lesson.useWhen
+    if use_when is not None and _word_count(use_when) > CONFIG.max_use_when_words:
+        problems.append(
+            f"nodes/{node.id}/node.yaml: useWhen has {_word_count(use_when)} words, at most {CONFIG.max_use_when_words}"
+        )
+    reference = node.lesson.reference
+    if reference is None:
+        return problems
+    where = f"nodes/{node.id}/reference.md"
+    words = _word_count(without_visuals(reference.body))
+    if words > CONFIG.max_reference_words:
+        problems.append(f"{where}: {words} words, at most {CONFIG.max_reference_words}")
+    if PLACEHOLDER.search(MATH.sub("", reference.body)):
+        problems.append(f"{where}: a reference card is static text, so no {{placeholders}}")
+    problems += [f"{where}: {problem}" for problem in check_visuals(reference.body)]
+    return problems + _markdown_problems(reference.body, where) + _math_lines(reference.body, where)
 
 
 def check_question_counts(node: Node) -> list[str]:
@@ -320,7 +359,7 @@ def check_content(content: Content, today: date) -> list[str]:
     problems = check_references(content) + check_graph(content) + check_freshness(content, today)
     problems += check_cues(content)
     for node in content.nodes:
-        problems += check_lesson(node) + check_question_counts(node)
+        problems += check_lesson(node) + check_reference(node) + check_question_counts(node)
         for question in node.questions:
             problems += check_structure(question) + check_template(question, rng)
     return problems

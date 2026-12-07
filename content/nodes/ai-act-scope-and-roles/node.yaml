@@ -3,3 +3,8 @@ area: ai-regulation
 prerequisites: []
 sources: [eu-ai-act, eu-ai-omnibus]
 validAsOf: 2026-12-05
+useWhen: a team builds, buys or changes an AI system and you need to know which AI Act duties land on you.
+reference:
+  kind: overview
+  title: AI Act roles and when they change
+  sources: [eu-ai-act]

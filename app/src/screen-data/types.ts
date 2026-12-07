@@ -46,16 +46,30 @@ export type AreaPath = {
   readonly reviewsDue: number;
 };
 
+/** A source resolved from the pack's `sources[]`, ready to cite. */
+export type Citation = { readonly title: string; readonly publisher: string; readonly url: string };
+
+/** The card to come back to at work: a proven method (toolkit) or a map of a field (overview). */
+export type Reference = {
+  readonly kind: "toolkit" | "overview";
+  readonly title: string;
+  /** Markdown in the lesson's subset. */
+  readonly body: string;
+  readonly sources: readonly Citation[];
+};
+
 /** A lesson, read in 5 to 7 minutes. */
 export type Lesson = {
   readonly nodeId: string;
   readonly title: string;
   readonly minutes: number;
+  /** The work situation the lesson is for, in one sentence that follows "Use this when". */
+  readonly useWhen?: string;
   /** Markdown with Unicode maths, as in `lesson.schema.json`. */
   readonly body: string;
+  readonly reference?: Reference;
   readonly validAsOf?: string;
-  /** Sources resolved from the pack's `sources[]`, ready to cite. */
-  readonly sources: readonly { readonly title: string; readonly publisher: string; readonly url: string }[];
+  readonly sources: readonly Citation[];
 };
 
 type QuestionBase = {

@@ -10,6 +10,7 @@ import type { AnswerEvent } from "@rungwise/schema";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   type AnswerInput,
+  useAllLessons,
   useAnswerLog,
   useAreas,
   useConceptEdges,
@@ -21,8 +22,10 @@ import {
   useRecordAnswer,
   useSources,
 } from "@/data";
+import { useSavedNotes } from "@/notes/saved";
 import { usePreferences } from "@/settings/preferences";
 import { parseLesson, parseSources, toLessonView } from "./lesson-view";
+import { type NoteFilter, type NoteSource, type NotesView, notesView } from "./notes-view";
 import { toAreaPath } from "./path-view";
 import { presentQuestion } from "./present";
 import { pickRecap, type RecapNode, type RecapScope, recapScopes } from "./recap";
@@ -109,6 +112,43 @@ export function useLesson(nodeId: string): Lesson | undefined {
     const lesson = parseLesson(rows[0]?.body);
     return lesson === undefined ? undefined : toLessonView(lesson, parseSources(sourceRows.map((row) => row.body)));
   }, [rows, sourceRows]);
+}
+
+/**
+ * The Notes tab: reference cards of studied rungs, searched and filtered, grouped by area in the order of the
+ * installed packs and their routes.
+ */
+export function useNotes(query: string, filter: NoteFilter): NotesView {
+  const rows = useAllLessons();
+  const sourceRows = useSources();
+  const areas = useAreas();
+  const log = useAnswerLog();
+  const saved = useSavedNotes();
+  const sources = useMemo((): NoteSource[] => {
+    const cited = parseSources(sourceRows.map((row) => row.body));
+    const lessons = new Map(
+      rows.flatMap((row) => {
+        const lesson = parseLesson(row.body);
+        return lesson === undefined ? [] : [[lesson.nodeId, toLessonView(lesson, cited)] as const];
+      }),
+    );
+    // A node shared by several packs, such as the maths foundation, is filed under the first area that routes it.
+    const placed = new Set<string>();
+    return areas.flatMap((area) =>
+      area.route.flatMap((nodeId) => {
+        const lesson = lessons.get(nodeId);
+        if (lesson === undefined || placed.has(nodeId)) return [];
+        placed.add(nodeId);
+        return [{ lesson, areaId: area.area }];
+      }),
+    );
+  }, [rows, sourceRows, areas]);
+  const areaTitles = useMemo(() => new Map(areas.map((area) => [area.area, area.title ?? area.area])), [areas]);
+  const studied = useMemo(() => new Set(log.map((event) => event.nodeId)), [log]);
+  return useMemo(
+    () => notesView(sources, areaTitles, studied, saved, query, filter),
+    [sources, areaTitles, studied, saved, query, filter],
+  );
 }
 
 /**

@@ -21,8 +21,9 @@ content/
 |-- areas.yaml              each area: id, title, topic (finance or ai) and its route (node ids in path order)
 |-- sources.yaml            every source cited anywhere, with its licence and the day it was checked
 `-- nodes/<node-id>/
-    |-- node.yaml           title, area, prerequisites (at most 3), sources, validAsOf
+    |-- node.yaml           title, area, prerequisites (at most 3), sources, validAsOf, optional useWhen and reference
     |-- lesson.md           the lesson, up to about 1,000 words of Markdown
+    |-- reference.md        optional: the toolkit or overview card, up to 200 words, when node.yaml has `reference:`
     `-- questions.yaml      the questions, about 18 per node
 ```
 
@@ -54,6 +55,22 @@ Math follows the markup agreed with the app's renderer (MathJax to SVG, on the d
 
 Questions stay in plain text with Unicode (`(1 + r)ⁿ`, `÷`), because TeX braces would clash with their `{name}`
 placeholders.
+
+## Use-when line and reference card
+
+How to write them is in [content-style.md](content-style.md). The shape, in `node.yaml`:
+
+```yaml
+useWhen: someone reports budget spent and you need to know whether the project is on cost and on time.
+reference:
+  kind: toolkit                # toolkit (a named, published method) or overview (a map of a field)
+  title: Earned value management (EVM)
+  sources: [nasa-evm-glossary, gao-cost-guide-evm]
+```
+
+The card's body is `reference.md`, in the same Markdown subset as the lesson. Both land in the pack's lesson entry as
+`useWhen` and `reference`. The app shows the use-when line above the lesson and the card below it, and lists the cards
+of studied rungs in the Notes tab.
 
 ## Questions
 
@@ -179,6 +196,7 @@ and fails on:
 - a broken reference: an unknown prerequisite, area, route entry or source;
 - a cycle in the graph, more than 3 prerequisites, or a node on no route;
 - a lesson over the word limit, or using Markdown outside the subset above;
+- a `useWhen` over 30 words, or a reference card over 200 words or outside the same subset;
 - question counts per depth level that differ from the spec (4, 4, 4, 3, 3);
 - a choice list without exactly one correct entry, or an `errorLine` outside `lines`;
 - a template that fails on any of a few hundred draws: an unknown name, an unknown placeholder or format, a division by

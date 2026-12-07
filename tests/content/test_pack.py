@@ -29,3 +29,11 @@ def test_a_pack_carries_its_named_sections() -> None:
         ("The EU AI Act", "ai-act-scope-and-roles"),
         ("GDPR for AI", "gdpr-for-ai"),
     ]
+
+
+def test_a_pack_carries_reference_cards_and_their_sources() -> None:
+    pack = build_pack(load_content(REPO_ROOT / "content"), "project-management", 1)
+    card = next(lesson.reference for lesson in pack.lessons if lesson.id == "pm-earned-value")
+    assert card is not None
+    assert card.kind.value == "toolkit"
+    assert set(card.sources) <= {source.id for source in pack.sources}
