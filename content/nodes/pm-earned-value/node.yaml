@@ -3,3 +3,8 @@ area: project-management
 prerequisites: [pm-cost-baseline]
 sources: [nasa-evm-glossary, gao-cost-guide-evm]
 validAsOf: 2026-12-07
+useWhen: someone reports budget spent and you need to know whether the project is on cost and on time.
+reference:
+  kind: toolkit
+  title: Earned value management (EVM)
+  sources: [nasa-evm-glossary, gao-cost-guide-evm]
