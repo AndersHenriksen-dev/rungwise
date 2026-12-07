@@ -52,11 +52,10 @@ describe("SessionSummary", () => {
     await fireEvent.press(done);
     await fireEvent.press(done);
     expect(heavies()).toHaveLength(0);
-    await act(() => jest.advanceTimersByTime(400));
-    expect(heavies()).toHaveLength(0);
-    // The drum roll ends on a heavy tap, then the impact's own.
-    await act(() => jest.advanceTimersByTime(300));
-    expect(heavies().length).toBeGreaterThanOrEqual(2);
+    // The wind-up is silent, so the first tap after the arrival's is the impact's heavy one.
+    expect(Haptics.impactAsync).toHaveBeenCalledTimes(1);
+    await act(() => jest.advanceTimersByTime(1100));
+    expect(jest.mocked(Haptics.impactAsync).mock.calls[1]).toEqual(["heavy"]);
     expect(onDone).not.toHaveBeenCalled();
     await act(() => jest.runAllTimers());
     expect(Haptics.notificationAsync).toHaveBeenCalledWith("success");
