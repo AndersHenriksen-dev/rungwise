@@ -131,7 +131,7 @@
     - { text: "A penetration test of the bank's public website and its login page", correct: false }
     - { text: "A review of the vendor's marketing claims about its uptime", correct: false }
   reasons:
-    - { text: "It shows the function keeps working when the provider fails", correct: true }
+    - { text: "It shows the function keeps working when the provider fails entirely", correct: true }
     - { text: "Website tests cover all the dependencies behind the assistant", correct: false }
     - { text: "Vendors usually guarantee availability, so no drill is needed", correct: false }
   explanation: Record the drill as evidence.

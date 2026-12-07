@@ -94,7 +94,7 @@
   format: multipleChoice
   prompt: Which item should a bank add to its ICT asset inventory for a new AI support assistant?
   options:
-    - { text: "The model endpoint, the prompts, the retrieval index and their owners", correct: true }
+    - { text: "Every AI part: the model endpoint, prompts, retrieval index and owners", correct: true }
     - { text: "Only the web page that hosts the chat window, plus its web servers", correct: false }
     - { text: "Nothing, because AI is not ICT and sits outside the asset inventory", correct: false }
     - { text: "Only the vendor contract, entered once in the register of arrangements", correct: false }
@@ -192,7 +192,7 @@
     - { text: "The latest alias, so the bank always has the newest model", correct: false }
     - { text: "Either one, since the choice makes no difference to risk", correct: false }
   reasons:
-    - { text: "Pinning keeps changes inside the bank's change management and testing", correct: true }
+    - { text: "Pinning keeps every change inside the bank's change management and testing", correct: true }
     - { text: "Newer models are always worse at the tasks banks need them to do", correct: false }
     - { text: "Aliases are banned outright by DORA for every critical function of a bank", correct: false }
   explanation: Plan migrations before the pinned version retires.

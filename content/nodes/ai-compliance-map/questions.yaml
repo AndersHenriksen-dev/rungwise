@@ -155,7 +155,7 @@
   format: multipleChoice
   prompt: After a cost cut, officers now review 600 scores a day each. Which parts of the map change?
   options:
-    - { text: "The Article 22 position, oversight evidence, FRIA and DPIA", correct: true }
+    - { text: "All of: the Article 22 position, oversight evidence, FRIA and DPIA", correct: true }
     - { text: "Nothing, since daily volumes are an operational matter", correct: false }
     - { text: "Only the DORA register, since it lists the officers' workload", correct: false }
     - { text: "Only the chat disclosure, since it tells applicants who reviews", correct: false }
@@ -181,7 +181,7 @@
     - { text: "Roles and tiers, owners, dated duties, evidence links and re-run triggers", correct: true }
     - { text: "Only the vendor name and the contract end date, for DORA purposes", correct: false }
     - { text: "Only the AI Act tier, since the other laws do not tier systems", correct: false }
-    - { text: "Only the build cost and business unit, for budgeting", correct: false }
+    - { text: "The build cost and business unit, for budgeting", correct: false }
   explanation: The register is the index to the evidence pack.
 
 - id: start-now

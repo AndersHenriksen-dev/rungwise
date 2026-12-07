@@ -84,7 +84,7 @@
   options:
     - { text: "One failure can trigger both clocks, often to one supervisor", correct: true }
     - { text: "The AI Act replaces DORA reporting for every high-risk AI system", correct: false }
-    - { text: "DORA reporting replaces the AI Act duty for any regulated bank", correct: false }
+    - { text: "DORA reporting replaces the AI Act duty for a regulated bank", correct: false }
     - { text: "Neither applies to AI, since both laws cover only classic ICT", correct: false }
   explanation: One classification step should ask both sets of questions.
 
