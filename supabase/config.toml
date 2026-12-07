@@ -1,8 +1,23 @@
 # Settings for the Supabase CLI (`supabase start` locally, `supabase db push` to the hosted project).
-# Only what differs from the CLI defaults is listed. The hosted project needs the same switch set by hand
-# in the dashboard (Authentication > Sign In / Providers), because config.toml does not change a hosted project's auth.
+# Only what differs from the CLI defaults is listed. The hosted project needs the same switches set by hand
+# in the dashboard (Authentication > Sign In / Providers and URL Configuration), because config.toml does not change a
+# hosted project's auth. The steps are in docs/play-store/setup.md.
 project_id = "rungwise"
 
 [auth]
-# Sign-ups off: the only account is mine, created once in the dashboard (SPEC section 4).
-enable_signup = false
+# Anyone can create an account; row-level security keeps each account to its own answers.
+enable_signup = true
+minimum_password_length = 8
+# Google sign-in hands its code back to the app's own scheme.
+additional_redirect_urls = ["rungwise://auth-callback"]
+
+[auth.email]
+enable_signup = true
+# New accounts confirm their email with the 6-digit code from the email ({{ .Token }} in the template).
+enable_confirmations = true
+
+[auth.external.google]
+enabled = true
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+skip_nonce_check = false

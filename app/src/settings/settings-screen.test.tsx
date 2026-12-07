@@ -4,6 +4,7 @@ import { playChime } from "@/components/celebrate";
 import { usePreferences } from "./preferences";
 
 jest.mock("@/components/celebrate", () => ({ playChime: jest.fn() }));
+jest.mock("@/data", () => ({ useAccount: () => undefined, useAuth: () => ({}) }));
 jest.mock("expo-router", () => ({ useRouter: () => ({ back: jest.fn(), canGoBack: () => true, replace: jest.fn() }) }));
 
 let seen = false;

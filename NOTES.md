@@ -12,6 +12,15 @@ usable offline on the commute. The full definition of done is in [docs/spec.md](
 - **Time:** about three weekends. If it runs long, the stats screen and polish go first; the path, lessons, the five
   non-free-text formats, FSRS reviews, unlocking and one checkpoint stay.
 
+## Google Play release
+
+- **Goal:** the app ready for a Google Play closed test before paying the $25 developer fee.
+- **Deliverable:** accounts (Google or email and password, required, deletable), privacy and deletion pages, a
+  production build profile, and the store answers and plan in [docs/play-store/](docs/play-store/README.md).
+- **Out of scope:** the dashboard clicks (Supabase, Google Cloud, Play Console), the payment and the test itself.
+- **Personal data:** `auth.users` (email; name and picture from Google), `answer_events.response` (free text answers)
+  and `answer_events.device_id`. The app keeps the email in localStorage (`rungwise.account`) and logs none of it.
+
 ## Assumptions
 
 One line each: what I am taking to be true, and why nothing in the input settles it.
@@ -22,7 +31,8 @@ One line each: what I am taking to be true, and why nothing in the input settles
   at or above it.
 - A checkpoint opens when every node in its section is mastered at apply, and its 10 questions draw on every node up
   to it.
-- One person uses the backend, so two devices pushing at the same moment is rare; the 50-row pull overlap covers the
+- Answers on a phone from before accounts belong to whoever signs in first on it, since only I had a phone then.
+- One person per account, so two devices pushing at the same moment is rare; the 50-row pull overlap covers the
   one race that remains (a sequence number handed out before its transaction commits).
 - Content ids (node, lesson, question) are stable across pack versions. Answers refer to them by id, and a pack import
   never touches the answer log.

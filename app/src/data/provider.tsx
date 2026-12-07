@@ -10,6 +10,7 @@ import { supabaseContentSource } from "./content-remote";
 import { type ContentSource, updateContent } from "./content-update";
 import { buildDemoAnswers } from "./demo";
 import { questions } from "./schema";
+import { adoptStoredSession } from "./session";
 import { createSupabaseClient, isSignedIn } from "./supabase";
 import { supabaseRemote } from "./supabase-remote";
 import { createSyncScheduler, retryWhilePending, type SyncScheduler } from "./sync-scheduler";
@@ -64,7 +65,10 @@ function useStartup(value: DataContextValue, ready: boolean, contentSource: Cont
     };
     // Independent, so a slow pack download on a weak signal does not hold back pushing the answers I gave offline.
     void loadContent().catch((error: unknown) => console.warn("Demo seeding failed", error));
-    void requestSync();
+    // Adopting a session from before accounts comes before the first sync, so that sync runs as the adopted account.
+    void adoptStoredSession(db, supabase)
+      .catch((error: unknown) => console.warn("Session check failed", error))
+      .then(requestSync);
     const startRetry = () => (sync ? retryWhilePending(() => hasUnsyncedAnswers(db), requestSync) : () => {});
     let stopRetry = startRetry();
     const subscription = AppState.addEventListener("change", (state) => {

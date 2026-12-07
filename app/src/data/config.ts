@@ -26,3 +26,11 @@ export function supabaseSettings(): SupabaseSettings | undefined {
 export function isQaBuild(): boolean {
   return process.env.EXPO_PUBLIC_QA === "true";
 }
+
+/**
+ * Whether the app asks for an account before the path: a phone build with Supabase settings. The web demo has no
+ * accounts, and a build without settings has nothing to sign in to, so asking would lock everyone out.
+ */
+export function accountsRequired(): boolean {
+  return !isDemoMode() && supabaseSettings() !== undefined;
+}

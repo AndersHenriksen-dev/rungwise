@@ -1,10 +1,13 @@
 import { useRouter } from "expo-router";
 import { type ReactNode, useState } from "react";
 import { Pressable, ScrollView, Switch, Text, View } from "react-native";
+import { AccountCard } from "@/account/account-card";
 import { playChime } from "@/components/celebrate";
+import { DISCLAIMER } from "@/components/disclaimer";
 import { Screen } from "@/components/screen";
 import { ScrollLockContext } from "@/components/scroll-lock";
 import { Slider } from "@/components/slider";
+import { useAccount, useAuth } from "@/data";
 import { updatePreferences, usePreferences } from "@/settings/preferences";
 import { DEFAULT_HUE } from "@/theme/palette";
 import { themeFor, useTheme } from "@/theme/theme";
@@ -71,6 +74,8 @@ export default function SettingsScreen() {
   const router = useRouter();
   const theme = useTheme();
   const { unlockAll, unlockAllNotes, scheme, hue, vibrationOn } = usePreferences();
+  const account = useAccount();
+  const auth = useAuth();
   // The volume slider turns scrolling off while it is dragged, so a sideways drag is never taken over by the scroll.
   const [scrollLocked, setScrollLocked] = useState(false);
   return (
@@ -180,6 +185,18 @@ export default function SettingsScreen() {
               thumbColor={theme.colors.ink}
             />
           </View>
+        </Card>
+        {account ? <AccountCard account={account} auth={auth} onGone={() => router.replace("/welcome")} /> : null}
+        <Card>
+          <Text className="text-base font-semibold text-ink">About</Text>
+          <Text className="text-sm text-muted">{DISCLAIMER}</Text>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.push("/privacy")}
+            className="min-h-12 justify-center"
+          >
+            <Text className="text-base font-semibold text-accent">Privacy policy</Text>
+          </Pressable>
         </Card>
       </ScrollView>
     </Screen>

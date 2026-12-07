@@ -8,7 +8,8 @@ export const WELCOME = {
   getStarted: "Get started",
   createAccount: "Create account",
   logIn: "Log in",
-  accountsSoon: "Accounts are coming soon. Until then, your progress stays on this phone.",
+  google: "Continue with Google",
+  accountNote: "Sign in once, then the app works offline. Your progress follows your account to any phone.",
 } as const;
 
 export type IntroPage = { readonly title: string; readonly paragraphs: readonly string[] };

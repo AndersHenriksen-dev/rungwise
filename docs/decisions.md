@@ -302,3 +302,16 @@ Append one line each: what I chose, and the reason. Include the options I chose 
   reuse it for noncommercial work, and commercial use stays with me. Contributors grant me a licence to relicense their work
   (CONTRIBUTING.md), so the licence can change later without asking each of them.
 - Flow diagrams route every arrow that skips a rank or points back through a lane outside the boxes, and every label sits on its own arrow, because labels floated above whole columns and long arrows ran through boxes in about 50 of 160 visuals. A Jest check lays out every lesson visual at 300, 340 and 380 dp and fails on any collision.
+- Accounts for everyone before the Play release: Google or email and password, required before the path, no guest
+  mode, because progress lives on the server and one shared log per phone would mix people.
+- The app gates on an account remembered in localStorage (`rungwise.account`), not on the Supabase session: the access
+  token expires after an hour and refreshing needs a signal, so a phone signed in once keeps working offline.
+- Signing out deletes the phone's answers and sync cursor, so the next account starts clean; it pushes first and warns
+  if answers would be lost. A session stored before accounts were required is adopted silently, so my phone keeps its
+  progress.
+- Google sign-in goes through Supabase OAuth in an in-app browser tab (PKCE, `rungwise://auth-callback`), not the
+  native Google SDK: no SHA-1 fingerprints to register, so Play's app signing key needs no extra setup.
+- Email confirmation and password reset use the 6-digit code from the email, not a link, so no deep link setup.
+- Account deletion is `delete_my_account()`, a `security definer` SQL function; answers go with it by cascade.
+- The privacy policy and the deletion page are routes of the web build (rungwise.expo.app/privacy and
+  /delete-account), so they deploy with the demo and need no other hosting.

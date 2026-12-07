@@ -1,16 +1,33 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import WelcomeScreen from "@/app/welcome";
+import { forgetAccount, rememberAccount } from "@/data/account";
 import { INTRO_PAGES } from "./copy";
 import { forgetGreeted, forgetWelcomed, markWelcomed } from "./first-run";
 import { FrontPage } from "./front-page";
 
 const mockReplace = jest.fn();
-jest.mock("expo-router", () => ({ useRouter: () => ({ replace: mockReplace }), Redirect: () => null }));
+const mockPush = jest.fn();
+const mockGoogle = jest.fn();
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ replace: mockReplace, push: mockPush }),
+  Redirect: () => null,
+}));
+jest.mock("@/data", () => {
+  const account = jest.requireActual("@/data/account");
+  return {
+    accountsRequired: () => true,
+    useAccount: account.useAccount,
+    useAuth: () => ({ signInWithGoogle: mockGoogle }),
+  };
+});
 
 const welcomed = () => globalThis.localStorage?.getItem("rungwise.welcomed");
 
 beforeEach(() => {
   mockReplace.mockClear();
+  mockPush.mockClear();
+  mockGoogle.mockReset();
+  rememberAccount({ userId: "u1", email: "me@example.com" });
   forgetWelcomed();
   forgetGreeted();
 });
@@ -25,13 +42,24 @@ describe("Welcome", () => {
     expect(mockReplace).toHaveBeenCalledWith("/");
   });
 
-  it("shows the logo, Get started, and the account buttons greyed out with a note", async () => {
+  it("asks a signed-out person to sign in before anything else", async () => {
+    forgetAccount();
+    markWelcomed();
     await render(<WelcomeScreen />);
     expect(screen.getByRole("header", { name: "Rungwise" })).toBeOnTheScreen();
-    expect(screen.getByRole("button", { name: "Get started" })).toBeEnabled();
-    expect(screen.getByRole("button", { name: "Create account" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Log in" })).toBeDisabled();
-    expect(screen.getByText(/Accounts are coming soon/)).toBeOnTheScreen();
+    expect(screen.queryByRole("button", { name: "Get started" })).toBeNull();
+    await fireEvent.press(screen.getByRole("button", { name: "Log in" }));
+    expect(mockPush).toHaveBeenCalledWith("/account?mode=logIn");
+    await fireEvent.press(screen.getByRole("button", { name: "Create account" }));
+    expect(mockPush).toHaveBeenCalledWith("/account?mode=create");
+  });
+
+  it("shows a Google sign-in error under the buttons", async () => {
+    forgetAccount();
+    mockGoogle.mockResolvedValue({ kind: "error", message: "Provider is not enabled" });
+    await render(<WelcomeScreen />);
+    await fireEvent.press(screen.getByRole("button", { name: "Continue with Google" }));
+    expect(await screen.findByText("Provider is not enabled")).toBeOnTheScreen();
   });
 
   it("walks the intro pages and opens the path at the end, remembering it", async () => {
@@ -57,11 +85,10 @@ describe("Welcome", () => {
     expect(mockReplace).toHaveBeenCalledWith("/");
   });
 
-  it("opens the account buttons and drops the note once accounts are passed in", async () => {
-    const onLogIn = jest.fn();
-    await render(<FrontPage onGetStarted={jest.fn()} accounts={{ onCreateAccount: jest.fn(), onLogIn }} />);
-    await fireEvent.press(screen.getByRole("button", { name: "Log in" }));
-    expect(onLogIn).toHaveBeenCalled();
-    expect(screen.queryByText(/Accounts are coming soon/)).toBeNull();
+  it("shows only Get started on the front page when signed in", async () => {
+    await render(<FrontPage onGetStarted={jest.fn()} />);
+    expect(screen.getByRole("button", { name: "Get started" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Log in" })).toBeNull();
+    expect(screen.getByText("Education, not financial advice.")).toBeOnTheScreen();
   });
 });
