@@ -3,3 +3,8 @@ area: ai-adoption
 prerequisites: [prioritising-ai-portfolio]
 sources: [anthropic-productivity-gains, nist-ai-rmf]
 validAsOf: 2026-12-05
+useWhen: "you are planning an AI pilot and need to fix its metrics, thresholds, baseline and size before it starts."
+reference:
+  kind: overview
+  title: "AI pilot design checklist"
+  sources: [anthropic-productivity-gains, nist-ai-rmf]

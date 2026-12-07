@@ -3,3 +3,8 @@ area: project-management
 prerequisites: [pm-critical-path]
 sources: [gao-20-195g, gao-cost-guide-risk, nasa-triangular-elicitation-2013]
 validAsOf: 2026-12-07
+useWhen: you must put a number on a task or a budget line and want an expected value and a spread, not one hopeful figure.
+reference:
+  kind: toolkit
+  title: Three-point estimate (PERT weighting)
+  sources: [gao-cost-guide-risk, nasa-triangular-elicitation-2013]

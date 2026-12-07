@@ -3,3 +3,4 @@ area: ai-vendors
 prerequisites: [open-weight-models]
 sources: [anthropic-model-deprecations, anthropic-rate-limits, eu-dora]
 validAsOf: 2026-12-07
+useWhen: the same model is offered by the provider and by a cloud platform, and you must choose the route.

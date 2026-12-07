@@ -3,3 +3,8 @@ area: ai-security
 prerequisites: [ai-red-teaming]
 sources: [eu-ai-act, eu-dora]
 validAsOf: 2026-12-05
+useWhen: a supervisor or auditor asks how your AI security meets the AI Act and DORA.
+reference:
+  kind: overview
+  title: AI Act Article 15 and DORA mapped to OWASP
+  sources: [eu-ai-act, eu-dora]

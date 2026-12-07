@@ -3,3 +3,8 @@ area: project-management
 prerequisites: [pm-cost-of-delay]
 sources: [kanban-guide-2020, wikipedia-littles-law, gallup-mark-interruptions, wikipedia-mythical-man-month]
 validAsOf: 2026-12-07
+useWhen: work is slow though everyone is busy, or someone proposes adding people to a late project.
+reference:
+  kind: toolkit
+  title: Little's law
+  sources: [kanban-guide-2020, wikipedia-littles-law]

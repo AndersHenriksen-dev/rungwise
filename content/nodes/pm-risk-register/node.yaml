@@ -3,3 +3,8 @@ area: project-management
 prerequisites: [pm-planning-fallacy]
 sources: [gao-cost-guide-risk-register, uwaterloo-risk-responses]
 validAsOf: 2026-12-07
+useWhen: you are starting or reviewing a risk register and need to price risks, choose responses and size the contingency.
+reference:
+  kind: toolkit
+  title: Risk register
+  sources: [gao-cost-guide-risk-register, uwaterloo-risk-responses]

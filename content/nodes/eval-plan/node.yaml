@@ -3,3 +3,8 @@ area: ai-evaluation
 prerequisites: [online-evaluation, human-grading]
 sources: [anthropic-agent-evals, anthropic-eval-statistics, zheng-llm-judge]
 validAsOf: 2026-12-05
+useWhen: "you are writing an eval plan for an AI use case that a team can run and a risk function can review."
+reference:
+  kind: overview
+  title: "Eval plan outline"
+  sources: [anthropic-agent-evals, anthropic-eval-statistics, zheng-llm-judge]

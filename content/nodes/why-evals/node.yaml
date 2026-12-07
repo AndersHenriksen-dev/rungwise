@@ -3,3 +3,8 @@ area: ai-evaluation
 prerequisites: []
 sources: [anthropic-agent-evals]
 validAsOf: 2026-12-05
+useWhen: "you are about to change a prompt or model and need to say whether the system got better, or someone judges an AI system by trying a few prompts."
+reference:
+  kind: overview
+  title: "Eval terms and kinds"
+  sources: [anthropic-agent-evals]

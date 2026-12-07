@@ -3,3 +3,8 @@ area: ai-production
 prerequisites: [tracing-and-logging, slos-for-ai]
 sources: [google-sre-monitoring, google-sre-embracing-risk]
 validAsOf: 2026-12-05
+useWhen: you are setting up dashboards and alerts for a live AI feature and need to know what to watch and when to page someone.
+reference:
+  kind: toolkit
+  title: The four golden signals
+  sources: [google-sre-monitoring]

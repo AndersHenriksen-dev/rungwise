@@ -3,3 +3,4 @@ area: agent-patterns
 prerequisites: [tool-calling, prompt-caching]
 sources: [anthropic-building-effective-agents, anthropic-agent-sdk-loop]
 validAsOf: 2026-12-04
+useWhen: you are building or debugging a tool-calling agent, deciding who ends a run, or a run costs more than expected.

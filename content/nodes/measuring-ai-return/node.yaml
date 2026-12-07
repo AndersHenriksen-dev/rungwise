@@ -3,3 +3,8 @@ area: ai-adoption
 prerequisites: [pilot-to-production, ai-adoption-and-change]
 sources: [nist-ai-rmf]
 validAsOf: 2026-12-05
+useWhen: "you are reviewing a live AI system against its business case and need to decide whether to scale, tune, fix or stop it."
+reference:
+  kind: overview
+  title: "Post-launch AI return review"
+  sources: [nist-ai-rmf]

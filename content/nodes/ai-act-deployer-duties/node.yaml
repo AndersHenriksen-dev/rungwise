@@ -3,3 +3,8 @@ area: ai-regulation
 prerequisites: [ai-act-high-risk-classification]
 sources: [eu-ai-act]
 validAsOf: 2026-12-05
+useWhen: you buy or run a vendor's high-risk system and need to know what the AI Act asks of you.
+reference:
+  kind: overview
+  title: Deployer duties under Articles 26 and 27
+  sources: [eu-ai-act]

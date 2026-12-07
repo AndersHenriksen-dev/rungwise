@@ -3,3 +3,8 @@ area: ai-production
 prerequisites: [production-readiness]
 sources: [anthropic-model-deprecations]
 validAsOf: 2026-12-05
+useWhen: a provider announces a model deprecation, or you need to know which features run on which model and how to migrate them.
+reference:
+  kind: overview
+  title: Model lifecycle states and migration steps
+  sources: [anthropic-model-deprecations]

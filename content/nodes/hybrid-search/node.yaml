@@ -3,3 +3,8 @@ area: ai-retrieval
 prerequisites: [embeddings-search]
 sources: [anthropic-contextual-retrieval]
 validAsOf: 2026-12-05
+useWhen: semantic search misses exact codes or names and you are deciding whether to add keyword search and how to merge the results.
+reference:
+  kind: overview
+  title: Embedding search versus BM25, and how to merge
+  sources: [anthropic-contextual-retrieval]

@@ -3,3 +3,8 @@ area: personal-finance-dk
 prerequisites: [after-tax-return, lager-vs-realisation]
 sources: [skat-pensionsafkast]
 validAsOf: 2026-12-04
+useWhen: you are reading a pension statement or comparing pension growth with free savings after yearly tax.
+reference:
+  kind: overview
+  title: PAL tax on pension returns
+  sources: [skat-pensionsafkast]

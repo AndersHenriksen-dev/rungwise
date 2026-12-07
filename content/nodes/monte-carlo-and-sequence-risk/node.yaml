@@ -3,3 +3,4 @@ area: personal-finance-dk
 prerequisites: [year-by-year-simulation, average-returns]
 sources: [openstax-principles-of-finance, openstax-principles-of-finance-tvm]
 validAsOf: 2026-12-04
+useWhen: you are testing whether a retirement plan survives bad market sequences, or reading a success rate someone quotes.

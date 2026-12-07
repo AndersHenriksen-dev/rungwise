@@ -3,3 +3,4 @@ area: ai-retrieval
 prerequisites: [hybrid-search]
 sources: [anthropic-contextual-retrieval]
 validAsOf: 2026-12-05
+useWhen: retrieval returns the right chunk too low in the list and you are deciding whether to add a reranking stage.

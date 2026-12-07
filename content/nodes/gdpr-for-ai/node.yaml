@@ -3,3 +3,8 @@ area: ai-regulation
 prerequisites: [ai-act-scope-and-roles]
 sources: [eu-gdpr, edpb-opinion-28-2024, ep-digital-omnibus-status]
 validAsOf: 2026-12-05
+useWhen: you want to train or run an AI system on personal data and need a lawful basis for it.
+reference:
+  kind: toolkit
+  title: Legitimate interests three-step test
+  sources: [edpb-opinion-28-2024]

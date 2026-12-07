@@ -3,3 +3,8 @@ area: maths-foundation
 prerequisites: [percentages-and-growth-factors, exponents-and-roots]
 sources: [openstax-principles-of-finance, openstax-algebra-trigonometry-2e]
 validAsOf: 2026-12-04
+useWhen: a fund reports an average return and you need to know which average to quote or plan with.
+reference:
+  kind: overview
+  title: Arithmetic versus geometric mean
+  sources: [openstax-principles-of-finance]

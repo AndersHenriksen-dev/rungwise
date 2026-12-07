@@ -3,3 +3,8 @@ area: agent-patterns
 prerequisites: [prompt-caching, multi-agent-handoffs]
 sources: [anthropic-pricing, anthropic-prompt-caching, anthropic-multi-agent-research, anthropic-agent-sdk-loop]
 validAsOf: 2026-12-05
+useWhen: you are about to build an agent and must estimate its token bill, or a running agent's cost has blown up.
+reference:
+  kind: overview
+  title: Estimating an agent's token bill
+  sources: [anthropic-pricing, anthropic-prompt-caching]

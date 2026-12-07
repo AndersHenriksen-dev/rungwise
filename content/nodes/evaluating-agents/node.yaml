@@ -3,3 +3,4 @@ area: ai-evaluation
 prerequisites: [eval-non-determinism, model-graders]
 sources: [anthropic-agent-evals]
 validAsOf: 2026-12-05
+useWhen: "you are writing evals for an agent that takes many steps and changes records, and need to decide what to grade."

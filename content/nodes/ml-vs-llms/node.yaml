@@ -3,3 +3,4 @@ area: ai-automation-choices
 prerequisites: [automation-spectrum]
 sources: [eba-ml-irb-2023, eu-ai-act]
 validAsOf: 2026-12-05
+useWhen: a use case could be solved by a trained model or a language model and you need to pick one, or a regulator asks about the model.

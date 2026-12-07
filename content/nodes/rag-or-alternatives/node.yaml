@@ -3,3 +3,8 @@ area: ai-retrieval
 prerequisites: [rag-data-governance, contextual-retrieval]
 sources: [anthropic-contextual-retrieval, anthropic-prompt-caching, lewis-rag-2020]
 validAsOf: 2026-12-05
+useWhen: you are asked whether a use case needs RAG, long context, tools or fine-tuning to give a model knowledge.
+reference:
+  kind: overview
+  title: Ways to give a model knowledge
+  sources: [anthropic-contextual-retrieval, anthropic-prompt-caching, lewis-rag-2020]

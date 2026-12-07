@@ -3,3 +3,8 @@ area: ai-regulation
 prerequisites: [ai-act-risk-tiers]
 sources: [eu-ai-act]
 validAsOf: 2026-12-05
+useWhen: you are screening an AI use case against the Article 5 bans, or planning AI literacy measures for staff.
+reference:
+  kind: overview
+  title: Article 5 bans and Article 4 literacy
+  sources: [eu-ai-act]

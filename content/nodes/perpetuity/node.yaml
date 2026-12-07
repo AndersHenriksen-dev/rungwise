@@ -3,3 +3,8 @@ area: personal-finance-dk
 prerequisites: [pv-of-payment-stream, real-returns]
 sources: [openstax-principles-of-finance-tvm, openstax-algebra-trigonometry-2e]
 validAsOf: 2026-12-04
+useWhen: you are asking how big a pot must be to live off the returns without touching the capital.
+reference:
+  kind: toolkit
+  title: Perpetuity
+  sources: [openstax-principles-of-finance-tvm]

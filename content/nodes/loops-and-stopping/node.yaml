@@ -3,3 +3,4 @@ area: agent-patterns
 prerequisites: [evaluator-optimizer, context-engineering]
 sources: [anthropic-building-effective-agents, anthropic-agent-sdk-loop, anthropic-context-engineering]
 validAsOf: 2026-12-05
+useWhen: an agent run loops, drifts or never finishes, and you are setting turn caps, spend caps and success checks.

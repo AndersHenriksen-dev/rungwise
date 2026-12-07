@@ -3,3 +3,4 @@ area: ai-security
 prerequisites: [ai-threat-landscape]
 sources: [owasp-llm-top10-2025, anthropic-prompt-injection-defenses]
 validAsOf: 2026-12-05
+useWhen: you are letting a model read outside content such as emails, web pages or documents.

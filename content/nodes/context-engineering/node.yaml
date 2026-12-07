@@ -3,3 +3,4 @@ area: agent-patterns
 prerequisites: [reasoning-and-effort, agent-loop]
 sources: [anthropic-context-engineering, anthropic-compaction, anthropic-context-windows]
 validAsOf: 2026-12-04
+useWhen: an agent degrades over a long run, or its context fills up and you are choosing between compaction, notes and subagents.

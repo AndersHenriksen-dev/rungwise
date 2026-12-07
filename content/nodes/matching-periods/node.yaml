@@ -3,3 +3,8 @@ area: personal-finance-dk
 prerequisites: [compound-growth]
 sources: [openstax-principles-of-finance-tvm]
 validAsOf: 2026-12-04
+useWhen: a spreadsheet or loan contract mixes monthly and yearly rates, or you must tell nominal from effective rates.
+reference:
+  kind: overview
+  title: Converting rates and periods
+  sources: [openstax-principles-of-finance-tvm]

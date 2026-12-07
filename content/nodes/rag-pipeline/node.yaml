@@ -3,3 +3,8 @@ area: ai-retrieval
 prerequisites: [why-rag]
 sources: [anthropic-contextual-retrieval]
 validAsOf: 2026-12-05
+useWhen: a RAG answer is wrong and you need to find which indexing or query step caused it.
+reference:
+  kind: overview
+  title: RAG pipeline steps and what breaks
+  sources: [anthropic-contextual-retrieval]

@@ -3,3 +3,8 @@ area: personal-finance-dk
 prerequisites: [after-tax-return]
 sources: [svmn-satser-personskatteloven, skat-koeb-og-salg-af-aktier, svmn-skatteaftale-2026]
 validAsOf: 2026-12-04
+useWhen: you are about to sell shares outside a pension or aktiesparekonto and need the tax rate, limit and timing.
+reference:
+  kind: overview
+  title: "Aktieindkomst: rates, limit and losses"
+  sources: [svmn-satser-personskatteloven,skat-koeb-og-salg-af-aktier]

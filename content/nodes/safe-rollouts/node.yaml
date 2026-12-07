@@ -3,3 +3,8 @@ area: ai-production
 prerequisites: [prompt-and-config-versioning]
 sources: [google-sre-embracing-risk]
 validAsOf: 2026-12-05
+useWhen: you are releasing a new model, prompt or retrieval setting and need a plan to limit damage and undo it fast.
+reference:
+  kind: overview
+  title: Release techniques for AI changes
+  sources: [google-sre-embracing-risk]

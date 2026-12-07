@@ -3,3 +3,4 @@ area: agent-patterns
 prerequisites: [prompt-chaining]
 sources: [anthropic-building-effective-agents]
 validAsOf: 2026-12-04
+useWhen: a task has independent parts or needs a second opinion, and you are deciding between fan-out for speed and voting for confidence.

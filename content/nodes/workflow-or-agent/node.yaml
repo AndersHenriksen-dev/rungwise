@@ -3,3 +3,8 @@ area: agent-patterns
 prerequisites: [routing, evaluator-optimizer, compounding-reliability]
 sources: [anthropic-building-effective-agents, anthropic-multi-agent-research, anthropic-agent-sdk-loop]
 validAsOf: 2026-12-05
+useWhen: someone proposes an agent for a task and you need to decide whether a fixed workflow would be cheaper and more predictable.
+reference:
+  kind: overview
+  title: Workflow or agent
+  sources: [anthropic-building-effective-agents]

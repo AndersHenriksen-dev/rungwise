@@ -3,3 +3,4 @@ area: personal-finance-dk
 prerequisites: [solving-for-any-unknown, after-tax-return]
 sources: [openstax-principles-of-finance-tvm]
 validAsOf: 2026-12-04
+useWhen: a plan has rising deposits, yearly tax, costs or varying returns that the closed formulas cannot handle.

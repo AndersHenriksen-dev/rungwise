@@ -3,3 +3,4 @@ area: ai-evaluation
 prerequisites: [evaluating-agents, comparing-systems]
 sources: [anthropic-agent-evals]
 validAsOf: 2026-12-05
+useWhen: "a prompt, tool, retrieval source or model version is about to change and you need to know what must still pass."

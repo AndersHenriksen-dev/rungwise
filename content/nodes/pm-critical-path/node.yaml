@@ -3,3 +3,8 @@ area: project-management
 prerequisites: [pm-cost-of-delay]
 sources: [gao-schedule-assessment-guide]
 validAsOf: 2026-12-07
+useWhen: you are planning a project with dependent tasks and need to know which delays move the end date and which do not.
+reference:
+  kind: toolkit
+  title: Critical path method
+  sources: [gao-schedule-assessment-guide]

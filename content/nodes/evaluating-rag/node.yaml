@@ -3,3 +3,8 @@ area: ai-retrieval
 prerequisites: [retrieval-metrics, grounded-answers]
 sources: [anthropic-contextual-retrieval, anthropic-agent-evals]
 validAsOf: 2026-12-05
+useWhen: a RAG system gives poor answers and you need to tell whether retrieval, generation or the documents are at fault.
+reference:
+  kind: overview
+  title: RAG evaluation measures and diagnosis
+  sources: [anthropic-contextual-retrieval, anthropic-agent-evals]

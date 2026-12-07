@@ -3,3 +3,4 @@ area: ai-adoption
 prerequisites: [pilot-design]
 sources: [nist-ai-rmf, anthropic-building-effective-agents]
 validAsOf: 2026-12-05
+useWhen: "a pilot succeeded and you need to move it into production without it stalling on integration, support or ownership."

@@ -3,3 +3,4 @@ area: ai-regulation
 prerequisites: [ai-act-scope-and-roles]
 sources: [eu-ai-act, ec-gpai-guidelines-faq]
 validAsOf: 2026-12-05
+useWhen: you use, fine-tune or wrap a language model and need to know whether model-provider duties reach you.

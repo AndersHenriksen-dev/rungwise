@@ -3,3 +3,4 @@ area: personal-finance-dk
 prerequisites: [compound-growth, fv-of-regular-deposits]
 sources: [finansdanmark-investeringsomkostninger, openstax-principles-of-finance-tvm]
 validAsOf: 2026-12-04
+useWhen: you are comparing funds or brokers on cost, or an advisor quotes a fee and you need its effect over decades.

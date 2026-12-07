@@ -3,3 +3,4 @@ area: personal-finance-dk
 prerequisites: [compound-growth]
 sources: [openstax-principles-of-finance-tvm]
 validAsOf: 2026-12-04
+useWhen: you are comparing investments taxed every year with ones taxed only when sold, or putting tax into a growth projection.

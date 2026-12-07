@@ -3,3 +3,4 @@ area: agent-patterns
 prerequisites: [prompt-chaining]
 sources: [anthropic-building-effective-agents, anthropic-structured-outputs]
 validAsOf: 2026-12-04
+useWhen: inputs differ enough that one prompt serves them badly, or you want to send easy cases to a cheaper model.

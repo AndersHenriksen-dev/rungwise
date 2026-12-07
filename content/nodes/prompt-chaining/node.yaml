@@ -3,3 +3,4 @@ area: agent-patterns
 prerequisites: [structured-output]
 sources: [anthropic-building-effective-agents]
 validAsOf: 2026-12-04
+useWhen: a task splits into known steps and you are deciding whether to chain simple calls, and where to put checks between them.

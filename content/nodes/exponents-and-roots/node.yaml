@@ -3,3 +3,4 @@ area: maths-foundation
 prerequisites: [percentages-and-growth-factors]
 sources: [openstax-algebra-trigonometry-2e]
 validAsOf: 2026-12-04
+useWhen: you need to convert a yearly rate to a monthly one, or find the steady yearly rate behind a total gain.

@@ -3,3 +3,8 @@ area: ai-regulation
 prerequisites: [ai-act-prohibitions-and-literacy, ai-act-deployer-duties, ai-act-gpai]
 sources: [eu-ai-act]
 validAsOf: 2026-12-05
+useWhen: you need to judge the fine exposure of an AI Act breach, or know who would ask about your system.
+reference:
+  kind: overview
+  title: AI Act fines and enforcers
+  sources: [eu-ai-act]

@@ -3,3 +3,8 @@ area: agent-patterns
 prerequisites: [tool-design]
 sources: [mcp-spec-2026-07-28, mcp-release-2026-07-28, anthropic-writing-tools-for-agents]
 validAsOf: 2026-12-04
+useWhen: you are connecting an agent to external systems and need to choose between tools, resources and prompts, or review an MCP server for risk.
+reference:
+  kind: overview
+  title: MCP primitives and who controls them
+  sources: [mcp-spec-2026-07-28]

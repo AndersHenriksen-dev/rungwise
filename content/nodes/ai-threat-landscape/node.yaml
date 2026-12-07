@@ -3,3 +3,8 @@ area: ai-security
 prerequisites: []
 sources: [owasp-llm-top10-2025, owasp-llm-top10-2026, helpnet-owasp-2026]
 validAsOf: 2026-12-05
+useWhen: you are reviewing an LLM application for security and need the standard list of risks to check against.
+reference:
+  kind: toolkit
+  title: OWASP Top 10 for LLM Applications 2025
+  sources: [owasp-llm-top10-2025]

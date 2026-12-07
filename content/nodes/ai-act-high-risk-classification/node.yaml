@@ -3,3 +3,8 @@ area: ai-regulation
 prerequisites: [ai-act-risk-tiers]
 sources: [eu-ai-act]
 validAsOf: 2026-12-05
+useWhen: you must decide whether a finance AI system is high-risk, or write down why it is not.
+reference:
+  kind: overview
+  title: High-risk classification under Article 6
+  sources: [eu-ai-act]

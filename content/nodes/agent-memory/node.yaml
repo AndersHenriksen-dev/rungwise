@@ -3,3 +3,4 @@ area: agent-patterns
 prerequisites: [context-engineering]
 sources: [anthropic-memory-tool, anthropic-context-engineering]
 validAsOf: 2026-12-04
+useWhen: an agent must carry knowledge from one session to the next and you are deciding what to store, how to retrieve it and how to guard it.

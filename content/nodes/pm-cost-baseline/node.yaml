@@ -3,3 +3,4 @@ area: project-management
 prerequisites: [pm-planning-fallacy]
 sources: [gao-20-195g, gao-cost-guide-risk, nasa-evm-handbook, nasa-evm-glossary, oes-statens-it-projektmodel]
 validAsOf: 2026-12-07
+useWhen: you are turning estimates into an approved budget and need to know what goes in, what stays outside, and how to phase it.

@@ -3,3 +3,8 @@ area: ai-evaluation
 prerequisites: [model-graders]
 sources: [anthropic-agent-evals, zheng-llm-judge]
 validAsOf: 2026-12-05
+useWhen: "you are setting up expert grading of AI outputs, or two graders disagree and you need to know if that is a real problem."
+reference:
+  kind: overview
+  title: "Human grading and agreement"
+  sources: [anthropic-agent-evals, zheng-llm-judge]

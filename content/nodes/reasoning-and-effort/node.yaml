@@ -3,3 +3,8 @@ area: agent-patterns
 prerequisites: [tokens-and-cost-model]
 sources: [anthropic-thinking, anthropic-thinking-steering, anthropic-effort, anthropic-pricing]
 validAsOf: 2026-12-04
+useWhen: a model call is too slow or too expensive and you are deciding how much thinking effort to buy, or a migration changes the default.
+reference:
+  kind: overview
+  title: Thinking effort levels on Claude 5 models
+  sources: [anthropic-effort, anthropic-thinking]

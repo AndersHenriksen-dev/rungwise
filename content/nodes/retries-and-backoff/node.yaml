@@ -3,3 +3,8 @@ area: ai-production
 prerequisites: [rate-limits]
 sources: [anthropic-api-errors, aws-backoff-jitter]
 validAsOf: 2026-12-05
+useWhen: you are writing retry logic around model calls and need to know which errors to retry, how long to wait and how to avoid repeating an action.
+reference:
+  kind: overview
+  title: Retry rules for model calls
+  sources: [anthropic-api-errors, aws-backoff-jitter]

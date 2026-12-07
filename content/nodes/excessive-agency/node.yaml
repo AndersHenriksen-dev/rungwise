@@ -3,3 +3,8 @@ area: ai-security
 prerequisites: [injection-defences]
 sources: [owasp-llm-top10-2025, helpnet-owasp-2026, anthropic-agent-sdk-permissions]
 validAsOf: 2026-12-05
+useWhen: you are giving an agent tools and permissions and must decide how much it may do.
+reference:
+  kind: overview
+  title: "Excessive agency: causes and fixes"
+  sources: [owasp-llm-top10-2025]
