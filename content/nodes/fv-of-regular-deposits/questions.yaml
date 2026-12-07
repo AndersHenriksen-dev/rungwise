@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: How does the future value change if every deposit is made at the start of the period instead of the end?
   options:
-    - { text: "It is multiplied by 1 + r", correct: true }
-    - { text: "One more deposit is added", correct: false }
-    - { text: "It is divided by 1 + r", correct: false }
-    - { text: "Nothing changes", correct: false }
+    - { text: "It is multiplied by 1 + r, as each deposit gains a period", correct: true }
+    - { text: "One more deposit is added, at the very end of the plan", correct: false }
+    - { text: "It is divided by 1 + r, since deposits come sooner", correct: false }
+    - { text: "Nothing changes, since the same deposits are made in total", correct: false }
   explanation: Each deposit grows for one more period, so the whole series gains a factor of 1 + r. The number of deposits stays n.
 
 - id: zero-rate
@@ -52,9 +52,9 @@
   prompt: In the series PMT + PMT(1 + r) + … + PMT(1 + r)ⁿ⁻¹, which deposit does the term PMT(1 + r)ⁿ⁻¹ stand for?
   options:
     - { text: "The first deposit, which has grown for n − 1 periods", correct: true }
-    - { text: "The last deposit", correct: false }
-    - { text: "The interest earned in the last period", correct: false }
-    - { text: "An extra deposit at the start", correct: false }
+    - { text: "The last deposit, which has grown for no periods at all", correct: false }
+    - { text: "The interest earned in the last period on the whole balance", correct: false }
+    - { text: "An extra deposit made at the very start of the plan", correct: false }
   explanation: Read from the newest deposit (no growth) to the oldest. With end-of-period deposits, the first one grows for n − 1 periods.
 
 - id: time-lever
@@ -70,13 +70,13 @@
     ratio: (((1 + m) ** 480 - 1) / m) / (((1 + m) ** 360 - 1) / m)
   prompt: "Plan A saves {pmt:kr} a month for 30 years; plan B saves the same for 40 years. Both earn {r:pct} a year. How do the end balances compare?"
   options:
-    - { text: "B ends with about {ratio:d1} times as much", correct: true }
-    - { text: "B ends with a third more, matching its extra deposits", correct: false }
+    - { text: "B ends with about {ratio:d1} times as much as plan A", correct: true }
+    - { text: "B ends with a third more, as it deposits a third longer", correct: false }
     - { text: "They end about equal, since the monthly amount is the same", correct: false }
   reasons:
-    - { text: "Every extra year adds a deposit and a year of growth on everything already saved: {fv30:kr} against {fv40:kr}", correct: true }
-    - { text: "Balances grow in proportion to the number of deposits", correct: false }
-    - { text: "Compounding fades after 30 years", correct: false }
+    - { text: "Each extra year adds a deposit and more growth on the old balance: {fv30:kr} vs {fv40:kr}", correct: true }
+    - { text: "Balances grow in proportion to the number of deposits made, so B is only a third higher", correct: false }
+    - { text: "Compounding fades after about 30 years, so the later deposits add almost nothing", correct: false }
   explanation: B makes a third more deposits but ends with far more than a third extra, because the early deposits compound for ten more years.
 
 - id: growth-share
@@ -94,10 +94,10 @@
     share: 1 - pmt * years * 12 / (pmt * ((1 + m) ** (years * 12) - 1) / m)
   prompt: Saving {pmt:kr} a month for {years} years at {r:pct} gives {fv:kr}. What share of the balance is growth rather than deposits?
   options:
-    - { text: "{share:pct1}", correct: true }
-    - { text: "{r:pct}", correct: false }
-    - { text: "50%, always", correct: false }
-    - { text: "None; growth is paid out separately", correct: false }
+    - { text: "{share:pct1}, the balance minus what was paid in", correct: true }
+    - { text: "{r:pct}, the yearly rate, since that is the growth", correct: false }
+    - { text: "50%, always, whatever the rate or the term", correct: false }
+    - { text: "None, since growth is paid out separately each year", correct: false }
   explanation: You paid in {paid:kr}, so growth is the remaining {share:pct1}. Short plans are mostly deposits; long plans are mostly growth.
 
 - id: timing-not-count
@@ -186,10 +186,10 @@
     b: pmt * ((1 + m5) ** 360 - 1) / m5
   prompt: "Saving {pmt:kr} a month: which gives more, 25 years at 6% or 30 years at 5%?"
   options:
-    - { text: "30 years at 5%: {b:kr} against {a:kr}", correct: true }
+    - { text: "30 years at 5%, which ends at {b:kr} against {a:kr}", correct: true }
     - { text: "25 years at 6%, since a higher rate always wins", correct: false }
     - { text: "They give the same, since 25 × 6 = 150 = 30 × 5", correct: false }
-    - { text: "It depends only on the total deposited", correct: false }
+    - { text: "It depends only on the total deposited, not on rate or time", correct: false }
   explanation: Five more years add 60 deposits and five years of growth on the whole balance, which outweighs one point of rate here.
 
 - id: double-counting
@@ -217,10 +217,10 @@
   format: multipleChoice
   prompt: Which situation can the formula PMT × ((1 + r)ⁿ − 1) ÷ r handle without changes?
   options:
-    - { text: "3,000 kr every month for 20 years at a constant monthly rate", correct: true }
-    - { text: "Deposits that rise 2% every year with your salary", correct: false }
+    - { text: "3,000 kr every month for 20 years at a constant rate", correct: true }
+    - { text: "Deposits that rise 2% every year along with your salary", correct: false }
     - { text: "Deposits capped by a yearly limit that changes each year", correct: false }
-    - { text: "Monthly deposits with a withdrawal in year 10", correct: false }
+    - { text: "Monthly deposits with one large withdrawal in year 10", correct: false }
   explanation: The formula needs a constant deposit, a constant rate and nothing else. The other cases break the geometric series and need a period-by-period calculation.
 
 # evaluate
@@ -237,13 +237,13 @@
     b: late * ((1 + m) ** 240 - 1) / m
   prompt: "Ida saves {early:kr} a month from 25 to 65. Ole waits and saves {late:kr} a month from 45 to 65. Both earn {r:pct} a year. Ole says he catches up because he deposits as much in total. Is he right?"
   options:
-    - { text: "No, Ida ends with far more", correct: true }
-    - { text: "Yes, they end the same", correct: false }
-    - { text: "Ole ends with more, because his deposits are larger", correct: false }
+    - { text: "No, Ida ends with far more even though the totals match", correct: true }
+    - { text: "Yes, they end the same, since the totals deposited are equal", correct: false }
+    - { text: "Ole ends with more, because each deposit of his is larger", correct: false }
   reasons:
-    - { text: "Ida's early deposits compound for decades: {a:kr} against Ole's {b:kr}", correct: true }
-    - { text: "Equal totals deposited give equal balances", correct: false }
-    - { text: "Larger deposits earn a higher rate", correct: false }
+    - { text: "Ida's early deposits compound for decades: {a:kr} to Ole's {b:kr}", correct: true }
+    - { text: "Equal totals deposited give equal balances, whatever the timing", correct: false }
+    - { text: "Larger deposits earn a higher rate of return than small ones", correct: false }
   explanation: Both deposit 480,000 kr, but Ida's money is invested twice as long on average.
 
 - id: judge-nominal-reading
@@ -259,10 +259,10 @@
     b: pmt * ((1 + m_nom) ** 360 - 1) / m_nom
   prompt: A fund's yearly return of {r:pct} is turned into a monthly rate by dividing by 12, and a 30-year plan of {pmt:kr} a month comes out at {b:kr}. How should you judge it?
   options:
-    - { text: "Too high: with the exact monthly rate the plan reaches {a:kr}", correct: true }
+    - { text: "Too high: the exact monthly rate would bring the plan to {a:kr}", correct: true }
     - { text: "Correct: dividing by 12 is the standard conversion for fund returns", correct: false }
-    - { text: "Too low: dividing by 12 ignores monthly compounding", correct: false }
-    - { text: "The conversion makes no difference over 30 years", correct: false }
+    - { text: "Too low: dividing by 12 leaves out the effect of monthly compounding", correct: false }
+    - { text: "The conversion makes no real difference over a plan as long as 30 years", correct: false }
   explanation: A fund's yearly return is effective, so the monthly rate is its 12th root. Dividing by 12 overstates growth, and the error compounds over 360 months.
 
 - id: start-vs-end-worth
@@ -277,8 +277,8 @@
     gain: pmt * ((1 + r) ** n - 1) / r * r
   prompt: You can pay {pmt:kr} a year into a plan either every January or every December. Over {n} years at {r:pct}, is the choice worth thinking about?
   options:
-    - { text: "Yes: paying in January adds about {gain:kr}, a full {r:pct} on the final balance", correct: true }
-    - { text: "No: the total deposited is the same", correct: false }
-    - { text: "No: only the number of deposits matters", correct: false }
+    - { text: "Yes: January adds about {gain:kr}, a full {r:pct} on the final balance", correct: true }
+    - { text: "No: the total deposited is the same, so the timing cannot matter", correct: false }
+    - { text: "No: only the number of deposits counts, not when they are made", correct: false }
     - { text: "Yes, but December is better because the money stays available longer", correct: false }
   explanation: Start-of-year deposits multiply the whole result by 1 + {r:d2}. On a balance of {end:kr}, that is worth having.

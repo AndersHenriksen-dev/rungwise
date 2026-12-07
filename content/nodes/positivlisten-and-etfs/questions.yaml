@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is the list that investors call positivlisten?
   options:
-    - { text: "Skattestyrelsen's list of share-based investment companies (ABIS)", correct: true }
-    - { text: "A list of funds recommended by Finanstilsynet", correct: false }
-    - { text: "A list of shares allowed in pension accounts", correct: false }
-    - { text: "The stock exchange's list of Danish companies", correct: false }
+    - { text: "Skattestyrelsen's list of share-based investment companies", correct: true }
+    - { text: "A list of funds that Finanstilsynet recommends to retail savers", correct: false }
+    - { text: "A list of shares that are allowed inside Danish pension accounts", correct: false }
+    - { text: "The stock exchange's list of the largest Danish listed companies", correct: false }
   explanation: The list says which investment companies count as share-based for tax. It is no recommendation.
 
 - id: share-condition
@@ -49,13 +49,13 @@
   format: scenario
   prompt: "You bought an ETF in 2023 when it was on the ABIS list. In 2026 it is not on the list. How is the 2026 gain taxed?"
   options:
-    - { text: "As kapitalindkomst", correct: true }
-    - { text: "As aktieindkomst", correct: false }
-    - { text: "Not at all", correct: false }
+    - { text: "As kapitalindkomst, under lager", correct: true }
+    - { text: "As aktieindkomst, as it was in 2023", correct: false }
+    - { text: "Not taxed until the ETF is sold", correct: false }
   reasons:
-    - { text: "Status is set per year, so the list for the year you hold the fund counts, not the year you bought it", correct: true }
-    - { text: "Status is fixed at purchase", correct: false }
-    - { text: "Funds that leave the list become tax-free", correct: false }
+    - { text: "Status is set per year, so the list for the year you hold the fund counts", correct: true }
+    - { text: "Status is fixed on the day you buy, so the 2023 listing still counts", correct: false }
+    - { text: "Funds that leave the list become tax-free for investors who already hold them", correct: false }
   explanation: Check the list every year for each fund you hold.
 
 - id: who-applies
@@ -63,10 +63,10 @@
   format: multipleChoice
   prompt: An investor wants their ETF treated as share-based. What can they do?
   options:
-    - { text: "Nothing directly; the fund must notify Skatteforvaltningen, so the investor can only choose a listed fund", correct: true }
-    - { text: "Apply to Skattestyrelsen with proof that the fund holds shares", correct: false }
-    - { text: "Tick a box on the tax return", correct: false }
-    - { text: "Ask the broker to register it", correct: false }
+    - { text: "Nothing directly: the fund must notify, so the investor's only choice is a listed fund", correct: true }
+    - { text: "Apply to Skattestyrelsen with proof that the fund holds shares, before 1 November", correct: false }
+    - { text: "Tick a box on the yearly tax return to declare the fund as share-based", correct: false }
+    - { text: "Ask the broker to register the fund with Skatteforvaltningen, if it is Danish", correct: false }
   explanation: Status depends on the fund's notice and asset reports. The investor's choice is which fund to buy.
 
 - id: same-fund-two-taxes
@@ -86,10 +86,10 @@
   format: multipleChoice
   prompt: Which of these can be held in an aktiesparekonto?
   options:
-    - { text: "An ABIS that meets the listing and transferability conditions", correct: true }
-    - { text: "A foreign ETF that is not on the ABIS list", correct: false }
-    - { text: "A bond fund", correct: false }
-    - { text: "Cryptocurrency", correct: false }
+    - { text: "An ABIS that meets the listing and transfer conditions", correct: true }
+    - { text: "A foreign accumulating ETF that is not on the ABIS list", correct: false }
+    - { text: "A bond fund that pays its interest out to investors each year", correct: false }
+    - { text: "Cryptocurrency held through a regulated Danish exchange", correct: false }
   explanation: The account takes listed shares, minimum-taxed funds with at least 50% shares, and since 2020 qualifying ABIS.
 
 # apply
@@ -169,9 +169,9 @@
     - { text: "B", correct: false }
     - { text: "Identical", correct: false }
   reasons:
-    - { text: "The tax gap on a 6 to 8% return is worth far more each year than the 0.13 percentage point cost gap", correct: true }
-    - { text: "Lower costs always win", correct: false }
-    - { text: "Listed funds have higher returns", correct: false }
+    - { text: "The yearly tax gap is worth several times the 0.13 point cost gap", correct: true }
+    - { text: "Lower costs always win, because costs are the one thing an investor controls", correct: false }
+    - { text: "Listed funds earn higher returns before tax than funds that are off the list", correct: false }
   explanation: "At 7%, a 10 point tax gap is 0.7 percentage points of return a year, five times the cost difference."
 
 - id: family-vs-class
@@ -192,10 +192,10 @@
   format: multipleChoice
   prompt: A foreign broker's app labels an ETF "equity fund". A Danish investor treats it as aktieindkomst. How do you judge that?
   options:
-    - { text: "Unsafe: only the ABIS list decides the Danish income type, so the investor should check the ISIN there", correct: true }
-    - { text: "Correct: an equity label means aktieindkomst", correct: false }
-    - { text: "Correct, if more than half the holdings are shares", correct: false }
-    - { text: "Irrelevant: ETFs are tax-free in Denmark", correct: false }
+    - { text: "Unsafe: only the ABIS list decides the income type, so check the ISIN", correct: true }
+    - { text: "Correct: a broker's equity label decides that the gain is aktieindkomst", correct: false }
+    - { text: "Correct, if more than half of the fund's assets are held in shares", correct: false }
+    - { text: "Irrelevant: ETFs held through a foreign broker are tax-free in Denmark", correct: false }
   explanation: Holding shares is necessary but not enough; the fund must have notified and be listed for the year.
 
 - id: judge-drop-off
@@ -204,11 +204,11 @@
   prompt: "An ETF you hold drops off the ABIS list next year. A listed ETF tracks the same index at similar cost. What is the sounder move?"
   options:
     - { text: "Consider switching to the listed fund", correct: true }
-    - { text: "Keep it, since switching is never worth it", correct: false }
+    - { text: "Keep it, because switching funds is not worth the hassle", correct: false }
   reasons:
-    - { text: "Under lager the gains are taxed yearly anyway, so switching triggers little extra tax, and the listed fund keeps aktieindkomst treatment", correct: true }
-    - { text: "Funds off the list are tax-free", correct: false }
-    - { text: "Switching restarts the 50% condition for you personally", correct: false }
+    - { text: "Lager taxes gains yearly anyway, so switching adds little tax and keeps aktieindkomst", correct: true }
+    - { text: "Funds off the list are tax-free, so there is nothing to gain from switching", correct: false }
+    - { text: "Switching restarts the 50% condition for you personally, which adds a tax cost", correct: false }
   explanation: With lager, there is little deferred gain to realise on a switch, so the usual reason to stay put is weak.
 
 - id: judge-assumed-rate
@@ -216,8 +216,8 @@
   format: multipleChoice
   prompt: A blog says "an ETF off the list costs you exactly 10 percentage points more tax". What is the weakness?
   options:
-    - { text: "The kapitalindkomst rate depends on each person's income and deductions, so the gap varies from person to person", correct: true }
-    - { text: "Off-list ETFs are taxed less", correct: false }
-    - { text: "The gap is always exactly 15 points", correct: false }
-    - { text: "None; the gap is fixed in law", correct: false }
+    - { text: "The kapitalindkomst rate depends on each person's income, so the gap varies", correct: true }
+    - { text: "Off-list ETFs are often taxed less than listed ones, so the gap runs the other way", correct: false }
+    - { text: "The gap is always exactly 15 points, since both rates are fixed in law", correct: false }
+    - { text: "None, because the gap is fixed in law for every taxpayer in Denmark", correct: false }
   explanation: Aktieindkomst has its own fixed rates, while kapitalindkomst is taxed together with your other income. Work out your own rate before comparing.

@@ -64,9 +64,9 @@
   format: multipleChoice
   prompt: Why does the geometric mean, not the arithmetic mean, describe what an investor actually earned?
   options:
-    - { text: "Compounding at the geometric mean reproduces the real end balance; the arithmetic mean overstates it", correct: true }
-    - { text: "The geometric mean leaves out the worst year", correct: false }
-    - { text: "The arithmetic mean cannot handle negative returns", correct: false }
+    - { text: "A steady G reproduces the real end balance; the arithmetic mean overstates it", correct: true }
+    - { text: "The geometric mean leaves out the single worst year, so it is less distorted", correct: false }
+    - { text: "The arithmetic mean cannot handle negative returns, so it breaks on loss years", correct: false }
     - { text: "The geometric mean is always the more cautious number, so it is safer to quote", correct: false }
   explanation: G is defined as the steady rate that gives the same end value. Being lower than A is a consequence, not the reason.
 
@@ -90,9 +90,9 @@
     - { text: "Fund Y", correct: false }
     - { text: "They are worth the same", correct: false }
   reasons:
-    - { text: "Y's bigger swings cause more volatility drag: X compounds at {gx:pct2} and Y at {gy:pct2}", correct: true }
-    - { text: "Y's high years are higher, and high years count most when compounding", correct: false }
-    - { text: "Equal arithmetic means give equal end values", correct: false }
+    - { text: "Y's bigger swings cost more drag: X compounds at {gx:pct2} and Y at {gy:pct2}", correct: true }
+    - { text: "Y's high years are much higher, and high years count most when compounding", correct: false }
+    - { text: "Equal arithmetic means always give equal end values, whatever the spread", correct: false }
   explanation: Compounding rewards steadiness. With the same arithmetic mean, the fund with the smaller spread has the higher geometric mean.
 
 - id: wrong-cagr
@@ -194,10 +194,10 @@
     approx: -(p ** 2) / 2
   prompt: Returns alternate +{p:pct} and −{p:pct}, so A = 0 and σ = {p:pct}. The drag formula gives G ≈ {approx:pct1}, but the exact geometric mean is {exact:pct1}. Why do they differ?
   options:
-    - { text: "The formula rests on ln(1 + r) ≈ r − r² ÷ 2, which is only accurate for small returns", correct: true }
-    - { text: "The exact formula ignores the order of the returns", correct: false }
-    - { text: "σ should be halved before it is squared", correct: false }
-    - { text: "The formula is exact; the gap is rounding", correct: false }
+    - { text: "The formula rests on ln(1 + r) ≈ r − r² ÷ 2, accurate only for small returns", correct: true }
+    - { text: "The exact formula ignores the order in which the returns come, unlike the drag", correct: false }
+    - { text: "σ should be halved before it is squared, so the drag formula overstates the drag", correct: false }
+    - { text: "The formula is exact; the gap is only rounding in the printed percentages", correct: false }
   explanation: The drag formula is a small-return approximation. For swings of tens of percent, the neglected terms of the logarithm matter, so compute G from the factors.
 
 - id: misleading-chart-mean
@@ -250,13 +250,13 @@
     g: a - s ** 2 / 2
   prompt: "Stocks have an arithmetic mean of {a:pct} and volatility of {s:pct}. You are planning what a 30-year savings plan will typically reach. Which rate should you assume?"
   options:
-    - { text: "About {g:pct1}", correct: true }
-    - { text: "{a:pct}", correct: false }
-    - { text: "{s:pct}", correct: false }
+    - { text: "About {g:pct1} a year", correct: true }
+    - { text: "{a:pct} a year, the arithmetic mean", correct: false }
+    - { text: "{s:pct} a year, the volatility", correct: false }
   reasons:
-    - { text: "Over many years a typical outcome compounds at roughly the geometric mean, which is the arithmetic mean less the drag", correct: true }
+    - { text: "Over many years a typical outcome grows at about G, the arithmetic mean less drag", correct: true }
     - { text: "The arithmetic mean is the expected return, so it is the right rate for any horizon", correct: false }
-    - { text: "Volatility is the return investors are paid for bearing risk", correct: false }
+    - { text: "Volatility is the return investors are paid for bearing risk, so it is the rate to use", correct: false }
   explanation: Using the arithmetic mean over 30 years overstates the typical outcome, and the gap compounds. The arithmetic mean is the right input for one year ahead.
 
 - id: steadier-fund
@@ -264,8 +264,8 @@
   format: multipleChoice
   prompt: A friend says "volatility does not matter for a long-term investor, only the average return does". What is wrong with that?
   options:
-    - { text: "Volatility lowers the compound growth rate itself, by about σ²/2 a year, even if you never sell in a panic", correct: true }
-    - { text: "Nothing; over long periods the ups and downs cancel out", correct: false }
-    - { text: "Volatility only matters because of trading costs", correct: false }
+    - { text: "Volatility lowers compound growth itself, by about σ²/2 a year", correct: true }
+    - { text: "Nothing; over long periods the ups and downs cancel out in the end", correct: false }
+    - { text: "Volatility only matters because of trading costs and taxes on selling", correct: false }
     - { text: "Volatility raises long-run growth, because big up years compound", correct: false }
   explanation: With the same arithmetic mean, more volatility means lower geometric growth. The drag is a mathematical effect, not a behavioural one.

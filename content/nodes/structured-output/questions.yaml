@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: How does constrained decoding make output match a JSON Schema?
   options:
-    - { text: "The schema is compiled to a grammar, and tokens that would break it are masked before sampling", correct: true }
-    - { text: "The output is validated after generation and silently repaired", correct: false }
-    - { text: "The schema is added to the prompt with stronger instructions", correct: false }
-    - { text: "The model is fine-tuned on the schema at the first request", correct: false }
+    - { text: "The schema becomes a grammar, and tokens that would break it are masked out", correct: true }
+    - { text: "The finished output is checked afterwards, and invalid JSON is repaired", correct: false }
+    - { text: "The schema is added to the prompt, with extra emphasis on following it exactly", correct: false }
+    - { text: "The model is fine-tuned on your schema the first time it appears in a request", correct: false }
   explanation: The guarantee lives in the sampler, not the prompt.
 
 - id: unsupported
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Which JSON Schema keyword is NOT supported by Claude's structured outputs (as of 2026-12-04)?
   options:
-    - { text: "minimum on a number", correct: true }
-    - { text: "enum on a string", correct: false }
-    - { text: "anyOf", correct: false }
-    - { text: "required", correct: false }
+    - { text: "minimum on a number, such as a lower bound of 0", correct: true }
+    - { text: "enum on a string, with a fixed list of values", correct: false }
+    - { text: "anyOf, to allow one of several types per field", correct: false }
+    - { text: "required, to list the fields that must appear", correct: false }
   explanation: Numeric constraints (minimum, maximum, multipleOf) and string lengths are not supported; check them in code.
 
 - id: grammar-cache
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: How long is a compiled grammar for a schema cached?
   options:
-    - { text: "24 hours from last use", correct: true }
-    - { text: "5 minutes, like the default prompt cache", correct: false }
-    - { text: "Forever, once compiled", correct: false }
-    - { text: "It is never cached; every request compiles", correct: false }
+    - { text: "24 hours from the last time that the schema was used", correct: true }
+    - { text: "5 minutes from last use, like the default prompt cache", correct: false }
+    - { text: "Forever, once the schema has been compiled once", correct: false }
+    - { text: "Not at all, so every request compiles the grammar again", correct: false }
   explanation: The first request with a new schema pays the compile latency; later ones within 24 hours of last use do not.
 
 - id: limits
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: Across all strict schemas in one request, what is the limit on optional parameters?
   options:
-    - { text: "24", correct: true }
-    - { text: "20", correct: false }
-    - { text: "16", correct: false }
-    - { text: "There is no limit", correct: false }
+    - { text: "24, counted across all strict schemas together", correct: true }
+    - { text: "20, counted across all strict schemas together", correct: false }
+    - { text: "16, counted across all strict schemas together", correct: false }
+    - { text: "There is no limit, since only strict tools are counted", correct: false }
   explanation: The limits are 20 strict tools, 24 optional parameters and 16 parameters with union types.
 
 # understand
@@ -49,13 +49,13 @@
   format: scenario
   prompt: "An agent chooses between refund, escalate and reply actions, each with its own inputs. Which mechanism fits, and why?"
   options:
-    - { text: "Strict tool use", correct: true }
-    - { text: "JSON outputs", correct: false }
-    - { text: "Neither; ask for JSON in the prompt", correct: false }
+    - { text: "Strict tool use, with one strict tool defined for each action", correct: true }
+    - { text: "JSON outputs, with one schema covering every action", correct: false }
+    - { text: "Neither, because asking for JSON in the prompt is enough", correct: false }
   reasons:
-    - { text: "The model is choosing an action, and strict tools guarantee each chosen action's name and input", correct: true }
-    - { text: "JSON outputs cannot hold nested objects", correct: false }
-    - { text: "Strict tools are cheaper per token", correct: false }
+    - { text: "The model picks among actions, and strict tools guarantee each action's name and input", correct: true }
+    - { text: "JSON outputs cannot hold nested objects, so inputs for each action would not fit", correct: false }
+    - { text: "Strict tools are billed at a lower price per token than JSON outputs, on every model", correct: false }
   explanation: JSON outputs fit when the answer itself is data. Strict tools fit when the model picks among actions.
 
 - id: form-not-truth
@@ -63,10 +63,10 @@
   format: multipleChoice
   prompt: An invoice extractor uses structured outputs. The total comes back as a valid number that is wrong. What does this show?
   options:
-    - { text: "A schema constrains form, not truth; values still need checks in code", correct: true }
-    - { text: "The grammar failed and should be recompiled", correct: false }
-    - { text: "The number type should have been a string", correct: false }
-    - { text: "Structured outputs only work with tool use", correct: false }
+    - { text: "A schema constrains form, not truth, so values still need checks in code", correct: true }
+    - { text: "The grammar failed to compile and must be rebuilt before the next request", correct: false }
+    - { text: "The number type was the mistake, and the total should have been a string", correct: false }
+    - { text: "Structured outputs only work together with tool use, not on their own", correct: false }
   explanation: Check that line items sum to the total, ids exist, and dates are plausible, after parsing.
 
 - id: optional-blowup
@@ -98,10 +98,10 @@
   format: multipleChoice
   prompt: "A schema gives the field amount the type number with minimum 0 and maximum 1,000,000, and the request returns a 400 error. What is the best fix?"
   options:
-    - { text: "Drop minimum and maximum from the schema, state the range in the description, and check it in code", correct: true }
-    - { text: "Change the type to integer", correct: false }
-    - { text: "Wrap the field in oneOf", correct: false }
-    - { text: "Remove the field and ask for it in free text", correct: false }
+    - { text: "Drop minimum and maximum, state the range in the description, check it in code", correct: true }
+    - { text: "Change the type to integer, because only whole numbers can carry a range limit", correct: false }
+    - { text: "Wrap the field in oneOf, so that the schema lists the allowed ranges one by one", correct: false }
+    - { text: "Remove the field from the schema and ask for the amount in free text instead", correct: false }
   explanation: Numeric constraints are not supported. The SDK helpers do exactly this split for you.
 
 - id: enum-compare
@@ -109,10 +109,10 @@
   format: multipleChoice
   prompt: A router's schema has enum values "Billing question" and "Billing Question" for two different queues. What should change?
   options:
-    - { text: "Rename them so no two values differ only in case, and compare case-insensitively", correct: true }
-    - { text: "Nothing; constrained decoding preserves case exactly", correct: false }
-    - { text: "Use const instead of enum", correct: false }
-    - { text: "Add a regex pattern for the capital letter", correct: false }
+    - { text: "Rename one so no two values differ only in case, and compare ignoring case", correct: true }
+    - { text: "Nothing, because constrained decoding preserves the case of every enum value", correct: false }
+    - { text: "Use const instead of enum, since const values always keep their case", correct: false }
+    - { text: "Add a regex pattern that forces the capital letter in the second queue name", correct: false }
   explanation: Capitalisation of enum and const values is not guaranteed, so two values that differ only in case can be confused.
 
 - id: union-budget
@@ -158,7 +158,7 @@
   format: multipleChoice
   prompt: "You stream a response and act as soon as the decision field arrives. The schema lists explanation (optional), then decision (required). What happens?"
   options:
-    - { text: "Required fields come first, so decision arrives before explanation", correct: true }
+    - { text: "Required fields come first, so the decision arrives before any explanation", correct: true }
     - { text: "Fields always come out in schema order, so explanation streams first", correct: false }
     - { text: "Optional fields are never generated", correct: false }
     - { text: "The order is random on every call", correct: false }
@@ -169,10 +169,10 @@
   format: multipleChoice
   prompt: An agent swaps between three output schemas within one long conversation, and its cost rises. Why?
   options:
-    - { text: "Changing the output format invalidates the prompt cache, and new schemas may also recompile", correct: true }
-    - { text: "Each schema is billed as output tokens", correct: false }
-    - { text: "Structured outputs disable caching entirely", correct: false }
-    - { text: "Schemas count against the context window twice", correct: false }
+    - { text: "A new output format invalidates the prompt cache, and new schemas may recompile", correct: true }
+    - { text: "Each new schema is billed as output tokens on top of the response itself", correct: false }
+    - { text: "Structured outputs usually switch prompt caching off, so every turn pays full price", correct: false }
+    - { text: "Each schema counts against the context window twice, once as input and once as output", correct: false }
   explanation: Keep one schema per conversation, or run differently shaped steps as separate calls.
 
 # evaluate
@@ -181,13 +181,13 @@
   format: scenario
   prompt: "A 30-field extraction schema has 22 optional fields and hits \"Schema is too complex\" errors with two strict tools beside it. What is the best fix?"
   options:
-    - { text: "Make most fields required, with null allowed for missing values", correct: true }
-    - { text: "Split each field into its own request", correct: false }
-    - { text: "Drop constrained decoding and parse free text", correct: false }
+    - { text: "Make most fields required, and allow null in place of any value that is missing", correct: true }
+    - { text: "Split the schema into 30 requests, one per field, then merge them if they agree", correct: false }
+    - { text: "Drop constrained decoding and parse free text with a regex in your code", correct: false }
   reasons:
-    - { text: "Each optional field roughly doubles part of the grammar; required with null keeps one shape", correct: true }
-    - { text: "Required fields are not counted in any limit", correct: false }
-    - { text: "Optional fields are billed at output prices", correct: false }
+    - { text: "Each optional field roughly doubles part of the grammar; null keeps one shape", correct: true }
+    - { text: "Required fields do not count toward any limit, so they cost nothing at all", correct: false }
+    - { text: "Optional fields are billed at the output price even when they are left out", correct: false }
   explanation: The docs recommend reducing optional parameters first. Splitting multiplies calls and loses the cross-field context.
 
 - id: when-not
@@ -195,10 +195,10 @@
   format: multipleChoice
   prompt: In which case is constrained decoding least useful?
   options:
-    - { text: "A chat reply shown to a person as prose", correct: true }
+    - { text: "A chat reply shown straight to a person as prose", correct: true }
     - { text: "Extracting fields from 50,000 invoices into a database", correct: false }
     - { text: "Routing each ticket to one of six queues", correct: false }
-    - { text: "Choosing among actions with typed inputs", correct: false }
+    - { text: "Choosing among actions that take typed inputs", correct: false }
   explanation: The guarantee matters when code consumes the output. Prose for a person has no parser to break.
 
 - id: retry-policy
@@ -206,11 +206,11 @@
   format: scenario
   prompt: "1 in 2,000 structured responses fails your value checks. Which policy is best?"
   options:
-    - { text: "Retry once with the check's error in the prompt, then send to a human queue", correct: true }
-    - { text: "Retry until it passes", correct: false }
-    - { text: "Accept it; the schema guarantees correctness", correct: false }
+    - { text: "Retry once with the check's error in the prompt, then send it to a human queue", correct: true }
+    - { text: "Retry with the same prompt until the check passes, however many calls it takes", correct: false }
+    - { text: "Accept the rate, since the schema already guarantees that values are correct", correct: false }
   reasons:
     - { text: "A bounded retry with feedback fixes most cases, and a fallback keeps bad data out", correct: true }
-    - { text: "Unbounded retries are free with prompt caching", correct: false }
-    - { text: "Schemas make value errors impossible", correct: false }
+    - { text: "Unbounded retries are usually free once the prompt is cached, so a cap only adds delay", correct: false }
+    - { text: "Schemas make value errors impossible, so a failed check must be a bug in the checker", correct: false }
   explanation: The evaluator loop lesson generalises this with feedback, a cap and a fallback.

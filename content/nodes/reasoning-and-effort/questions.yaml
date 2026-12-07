@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: How are a Claude model's thinking tokens billed (as of 2026-12-04)?
   options:
-    - { text: "As output tokens, at the full length generated", correct: true }
-    - { text: "As input tokens, since the model reads them back", correct: false }
-    - { text: "As output tokens, but only the summary you receive", correct: false }
-    - { text: "Not at all when the thinking display is omitted", correct: false }
+    - { text: "As output tokens, at the full length that was generated", correct: true }
+    - { text: "As input tokens, since the model reads them back on the next turn", correct: false }
+    - { text: "As output tokens, but only for the summary you receive", correct: false }
+    - { text: "Not at all, when the thinking display is omitted from the response", correct: false }
   explanation: The bill counts the full thinking. Omitting or summarising it changes what you see, not what you pay.
 
 - id: effort-defaults
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: A request omits the effort parameter. On which pair of models does it run at medium rather than high?
   options:
-    - { text: "Claude Opus 5.5 and Claude Haiku 5.5", correct: true }
-    - { text: "Claude Sonnet 5.5 and Claude Haiku 5.5", correct: false }
-    - { text: "Claude Opus 5 and Claude Sonnet 5", correct: false }
-    - { text: "Every model; medium is the universal default", correct: false }
+    - { text: "Claude Opus 5.5 and Claude Haiku 5.5, the two that default to medium", correct: true }
+    - { text: "Claude Sonnet 5.5 and Claude Opus 5.5, the two that default to medium", correct: false }
+    - { text: "Claude Opus 5 and Claude Sonnet 5, the two earlier generation models", correct: false }
+    - { text: "Every model, because medium is the universal default", correct: false }
   explanation: High is the default on most models; Opus 5.5 and Haiku 5.5 default to medium.
 
 - id: budget-rejected
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: What happens if you send a fixed thinking budget in tokens to a Claude 5 family model?
   options:
-    - { text: "The request is rejected with a 400 error; thinking there is adaptive and steered by effort", correct: true }
-    - { text: "The budget is used as a hard cap on thinking", correct: false }
-    - { text: "The budget is silently ignored", correct: false }
-    - { text: "The budget is converted to the nearest effort level", correct: false }
+    - { text: "It is rejected with a 400 error, since thinking is adaptive and steered by effort", correct: true }
+    - { text: "It is used as a hard cap on thinking, and the model stops when it is spent", correct: false }
+    - { text: "It is silently ignored, and the model thinks at its default effort", correct: false }
+    - { text: "It is mapped to the nearest effort level, which then applies to the request", correct: false }
   explanation: Fixed budgets are rejected on the Claude 5 family; thinking is adaptive and steered by effort.
 
 - id: levels-order
@@ -63,13 +63,13 @@
   format: scenario
   prompt: "Thinking on a Sonnet 5.5 classifier costs too much. Option A adds \"Answer immediately without deliberating\" to the system prompt. Option B lowers effort to low. Which is the reliable fix, and why?"
   options:
-    - { text: "Option B", correct: true }
-    - { text: "Option A", correct: false }
-    - { text: "Neither; only a smaller model helps", correct: false }
+    - { text: "Option B, which lowers the effort level to low for the classifier", correct: true }
+    - { text: "Option A, which tells the model to answer without deliberating", correct: false }
+    - { text: "Neither works; only moving to a smaller model cuts thinking", correct: false }
   reasons:
-    - { text: "The docs report that prompting Sonnet 5.5 to think less does not reliably reduce its thinking", correct: true }
-    - { text: "System prompts are ignored when thinking is on", correct: false }
-    - { text: "Low effort turns thinking off completely on every request", correct: false }
+    - { text: "Telling Sonnet 5.5 to think less in the prompt gives no reliable cut in its thinking", correct: true }
+    - { text: "System prompts are ignored by the model on any request that has thinking switched on", correct: false }
+    - { text: "Low effort switches thinking off completely on every request that it is applied to", correct: false }
   explanation: Effort is the primary lever; even at low effort the model still thinks when a problem is hard enough.
 
 - id: effort-scope
@@ -77,10 +77,10 @@
   format: multipleChoice
   prompt: Besides thinking, what does lowering effort change?
   options:
-    - { text: "Every output token: answers and tool calls get terser, and fewer tool calls are made", correct: true }
-    - { text: "Nothing; effort only scales thinking", correct: false }
-    - { text: "The size of the context window", correct: false }
-    - { text: "The price per output token", correct: false }
+    - { text: "Every output token: answers get terser and the model makes fewer tool calls", correct: true }
+    - { text: "Nothing besides thinking; effort only scales how long the model thinks", correct: false }
+    - { text: "The size of the context window, which shrinks as the effort level drops", correct: false }
+    - { text: "The price per output token, which falls as the effort level is lowered", correct: false }
   explanation: Effort applies to all output, with or without thinking, so a low-effort agent also calls tools more sparingly.
 
 - id: cut-off
@@ -128,10 +128,10 @@
   format: multipleChoice
   prompt: A subagent's only job is to pull invoice numbers and dates out of short emails and return them. Which effort level is the sensible start?
   options:
-    - { text: "low", correct: true }
-    - { text: "high, the default on most models", correct: false }
-    - { text: "xhigh", correct: false }
-    - { text: "max", correct: false }
+    - { text: "low, because the task is simple, short and well specified", correct: true }
+    - { text: "high, because it is the default on most models", correct: false }
+    - { text: "xhigh, since extraction needs the deepest thinking", correct: false }
+    - { text: "max, because missed invoice numbers cost more than tokens", correct: false }
   explanation: The docs suggest low for simple, speed-sensitive work such as subagents. Confirm with an eval, then stop there.
 
 - id: loop-order
@@ -165,9 +165,9 @@
   prompt: A team moves an agent from Sonnet 5 to Sonnet 5.5 and keeps effort at medium because "it worked before". What is the main risk?
   options:
     - { text: "Levels are calibrated per model, so medium may buy a different amount of thinking and quality", correct: true }
-    - { text: "Sonnet 5.5 rejects medium effort", correct: false }
-    - { text: "None; effort levels are defined in tokens and identical across models", correct: false }
-    - { text: "Medium turns off tool use on Sonnet 5.5", correct: false }
+    - { text: "Sonnet 5.5 rejects medium effort, so every request returns an error until it is changed", correct: false }
+    - { text: "None, because effort levels are defined as token counts that match across all models", correct: false }
+    - { text: "Medium switches off tool use on Sonnet 5.5 unless the request also enables thinking", correct: false }
   explanation: The docs recommend a fresh effort sweep on your own evals for each new model.
 
 - id: thinking-ratio-cost
@@ -189,13 +189,13 @@
   format: scenario
   prompt: "Extraction at high effort is right 97% of the time at 0.012 USD a call. At low effort it is right 90% at 0.003 USD, and a cheap validator catches every wrong answer for a retry at high effort. Which setup is better per item?"
   options:
-    - { text: "Low effort with the validator and a high-effort retry", correct: true }
-    - { text: "High effort on every call", correct: false }
-    - { text: "Low effort with no validator", correct: false }
+    - { text: "Low effort, with a validator and a high-effort retry on any miss", correct: true }
+    - { text: "High effort on every call, with no validator at all", correct: false }
+    - { text: "Low effort alone, with no validator and no retry", correct: false }
   reasons:
-    - { text: "0.003 + 0.10 × 0.012 = 0.0042 USD per item, and every error is caught", correct: true }
-    - { text: "High effort is always more accurate, so it is always worth it", correct: false }
-    - { text: "Low effort is cheapest, and 90% is good enough", correct: false }
+    - { text: "0.003 + 0.10 × 0.012 = 0.0042 USD per item against 0.012, and every error is caught", correct: true }
+    - { text: "High effort is always more accurate, so it is worth the extra price on every call", correct: false }
+    - { text: "Low effort is the cheapest per call, and 90% is usually good enough to ship", correct: false }
   explanation: When errors are detectable, a cheap first pass plus a targeted retry beats paying for maximum effort on every call. Validator cost is ignored here.
 
 - id: sweep-evidence
@@ -203,10 +203,10 @@
   format: multipleChoice
   prompt: Which evidence best justifies running a production agent at xhigh instead of high?
   options:
-    - { text: "An effort sweep on your own task evals where xhigh scores clearly higher, priced against its extra cost", correct: true }
-    - { text: "The docs list xhigh as more capable than high", correct: false }
-    - { text: "A few hand-picked hard prompts look better at xhigh", correct: false }
-    - { text: "Users prefer slower answers because they seem more thoughtful", correct: false }
+    - { text: "A sweep on your own evals where xhigh scores clearly higher, priced against cost", correct: true }
+    - { text: "The docs list xhigh as thinking more deeply than high, so it must do better here", correct: false }
+    - { text: "A handful of hard prompts that look better at xhigh when tried by hand in a playground", correct: false }
+    - { text: "User feedback that slower answers feel more thoughtful, and so more trustworthy to them", correct: false }
   explanation: The docs note gains above high are uneven and task-dependent. Only a measured gain on your own evals, set against the cost, justifies it.
 
 - id: hide-thinking
@@ -214,11 +214,11 @@
   format: scenario
   prompt: "Finance asks you to cut the bill by hiding the thinking text from responses. Is that a cost fix?"
   options:
-    - { text: "No: lower effort or route easy requests to a smaller model instead", correct: true }
-    - { text: "Yes: hidden thinking is not billed", correct: false }
-    - { text: "Yes, but only on Opus models", correct: false }
+    - { text: "No: lower the effort, or route the easy requests to a smaller model instead", correct: true }
+    - { text: "Yes, because thinking that is hidden from the response is no longer billed", correct: false }
+    - { text: "Yes, but only on Opus models, where hidden thinking is billed at half price", correct: false }
   reasons:
     - { text: "Display only changes what you see; billing counts the full thinking generated", correct: true }
-    - { text: "Hidden thinking is billed as input instead of output", correct: false }
-    - { text: "Hiding thinking disables it", correct: false }
+    - { text: "Hidden thinking is billed at the input price instead of the output price", correct: false }
+    - { text: "Hiding the thinking text turns the model's thinking off for that request", correct: false }
   explanation: Omitting the display reduces latency to the answer, not cost.

@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: When is the initial notification of a major ICT-related incident due under DORA?
   options:
-    - { text: "Within 4 hours of classifying it as major, and no later than 24 hours after becoming aware of it", correct: true }
-    - { text: "Within 72 hours of becoming aware", correct: false }
-    - { text: "Within 15 days", correct: false }
-    - { text: "Within one month", correct: false }
+    - { text: "Within 4 hours of classification and at most 24 hours after awareness", correct: true }
+    - { text: "Within 72 hours of becoming aware of it, the same as a GDPR breach", correct: false }
+    - { text: "Within 15 days of the incident, the same as an AI Act serious incident", correct: false }
+    - { text: "Within one month, once the root cause has been fully established", correct: false }
   explanation: 72 hours is the GDPR breach deadline and DORA's intermediate report timing.
 
 - id: intermediate
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: When is the intermediate report due?
   options:
-    - { text: "Within 72 hours of the initial notification", correct: true }
-    - { text: "Within 24 hours of the initial notification", correct: false }
-    - { text: "Within one week of awareness", correct: false }
-    - { text: "Only if the supervisor asks", correct: false }
+    - { text: "Within 72 hours of the initial notification, plus updates on change", correct: true }
+    - { text: "Within 24 hours of the initial notification, then daily until closed", correct: false }
+    - { text: "Within one week of becoming aware, whatever the notification date", correct: false }
+    - { text: "Only if the supervisor asks for one after the initial notification", correct: false }
   explanation: Updates follow when the status changes.
 
 - id: final
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: When is the final report due?
   options:
-    - { text: "Within one month of the latest intermediate report", correct: true }
-    - { text: "Within 72 hours of the initial notification", correct: false }
-    - { text: "Within one year", correct: false }
-    - { text: "When the root cause is fixed, with no deadline", correct: false }
+    - { text: "Within one month of the latest intermediate report, with root cause", correct: true }
+    - { text: "Within 72 hours of the initial notification, in a single report", correct: false }
+    - { text: "Within one year, once the lessons have been fully reviewed", correct: false }
+    - { text: "When the root cause is fixed, with no fixed deadline at all", correct: false }
   explanation: The final report covers root cause and lessons.
 
 - id: recurring
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: When can incidents that are not major alone be treated as major together?
   options:
-    - { text: "When they share the same root cause and occur at least twice within six months", correct: true }
-    - { text: "When there are more than ten in a year", correct: false }
-    - { text: "Never", correct: false }
-    - { text: "When they affect the same vendor", correct: false }
+    - { text: "When they share a root cause and occur at least twice in six months", correct: true }
+    - { text: "When more than ten occur in a year, whatever their root causes", correct: false }
+    - { text: "Never, since each incident is judged only on its own merits", correct: false }
+    - { text: "When they affect the same vendor, even with different root causes", correct: false }
   explanation: A vendor model change can cause such a pattern.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Which describes DORA's major-incident classification?
   options:
-    - { text: "Critical services affected, then malicious access with data loss or at least two materiality thresholds", correct: true }
-    - { text: "Any incident lasting over one hour", correct: false }
-    - { text: "Any incident the press reports", correct: false }
-    - { text: "Any incident affecting more than 100 customers", correct: false }
+    - { text: "Critical services hit, then data-losing malicious access or two thresholds", correct: true }
+    - { text: "Any incident that lasts over one hour, whichever service it touches", correct: false }
+    - { text: "Any incident the press reports, since reputational impact is decisive", correct: false }
+    - { text: "Any incident affecting more than 100 customers, in any service line", correct: false }
   explanation: The basic condition comes first.
 
 - id: silent
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why does quality monitoring matter for the DORA reporting clock on AI incidents?
   options:
-    - { text: "Silent failures are only noticed through it, and awareness starts the clock", correct: true }
-    - { text: "DORA requires accuracy targets", correct: false }
-    - { text: "Quality monitors file the reports", correct: false }
-    - { text: "It extends the deadlines", correct: false }
+    - { text: "It is how silent failures get noticed, and awareness starts the clock", correct: true }
+    - { text: "DORA requires fixed accuracy targets for every AI model in use", correct: false }
+    - { text: "Quality monitors file the supervisor reports on the bank's behalf", correct: false }
+    - { text: "It extends the deadlines for incidents found through the monitors", correct: false }
   explanation: A model that answers wrongly while up does not trip outage alarms.
 
 - id: log-all
@@ -72,9 +72,9 @@
   prompt: What happens to an ICT incident that is not major?
   options:
     - { text: "It is still logged and handled under the incident process", correct: true }
-    - { text: "It is ignored", correct: false }
-    - { text: "It must be reported within 24 hours anyway", correct: false }
-    - { text: "It is reported to the AI Office", correct: false }
+    - { text: "It is ignored unless a customer complains about the outcome", correct: false }
+    - { text: "It must be reported within 24 hours anyway, as a minor incident", correct: false }
+    - { text: "It is passed to the AI Office, which decides whether it counts", correct: false }
   explanation: Logged incidents also reveal recurring patterns.
 
 - id: two-clocks
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: Why should one incident process cover both DORA and AI Act reporting for a bank's high-risk AI?
   options:
-    - { text: "The same failure can trigger both, often to the same supervisor, with different tests and deadlines", correct: true }
-    - { text: "The AI Act replaces DORA reporting", correct: false }
-    - { text: "DORA replaces AI Act reporting", correct: false }
-    - { text: "Neither applies to AI", correct: false }
+    - { text: "One failure can trigger both clocks, often to one supervisor", correct: true }
+    - { text: "The AI Act replaces DORA reporting for every high-risk AI system", correct: false }
+    - { text: "DORA reporting replaces the AI Act duty for any regulated bank", correct: false }
+    - { text: "Neither applies to AI, since both laws cover only classic ICT", correct: false }
   explanation: One classification step should ask both sets of questions.
 
 # apply
@@ -105,13 +105,13 @@
   format: scenario
   prompt: "A prompt injection makes the bank's support agent reveal other customers' account details to an outsider. How should it be classified?"
   options:
-    - { text: "Major", correct: true }
-    - { text: "Not major", correct: false }
-    - { text: "Only an AI Act incident", correct: false }
+    - { text: "Major; the full reporting chain starts", correct: true }
+    - { text: "Not major; it is only a log entry", correct: false }
+    - { text: "Only an AI Act incident, not a DORA one", correct: false }
   reasons:
-    - { text: "Malicious unauthorised access that may result in data losses makes it major", correct: true }
-    - { text: "Prompt injection is not an ICT incident", correct: false }
-    - { text: "Only outages count", correct: false }
+    - { text: "Malicious unauthorised access with possible data loss makes it major", correct: true }
+    - { text: "Prompt injection is not an ICT incident, because no system went down", correct: false }
+    - { text: "Only outages count, so a leak from a working system is not covered", correct: false }
   explanation: A GDPR breach notification within 72 hours is likely due as well.
 
 - id: memo-tool
@@ -119,10 +119,10 @@
   format: multipleChoice
   prompt: An internal memo-drafting assistant produces poor text for a day. How is it handled?
   options:
-    - { text: "Logged and fixed; it does not affect critical services, so it is not major", correct: true }
-    - { text: "Reported within 4 hours", correct: false }
-    - { text: "Reported to the AI Office", correct: false }
-    - { text: "Ignored entirely", correct: false }
+    - { text: "Logged and fixed; no critical service is hit, so it is not major", correct: true }
+    - { text: "Reported within 4 hours, since every AI fault is a major incident", correct: false }
+    - { text: "Reported to the AI Office, since the assistant is an AI system", correct: false }
+    - { text: "Ignored entirely, since poor text is a quality issue, not an incident", correct: false }
   explanation: The basic condition fails.
 
 - id: report-order
@@ -155,10 +155,10 @@
   format: multipleChoice
   prompt: A vendor model change causes three minor misrouting incidents in customer service over four months. Why review them together?
   options:
-    - { text: "With the same root cause, twice or more in six months, they can count as major together", correct: true }
-    - { text: "Minor incidents must always be reported", correct: false }
-    - { text: "Vendors must report them", correct: false }
-    - { text: "To close them faster", correct: false }
+    - { text: "With one root cause, twice in six months, they can be major together", correct: true }
+    - { text: "Minor incidents must always be reported to the supervisor within a month", correct: false }
+    - { text: "The vendor must report them to the supervisor, so the bank need not", correct: false }
+    - { text: "To close them faster, since one fix covers every incident at once", correct: false }
   explanation: The recurring-incident rule catches patterns.
 
 - id: thresholds
@@ -166,10 +166,10 @@
   format: multipleChoice
   prompt: A fraud model misses a new attack pattern for two days on card payments, a critical service. Which thresholds are most likely crossed?
   options:
-    - { text: "Economic impact and transactions affected", correct: true }
-    - { text: "Geographical spread only", correct: false }
-    - { text: "None; models cannot cause incidents", correct: false }
-    - { text: "Reputational impact only", correct: false }
+    - { text: "Economic impact and the number of transactions affected", correct: true }
+    - { text: "Geographical spread only, as card fraud is a cross-border matter", correct: false }
+    - { text: "None of them, since a model cannot cause an incident by itself", correct: false }
+    - { text: "Reputational impact only, since the service stayed up throughout", correct: false }
   explanation: Two thresholds make it major.
 
 # evaluate
@@ -178,10 +178,10 @@
   format: multipleChoice
   prompt: What most reduces the risk of missing DORA deadlines for AI incidents?
   options:
-    - { text: "Quality monitoring plus a 24-hour on-call owner who can classify and notify", correct: true }
-    - { text: "A monthly incident review", correct: false }
-    - { text: "Asking vendors to report on the bank's behalf", correct: false }
-    - { text: "Waiting for root cause before classifying", correct: false }
+    - { text: "Quality monitoring and an on-call owner who can classify and notify", correct: true }
+    - { text: "A monthly incident review where all AI issues are discussed together", correct: false }
+    - { text: "Asking the vendors to report on the bank's behalf, to save effort", correct: false }
+    - { text: "Waiting for the root cause before classifying, to avoid false alarms", correct: false }
   explanation: The clock runs from awareness and classification, not root cause.
 
 - id: vendor-duty
@@ -189,13 +189,13 @@
   format: scenario
   prompt: "A vendor's model outage stops a bank's credit decisions. The vendor says it will handle regulatory reporting. Is that enough?"
   options:
-    - { text: "No", correct: true }
-    - { text: "Yes", correct: false }
-    - { text: "Yes, if the vendor is in the EU", correct: false }
+    - { text: "No, the bank still has its own duty", correct: true }
+    - { text: "Yes, the vendor can take over the duty", correct: false }
+    - { text: "Yes, if the vendor is based in the EU", correct: false }
   reasons:
-    - { text: "The financial entity must classify and report its own major incidents, and needs vendor cooperation to do so", correct: true }
-    - { text: "Vendors cannot report anything", correct: false }
-    - { text: "Outages are not incidents", correct: false }
+    - { text: "The bank must classify and report its own major incidents, with vendor help", correct: true }
+    - { text: "Vendors are barred from talking to supervisors about a client's incidents", correct: false }
+    - { text: "Outages are the vendor's own incidents, so nothing is due from the bank", correct: false }
   explanation: Contracts should require vendors to notify the bank promptly and assist.
 
 - id: weekend
@@ -203,8 +203,8 @@
   format: multipleChoice
   prompt: A bank plans to rely on the weekend rule for all AI incidents. What is the weakness?
   options:
-    - { text: "The move to noon on the next working day is only for certain entities; plans should assume the standard limits", correct: true }
-    - { text: "Weekends are excluded from DORA entirely", correct: false }
-    - { text: "There is no weekend rule at all", correct: false }
-    - { text: "None", correct: false }
+    - { text: "The noon move applies to some entities only; plan for the standard limits", correct: true }
+    - { text: "Weekends are excluded from DORA, so the reporting clock pauses fully", correct: false }
+    - { text: "There is no weekend rule, so every deadline stays fixed as stated", correct: false }
+    - { text: "No weakness; every entity can use the rule for all AI incidents", correct: false }
   explanation: Design for the 4-hour and 24-hour limits.

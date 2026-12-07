@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: Under Article 50(1), who must ensure people know they are interacting with an AI system?
   options:
-    - { text: "The provider, by designing the system so people are informed", correct: true }
-    - { text: "The person using it, by asking", correct: false }
-    - { text: "The national authority", correct: false }
-    - { text: "Only public bodies", correct: false }
+    - { text: "The provider, by designing the system to inform people", correct: true }
+    - { text: "The user, by asking the system whether it is an AI", correct: false }
+    - { text: "The national authority, through spot checks on each chatbot", correct: false }
+    - { text: "Public bodies that deploy it, but not private companies", correct: false }
   explanation: The interaction duty is a provider design duty.
 
 - id: marking-format
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: How must providers of generative systems mark synthetic outputs?
   options:
-    - { text: "In a machine-readable format, detectable as artificially generated or manipulated", correct: true }
-    - { text: "With a visible logo on every output", correct: false }
-    - { text: "By registering each output in an EU database", correct: false }
-    - { text: "Only on request", correct: false }
+    - { text: "In a machine-readable format, detectable as AI-generated", correct: true }
+    - { text: "With a visible logo placed on every generated output", correct: false }
+    - { text: "By registering each output in an EU database of content", correct: false }
+    - { text: "Through a notice that is shown only when a user requests one", correct: false }
   explanation: Article 50(2). Visible labels for deepfakes are a separate deployer duty.
 
 - id: transparency-date
@@ -37,11 +37,11 @@
   format: multipleChoice
   prompt: When must Article 50 information be given?
   options:
-    - { text: "Clearly and distinguishably, at the latest at the first interaction or exposure", correct: true }
-    - { text: "Within 30 days", correct: false }
-    - { text: "In the terms and conditions only", correct: false }
-    - { text: "Only when asked", correct: false }
-  explanation: Article 50(5), which also requires accessibility.
+    - { text: "Clearly, at the latest at the first interaction or exposure", correct: true }
+    - { text: "Within 30 days of the first interaction with the system", correct: false }
+    - { text: "In the terms and conditions, if the user has accepted them", correct: false }
+    - { text: "When the user asks for it during the interaction", correct: false }
+  explanation: "Article 50(5): clear and distinguishable, and it must meet accessibility requirements."
 
 # understand
 - id: obvious
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why is the "obvious" exception for chatbots narrow in practice?
   options:
-    - { text: "Fluent, personal assistants are exactly where a reasonable person may not realise they are talking to AI", correct: true }
-    - { text: "The exception was removed by the Omnibus", correct: false }
-    - { text: "It only applies to voice systems", correct: false }
-    - { text: "It requires regulator approval", correct: false }
+    - { text: "Fluent, personal replies may leave users unsure they face an AI", correct: true }
+    - { text: "The Omnibus removed that exception, so it no longer applies at all", correct: false }
+    - { text: "It applies only to voice systems, and written chat is outside it", correct: false }
+    - { text: "It needs prior approval from the regulator for each system using it", correct: false }
   explanation: The test is a reasonably well-informed, observant and circumspect person.
 
 - id: editorial
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: When does a deployer NOT have to disclose AI-generated text published to inform the public on matters of public interest?
   options:
-    - { text: "When the text had human review or editorial control and someone holds editorial responsibility", correct: true }
-    - { text: "When it is shorter than 500 words", correct: false }
-    - { text: "When it is published on social media", correct: false }
-    - { text: "Never; it must always be disclosed", correct: false }
+    - { text: "When it had human editorial control and someone is responsible", correct: true }
+    - { text: "When it is shorter than 500 words, whatever the subject it covers", correct: false }
+    - { text: "When it is posted on social media rather than on the bank's website", correct: false }
+    - { text: "Never, because all AI-written text for the public must be disclosed", correct: false }
   explanation: Article 50(4).
 
 - id: why-machine
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why does the marking duty include "as far as technically feasible"?
   options:
-    - { text: "Each technique has limits, such as metadata stripped by screenshots and text watermarks weakened by paraphrase", correct: true }
-    - { text: "Marking is optional", correct: false }
-    - { text: "Only large providers must mark", correct: false }
-    - { text: "Marking is only needed for images", correct: false }
+    - { text: "Each technique has limits, like stripped metadata and paraphrased text", correct: true }
+    - { text: "Marking is optional for any provider that cannot afford the tooling", correct: false }
+    - { text: "Only providers above a size threshold must mark what they generate", correct: false }
+    - { text: "Marking applies to images, while text and audio are left out", correct: false }
   explanation: The Act sets the outcome and relies on codes of practice for technique.
 
 - id: own-chatbot
@@ -82,10 +82,10 @@
   format: multipleChoice
   prompt: A bank builds its own customer chatbot on a vendor's general-purpose model. Whose duty is the Article 50(1) disclosure?
   options:
-    - { text: "The bank's, as provider of the chatbot system", correct: true }
-    - { text: "The model vendor's only", correct: false }
-    - { text: "The customer's", correct: false }
-    - { text: "Nobody's, since the model is general-purpose", correct: false }
+    - { text: "The bank's, as the provider of its own chatbot system", correct: true }
+    - { text: "The model vendor's, since it built the underlying model", correct: false }
+    - { text: "The customer's, who should check that they face an AI", correct: false }
+    - { text: "Nobody's, because the underlying model is general-purpose", correct: false }
   explanation: Whoever puts the interacting system into service is its provider.
 
 # apply
@@ -94,10 +94,10 @@
   format: multipleChoice
   prompt: A bank's marketing team publishes a synthetic video of its CEO speaking. Which duty applies?
   options:
-    - { text: "The bank, as deployer, must disclose that the video is artificially generated", correct: true }
-    - { text: "None, since the CEO agreed", correct: false }
-    - { text: "Only the video tool's provider has duties", correct: false }
-    - { text: "It is a prohibited practice", correct: false }
+    - { text: "The bank, as deployer, must disclose the video is AI-generated", correct: true }
+    - { text: "None, because the CEO gave consent, which removes the disclosure duty", correct: false }
+    - { text: "Only the video tool's provider has duties, and the bank has none", correct: false }
+    - { text: "The video is a prohibited practice, so the bank cannot publish it", correct: false }
   explanation: Article 50(4) covers deepfakes; consent of the person does not remove disclosure.
 
 - id: letters
@@ -105,13 +105,13 @@
   format: scenario
   prompt: "Staff use a generative tool to draft private letters to customers, and review each letter before sending. Must the bank disclose each letter as AI-generated under Article 50(4)?"
   options:
-    - { text: "No", correct: true }
-    - { text: "Yes", correct: false }
-    - { text: "Only if the customer asks", correct: false }
+    - { text: "No, private letters sent to customers need no disclosure", correct: true }
+    - { text: "Yes, every AI-assisted letter needs a disclosure", correct: false }
+    - { text: "Only if the customer asks about how it was written", correct: false }
   reasons:
-    - { text: "The public-interest text duty covers text published to inform the public, not private correspondence", correct: true }
-    - { text: "Letters are not text", correct: false }
-    - { text: "Banks are exempt from Article 50", correct: false }
+    - { text: "The duty covers text published to inform the public, not private letters", correct: true }
+    - { text: "Letters are not text, so the generative tool rules do not reach them", correct: false }
+    - { text: "Banks are exempt from Article 50 because they are regulated financial entities", correct: false }
   explanation: The tool's provider still has the machine-readable marking duty.
 
 - id: voice-line
@@ -119,10 +119,10 @@
   format: multipleChoice
   prompt: A bank replaces its phone menu with an AI voice agent. When must callers be told they are speaking to an AI?
   options:
-    - { text: "At the latest at the start of the call", correct: true }
-    - { text: "At the end of the call", correct: false }
-    - { text: "Only if they ask", correct: false }
-    - { text: "In the privacy policy", correct: false }
+    - { text: "At the start of the call at the latest, in clear words", correct: true }
+    - { text: "At the end of the call, in a short closing message", correct: false }
+    - { text: "If the caller asks whether they are speaking to a person", correct: false }
+    - { text: "In the privacy policy that callers can read online", correct: false }
   explanation: First interaction is the latest point.
 
 - id: assign-duties
@@ -130,10 +130,10 @@
   format: multipleChoice
   prompt: A bank deploys a vendor's voice assistant that also detects stress in callers' voices. Which Article 50 duty is the bank's own, as deployer?
   options:
-    - { text: "Informing callers about the emotion recognition", correct: true }
-    - { text: "Designing the assistant to say it is an AI", correct: false }
-    - { text: "Marking generated audio in machine-readable form", correct: false }
-    - { text: "None; all Article 50 duties are the vendor's", correct: false }
+    - { text: "Informing callers that emotion recognition is in operation", correct: true }
+    - { text: "Designing the assistant so that it says it is an AI to callers", correct: false }
+    - { text: "Marking the generated audio in a machine-readable format", correct: false }
+    - { text: "None of them, as every Article 50 duty falls on the vendor", correct: false }
   explanation: Disclosure design and marking are provider duties; emotion recognition notices are the deployer's.
 
 # analyse
@@ -154,10 +154,10 @@
   format: multipleChoice
   prompt: An insurer's chat assistant gives individuals a price for health insurance. Which statement is right?
   options:
-    - { text: "It carries high-risk duties for pricing and the Article 50 disclosure for the chat", correct: true }
-    - { text: "Article 50 replaces the high-risk duties", correct: false }
-    - { text: "High-risk duties replace Article 50", correct: false }
-    - { text: "Neither applies to insurers", correct: false }
+    - { text: "It carries the high-risk duties and the Article 50 disclosure", correct: true }
+    - { text: "Article 50 replaces the high-risk duties for this chat product", correct: false }
+    - { text: "The high-risk duties replace Article 50 once they apply", correct: false }
+    - { text: "Neither applies, because insurers are outside the Act's scope", correct: false }
   explanation: Transparency is a floor that stacks with the tier's duties.
 
 - id: screenshot
@@ -165,10 +165,10 @@
   format: multipleChoice
   prompt: A provider marks images only with metadata. Users share screenshots of the images. What is the weakness?
   options:
-    - { text: "Screenshots strip metadata, so the marking may not be robust as the duty expects", correct: true }
-    - { text: "Screenshots are not covered by the Act", correct: false }
-    - { text: "Metadata marking is prohibited", correct: false }
-    - { text: "None; metadata is always enough", correct: false }
+    - { text: "Screenshots strip metadata, so the marking may not be robust", correct: true }
+    - { text: "Screenshots fall outside the Act, so no marking is needed", correct: false }
+    - { text: "Metadata marking is prohibited, so only watermarks are allowed", correct: false }
+    - { text: "There is none, as metadata is always enough for this duty", correct: false }
   explanation: The duty asks for effective, robust and reliable solutions as far as feasible.
 
 # evaluate
@@ -177,10 +177,10 @@
   format: multipleChoice
   prompt: A product owner wants the bank's assistant to present itself as "Emma from customer service" without mentioning AI, to raise satisfaction. What is the right response?
   options:
-    - { text: "Keep the persona if wanted, but disclose clearly at the start that Emma is an AI assistant", correct: true }
-    - { text: "Approve it; names make it obvious", correct: false }
-    - { text: "Approve it if satisfaction rises", correct: false }
-    - { text: "Ban personas entirely", correct: false }
+    - { text: "Keep the persona, but say at the start that Emma is an AI", correct: true }
+    - { text: "Approve it as it is, since a human name makes it obvious", correct: false }
+    - { text: "Approve it if satisfaction scores rise after a pilot test", correct: false }
+    - { text: "Ban personas entirely, since a name is deceptive in itself", correct: false }
   explanation: A human name makes it less obvious, so disclosure matters more.
 
 - id: commentary
@@ -188,13 +188,13 @@
   format: scenario
   prompt: "A bank publishes AI-drafted daily market commentary for the public. Which approach meets Article 50 with the least friction?"
   options:
-    - { text: "Have an analyst edit each piece under named editorial responsibility", correct: true }
-    - { text: "Publish unedited without disclosure", correct: false }
-    - { text: "Stop publishing commentary", correct: false }
+    - { text: "Have an analyst edit each piece under named responsibility", correct: true }
+    - { text: "Publish it unedited and without any disclosure on the web page", correct: false }
+    - { text: "Stop publishing any commentary until the Act has been amended", correct: false }
   reasons:
-    - { text: "Human editorial control with someone responsible removes the disclosure duty for public-interest text", correct: true }
-    - { text: "Market commentary is never public interest", correct: false }
-    - { text: "Disclosure is prohibited for financial content", correct: false }
+    - { text: "Editorial control with a responsible person removes the disclosure duty", correct: true }
+    - { text: "Market commentary is not a matter of public interest, so Article 50 skips it", correct: false }
+    - { text: "Financial supervisors forbid disclosure labels on published market content", correct: false }
   explanation: Disclosing is also compliant; editorial control is often better for quality anyway.
 
 - id: floor
@@ -202,8 +202,8 @@
   format: multipleChoice
   prompt: Which policy best reflects how Article 50 relates to the other tiers?
   options:
-    - { text: "Every customer-facing AI system meets Article 50, and then adds what its tier requires", correct: true }
-    - { text: "Only minimal-risk systems need Article 50", correct: false }
-    - { text: "High-risk systems are exempt from Article 50", correct: false }
-    - { text: "Article 50 applies only to general-purpose models", correct: false }
+    - { text: "Every customer-facing AI system meets Article 50 and adds its tier's duties", correct: true }
+    - { text: "Only minimal-risk systems need Article 50, as others have their own rules", correct: false }
+    - { text: "High-risk systems are exempt from Article 50 as they have stricter duties", correct: false }
+    - { text: "Article 50 applies only to general-purpose models, not to chatbots", correct: false }
   explanation: Paragraph 6 says Article 50 does not affect Chapter III; duties stack.

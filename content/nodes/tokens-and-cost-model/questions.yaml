@@ -5,9 +5,9 @@
   prompt: Which of these does NOT count toward a request's context window?
   options:
     - { text: "Tokens from an earlier request that the client did not resend", correct: true }
-    - { text: "The tool definitions", correct: false }
-    - { text: "The thinking the model produces in this turn", correct: false }
-    - { text: "A tool result returned in the messages", correct: false }
+    - { text: "The tool definitions sent along with this request", correct: false }
+    - { text: "The thinking the model writes in this turn, before the answer", correct: false }
+    - { text: "A tool result included in the messages of this request", correct: false }
   explanation: The API is stateless, so only what this request carries counts. Tools, messages, tool results and the turn's own output and thinking all do.
 
 - id: output-ratio
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: On current Claude models (as of 2026-12-04), how does the price of an output token compare with an input token on the same model?
   options:
-    - { text: "Output costs 5 times as much", correct: true }
-    - { text: "They cost the same", correct: false }
-    - { text: "Output costs 2 times as much", correct: false }
-    - { text: "Output costs 10 times as much", correct: false }
+    - { text: "Output costs 5 times as much on current models", correct: true }
+    - { text: "Input and output cost the same per token", correct: false }
+    - { text: "Output costs 2 times as much on every model", correct: false }
+    - { text: "Output costs 10 times as much on Opus models only", correct: false }
   explanation: Sonnet 5.5 is 2 and 10 USD per MTok, Opus 5.5 is 4 and 20, Haiku 5.5 is 0.10 and 0.50. The ratio is 5 on all of them.
 
 - id: tokenizer-change
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Anthropic's docs say the tokenizer introduced with Claude Opus 4.7 changes token counts for the same text by about how much?
   options:
-    - { text: "About 30% more tokens", correct: true }
-    - { text: "About 30% fewer tokens", correct: false }
-    - { text: "No change; tokenizers are shared across model families", correct: false }
-    - { text: "About 3 times as many tokens", correct: false }
+    - { text: "About 30% more tokens for the same text, on the newer tokenizer", correct: true }
+    - { text: "About 30% fewer tokens for the same text", correct: false }
+    - { text: "No change, because tokenizers are shared across model families", correct: false }
+    - { text: "About 3 times as many tokens, mostly on code", correct: false }
   explanation: The newer tokenizer produces about 30% more tokens, so a migration can raise cost at an unchanged price per token.
 
 - id: one-call-cost
@@ -52,10 +52,10 @@
   format: multipleChoice
   prompt: Output tokens are priced 5 times higher than input, yet in a long agent run input is usually most of the bill. Why?
   options:
-    - { text: "Every call resends the whole history, so input grows with the square of the number of turns", correct: true }
-    - { text: "Input tokens are billed twice, once on the way in and once in the cache", correct: false }
-    - { text: "Output tokens are free once they are in the history", correct: false }
-    - { text: "Agents produce almost no output", correct: false }
+    - { text: "Each call resends the whole history, so input grows with the square of the turns", correct: true }
+    - { text: "Input is billed twice, once when sent and again when the model reads it back", correct: false }
+    - { text: "Output tokens stop being billed after the first turn, so only input still costs money", correct: false }
+    - { text: "Agents usually produce almost no output, so the higher output price hardly matters", correct: false }
   explanation: Turn i sends s + i k tokens. Summed over n turns that is n s + k n(n+1)/2, which grows with n². Output only grows with n.
 
 - id: latency-lever
@@ -63,13 +63,13 @@
   format: scenario
   prompt: "A support answer takes 9 seconds. Option A cuts the prompt from 30,000 to 15,000 tokens. Option B cuts the answer from 800 to 400 tokens. Which roughly halves the wait, and why?"
   options:
-    - { text: "Option B", correct: true }
-    - { text: "Option A", correct: false }
-    - { text: "Both equally", correct: false }
+    - { text: "Option B, the cut from 800 to 400 tokens of answer text", correct: true }
+    - { text: "Option A, the cut from 30,000 to 15,000 prompt tokens", correct: false }
+    - { text: "Both, since each cuts the total token count in half", correct: false }
   reasons:
-    - { text: "Output is generated one token after another, so total time follows output length", correct: true }
-    - { text: "Input is generated one token at a time, so it dominates the wait", correct: false }
-    - { text: "Latency depends only on the model, not on token counts", correct: false }
+    - { text: "Output tokens are generated one after another, so total time follows output length", correct: true }
+    - { text: "Input tokens are generated one at a time, so the prompt length sets most of the wait", correct: false }
+    - { text: "Latency usually depends on the model and servers, not on how many tokens move", correct: false }
   explanation: Input is processed in parallel and mostly moves time to first token. Halving output halves the generation time; halving input mostly halves the cost.
 
 - id: tokens-per-word
@@ -77,10 +77,10 @@
   format: multipleChoice
   prompt: You estimated a document at 10,000 tokens using "1 token per 0.75 English words". The document is mostly JSON and Danish. What is the likely error?
   options:
-    - { text: "The estimate is too low: JSON, numbers and Danish split into more tokens per word", correct: true }
-    - { text: "The estimate is too high: structured text compresses into fewer tokens", correct: false }
-    - { text: "It is exact, because tokens are a fixed share of characters", correct: false }
-    - { text: "It is exact as long as you use the same provider", correct: false }
+    - { text: "Too low: JSON, numbers and Danish split into more tokens per word", correct: true }
+    - { text: "Too high: structured text packs into fewer tokens than English prose", correct: false }
+    - { text: "Close enough: tokens are a fixed share of characters in any text", correct: false }
+    - { text: "Within a few percent, since one provider's models share a tokenizer", correct: false }
   explanation: Word-based rules of thumb come from English prose. Count with the model's own token counter.
 
 - id: quadratic-spot
@@ -185,10 +185,10 @@
     inshare: i * 2 / (i * 2 + o * 10) * 100
   prompt: "A RAG call on Sonnet 5.5 (2 USD in, 10 USD out per MTok) sends {i:int} tokens of retrieved passages and returns {o:int} tokens. A colleague wants to shorten the answers to cut cost. What does the arithmetic say?"
   options:
-    - { text: "Input is {inshare:d1}% of the cost; trimming retrieval saves far more than shorter answers", correct: true }
-    - { text: "Output is priced 5 times higher, so it is most of the cost", correct: false }
-    - { text: "Input and output cost the same in total, so either works", correct: false }
-    - { text: "Neither matters; cost is per request, not per token", correct: false }
+    - { text: "Input is {inshare:d1}% of the cost, so trimming retrieval beats shortening answers", correct: true }
+    - { text: "Output is priced 5 times higher, so it makes up most of the bill on each call", correct: false }
+    - { text: "Input and output cost the same in total, so either change would save as much", correct: false }
+    - { text: "Neither change matters, because the provider bills per request and not per token", correct: false }
   explanation: "{i:int} × 2 against {o:int} × 10: input is {inshare:d1}% of the bill. Price per token is not cost per call."
 
 - id: window-as-target
@@ -209,13 +209,13 @@
   format: scenario
   prompt: "A nightly job summarises 20,000 support tickets for a report read the next morning. Which setup is best?"
   options:
-    - { text: "Send the requests through the Batch API", correct: true }
+    - { text: "Send the requests as a batch job through the Batch API", correct: true }
     - { text: "Send synchronous requests as fast as rate limits allow", correct: false }
     - { text: "Move to the largest model to reduce the number of calls", correct: false }
   reasons:
-    - { text: "Nobody waits for the result, and batch halves both input and output prices", correct: true }
-    - { text: "Batch requests get a larger context window", correct: false }
-    - { text: "Synchronous calls are cheaper because they finish sooner", correct: false }
+    - { text: "Nobody waits for the result, and the Batch API halves both input and output prices", correct: true }
+    - { text: "Batch requests are given a larger context window than synchronous ones", correct: false }
+    - { text: "Synchronous calls usually cost less per token, because they finish sooner", correct: false }
   explanation: Work with hours of slack is the case the Batch API's 50% discount is for.
 
 - id: haiku-near-step
@@ -224,12 +224,12 @@
   prompt: "A Haiku 5.5 classifier sends prompts of 98,000 to 104,000 tokens, mostly a fixed list of 3,000 examples. What is the best change?"
   options:
     - { text: "Trim the example list so every prompt stays at or under 100,000 tokens", correct: true }
-    - { text: "Move to Sonnet 5.5, which has a flat price", correct: false }
-    - { text: "Leave it; a few thousand tokens cannot matter much", correct: false }
+    - { text: "Move to Sonnet 5.5, which keeps one flat price across the whole 1M window", correct: false }
+    - { text: "Leave it as it is, because a few thousand tokens cannot matter much", correct: false }
   reasons:
     - { text: "Above 100,000 tokens the whole request is billed at 5 times the input rate", correct: true }
-    - { text: "Haiku 5.5 rejects prompts over 100,000 tokens", correct: false }
-    - { text: "Sonnet 5.5 input is cheaper than Haiku 5.5 input", correct: false }
+    - { text: "Haiku 5.5 rejects prompts over 100,000 tokens with an error on the whole request", correct: false }
+    - { text: "Sonnet 5.5 input is cheaper than Haiku 5.5 input at any prompt length", correct: false }
   explanation: The step applies to the whole request, so a prompt just over it costs 5 times as much. Sonnet 5.5 at 2 USD per MTok is dearer than either Haiku rate.
 
 - id: budget-estimate
@@ -237,8 +237,8 @@
   format: multipleChoice
   prompt: You must estimate the monthly cost of a new 25-turn agent before building it. Which estimate do you trust most?
   options:
-    - { text: "Prefix and per-turn growth measured on a prototype with the target model's token counter, summed over turns", correct: true }
-    - { text: "Words in a typical final transcript × 1.33, times the output price", correct: false }
-    - { text: "The final context length times the input price, once per run", correct: false }
-    - { text: "The token counts from the previous model, since prices per token are similar", correct: false }
+    - { text: "Prototype prefix and per-turn growth, summed over turns, counted with the target model's tokenizer", correct: true }
+    - { text: "Words in a typical final transcript, times 1.33 tokens per word, priced at the output rate", correct: false }
+    - { text: "The final context length times the input price, charged once for the whole run, plus the output tokens", correct: false }
+    - { text: "Token counts measured on the previous model, since prices per token are usually similar across models", correct: false }
   explanation: The run bills the sum over turns, counted with the target model's tokenizer. The final context counts only the last call; a word rule and an old tokenizer both undercount.

@@ -4,21 +4,21 @@
   format: multipleChoice
   prompt: What is an evaluator and optimizer loop?
   options:
-    - { text: "One call drafts, another judges and gives feedback, and the draft is revised until it passes or the loop stops", correct: true }
-    - { text: "Several calls answer at once and the majority wins", correct: false }
-    - { text: "A classifier sends each input to a specialised prompt", correct: false }
-    - { text: "A fixed chain with a code check between steps", correct: false }
-  explanation: It is the workflow with a cycle; the others run each step once.
+    - { text: "One call drafts, another judges it, and the draft is revised until it passes", correct: true }
+    - { text: "Several calls answer the same task at once, and a vote picks the majority answer", correct: false }
+    - { text: "A classifier sends each input to the specialised prompt that suits it best", correct: false }
+    - { text: "A fixed chain of calls, with a code check between each pair of steps", correct: false }
+  explanation: "It is the workflow with a cycle, and the loop stops on a pass or a limit; the others run each step once."
 
 - id: fit-signs
   depth: remember
   format: multipleChoice
   prompt: Which two signs, per Anthropic's guide, show a task fits an evaluator and optimizer loop?
   options:
-    - { text: "Human feedback visibly improves the output, and a model can write such feedback itself", correct: true }
-    - { text: "The task is long, and the model is large", correct: false }
-    - { text: "The output is JSON, and a schema exists", correct: false }
-    - { text: "Latency does not matter, and the budget is large", correct: false }
+    - { text: "Human feedback visibly improves output, and a model can write it too", correct: true }
+    - { text: "The task is long, and a large model is needed to finish it in one pass", correct: false }
+    - { text: "The output is JSON, and a schema exists to check it automatically", correct: false }
+    - { text: "Latency does not matter, and the budget for repeated calls is large", correct: false }
   explanation: If feedback does not help or a model cannot give it, extra rounds only spend money.
 
 - id: exits
@@ -27,9 +27,9 @@
   prompt: Which set of exits should every evaluator loop have?
   options:
     - { text: "Pass, a round or token budget, and a no-progress check", correct: true }
-    - { text: "Pass only; the loop runs until the draft is right", correct: false }
-    - { text: "A budget only; the evaluator is advisory", correct: false }
-    - { text: "Whatever the generator decides", correct: false }
+    - { text: "Pass only, so the loop runs until the draft is right, however long", correct: false }
+    - { text: "A budget only, with the evaluator treated as advisory by the loop", correct: false }
+    - { text: "Whichever exits the generator decides on, since it knows the draft best", correct: false }
   explanation: Without a budget and a no-progress check, a draft the generator cannot fix loops until money runs out.
 
 - id: pass-prob
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why does a model judging its own draft, with the same prompt and context, catch few errors?
   options:
-    - { text: "It shares the blind spots that produced the errors", correct: true }
-    - { text: "Models cannot read their own output", correct: false }
-    - { text: "The API forbids it", correct: false }
-    - { text: "Judging needs a larger context window", correct: false }
+    - { text: "It shares the blind spots that produced the errors, so it misses them", correct: true }
+    - { text: "Models cannot read their own output once it has been written to the page", correct: false }
+    - { text: "The API forbids a call from judging output that an earlier call made", correct: false }
+    - { text: "Judging a draft needs a larger context window than writing one does", correct: false }
   explanation: Give the evaluator a different role, explicit criteria and, where possible, tools or ground truth the generator lacked.
 
 - id: feedback-quality
@@ -71,13 +71,13 @@
   format: scenario
   prompt: "Feedback A: \"Make it better.\" Feedback B: \"Section 3 states a 2025 rate; the brief requires the 2026 rate from the attached table.\" Which drives a useful revision, and why?"
   options:
-    - { text: "Feedback B", correct: true }
-    - { text: "Feedback A", correct: false }
-    - { text: "Both equally", correct: false }
+    - { text: "Feedback B, the one naming section 3 and the rate", correct: true }
+    - { text: "Feedback A, since a short note leaves the generator room to improve", correct: false }
+    - { text: "Both equally, since each tells the generator the draft needs work", correct: false }
   reasons:
-    - { text: "It names the failing criterion, the evidence and the fix", correct: true }
-    - { text: "Longer feedback is always better", correct: false }
-    - { text: "Vague feedback lets the generator be creative", correct: false }
+    - { text: "It names the failing criterion, the evidence and the fix to apply", correct: true }
+    - { text: "Longer feedback is always better because it gives the generator more context to use", correct: false }
+    - { text: "Vague feedback lets the generator be creative and explore more of the possible answers", correct: false }
   explanation: Actionable feedback is criterion, evidence and fix. Vague feedback sends the revision in a random direction.
 
 - id: stamped-failures
@@ -138,10 +138,10 @@
   format: multipleChoice
   prompt: Each round of a loop appends the new draft and critique to the history, and round 5 costs four times round 1. What fixes it?
   options:
-    - { text: "Send only the task, the latest draft and the latest feedback each round", correct: true }
-    - { text: "Lower the round limit to 1", correct: false }
-    - { text: "Use a larger context window", correct: false }
-    - { text: "Ask the evaluator for shorter feedback", correct: false }
+    - { text: "Send only the task, the latest draft and the latest feedback in each new round", correct: true }
+    - { text: "Keep every earlier draft and critique, since older rounds guide the next revision", correct: false }
+    - { text: "Move to a larger context window, so the longer history stops costing more", correct: false }
+    - { text: "Ask the evaluator for shorter feedback, while every old draft stays in the history", correct: false }
   explanation: Older drafts and critiques rarely help the next revision; keeping only the latest keeps cost per round flat.
 
 # analyse
@@ -162,11 +162,11 @@
   format: multipleChoice
   prompt: A loop keeps failing on "uses the customer's current contract terms", and revisions never fix it. What is the most likely cause?
   options:
-    - { text: "The generator does not have the contract terms, so feedback cannot help; it needs a retrieval step or tool", correct: true }
-    - { text: "The round limit is too low", correct: false }
-    - { text: "The judge is too strict and should be relaxed", correct: false }
-    - { text: "The temperature is too low", correct: false }
-  explanation: Feedback only helps when the fix is within the generator's reach. Missing information needs a tool, not another round.
+    - { text: "The generator lacks the contract terms, so it needs retrieval or a tool", correct: true }
+    - { text: "The round limit is too low, so the loop stops before a fix can be reached", correct: false }
+    - { text: "The judge is too strict, so its criterion should be relaxed or dropped", correct: false }
+    - { text: "The temperature is too low, so every revision repeats the same draft text", correct: false }
+  explanation: "Feedback only helps when the fix is within the generator's reach. Missing information, such as the contract terms, needs a retrieval step or a tool, not another round."
 
 - id: judge-error-share
   depth: analyse
@@ -186,13 +186,13 @@
   format: scenario
   prompt: "A first draft passes 98% of the time. Adding an evaluator costs 0.004 USD per task and would catch most of the 2%. A failure costs 1 USD to fix by hand. Add the loop?"
   options:
-    - { text: "Yes", correct: true }
-    - { text: "No", correct: false }
-    - { text: "Only with a larger model", correct: false }
+    - { text: "Yes, add the evaluator to the pipeline", correct: true }
+    - { text: "Skip it, keep the single draft and fix failures by hand", correct: false }
+    - { text: "Only with a larger model acting as the evaluator", correct: false }
   reasons:
-    - { text: "Expected failure cost is about 0.02 USD per task, five times the evaluator's cost", correct: true }
-    - { text: "Loops are always worth adding", correct: false }
-    - { text: "98% is good enough for any task", correct: false }
+    - { text: "Failures cost about 0.02 USD per task, five times the evaluator's cost", correct: true }
+    - { text: "Loops are always worth adding once a task has any failure rate at all, whatever it costs", correct: false }
+    - { text: "98% is good enough here, so an extra check cannot pay back, whatever it costs", correct: false }
   explanation: Price the loop against the cost of the errors it catches. At 0.01 USD per failure, the same loop would not pay.
 
 - id: return-on-fail
@@ -200,10 +200,10 @@
   format: multipleChoice
   prompt: A loop hits its round limit without a pass. What should it return?
   options:
-    - { text: "The best draft with the remaining objections attached, flagged for a person", correct: true }
-    - { text: "The last draft, as if it had passed", correct: false }
-    - { text: "Nothing, and log an error", correct: false }
-    - { text: "Restart with a fresh round budget", correct: false }
+    - { text: "The best draft, with the objections attached and flagged for a person", correct: true }
+    - { text: "The last draft with no notes attached, as if it had passed the evaluator", correct: false }
+    - { text: "Nothing at all, with an error logged and no draft or notes returned", correct: false }
+    - { text: "A restart with a fresh round budget, repeated until some draft passes", correct: false }
   explanation: The cases a loop cannot fix are the ones that most need a human; hiding them defeats the loop.
 
 - id: judge-design
@@ -211,11 +211,11 @@
   format: scenario
   prompt: "A code-writing loop uses a model to judge whether the code is correct. The repository has a fast test suite. What is the best evaluator?"
   options:
-    - { text: "Run the tests, and use the model judge only for style criteria the tests cannot check", correct: true }
-    - { text: "Keep the model judge for everything", correct: false }
-    - { text: "Ask the generator whether its code is correct", correct: false }
+    - { text: "Run the tests, with a model judge only for criteria they cannot check", correct: true }
+    - { text: "Keep the model judge for all criteria, since it reads code like a person", correct: false }
+    - { text: "Ask the generator whether its code is correct, as it knows the code best", correct: false }
   reasons:
-    - { text: "A deterministic pass means something, and test failures are precise feedback", correct: true }
-    - { text: "Model judges cannot read code", correct: false }
-    - { text: "Tests are slower than model calls", correct: false }
+    - { text: "A passing test means something, and failures give precise feedback", correct: true }
+    - { text: "Model judges cannot read code, so they cannot find any bugs in it", correct: false }
+    - { text: "Tests are slower than model calls, so they should run at the end", correct: false }
   explanation: Use the most trustworthy evaluator for each criterion, and a model only where code cannot judge.

@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is the right unit of analysis when planning where AI fits in a company?
   options:
-    - { text: "Tasks within workflows", correct: true }
-    - { text: "Whole job titles", correct: false }
-    - { text: "Departments", correct: false }
-    - { text: "Software licences", correct: false }
+    - { text: "Individual tasks inside a workflow", correct: true }
+    - { text: "Whole jobs, grouped by job title", correct: false }
+    - { text: "Departments, ranked by headcount", correct: false }
+    - { text: "Software licences, counted per seat", correct: false }
   explanation: A job bundles tasks with very different AI fit.
 
 - id: automate-def
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What distinguishes automation from augmentation?
   options:
-    - { text: "In automation the model does the task and people check it; in augmentation the model helps a person do it", correct: true }
-    - { text: "Automation uses agents; augmentation uses chat", correct: false }
-    - { text: "Automation is cheaper in every case", correct: false }
-    - { text: "Augmentation is only for coding", correct: false }
+    - { text: "Automation has the model do the task and people check it; augmentation has it help a person", correct: true }
+    - { text: "Automation always needs an agent framework, while augmentation only ever works through a chat window", correct: false }
+    - { text: "Automation is usually cheaper, so augmentation is worth it only for coding and similar tasks", correct: false }
+    - { text: "Automation removes people from the task for good, while augmentation keeps them as a backup reviewer", correct: false }
   explanation: Both are valid; they fit different tasks.
 
 - id: api-pattern
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: In Anthropic's March 2026 Economic Index, how did API use differ from chat use?
   options:
-    - { text: "API workflows were more directive, with customer service tasks common", correct: true }
-    - { text: "API use was mostly learning and validation", correct: false }
-    - { text: "API use had no coding", correct: false }
-    - { text: "There was no difference", correct: false }
+    - { text: "API work was more directive, and customer service tasks were common", correct: true }
+    - { text: "API work leaned to learning and validation, with customer service rare", correct: false }
+    - { text: "API work was mostly collaborative, and it contained almost no coding tasks", correct: false }
+    - { text: "API work differed little from chat in how tasks were handled", correct: false }
   explanation: Companies building models into systems tend to automate.
 
 - id: concentration
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: About what share of API traffic did the top ten tasks account for in that report?
   options:
-    - { text: "About a third", correct: true }
-    - { text: "About 1%", correct: false }
-    - { text: "About 90%", correct: false }
-    - { text: "About half of 1%", correct: false }
+    - { text: "Roughly a third of it", correct: true }
+    - { text: "Roughly 1%, so work is spread very thinly", correct: false }
+    - { text: "Roughly 90%, so almost all traffic is in them", correct: false }
+    - { text: "Roughly half of 1%, a tiny slice of traffic", correct: false }
   explanation: Value concentrates in a few high-volume tasks.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why does asking "can AI do the credit officer's job?" lead planning astray?
   options:
-    - { text: "The job mixes tasks AI does well with tasks it should not do, so the answer is always misleading", correct: true }
-    - { text: "Credit officers are exempt from AI", correct: false }
-    - { text: "AI can do every job", correct: false }
-    - { text: "Jobs are too small a unit", correct: false }
+    - { text: "The job mixes tasks AI does well with others it should not do", correct: true }
+    - { text: "Credit officers are exempt from AI under the AI Act, so the question is moot anyway", correct: false }
+    - { text: "AI can do every job once it has enough data, so the question is trivial", correct: false }
+    - { text: "Jobs are too small a unit, so planning should happen for the whole company at once", correct: false }
   explanation: It produces hype or dismissal instead of projects.
 
 - id: rules-code
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why is checking explicit credit policy rules a poor task for a language model?
   options:
-    - { text: "Explicit rules are cheaper and more reliable in code", correct: true }
-    - { text: "Models cannot read rules", correct: false }
-    - { text: "Policy rules are confidential", correct: false }
-    - { text: "Rules change too rarely", correct: false }
+    - { text: "Explicit rules are cheaper and more reliable in code than in a model", correct: true }
+    - { text: "Models cannot read written rules, so they fail on any policy text", correct: false }
+    - { text: "Policy rules are confidential, so a model may never see them", correct: false }
+    - { text: "Rules change too rarely for a model to add anything useful", correct: false }
   explanation: Use the simplest mechanism that does the job.
 
 - id: workflow
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Extraction now takes 2 minutes instead of 15, but customers see no faster decisions. What is the most likely reason?
   options:
-    - { text: "The workflow still queues work elsewhere, so saved time was not captured", correct: true }
-    - { text: "The model is too slow", correct: false }
-    - { text: "Extraction does not matter", correct: false }
-    - { text: "Customers do not notice speed", correct: false }
+    - { text: "The workflow still queues work elsewhere, so the saved time was not captured", correct: true }
+    - { text: "The model is far too slow once it runs inside the real production system at scale", correct: false }
+    - { text: "Extraction rarely matters to the customer, so speeding it up is pointless", correct: false }
+    - { text: "Customers do not notice speed, so cycle time is never a real measure", correct: false }
   explanation: Task savings become value only when the workflow changes.
 
 - id: rule-of-thumb
@@ -83,9 +83,9 @@
   prompt: When should a task be automated rather than augmented?
   options:
     - { text: "When output is cheap to check and errors are cheap to fix", correct: true }
-    - { text: "Whenever the model is accurate in a demo", correct: false }
-    - { text: "When the task needs expert judgement", correct: false }
-    - { text: "When errors are expensive", correct: false }
+    - { text: "Whenever the model looks accurate in a vendor demo", correct: false }
+    - { text: "Only when the task needs expert judgement to complete", correct: false }
+    - { text: "Whenever errors are expensive, so a model has to run alone", correct: false }
   explanation: Judgement-heavy or high-cost tasks suit augmentation.
 
 # apply
@@ -108,9 +108,9 @@
   prompt: For an insurance claims handler, which task is the best first candidate for automation?
   options:
     - { text: "Extracting dates, amounts and policy numbers from claim forms", correct: true }
-    - { text: "Deciding contested claims", correct: false }
-    - { text: "Calling a bereaved customer", correct: false }
-    - { text: "Negotiating with a lawyer", correct: false }
+    - { text: "Deciding contested claims where the facts are disputed", correct: false }
+    - { text: "Calling a bereaved customer to explain a decision", correct: false }
+    - { text: "Negotiating a settlement with the other side's lawyer", correct: false }
   explanation: High volume, structured output, cheap to check.
 
 - id: decompose
@@ -129,10 +129,10 @@
   format: multipleChoice
   prompt: Which task suits augmentation rather than automation?
   options:
-    - { text: "Drafting a credit memo the officer edits and signs", correct: true }
-    - { text: "Tagging emails by product", correct: false }
-    - { text: "Extracting invoice totals", correct: false }
-    - { text: "Translating standard form letters", correct: false }
+    - { text: "Drafting a credit memo that the officer edits and signs", correct: true }
+    - { text: "Tagging incoming emails by the product they concern", correct: false }
+    - { text: "Extracting invoice totals from supplier documents", correct: false }
+    - { text: "Translating standard form letters into other languages", correct: false }
   explanation: The memo needs judgement to check and carries the officer's name.
 
 # analyse
@@ -153,10 +153,10 @@
   format: multipleChoice
   prompt: A team found 60 AI-suitable tasks. Five of them make up 70% of the hours. What should it do first?
   options:
-    - { text: "Focus on the five high-volume tasks", correct: true }
-    - { text: "Build all 60 in parallel", correct: false }
-    - { text: "Pick the five most interesting technically", correct: false }
-    - { text: "Wait for a better model", correct: false }
+    - { text: "Focus first on the five high-volume tasks", correct: true }
+    - { text: "Build all 60 in parallel so nothing is left behind", correct: false }
+    - { text: "Pick the five that are most interesting technically", correct: false }
+    - { text: "Wait for a better model before choosing any of them", correct: false }
   explanation: Value concentrates; so should effort.
 
 - id: hidden-wait
@@ -165,9 +165,9 @@
   prompt: A pilot saves 40% of handling time but the end-to-end cycle time is unchanged. Where should the team look?
   options:
     - { text: "At queues, hand-offs and approvals between tasks", correct: true }
-    - { text: "At the model's accuracy", correct: false }
-    - { text: "At the prompt length", correct: false }
-    - { text: "At the cloud region", correct: false }
+    - { text: "At the model's accuracy on the extraction task itself", correct: false }
+    - { text: "At the length of the prompt used for the model", correct: false }
+    - { text: "At the cloud region where the model happens to run", correct: false }
   explanation: Cycle time is set by the workflow, not one task.
 
 # evaluate
@@ -176,10 +176,10 @@
   format: multipleChoice
   prompt: A board asks "how many jobs will AI replace here?" What is the most useful answer?
   options:
-    - { text: "Reframe to tasks: which high-volume tasks change, how much time is freed, and how workflows will use it", correct: true }
-    - { text: "Give a single headcount number", correct: false }
-    - { text: "Say none, to avoid worry", correct: false }
-    - { text: "Say all, to show ambition", correct: false }
+    - { text: "Reframe to tasks: which high-volume tasks change and how much time is freed", correct: true }
+    - { text: "Give a single headcount number, since boards expect one clear figure to plan around", correct: false }
+    - { text: "Say none, so that staff are not worried by the plan and the board feels calm", correct: false }
+    - { text: "Say all, to show the board that the company is ambitious about AI", correct: false }
   explanation: Task-level answers lead to decisions.
 
 - id: automate-claim
@@ -188,12 +188,12 @@
   prompt: "A vendor proposes fully automating a bank's complaint responses, which regulators review and which carry legal risk. Is automation the right mode?"
   options:
     - { text: "No; augment, with drafts that staff check and send", correct: true }
-    - { text: "Yes; automate fully", correct: false }
-    - { text: "No; keep AI out entirely", correct: false }
+    - { text: "Yes; automate fully, with a sample check afterwards", correct: false }
+    - { text: "No; keep AI out of complaints entirely", correct: false }
   reasons:
-    - { text: "Errors are expensive and checking needs judgement, which favours augmentation", correct: true }
-    - { text: "Complaints are too short for AI", correct: false }
-    - { text: "Regulators ban AI drafts", correct: false }
+    - { text: "Errors are expensive and checking needs judgement", correct: true }
+    - { text: "Complaints are too short for AI to add any real value here", correct: false }
+    - { text: "Regulators ban every AI draft in complaint handling work", correct: false }
   explanation: Drafting still saves most of the time.
 
 - id: first-move
@@ -202,7 +202,7 @@
   prompt: Which first step gives a company the best AI project pipeline?
   options:
     - { text: "A task inventory weighted by volume and time across key workflows", correct: true }
-    - { text: "Buying chat licences for everyone", correct: false }
-    - { text: "Hiring a large AI research team", correct: false }
-    - { text: "Waiting for competitors to move", correct: false }
+    - { text: "Buying chat licences for everyone and seeing what emerges", correct: false }
+    - { text: "Hiring a large AI research team before choosing any task", correct: false }
+    - { text: "Waiting for competitors to move and then copying them", correct: false }
   explanation: The inventory finds where value concentrates.

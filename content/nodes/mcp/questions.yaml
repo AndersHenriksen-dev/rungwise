@@ -6,8 +6,8 @@
   options:
     - { text: "Prompts the user, resources the application, tools the model", correct: true }
     - { text: "Prompts the model, resources the user, tools the application", correct: false }
-    - { text: "All three the model", correct: false }
-    - { text: "All three the server", correct: false }
+    - { text: "Prompts the application, resources the model, tools the user", correct: false }
+    - { text: "Prompts, resources and tools are all chosen by the server alone", correct: false }
   explanation: The controller decides when each is used; it is the spec's main design idea.
 
 - id: wire
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: What message format does MCP use?
   options:
-    - { text: "JSON-RPC 2.0", correct: true }
-    - { text: "gRPC with protobuf", correct: false }
-    - { text: "GraphQL", correct: false }
-    - { text: "Plain REST with no envelope", correct: false }
+    - { text: "JSON-RPC 2.0 messages over a standard transport", correct: true }
+    - { text: "gRPC calls encoded with protobuf messages", correct: false }
+    - { text: "GraphQL queries sent to a single endpoint", correct: false }
+    - { text: "Plain REST requests with no message envelope", correct: false }
   explanation: The spec defines MCP messages as JSON-RPC 2.0.
 
 - id: roles
@@ -27,9 +27,9 @@
   prompt: In MCP, what is a client?
   options:
     - { text: "A connector inside the host application, one per server", correct: true }
-    - { text: "The end user", correct: false }
-    - { text: "The model", correct: false }
-    - { text: "The service that offers tools", correct: false }
+    - { text: "The person who runs the host and approves its tool calls", correct: false }
+    - { text: "The model, which chooses when to call each tool", correct: false }
+    - { text: "The service that offers tools and resources to hosts", correct: false }
   explanation: The host is the AI application, clients are its connectors, and servers offer context and capabilities.
 
 - id: deprecated
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: Which features did MCP version 2026-07-28 deprecate?
   options:
-    - { text: "Sampling, roots and logging, plus the old HTTP and SSE transport", correct: true }
-    - { text: "Tools and resources", correct: false }
-    - { text: "Prompts and elicitation", correct: false }
-    - { text: "JSON-RPC", correct: false }
+    - { text: "Sampling, roots, logging and the old HTTP plus SSE transport", correct: true }
+    - { text: "Tools and resources, which are replaced by a single request type", correct: false }
+    - { text: "Prompts, elicitation and the stateless request model itself", correct: false }
+    - { text: "JSON-RPC 2.0, which is replaced by a binary message format", correct: false }
   explanation: Deprecated features keep working for at least twelve months; new implementations should not adopt them.
 
 # understand
@@ -62,12 +62,12 @@
   prompt: "A wiki server exposes \"read entire wiki\" as a tool, and the model often calls it and floods its window. What is the better design?"
   options:
     - { text: "Offer pages as resources the host attaches, plus a search tool", correct: true }
-    - { text: "Keep the tool but ask the model not to call it", correct: false }
-    - { text: "Make it a prompt", correct: false }
+    - { text: "Keep the tool, but add a line asking the model to call it rarely", correct: false }
+    - { text: "Turn it into a prompt, so the model picks the template itself", correct: false }
   reasons:
-    - { text: "Resources let the application choose what context the model sees; a search tool returns only matches", correct: true }
-    - { text: "Prompts are cheaper than tools", correct: false }
-    - { text: "Tools cannot return text", correct: false }
+    - { text: "The application chooses what to attach, and a search tool returns just matches", correct: true }
+    - { text: "Prompts are cheaper than tools, since a prompt is only a short stored template", correct: false }
+    - { text: "Tools cannot return long text, so a whole wiki must be sent as a resource", correct: false }
   explanation: Putting bulk context under model control invites the model to over-fetch.
 
 - id: stateless
@@ -76,9 +76,9 @@
   prompt: What operational benefit follows from version 2026-07-28 retiring the session id and initialise handshake?
   options:
     - { text: "Servers can run behind an ordinary load balancer without sticky sessions", correct: true }
-    - { text: "Servers no longer need authentication", correct: false }
-    - { text: "Tool calls become free", correct: false }
-    - { text: "Clients no longer need to send capabilities", correct: false }
+    - { text: "Servers can skip authentication, since each request is self-contained", correct: false }
+    - { text: "Tool results can be cached for ever, since each request is stateless", correct: false }
+    - { text: "Clients can skip sending capabilities, since servers remember them from before", correct: false }
   explanation: Each request carries what it needs, with capabilities negotiated per request.
 
 - id: annotations
@@ -126,9 +126,9 @@
   prompt: A server for a ticketing system offers these. Which should be a prompt, in MCP terms?
   options:
     - { text: "A \"triage this ticket\" template the user picks from a menu", correct: true }
-    - { text: "Creating a ticket", correct: false }
-    - { text: "The text of ticket 4471, attached by the app", correct: false }
-    - { text: "Searching tickets by keyword", correct: false }
+    - { text: "Creating a new ticket when the model decides one is needed", correct: false }
+    - { text: "The text of ticket 4471, attached by the app as context", correct: false }
+    - { text: "Searching tickets by keyword when the model asks for a match", correct: false }
   explanation: Prompts are user-controlled templates. Creating and searching are tools; attached ticket text is a resource.
 
 - id: adopt-steps
@@ -148,10 +148,10 @@
   format: multipleChoice
   prompt: An assistant with 12 MCP servers connected picks wrong tools more often than when it had 3, and costs more per call. What is the most likely cause?
   options:
-    - { text: "Hundreds of overlapping definitions in every call dilute attention and add tokens", correct: true }
-    - { text: "MCP limits hosts to 3 servers", correct: false }
-    - { text: "The servers use different JSON-RPC versions", correct: false }
-    - { text: "Stateless requests lose context", correct: false }
+    - { text: "Many overlapping definitions in every call dilute attention and add tokens", correct: true }
+    - { text: "MCP limits each host to three servers, so extra ones return malformed results", correct: false }
+    - { text: "The servers speak different JSON-RPC versions, so replies are often misread", correct: false }
+    - { text: "Stateless requests make the model lose the context of earlier tool calls", correct: false }
   explanation: Load the servers a task needs, and prefer servers with few, namespaced, task-shaped tools.
 
 - id: injection
@@ -171,10 +171,10 @@
   format: multipleChoice
   prompt: A tutorial from early 2025 tells you to implement sampling and keep a session id. What should you do?
   options:
-    - { text: "Check the current spec version: from 2026-07-28 sessions are retired and sampling is deprecated", correct: true }
-    - { text: "Follow it; MCP is stable", correct: false }
-    - { text: "Implement both old and new behaviour by default", correct: false }
-    - { text: "Avoid MCP", correct: false }
+    - { text: "Check the current version: sessions are retired and sampling is deprecated", correct: true }
+    - { text: "Follow it as written, because MCP is a stable protocol that rarely changes", correct: false }
+    - { text: "Implement the old and new behaviour side by side, so every host can connect", correct: false }
+    - { text: "Avoid MCP until the specification stops changing from release to release", correct: false }
   explanation: MCP changes often. Build against the current version and treat older tutorials as history.
 
 # evaluate
@@ -183,13 +183,13 @@
   format: scenario
   prompt: "Three internal AI apps each have a custom integration to the HR system, and a fourth is coming. Build an MCP server?"
   options:
-    - { text: "Yes", correct: true }
-    - { text: "No", correct: false }
-    - { text: "Only for the new app", correct: false }
+    - { text: "Yes, build one server that all four apps can share", correct: true }
+    - { text: "No, keep each custom integration, which can be secured separately", correct: false }
+    - { text: "Only for the new app, leaving the old three alone", correct: false }
   reasons:
-    - { text: "One server replaces three integrations and serves the fourth and later apps with one set of safeguards", correct: true }
-    - { text: "MCP servers are faster than direct calls", correct: false }
-    - { text: "Custom integrations cannot be secured", correct: false }
+    - { text: "One server replaces three integrations and serves later apps with shared safeguards", correct: true }
+    - { text: "MCP servers are faster than direct API calls, since the protocol skips network hops", correct: false }
+    - { text: "Custom integrations cannot be secured, so a standard protocol is the only choice left", correct: false }
   explanation: The N + M case is strongest when several hosts need the same system.
 
 - id: read-only-claim
@@ -197,10 +197,10 @@
   format: multipleChoice
   prompt: A vendor's MCP server marks all 40 of its tools read-only and asks you to auto-approve them. How do you judge it?
   options:
-    - { text: "Treat the annotations as claims: verify what each tool does, and auto-approve only what you have checked", correct: true }
-    - { text: "Accept; annotations are part of the spec", correct: false }
-    - { text: "Reject MCP servers from vendors", correct: false }
-    - { text: "Accept if the server uses Streamable HTTP", correct: false }
+    - { text: "Treat annotations as claims: check each tool, auto-approve only those verified", correct: true }
+    - { text: "Accept them, because annotations are part of the spec and come from the vendor", correct: false }
+    - { text: "Reject MCP servers from vendors on principle, since vendor claims are unreliable", correct: false }
+    - { text: "Accept them if the server uses the Streamable HTTP transport, since that is secure", correct: false }
   explanation: The spec says annotations are untrusted unless the server is trusted. Trust is a decision, not a field.
 
 - id: tool-or-resource
@@ -208,11 +208,11 @@
   format: scenario
   prompt: "Your IDE host should give the model the currently open file. Tool or resource?"
   options:
-    - { text: "Resource", correct: true }
-    - { text: "Tool", correct: false }
-    - { text: "Prompt", correct: false }
+    - { text: "Resource, attached by the application", correct: true }
+    - { text: "Tool, called by the model when needed", correct: false }
+    - { text: "Prompt, picked by the user from a menu", correct: false }
   reasons:
-    - { text: "The application knows which file is open and can attach it; the model does not need to decide to fetch it", correct: true }
-    - { text: "Tools cannot read files", correct: false }
-    - { text: "Resources are cheaper per token", correct: false }
+    - { text: "The application already knows which file is open and can attach it", correct: true }
+    - { text: "Tools cannot read files, so the model could never open one itself", correct: false }
+    - { text: "Resources are cheaper per token than tool results, whatever the host", correct: false }
   explanation: Context the application can choose belongs under application control.

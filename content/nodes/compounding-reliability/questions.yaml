@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: A run needs n independent steps to all succeed, each with probability p. What is the run's success probability?
   options:
-    - { text: "pⁿ", correct: true }
-    - { text: "n × p", correct: false }
-    - { text: "1 − (1 − p)ⁿ", correct: false }
-    - { text: "p ÷ n", correct: false }
+    - { text: "pⁿ, the product of the n step probabilities", correct: true }
+    - { text: "n × p, the sum of the n step probabilities", correct: false }
+    - { text: "1 − (1 − p)ⁿ, the chance that at least one step succeeds", correct: false }
+    - { text: "p ÷ n, the step probability shared across the n steps", correct: false }
   explanation: All steps must succeed, so the probabilities multiply. 1 − (1 − p)ⁿ is "at least one succeeds".
 
 - id: run-success
@@ -27,10 +27,10 @@
   format: multipleChoice
   prompt: For p close to 1, which approximation of pⁿ shows what drives run success?
   options:
-    - { text: "e^(−n(1 − p)): the expected number of failures per run", correct: true }
-    - { text: "1 − n p", correct: false }
-    - { text: "p ÷ n", correct: false }
-    - { text: "n(1 − p)", correct: false }
+    - { text: "e^(−n(1 − p)), set by the expected failures per run", correct: true }
+    - { text: "n(1 − p), the expected number of failures taken as a success rate", correct: false }
+    - { text: "1 − n × p, one minus the summed step success probabilities", correct: false }
+    - { text: "p ÷ n, the step probability averaged over the n steps", correct: false }
   explanation: At one expected failure per run, about 37% of runs succeed, whatever the mix of n and p.
 
 - id: silent
@@ -39,9 +39,9 @@
   prompt: Which kind of error compounds at the full rate of the product rule, even in an agent that can recover?
   options:
     - { text: "A silent error, such as a plausible wrong number, that nothing notices", correct: true }
-    - { text: "A tool call that returns an error message", correct: false }
-    - { text: "A failing test the agent can read", correct: false }
-    - { text: "A schema validation failure", correct: false }
+    - { text: "A tool call that returns a clear error message the agent can read and act on", correct: false }
+    - { text: "A failing test whose output the agent can read and use to retry", correct: false }
+    - { text: "A schema validation failure that is reported back before the next step", correct: false }
   explanation: Recovery needs feedback the agent can see. Silent errors get none.
 
 # understand
@@ -50,10 +50,10 @@
   format: multipleChoice
   prompt: A 20-step workflow at 95% per step succeeds 35.8% of the time. Which change helps more?
   options:
-    - { text: "Cutting it to 10 steps at the same 95%", correct: true }
-    - { text: "Raising each step from 95% to 96%", correct: false }
-    - { text: "Both help exactly the same", correct: false }
-    - { text: "Neither changes run success", correct: false }
+    - { text: "Cutting it to 10 steps at the same 95% per step", correct: true }
+    - { text: "Raising each step from 95% to 96%, keeping all 20 steps", correct: false }
+    - { text: "Both help exactly the same, since each removes the same failures", correct: false }
+    - { text: "Neither changes run success, since the product stays the same", correct: false }
   explanation: 0.95¹⁰ = 59.9%, against 0.96²⁰ = 44.2%. Fewer steps usually beat small per-step gains.
 
 - id: correlation
@@ -61,13 +61,13 @@
   format: scenario
   prompt: "Steps are measured at 90% each, so 5 steps predict 59% run success. Measured end to end it is 70%, and the failed runs are badly wrong. What explains both?"
   options:
-    - { text: "The errors are correlated", correct: true }
-    - { text: "The step measurements are wrong", correct: false }
-    - { text: "The product rule only applies above 10 steps", correct: false }
+    - { text: "The errors are correlated, not independent as assumed", correct: true }
+    - { text: "The step measurements are wrong, so the 90% figure is too low", correct: false }
+    - { text: "The product rule only applies above 10 steps, so it fails at 5", correct: false }
   reasons:
-    - { text: "An early misreading makes later steps fail in the same runs, so failures cluster", correct: true }
-    - { text: "Correlated errors cancel each other out", correct: false }
-    - { text: "Independent errors always produce worse failures", correct: false }
+    - { text: "An early misreading makes later steps fail in the same runs", correct: true }
+    - { text: "Correlated errors cancel each other out across later steps", correct: false }
+    - { text: "Independent errors always bunch up into the very worst runs", correct: false }
   explanation: Clustering leaves more runs fully right and makes the failures worse. Measure end to end, not just per step.
 
 - id: check-effect
@@ -75,10 +75,10 @@
   format: multipleChoice
   prompt: How does a check with retry after a step change the product rule?
   options:
-    - { text: "It turns many of the step's errors into retries, raising its effective success rate", correct: true }
-    - { text: "It adds a step, so run success falls", correct: false }
-    - { text: "It makes errors independent", correct: false }
-    - { text: "It has no effect unless it catches every error", correct: false }
+    - { text: "It turns many errors into retries, raising the step's success rate", correct: true }
+    - { text: "It adds one more step to the path, so run success always falls", correct: false }
+    - { text: "It makes the errors independent, so the product rule then applies", correct: false }
+    - { text: "It has no effect unless it catches every error the step makes", correct: false }
   explanation: The step now fails only if it errs and is missed, or is caught and fails again.
 
 - id: wrong-estimate
@@ -153,13 +153,13 @@
   format: scenario
   prompt: "A pipeline has two error-prone steps. Step A fails 8% of the time with a clear tool error the agent can read. Step B fails 5% of the time by producing a plausible wrong figure. One check is affordable. Where does it go?"
   options:
-    - { text: "After step B", correct: true }
-    - { text: "After step A", correct: false }
-    - { text: "At the end of the run", correct: false }
+    - { text: "After step B, where the errors are silent", correct: true }
+    - { text: "After step A, since it fails more often than B", correct: false }
+    - { text: "At the end of the run, where one check sees every step's output", correct: false }
   reasons:
-    - { text: "A's errors are already loud and recoverable; B's are silent and compound at full rate", correct: true }
-    - { text: "Higher error rates always deserve the check", correct: false }
-    - { text: "End checks catch everything", correct: false }
+    - { text: "A's errors are loud and recoverable, while B's are silent and get no recovery", correct: true }
+    - { text: "A higher error rate always deserves the check first, whatever the kind", correct: false }
+    - { text: "End checks catch every error that earlier steps made, so one is enough", correct: false }
   explanation: Spend checks where errors are silent. A visible error already gives the agent its own retry.
 
 - id: design-vs-prompt
@@ -179,10 +179,10 @@
   format: multipleChoice
   prompt: Why can an average run success rate above pⁿ still hide a reliability problem?
   options:
-    - { text: "Correlated errors cluster in some runs, which then fail badly, while the average looks fine", correct: true }
-    - { text: "Averages are always below pⁿ", correct: false }
-    - { text: "pⁿ ignores the cost of tokens", correct: false }
-    - { text: "Averages hide nothing when errors are silent", correct: false }
+    - { text: "Correlated errors cluster in some runs, which then fail badly", correct: true }
+    - { text: "Averages are usually below pⁿ, so a higher one signals a measuring error", correct: false }
+    - { text: "pⁿ ignores the cost of tokens, which is where the problem hides", correct: false }
+    - { text: "Averages hide nothing when errors are silent, since all runs fail alike", correct: false }
   explanation: Look at the distribution of failures, not just the mean. One category of input may fail every time.
 
 # evaluate
@@ -191,13 +191,13 @@
   format: scenario
   prompt: "A task needs about 40 model steps. Measured per-step success is 98%, errors are mostly silent, and the business needs 95% run success. What do you recommend?"
   options:
-    - { text: "Redesign: fewer model steps, code where possible, and checks on silent steps, then re-measure", correct: true }
-    - { text: "Ship the agent and monitor it", correct: false }
-    - { text: "Use a larger model and keep the design", correct: false }
+    - { text: "Redesign: fewer model steps, more code, and checks on silent steps", correct: true }
+    - { text: "Ship the agent and monitor it, since 98% per step is already very high", correct: false }
+    - { text: "Use a larger model and keep the design, since larger models avoid compounding", correct: false }
   reasons:
-    - { text: "0.98⁴⁰ is about 45%, and silent errors get no recovery, so the gap is too large for tuning", correct: true }
-    - { text: "Agents always recover from errors", correct: false }
-    - { text: "Larger models remove compounding", correct: false }
+    - { text: "0.98⁴⁰ is about 45%, and silent errors get no recovery at all", correct: true }
+    - { text: "Agents always recover from errors, so 98% per step is enough", correct: false }
+    - { text: "Larger models remove compounding, so the step count stops mattering", correct: false }
   explanation: The arithmetic says the design is the problem. Change the shape before the prompts.
 
 - id: claim-check
@@ -205,19 +205,19 @@
   format: multipleChoice
   prompt: "A vendor shows each of its agent's 12 tools succeeding 99% of the time and claims \"99% reliable\". How do you judge the claim?"
   options:
-    - { text: "Misleading: a run using all 12 succeeds about 88.6% of the time if errors are independent and fatal, and only an end-to-end eval settles it", correct: true }
-    - { text: "Fair: the weakest tool sets the reliability", correct: false }
-    - { text: "Fair: tool success is run success", correct: false }
-    - { text: "Too pessimistic: errors cancel out", correct: false }
-  explanation: 0.99¹² = 88.6%. Ask for the end-to-end success rate on tasks like yours.
+    - { text: "Misleading: 12 steps at 99% give about 88.6% if independent and fatal", correct: true }
+    - { text: "Fair: the weakest of the 12 tools sets the reliability of the whole run", correct: false }
+    - { text: "Fair: each tool succeeding 99% of the time makes the run 99% reliable", correct: false }
+    - { text: "Too pessimistic: errors across the 12 tools mostly cancel out in a run", correct: false }
+  explanation: "0.99¹² = 88.6%. Only an end-to-end eval settles it, so ask for the success rate on tasks like yours."
 
 - id: priority
   depth: evaluate
   format: multipleChoice
   prompt: A long workflow is unreliable. Which fix usually does the most?
   options:
-    - { text: "Remove model steps or move them into code", correct: true }
-    - { text: "Tune each step's prompt", correct: false }
-    - { text: "Raise the temperature for more varied attempts", correct: false }
-    - { text: "Add a final summary step", correct: false }
+    - { text: "Remove model steps, or move them into code that can do the job", correct: true }
+    - { text: "Tune each step's prompt, one step at a time, until its evals pass", correct: false }
+    - { text: "Raise the temperature so that retries give more varied attempts", correct: false }
+    - { text: "Add a final summary step that restates the result for the user", correct: false }
   explanation: Fewer steps change the exponent in pⁿ; prompt tuning moves p a little. Adding steps makes it worse.

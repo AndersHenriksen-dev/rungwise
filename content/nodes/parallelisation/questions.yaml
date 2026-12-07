@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What are the two variants of parallel fan-out in Anthropic's guide?
   options:
-    - { text: "Sectioning (independent parts side by side) and voting (the same task several times)", correct: true }
-    - { text: "Routing and chaining", correct: false }
-    - { text: "Orchestration and delegation", correct: false }
-    - { text: "Caching and batching", correct: false }
+    - { text: "Sectioning (independent parts side by side) and voting (the same task repeated several times)", correct: true }
+    - { text: "Routing, where a classifier sends each input to a handler, and chaining of fixed steps", correct: false }
+    - { text: "Orchestration, where a lead plans the subtasks, and delegation to worker agents", correct: false }
+    - { text: "Caching of repeated prompt prefixes, and batching of requests into one overnight job", correct: false }
   explanation: Sectioning splits the work; voting repeats it for confidence.
 
 - id: majority-formula
@@ -16,9 +16,9 @@
   prompt: With three independent runs each right with probability p, what is the probability the majority is right?
   options:
     - { text: "p³ + 3p²(1 − p)", correct: true }
-    - { text: "3p", correct: false }
+    - { text: "p³ + 3p(1 − p)²", correct: false }
     - { text: "1 − (1 − p)³", correct: false }
-    - { text: "p³", correct: false }
+    - { text: "p² + 2p(1 − p)", correct: false }
   explanation: The majority is right when all three or exactly two are right. 1 − (1 − p)³ is "at least one right".
 
 - id: fanout-latency
@@ -39,10 +39,10 @@
   format: multipleChoice
   prompt: In fan-out, what merges the branch outputs?
   options:
-    - { text: "Ordinary code: concatenation, a vote count or a rule", correct: true }
-    - { text: "The slowest branch", correct: false }
-    - { text: "The provider's API, automatically", correct: false }
-    - { text: "The first branch to finish", correct: false }
+    - { text: "Ordinary code, such as concatenation, a vote count or a rule", correct: true }
+    - { text: "The slowest branch, which collects and combines the others", correct: false }
+    - { text: "The provider's API, which combines parallel responses itself", correct: false }
+    - { text: "The first branch to finish, whose output is the result", correct: false }
   explanation: Merging is programmatic. When it needs judgement, you have added a judge model and its errors.
 
 # understand
@@ -51,10 +51,10 @@
   format: multipleChoice
   prompt: Each run of a hard yes-or-no question is right 40% of the time. What does majority voting over many runs do?
   options:
-    - { text: "Makes things worse: the majority converges on a wrong answer", correct: true }
-    - { text: "Always improves accuracy, just more slowly", correct: false }
-    - { text: "Leaves accuracy at 40%", correct: false }
-    - { text: "Raises accuracy to 50%", correct: false }
+    - { text: "Makes things worse, since the majority converges on a wrong answer", correct: true }
+    - { text: "Improves accuracy, though only slowly as more and more runs are added", correct: false }
+    - { text: "Leaves accuracy at 40%, since extra runs only repeat each other", correct: false }
+    - { text: "Raises accuracy to 50%, the point where the votes split evenly", correct: false }
   explanation: Voting amplifies whatever is more likely. It helps only when each run is right more than half the time (with two options).
 
 - id: correlation
@@ -62,13 +62,13 @@
   format: scenario
   prompt: "The formula says 3-run voting at 80% per run gives 89.6%. Measured, it gives 83%. What is the likely reason?"
   options:
-    - { text: "The runs are correlated", correct: true }
-    - { text: "The formula is wrong", correct: false }
-    - { text: "Voting only works with five runs", correct: false }
+    - { text: "The three runs are correlated rather than independent", correct: true }
+    - { text: "The formula is wrong, since a majority needs all three runs right", correct: false }
+    - { text: "Voting helps once there are at least five runs", correct: false }
   reasons:
-    - { text: "The same model and prompt share blind spots, so wrong runs tend to be wrong together", correct: true }
-    - { text: "Parallel calls are less accurate than sequential ones", correct: false }
-    - { text: "The third run is always ignored", correct: false }
+    - { text: "Shared blind spots mean wrong runs tend to be wrong together, not apart", correct: true }
+    - { text: "Parallel calls are less accurate than sequential calls of the same model", correct: false }
+    - { text: "The merge step usually ignores the third run, so only two vote", correct: false }
   explanation: Diversify the runs with different prompts, context order or models to get closer to independence.
 
 - id: tail
@@ -76,10 +76,10 @@
   format: multipleChoice
   prompt: Why can a wide fan-out be slow far more often than any single call?
   options:
-    - { text: "The run waits for the slowest branch, so a rare slow call becomes likely when there are many branches", correct: true }
-    - { text: "Parallel calls share a rate limit and run one at a time", correct: false }
-    - { text: "Each branch adds its time to the total", correct: false }
-    - { text: "The merge step grows with the square of the branches", correct: false }
+    - { text: "It waits for the slowest branch, so a rare slow call turns common at width", correct: true }
+    - { text: "Parallel calls share one rate limit, so they usually run one after another", correct: false }
+    - { text: "Each branch adds its own time to the total, so wide runs take the sum", correct: false }
+    - { text: "The merge step grows with the square of the branch count, so it dominates", correct: false }
   explanation: With a slow chance s per call, 1 − (1 − s)ⁿ of runs hit at least one slow call.
 
 - id: free-text-vote
@@ -148,14 +148,14 @@
   format: scenario
   prompt: "A moderation pipeline screens each message, then answers it. Both steps take about 2 seconds. Option A runs them in sequence. Option B runs them in parallel and discards the answer if the screen fails. Which is better for a chat product, and why?"
   options:
-    - { text: "Option B", correct: true }
-    - { text: "Option A", correct: false }
-    - { text: "Neither; merge them into one call", correct: false }
+    - { text: "Option B: run both together and discard the answer on failure", correct: true }
+    - { text: "Option A: run them in sequence, one call after the other", correct: false }
+    - { text: "Neither: merge both jobs into a single combined call", correct: false }
   reasons:
-    - { text: "The answer does not depend on the screen, so running them together halves the wait, and the guide notes separate calls do better than one call doing both", correct: true }
-    - { text: "Parallel calls cost half as much", correct: false }
-    - { text: "The screen must see the answer first", correct: false }
-  explanation: The wasted answer on the few blocked messages is the price of the speed.
+    - { text: "The answer does not need the screen's output, so parallel halves the wait", correct: true }
+    - { text: "Parallel calls cost half as much as sequential calls, since tokens are shared", correct: false }
+    - { text: "The screen must see the answer first, so the checks cannot be reordered", correct: false }
+  explanation: "The wasted answer on the few blocked messages is the price of the speed. The guide also notes that separate calls do better than one call doing both."
 
 - id: not-independent
   depth: analyse
@@ -186,14 +186,14 @@
   format: scenario
   prompt: "Option A: three votes on a small model at 0.002 USD each, 80% per run, runs partly correlated. Option B: one call to a large model at 0.010 USD, 90% right. Which is the safer choice for a classification step?"
   options:
-    - { text: "Option B", correct: true }
-    - { text: "Option A", correct: false }
-    - { text: "They are equivalent", correct: false }
+    - { text: "Option B, the single call to the large model", correct: true }
+    - { text: "Option A, the three votes on the small model", correct: false }
+    - { text: "They are equivalent, since cost and accuracy balance out", correct: false }
   reasons:
-    - { text: "A costs 0.006 USD and its 89.6% is an upper bound that correlation lowers; B's 90% is measured", correct: true }
-    - { text: "Voting never helps", correct: false }
-    - { text: "Large models are always more accurate than any vote", correct: false }
-  explanation: Voting's formula assumes independence. Measure the vote before trusting it, and compare accuracy and cost together.
+    - { text: "A's 89.6% is at best an upper bound that correlation lowers, B's 90% is measured", correct: true }
+    - { text: "Voting seldom helps, since runs of one model usually give the same answer", correct: false }
+    - { text: "Large models are always more accurate than any vote, whatever the cost", correct: false }
+  explanation: "A costs 0.006 USD against 0.010 USD for B, but voting's formula assumes independence. Measure the vote before trusting it, and compare accuracy and cost together."
 
 - id: when-not-fanout
   depth: evaluate
@@ -211,11 +211,11 @@
   format: scenario
   prompt: "A 12-branch fan-out grades essays on 12 criteria. One branch is often late. What should the merge do?"
   options:
-    - { text: "Time out the late branch and return the result marked as partial, with the missing criterion named", correct: true }
-    - { text: "Wait for all branches, however long it takes", correct: false }
-    - { text: "Drop the late criterion silently", correct: false }
+    - { text: "Time out the late branch and return a result marked partial", correct: true }
+    - { text: "Wait for all branches however long it takes, so the grade is complete", correct: false }
+    - { text: "Drop the late criterion silently and return the rest as a full grade", correct: false }
   reasons:
-    - { text: "It bounds the wait and keeps the gap visible to whoever uses the grade", correct: true }
-    - { text: "Late branches are always wrong", correct: false }
-    - { text: "The API retries late branches automatically", correct: false }
-  explanation: Tail latency grows with width, so a fan-out needs an explicit policy for missing branches.
+    - { text: "It bounds the wait, and the gap stays visible to whoever uses it", correct: true }
+    - { text: "Late branches are always wrong, so their output should never be used", correct: false }
+    - { text: "The API retries late branches automatically, so a policy is not needed", correct: false }
+  explanation: "Name the missing criterion in the result. Tail latency grows with width, so a fan-out needs an explicit policy for missing branches."

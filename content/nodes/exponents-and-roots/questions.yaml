@@ -59,10 +59,10 @@
     yearly: (1 + r / 12) ** 12 - 1
   prompt: A savings account pays {r:pct} a year. Why is {naive:pct2} a month the wrong monthly rate for the same growth?
   options:
-    - { text: "Each month's interest earns interest in later months, so {naive:pct2} a month compounds to {yearly:pct2} a year", correct: true }
+    - { text: "Interest can earn interest, so {naive:pct2} a month compounds to {yearly:pct2}", correct: true }
     - { text: "Months have different numbers of days, so the rate must be adjusted for each month", correct: false }
-    - { text: "Banks round monthly rates down, so the true monthly rate is a little higher", correct: false }
-    - { text: "It is the right rate; dividing by 12 is exact for any yearly rate", correct: false }
+    - { text: "Banks often round monthly rates down, so the true monthly rate is a little higher", correct: false }
+    - { text: "It is the right rate, because dividing by 12 is exact for any yearly rate given", correct: false }
   explanation: Twelve months at {naive:pct2} give (1 + {naive:d4})¹² − 1 = {yearly:pct2}, more than {r:pct}. The exact monthly factor is the 12th root of 1 + {r:d2}.
 
 - id: linear-versus-exponential
@@ -82,8 +82,8 @@
     - { text: "They are worth the same", correct: false }
   reasons:
     - { text: "B earns growth on its past growth too, so its yearly gain keeps rising", correct: true }
-    - { text: "A's fixed yearly amount is larger in the first year", correct: false }
-    - { text: "Both earn the same rate, so the balances must match", correct: false }
+    - { text: "A's fixed yearly amount is larger than B's gain, so A ends up ahead", correct: false }
+    - { text: "Both earn the same rate, so the balances must match after any number of years", correct: false }
   explanation: A reaches {lin:kr}. B reaches {expo:kr}. Both gain the same in year one; after that B's base keeps growing.
 
 - id: exponent-touches-only-its-base
@@ -189,9 +189,9 @@
     - { text: "Account A", correct: false }
     - { text: "They grow at the same speed", correct: false }
   reasons:
-    - { text: "B's monthly rate compounds to {year_b:pct2} a year, which beats {r:pct}", correct: true }
-    - { text: "A's rate is the larger number, and a larger rate always wins", correct: false }
-    - { text: "Twelve times B's rate is about {r:pct}, so they are equal", correct: false }
+    - { text: "B's monthly rate compounds to {year_b:pct2} a year, above A's {r:pct}", correct: true }
+    - { text: "A's rate is the larger number, and a larger rate always wins the comparison", correct: false }
+    - { text: "Twelve times B's rate is about {r:pct}, so the two accounts must be equal", correct: false }
   explanation: Compare factors over the same period. The monthly rate that exactly matches {r:pct} a year is {exact:pct2}; B pays a little more than that.
 
 - id: doubling-claim
@@ -222,9 +222,9 @@
   prompt: A balance grew by the factor 1.06^{m} over {m} years. You know the value after {k} years. Which expression gives the growth from year {k} to year {m}?
   options:
     - { text: "1.06^{m} ÷ 1.06^{k} = 1.06^{left}", correct: true }
-    - { text: "1.06^{m} − 1.06^{k}", correct: false }
-    - { text: "(1.06^{m})^{k}", correct: false }
-    - { text: "1.06^{m} × 1.06^{k}", correct: false }
+    - { text: "1.06^{m} − 1.06^{k} = 1.06^{left}", correct: false }
+    - { text: "(1.06^{m})^{k} = 1.06^{left}", correct: false }
+    - { text: "1.06^{m} × 1.06^{k} = 1.06^{left}", correct: false }
   explanation: Dividing powers of the same base subtracts the exponents. What remains is {left} years of growth.
 
 # evaluate
@@ -239,10 +239,10 @@
     gap: (r / 12) / ((1 + r) ** (1 / 12) - 1) - 1
   prompt: A colleague turns yearly rates into monthly ones by dividing by 12. For a yearly rate of {r:pct}, this gives {naive:d3}% a month instead of {exact:d3}%. When is the shortcut acceptable?
   options:
-    - { text: "When the rate is small, since the error grows with the rate; here it overstates the monthly rate by {gap:pct1} of its size", correct: true }
-    - { text: "Always, because the error cancels over a year", correct: false }
-    - { text: "Never, because it gets the sign of the monthly rate wrong", correct: false }
-    - { text: "Only for loans, because savings compound but loans do not", correct: false }
+    - { text: "When the rate is small, since the error grows with it; here it is {gap:pct1} too high", correct: true }
+    - { text: "Always, because over a full year of twelve months the error cancels out and the totals match", correct: false }
+    - { text: "Never, because it gets the sign of the monthly rate wrong, whatever the yearly rate is", correct: false }
+    - { text: "For loans, because loans use simple interest while savings compound over time", correct: false }
   explanation: The shortcut drops the interest on interest within the year, which matters little at low rates and more at high ones. Loans compound too.
 
 - id: compare-fund-claims
@@ -265,8 +265,8 @@
     - { text: "They are equal", correct: false }
   reasons:
     - { text: "Taking the root of each total gives {ra:pct2} for A and {rb:pct2} for B", correct: true }
-    - { text: "B's total growth is larger, and total growth is what counts", correct: false }
-    - { text: "Dividing each total gain by its years gives {sa:pct2} for A and {sb:pct2} for B, so B is ahead", correct: false }
+    - { text: "B's total growth is larger, and total growth is what decides the comparison", correct: false }
+    - { text: "Total gain divided by years gives {sa:pct2} for A and {sb:pct2} for B, so B leads", correct: false }
   explanation: Totals over different periods are only comparable after converting them to the same period with a root. Dividing by the years flatters the longer period, because its total includes more compounding, and here it ranks the funds the wrong way round.
 
 - id: rate-for-a-goal
@@ -283,7 +283,7 @@
   prompt: You want {pv:kr} to become {target:kr} in {n} years with no more deposits. Your bank pays 2% a year. Which judgement is right?
   options:
     - { text: "You need {r:pct2} a year, so the 2% account cannot get there in time", correct: true }
-    - { text: "You need {simple:pct2} a year, the total gain divided by {n}", correct: false }
-    - { text: "Any positive return gets there eventually, so 2% is enough", correct: false }
-    - { text: "You need {goal}% a year, since the money must grow {goal}-fold", correct: false }
+    - { text: "You need {simple:pct2} a year, the total gain divided by {n} years", correct: false }
+    - { text: "Any positive return gets there eventually, so 2% is enough within {n} years", correct: false }
+    - { text: "You need {goal}% a year, since the money must grow {goal}-fold in total", correct: false }
   explanation: The required yearly factor is {goal}^(1/{n}), a return of {r:pct2}. At 2% the money grows only 1.02^{n}-fold in {n} years.

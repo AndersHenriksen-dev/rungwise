@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What does a router do?
   options:
-    - { text: "Classifies each input and sends it to the handler built for that kind of input", correct: true }
-    - { text: "Sends every input to all handlers and merges their answers", correct: false }
-    - { text: "Runs fixed steps in sequence on every input", correct: false }
-    - { text: "Lets a model decide its own next tool call in a loop", correct: false }
+    - { text: "Classifies each input and sends it to a handler built for that kind", correct: true }
+    - { text: "Sends every input to all handlers at once, then merges their answers", correct: false }
+    - { text: "Runs fixed steps in sequence on every input, checking between steps", correct: false }
+    - { text: "Lets a model choose its own next tool call in a loop until it is done", correct: false }
   explanation: One classification, then one specialised path. Sending to all handlers is fan-out.
 
 - id: two-uses
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Which pair names the two uses of routing that Anthropic's guide gives?
   options:
-    - { text: "Separating distinct input categories, and sending easy inputs to small models and hard ones to large models", correct: true }
-    - { text: "Load balancing across servers, and retrying failed calls", correct: false }
-    - { text: "Voting on answers, and splitting a task into sections", correct: false }
-    - { text: "Caching prompts, and batching requests", correct: false }
+    - { text: "Separating categories of input, and matching the model size to task difficulty", correct: true }
+    - { text: "Load balancing across servers, and retrying calls that failed or timed out", correct: false }
+    - { text: "Majority voting on several answers, and splitting a task into sections", correct: false }
+    - { text: "Caching long prompts, and batching requests that can wait for the answer", correct: false }
   explanation: Routing separates concerns and can cut cost by matching the model to the input's difficulty.
 
 - id: unsure-route
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Why should a router's label set include "unsure" or "none of these"?
   options:
-    - { text: "Otherwise every input is forced into some handler, even one never built for it", correct: true }
-    - { text: "Structured output requires at least one catch-all enum value", correct: false }
-    - { text: "It makes the router cheaper", correct: false }
-    - { text: "It lets the router skip classification", correct: false }
+    - { text: "Without it, every input is forced into some handler, even a wrong one", correct: true }
+    - { text: "Structured output requires a catch-all value in every enum that it is given", correct: false }
+    - { text: "It makes the router cheaper, because it can skip classifying hard inputs", correct: false }
+    - { text: "It lets the router skip classification when the input looks too short", correct: false }
   explanation: An explicit fallback, often a human queue or the most capable model, catches what fits no route.
 
 - id: router-cost
@@ -50,10 +50,10 @@
   format: multipleChoice
   prompt: A single support prompt is tuned until refunds are handled well, and technical answers get worse. What does routing change?
   options:
-    - { text: "Each kind of input gets its own prompt and evals, so tuning one cannot regress another", correct: true }
-    - { text: "It makes the shared prompt shorter", correct: false }
-    - { text: "It lets one prompt handle both kinds better", correct: false }
-    - { text: "Nothing; the regression comes from the model", correct: false }
+    - { text: "Each kind gets its own prompt and evals, so tuning one cannot regress the others", correct: true }
+    - { text: "It keeps one shared prompt, but makes it shorter and so easier to tune for all", correct: false }
+    - { text: "It lets the single prompt handle both kinds of input better than it did before", correct: false }
+    - { text: "Nothing changes, because the regression comes from the model and not the prompt", correct: false }
   explanation: Without routing, optimising for one kind of input can hurt the others.
 
 - id: asymmetry
@@ -61,13 +61,13 @@
   format: scenario
   prompt: "A cost router sends easy inputs to a small model and hard ones to a large model. Which misroute should the threshold avoid most, and why?"
   options:
-    - { text: "Hard input to the small model", correct: true }
-    - { text: "Easy input to the large model", correct: false }
-    - { text: "Both are equally bad", correct: false }
+    - { text: "A hard input sent on to the small model, where it fails half the time", correct: true }
+    - { text: "An easy input sent to the large model, which may cost more", correct: false }
+    - { text: "Both are equally bad, since any misroute is just one error", correct: false }
   reasons:
-    - { text: "It turns a likely right answer into a likely wrong one; the other only costs a little more", correct: true }
-    - { text: "The small model refuses hard inputs", correct: false }
-    - { text: "The large model is less accurate on easy inputs", correct: false }
+    - { text: "It turns a likely right answer into a likely wrong one; the other costs a bit more", correct: true }
+    - { text: "The small model usually refuses hard inputs, so the ticket never gets any answer at all", correct: false }
+    - { text: "The large model is less accurate on easy inputs than the small model is on them", correct: false }
   explanation: Lean towards the capable path when the router is unsure.
 
 - id: silent
@@ -75,10 +75,10 @@
   format: multipleChoice
   prompt: Why are routing errors hard to notice in production?
   options:
-    - { text: "The wrong handler still answers, often plausibly, and nothing downstream knows the route was wrong", correct: true }
-    - { text: "Routers never make errors with structured output", correct: false }
-    - { text: "Misrouted inputs raise exceptions that are swallowed", correct: false }
-    - { text: "The API hides the route taken", correct: false }
+    - { text: "The wrong handler still answers, often plausibly, so nothing flags the misroute", correct: true }
+    - { text: "Routers make no errors at all once they return structured output with an enum", correct: false }
+    - { text: "Misrouted inputs raise exceptions that the framework swallows without a log", correct: false }
+    - { text: "The API hides which route was taken, so no one can read it back later", correct: false }
   explanation: Eval the router alone on labelled data and log every route.
 
 - id: enum-labels
@@ -131,9 +131,9 @@
   prompt: Inputs are emails whose subject line always starts with a product code such as "PAY-" or "CARD-", which decides the team. What router do you build?
   options:
     - { text: "A rule on the subject prefix, with a fallback for missing codes", correct: true }
-    - { text: "A large model call that reads the whole email", correct: false }
-    - { text: "A fine-tuned classifier on the email body", correct: false }
-    - { text: "No router; one prompt for all teams", correct: false }
+    - { text: "A large model call that reads the whole email and picks the team", correct: false }
+    - { text: "A fine-tuned classifier trained on the body text of past emails", correct: false }
+    - { text: "No router, with one prompt that is told to handle all the teams", correct: false }
   explanation: The router should be the cheapest thing that is reliable. When the signal is a fixed code, plain rules win.
 
 - id: build-steps
@@ -153,13 +153,13 @@
   format: scenario
   prompt: "Tickets are 70% easy. Raising the router's threshold for \"easy\" sends 10% more easy tickets to the large model and 4% fewer hard tickets to the small model. Hard tickets on the small model are right 50% of the time, and one wrong hard answer costs more than sending 20 easy tickets to the large model. Is it worth it?"
   options:
-    - { text: "Yes", correct: true }
-    - { text: "No, it only adds cost", correct: false }
-    - { text: "It makes no difference to accuracy", correct: false }
+    - { text: "Yes, since any extra cost buys fewer wrong hard answers", correct: true }
+    - { text: "No, because it only adds cost on the easy tickets", correct: false }
+    - { text: "It makes no difference to accuracy, only to latency", correct: false }
   reasons:
-    - { text: "Each hard ticket kept off the small model avoids a 50% failure, while extra easy tickets on the large model are answered well at a small extra cost", correct: true }
-    - { text: "The large model is cheaper for easy tickets", correct: false }
-    - { text: "Thresholds do not change which model answers", correct: false }
+    - { text: "Each hard ticket kept off the small model avoids a 50% failure at small extra cost", correct: true }
+    - { text: "The large model is cheaper than the small one for easy tickets, so cost falls", correct: false }
+    - { text: "Thresholds do not change which model answers a ticket, only how it is logged", correct: false }
   explanation: Per wrong hard answer avoided you pay for well under 20 easy reroutes at these rates, and each avoided error is worth more than 20. The asymmetry favours the capable path.
 
 - id: hidden-drop
@@ -179,10 +179,10 @@
   format: multipleChoice
   prompt: Difficulty is hard to predict from a question, but a small model's wrong answers fail a cheap automatic check. Which pattern fits better?
   options:
-    - { text: "A cascade: try the small model, check the answer, escalate on failure", correct: true }
-    - { text: "A router, since it is always cheaper", correct: false }
-    - { text: "Always the large model", correct: false }
-    - { text: "Majority voting on the small model", correct: false }
+    - { text: "A cascade: try the small model, check the answer, escalate on any failure", correct: true }
+    - { text: "A router, because routing is cheaper than a cascade in every case", correct: false }
+    - { text: "Always the large model, since difficulty cannot be predicted here", correct: false }
+    - { text: "Majority voting on several small-model answers, with no other check", correct: false }
   explanation: A router needs a reliable signal in the input; a cascade needs one in the answer. Use the one you have.
 
 # evaluate
@@ -191,13 +191,13 @@
   format: scenario
   prompt: "A router cuts cost per ticket from 0.010 to 0.0044 USD and accuracy from 94.9% to 93.0%. At 100,000 tickets a month, a wrong answer costs 0.50 USD in follow-up work. Ship it?"
   options:
-    - { text: "No", correct: true }
-    - { text: "Yes", correct: false }
-    - { text: "It makes no difference", correct: false }
+    - { text: "No, the extra errors cost more than the savings", correct: true }
+    - { text: "Yes, because it cuts the cost per ticket by 56%", correct: false }
+    - { text: "It makes no difference to the monthly total", correct: false }
   reasons:
-    - { text: "It saves 560 USD a month but adds about 1,900 wrong answers costing 950 USD", correct: true }
-    - { text: "Any cost cut is worth a small accuracy loss", correct: false }
-    - { text: "Accuracy below 95% is never acceptable", correct: false }
+    - { text: "It saves 560 USD a month, but about 1,900 more wrong answers cost 950 USD", correct: true }
+    - { text: "A cost cut of over half is worth a small accuracy loss at this volume", correct: false }
+    - { text: "Accuracy below 95% is never acceptable for a support queue of any size", correct: false }
   explanation: "Savings: 100,000 × 0.0056 = 560 USD. Extra errors: 100,000 × 0.019 = 1,900 × 0.50 = 950 USD. Lean the threshold towards the large model and re-price."
 
 - id: where-to-spend
@@ -205,10 +205,10 @@
   format: multipleChoice
   prompt: A routed system's hard-ticket accuracy is poor. The router is 95% accurate; the hard-ticket handler is right 70% of the time. Where do you spend the next week?
   options:
-    - { text: "The hard-ticket handler: it fails 30% of the tickets it gets, the router only 5%", correct: true }
-    - { text: "The router, because routing is the first step", correct: false }
-    - { text: "Remove the router", correct: false }
-    - { text: "Add a third route", correct: false }
+    - { text: "The hard-ticket handler, which fails 30% where the router fails 5%", correct: true }
+    - { text: "The router, because routing is the first step and errors start there", correct: false }
+    - { text: "Remove the router, since a single prompt avoids its 5% errors", correct: false }
+    - { text: "Add a third route, so that medium tickets get a handler of their own", correct: false }
   explanation: Fix the largest error source first; per-route evals are what make that visible.
 
 - id: claim
@@ -216,8 +216,8 @@
   format: multipleChoice
   prompt: "\"We added a router, so each handler only sees its own kind of input.\" What is wrong with this claim?"
   options:
-    - { text: "Handlers still receive misrouted inputs at the router's error rate, so each must cope with or flag them", correct: true }
-    - { text: "Nothing; routers are exact", correct: false }
-    - { text: "Handlers see every input anyway", correct: false }
-    - { text: "Routers only work with two routes", correct: false }
+    - { text: "Handlers can still get misrouted inputs, at the rate the router makes errors", correct: true }
+    - { text: "Nothing, because a good router sends each input to the right handler for it", correct: false }
+    - { text: "Handlers see every input anyway, because the router usually only logs its choice", correct: false }
+    - { text: "Routers only work with two routes, so a third kind of input has no path", correct: false }
   explanation: A 95% router sends 1 in 20 inputs to the wrong place. Handlers should be able to say "not mine" and send it back.

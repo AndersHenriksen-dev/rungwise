@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What is the first question of the fit test?
   options:
-    - { text: "Would rules, a script or an existing system do the task?", correct: true }
-    - { text: "Which model is newest?", correct: false }
-    - { text: "How many tokens will it use?", correct: false }
-    - { text: "Can a demo be built this week?", correct: false }
+    - { text: "Would a rule, script or existing system do the task?", correct: true }
+    - { text: "Which model is currently the newest on the market?", correct: false }
+    - { text: "How many tokens will the finished system use each month?", correct: false }
+    - { text: "Can a working demo be built within the first week?", correct: false }
   explanation: The simplest mechanism that works wins.
 
 - id: six
@@ -16,9 +16,9 @@
   prompt: Which list gives the six fit criteria?
   options:
     - { text: "Input, checkability, error cost, volume, examples, stability", correct: true }
-    - { text: "Price, speed, brand, size, licence, region", correct: false }
-    - { text: "Accuracy, recall, precision, F1, AUC, loss", correct: false }
-    - { text: "Owner, budget, timeline, scope, risk, value", correct: false }
+    - { text: "Price, speed, vendor brand, model size, licence, hosting region", correct: false }
+    - { text: "Accuracy, recall, precision, F1 score, AUC, training loss", correct: false }
+    - { text: "Owner, budget, timeline, scope, risk register, value case", correct: false }
   explanation: Scored 1 to 5 each.
 
 - id: mode-drivers
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Which two criteria decide between automation and augmentation?
   options:
-    - { text: "Checkability and error cost", correct: true }
-    - { text: "Volume and stability", correct: false }
-    - { text: "Input and examples", correct: false }
-    - { text: "Stability and input", correct: false }
+    - { text: "Checkability and the cost of errors", correct: true }
+    - { text: "Volume and how repetitive the task is", correct: false }
+    - { text: "Input type and past examples available", correct: false }
+    - { text: "Stability and what the input looks like", correct: false }
   explanation: Cheap checks and cheap errors allow automation.
 
 - id: hard-gate
@@ -38,9 +38,9 @@
   prompt: Which answer ends a candidate whatever its score?
   options:
     - { text: "The use would be a prohibited AI practice", correct: true }
-    - { text: "The task has only 200 cases a week", correct: false }
-    - { text: "The task is in a high-risk area", correct: false }
-    - { text: "The inputs are PDFs", correct: false }
+    - { text: "The task sees just 200 cases a week", correct: false }
+    - { text: "The task sits in a high-risk area such as credit", correct: false }
+    - { text: "The inputs are PDFs in many different layouts", correct: false }
   explanation: High-risk changes the path; prohibited ends it.
 
 # understand
@@ -50,9 +50,9 @@
   prompt: Why does a candidate with no past examples of good outputs score poorly?
   options:
     - { text: "Without them there is no evaluation set, so nobody can tell if the system works", correct: true }
-    - { text: "Models need examples to run at all", correct: false }
-    - { text: "Examples are needed for the licence", correct: false }
-    - { text: "It is a legal requirement", correct: false }
+    - { text: "Models need past examples to run at all, so nothing works without them", correct: false }
+    - { text: "Examples are a condition of the licence from the model provider", correct: false }
+    - { text: "It is a legal requirement under the AI Act for every project", correct: false }
   explanation: Data gathering comes before any build.
 
 - id: structured
@@ -60,10 +60,10 @@
   format: multipleChoice
   prompt: Why is routing emails by a product code in the subject line a poor model task?
   options:
-    - { text: "Structured input with an explicit rule is cheaper and more reliable in code", correct: true }
-    - { text: "Models cannot read subject lines", correct: false }
-    - { text: "Routing is never automated", correct: false }
-    - { text: "Product codes are personal data", correct: false }
+    - { text: "A rule on structured input is cheaper and more predictable in plain code", correct: true }
+    - { text: "Models cannot read subject lines, only the body of the message text", correct: false }
+    - { text: "Routing is never automated, as people must always choose the route", correct: false }
+    - { text: "Product codes count as personal data, so models must never see them", correct: false }
   explanation: Models earn their place on messy text.
 
 - id: same-total
@@ -72,9 +72,9 @@
   prompt: Why keep the six scores visible rather than only the total?
   options:
     - { text: "Equal totals can hide very different, and differently fixable, weaknesses", correct: true }
-    - { text: "Totals are always wrong", correct: false }
-    - { text: "Boards prefer more numbers", correct: false }
-    - { text: "The criteria cannot be added", correct: false }
+    - { text: "Totals are wrong, since scores on different criteria cannot add up", correct: false }
+    - { text: "Boards often prefer more numbers, since a longer table looks rigorous", correct: false }
+    - { text: "Visible scores are required by the AI Act for any high-risk use", correct: false }
   explanation: Checkability may be fixable quickly; missing examples may take months.
 
 - id: high-risk-path
@@ -83,9 +83,9 @@
   prompt: A strong-scoring candidate scores loan applicants. What happens to it?
   options:
     - { text: "It continues with a compliance track and a longer timeline", correct: true }
-    - { text: "It is dropped", correct: false }
-    - { text: "It goes ahead with no change", correct: false }
-    - { text: "It must be built by a vendor", correct: false }
+    - { text: "It is dropped from the list, since regulated uses are never allowed", correct: false }
+    - { text: "It goes ahead with no change, as the score is what counts", correct: false }
+    - { text: "It must be built by a vendor with a certified model", correct: false }
   explanation: High-risk is a path, not a stop.
 
 # apply
@@ -107,13 +107,13 @@
   format: scenario
   prompt: "Invoice matching scores 4 on checkability and 4 on error cost, since mismatches are caught at payment approval. Which mode?"
   options:
-    - { text: "Automation with sampled review", correct: true }
-    - { text: "Augmentation only", correct: false }
-    - { text: "Not ready for AI", correct: false }
+    - { text: "Automation, with a sample of outputs reviewed", correct: true }
+    - { text: "Augmentation, with a person owning every output", correct: false }
+    - { text: "Not ready for AI until more examples exist", correct: false }
   reasons:
     - { text: "Output is cheap to check and errors are caught downstream", correct: true }
-    - { text: "All finance tasks need augmentation", correct: false }
-    - { text: "Invoices are too varied for AI", correct: false }
+    - { text: "All finance tasks need a person to own the output", correct: false }
+    - { text: "Invoices are too varied in layout for any AI to read", correct: false }
   explanation: Keep sampling to catch drift.
 
 - id: fit-steps
@@ -132,10 +132,10 @@
   format: multipleChoice
   prompt: A summarisation task scores 2 on checkability because reviewers must reread the source. What could raise it?
   options:
-    - { text: "Have each summary point cite the passage it came from, so checks are quick", correct: true }
-    - { text: "Use a bigger model", correct: false }
-    - { text: "Stop checking", correct: false }
-    - { text: "Shorten the summaries to one line", correct: false }
+    - { text: "Make each summary point cite its source passage", correct: true }
+    - { text: "Use a bigger model, so that fewer outputs need review", correct: false }
+    - { text: "Stop checking and rely on the model's own confidence", correct: false }
+    - { text: "Shorten the summaries to a single line each", correct: false }
   explanation: Source links make checking fast.
 
 # analyse
@@ -157,9 +157,9 @@
   prompt: A demo impressed the board, but the task scores 1 on checkability and 1 on error cost. What follows?
   options:
     - { text: "The task is not ready for AI, whatever the demo showed", correct: true }
-    - { text: "Automate it, since the demo worked", correct: false }
-    - { text: "Augment it with no review", correct: false }
-    - { text: "Score it again until it passes", correct: false }
+    - { text: "Automate it at once, since the demo worked so well on the day", correct: false }
+    - { text: "Use it as an assistant, but usually with no checking of its output", correct: false }
+    - { text: "Score it again with a friendlier panel until it finally passes", correct: false }
   explanation: Demos show best cases; the fit test asks about failures.
 
 - id: rare-task
@@ -168,9 +168,9 @@
   prompt: A task scores 5 on input and checkability but happens 4 times a year. What is the best conclusion?
   options:
     - { text: "Low volume makes it a weak project; staff can use a general assistant for it", correct: true }
-    - { text: "Build a dedicated system now", correct: false }
-    - { text: "It fails a hard gate", correct: false }
-    - { text: "It should be automated fully", correct: false }
+    - { text: "Build a dedicated system now, since two criteria score the maximum", correct: false }
+    - { text: "It fails a hard gate, because rare tasks are not allowed by the AI Act", correct: false }
+    - { text: "It should be automated fully, because the output is easy to check", correct: false }
   explanation: Volume decides whether a build pays.
 
 # evaluate
@@ -179,13 +179,13 @@
   format: scenario
   prompt: "A team wants a model to check that 30 mandatory fields in a structured form are present and in range. Is that a good use?"
   options:
-    - { text: "No; write validation code", correct: true }
-    - { text: "Yes; models are flexible", correct: false }
-    - { text: "Yes, with augmentation", correct: false }
+    - { text: "No; use plain validation code instead", correct: true }
+    - { text: "Yes; a model often copes with odd forms better", correct: false }
+    - { text: "Yes, but only as augmentation with review", correct: false }
   reasons:
-    - { text: "Explicit rules on structured fields are cheaper, faster and fully testable in code", correct: true }
-    - { text: "Models cannot read forms", correct: false }
-    - { text: "Validation is a high-risk use", correct: false }
+    - { text: "Explicit rules on structured fields are cheaper and fully testable in code", correct: true }
+    - { text: "Models cannot read forms in any layout, so they would miss many fields", correct: false }
+    - { text: "Field validation counts as a high-risk use under the AI Act, so is barred", correct: false }
   explanation: Save the model for the messy parts.
 
 - id: data-first
@@ -194,9 +194,9 @@
   prompt: A high-value candidate scores 1 on examples. What is the best plan?
   options:
     - { text: "Start a data-gathering step to label past cases before building", correct: true }
-    - { text: "Build now and evaluate by feel", correct: false }
-    - { text: "Drop it forever", correct: false }
-    - { text: "Use a vendor's benchmark instead", correct: false }
+    - { text: "Build now and judge the results by feel, then fix problems later", correct: false }
+    - { text: "Drop it for good, because a low score cannot be raised", correct: false }
+    - { text: "Use a vendor's benchmark in place of your own test cases", correct: false }
   explanation: The evaluation set is what makes the build testable.
 
 - id: threshold
@@ -205,7 +205,7 @@
   prompt: A colleague proposes building every candidate scoring 20 or more. What is the main flaw?
   options:
     - { text: "A total can hide a disqualifying weakness, and fit alone ignores value", correct: true }
-    - { text: "20 is too high", correct: false }
-    - { text: "Scores cannot be compared", correct: false }
-    - { text: "None", correct: false }
+    - { text: "A cut-off of 20 is too high, so many of the strongest candidates would be missed", correct: false }
+    - { text: "Scores cannot be compared across candidates at all, so no cut-off can work", correct: false }
+    - { text: "None; a cut-off of 20 is a sound rule that needs no further checks or review", correct: false }
   explanation: Fit is one input; value sizing comes next.

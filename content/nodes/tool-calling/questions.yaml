@@ -5,8 +5,8 @@
   prompt: When a model "calls" a client tool you defined, who executes it?
   options:
     - { text: "Your application, after reading the model's tool use block", correct: true }
-    - { text: "The provider, inside the model's sandbox", correct: false }
-    - { text: "The model, by generating the tool's output itself", correct: false }
+    - { text: "The provider, inside a sandbox attached to the model's API", correct: false }
+    - { text: "The model itself, by generating the tool's output as text", correct: false }
     - { text: "Nobody until the user approves it in the provider's console", correct: false }
   explanation: The model returns a structured request; your code runs it and sends back a tool result.
 
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: Where must the tool results for an assistant turn go?
   options:
-    - { text: "In the very next user message, before any text in it", correct: true }
+    - { text: "In the very next user message, placed before any text in it", correct: true }
     - { text: "Anywhere later in the conversation, as long as the id matches", correct: false }
-    - { text: "In the system prompt of the next request", correct: false }
-    - { text: "In the next user message, after the user's text", correct: false }
+    - { text: "In the system prompt of the next request, as a tool section", correct: false }
+    - { text: "In the next user message, after any text the user typed", correct: false }
   explanation: Nothing may sit between a call and its result, and in that message every result comes before any text.
 
 - id: tool-choice
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Which tool choice setting forces the model to call some tool, without naming which?
   options:
-    - { text: "any", correct: true }
-    - { text: "auto", correct: false }
-    - { text: "none", correct: false }
-    - { text: "tool", correct: false }
+    - { text: "any, which forces the model to call a tool, without naming which", correct: true }
+    - { text: "auto, which lets the model decide whether to use a tool", correct: false }
+    - { text: "none, which usually forces the model to pick the first tool", correct: false }
+    - { text: "tool, which forces the model to use the tool you name", correct: false }
   explanation: auto lets the model decide, any forces some tool, tool forces a named one, none forbids tools.
 
 - id: hidden-prompt
@@ -38,9 +38,9 @@
   prompt: Besides your tool definitions, what else adds input tokens whenever tools are present on a request?
   options:
     - { text: "A hidden tool-use system prompt the API adds, a few hundred tokens", correct: true }
-    - { text: "Nothing; tool definitions are free", correct: false }
-    - { text: "A copy of every tool's source code", correct: false }
-    - { text: "One token per tool, for its id", correct: false }
+    - { text: "Nothing, because tool definitions are free once the request is cached", correct: false }
+    - { text: "A copy of every tool's source code, sent along as plain text", correct: false }
+    - { text: "A fixed charge of one token per tool, used as each tool's call id", correct: false }
   explanation: On Opus 5.5, Sonnet 5.5 and Haiku 5.5 it is 286 tokens with tool choice auto (as of 2026-12-04).
 
 # understand
@@ -49,13 +49,13 @@
   format: scenario
   prompt: "A lookup tool times out. Option A raises an exception in your loop and retries the whole request. Option B returns a tool result flagged as an error with the message \"Timed out after 10 s; try a narrower date range\". Which is better, and why?"
   options:
-    - { text: "Option B", correct: true }
-    - { text: "Option A", correct: false }
-    - { text: "Either; the model cannot tell the difference", correct: false }
+    - { text: "Option B, returning an error result with a useful message", correct: true }
+    - { text: "Option A, raising an exception and retrying the request", correct: false }
+    - { text: "Either, because the model cannot tell the difference", correct: false }
   reasons:
-    - { text: "The model learns what failed and can adjust its next call; every call gets its result", correct: true }
-    - { text: "Exceptions are billed at output prices", correct: false }
-    - { text: "Error results are retried automatically by the API", correct: false }
+    - { text: "The model learns what failed and can adjust, and every call keeps its result", correct: true }
+    - { text: "Exceptions in your own code are billed to you at the output token price", correct: false }
+    - { text: "The API usually retries every error result by itself, so the model never has to adjust", correct: false }
   explanation: An error result keeps the contract and gives the model something to act on. Cap retries in your loop, since the model may call again.
 
 - id: parallel-order
@@ -63,10 +63,10 @@
   format: multipleChoice
   prompt: "In one turn the model asks to write a config file and then restart the service that reads it. How should you run the two calls?"
   options:
-    - { text: "In order, and answer the restart with an error result if the write fails", correct: true }
-    - { text: "Concurrently, since parallel calls are always independent", correct: false }
-    - { text: "Only the first; the API discards later calls", correct: false }
-    - { text: "Concurrently, then send only the successful result", correct: false }
+    - { text: "In order, answering the restart with an error result if any earlier write fails", correct: true }
+    - { text: "Concurrently, because calls returned in the same turn are usually independent", correct: false }
+    - { text: "Only the first, because the API discards every later call in a turn", correct: false }
+    - { text: "Concurrently, then send back only the results of the calls that worked", correct: false }
   explanation: The API does not prescribe an order. Calls with side effects and dependencies run in sequence, and every call still gets a result.
 
 - id: overlapping-tools
@@ -74,10 +74,10 @@
   format: multipleChoice
   prompt: An agent keeps calling search_orders when it should call search_invoices. Both descriptions say "Search records by customer". What is the most likely cause?
   options:
-    - { text: "The model picks tools by their descriptions, and these two cannot be told apart", correct: true }
-    - { text: "The model is too small for two tools", correct: false }
-    - { text: "Tool names are ignored, so only the first tool is used", correct: false }
-    - { text: "Parallel tool use is on", correct: false }
+    - { text: "The model reads descriptions, and these two read nearly the same", correct: true }
+    - { text: "The model is too small to choose between two similar tools", correct: false }
+    - { text: "Tool names are ignored, so the first tool listed always gets used", correct: false }
+    - { text: "Parallel tool use is on, so both tools run and the wrong result wins", correct: false }
   explanation: Descriptions are the interface. Say what each tool returns and when to use it instead of the other, or merge them with an action parameter.
 
 - id: history-break
@@ -124,10 +124,10 @@
   format: multipleChoice
   prompt: Which description best follows the provider's guidance for a tool that fetches account balances?
   options:
-    - { text: "Returns the current booked balance in DKK for one account id. Use for balance questions only; it does not return pending transactions or history.", correct: true }
-    - { text: "Gets balance.", correct: false }
-    - { text: "A powerful, flexible tool for all account needs.", correct: false }
-    - { text: "Calls GET /v2/accounts/ID/balance on the core banking API.", correct: false }
+    - { text: "Returns the booked balance in DKK for one account id. Use for balances, not pending items.", correct: true }
+    - { text: "Gets the balance. Use it whenever a user mentions an account, an amount or a transaction.", correct: false }
+    - { text: "A powerful, flexible tool for all account needs. Handles balances, transfers and anything else.", correct: false }
+    - { text: "Calls GET /v2/accounts/ID/balance on the core banking API and returns the JSON the server sends.", correct: false }
   explanation: It says what it returns, in which unit, when to use it and what it does not return. The last option describes the implementation, not the use.
 
 - id: parallel-roundtrip
@@ -175,10 +175,10 @@
   format: multipleChoice
   prompt: A team sets tool choice to any on every turn of an agent loop so the model "always uses its tools". What goes wrong?
   options:
-    - { text: "The model can never end with a plain answer, so the loop never stops on its own", correct: true }
-    - { text: "Nothing; any is the default", correct: false }
-    - { text: "The model stops calling tools", correct: false }
-    - { text: "Parallel calls become impossible", correct: false }
+    - { text: "The model can never give a plain answer, so the loop cannot end by itself", correct: true }
+    - { text: "Nothing goes wrong, because any is usually the default setting for tool choice", correct: false }
+    - { text: "The model stops calling tools after the first turn, as it learns to skip them", correct: false }
+    - { text: "Parallel calls are switched off, so every turn runs one tool at a time", correct: false }
   explanation: The loop ends when the model answers without a tool call. Forcing a tool on every turn removes that exit.
 
 # evaluate
@@ -187,13 +187,13 @@
   format: scenario
   prompt: "A GitHub agent has 14 tools: create_pr, review_pr, merge_pr, close_pr and ten more like them. It often picks the wrong one. What is the best fix?"
   options:
-    - { text: "Consolidate into a few tools with an action parameter and clear descriptions", correct: true }
-    - { text: "Add more examples of each tool to the system prompt", correct: false }
-    - { text: "Move to a larger model and keep all 14 tools", correct: false }
+    - { text: "Merge them into a few tools that take an action parameter, with clearer descriptions", correct: true }
+    - { text: "Add worked examples of every tool to the system prompt", correct: false }
+    - { text: "Move to a larger model and keep the tools as they are now, descriptions included", correct: false }
   reasons:
-    - { text: "Fewer, more capable tools reduce ambiguity in selection and cut definition tokens", correct: true }
-    - { text: "The API limits agents to four tools", correct: false }
-    - { text: "Larger models ignore tool descriptions", correct: false }
+    - { text: "Fewer tools mean less ambiguity in selection, and fewer definition tokens", correct: true }
+    - { text: "The API limits an agent to four tools, so the other ten are never called", correct: false }
+    - { text: "Larger models usually ignore tool descriptions, so the wording stops mattering", correct: false }
   explanation: The provider's guidance is to consolidate related operations and namespace by service once a library grows.
 
 - id: server-or-client
@@ -201,13 +201,13 @@
   format: scenario
   prompt: "An agent needs current web results. Option A uses the provider's server-side web search tool. Option B wraps your own search API as a client tool. When is A the better choice?"
   options:
-    - { text: "When you do not need to filter, log or control the search yourself", correct: true }
-    - { text: "Always; client tools are deprecated", correct: false }
-    - { text: "Never; server tools cannot return results", correct: false }
+    - { text: "When you need no filtering, logging or control over the search yourself", correct: true }
+    - { text: "Always, because the provider has now deprecated client tools altogether", correct: false }
+    - { text: "Never, because server tools return their results only to the provider", correct: false }
   reasons:
     - { text: "Results come back in the same response with no round trip through your code", correct: true }
-    - { text: "Server tools are free", correct: false }
-    - { text: "Client tools cannot return text", correct: false }
+    - { text: "Server tools are always free, so they cost less than any client tool", correct: false }
+    - { text: "Client tools cannot return text, only structured JSON to the model", correct: false }
   explanation: A server tool saves a round trip and code, at the price of control. Server tools can carry their own charges.
 
 - id: approve-side-effects
@@ -215,8 +215,8 @@
   format: multipleChoice
   prompt: Which design best contains indirect prompt injection in an agent that reads web pages and can send payments?
   options:
-    - { text: "Treat page text as data, and require a human approval for any payment, whatever triggered it", correct: true }
+    - { text: "Treat page text as data, and require human approval for every payment", correct: true }
     - { text: "Tell the model in the system prompt to ignore instructions in web pages", correct: false }
-    - { text: "Strip the word \"assistant\" from tool results", correct: false }
-    - { text: "Run payments as parallel tool calls so they finish faster", correct: false }
+    - { text: "Strip words like assistant and system from every page before the model reads it", correct: false }
+    - { text: "Run payment calls in parallel with page reads so they finish sooner", correct: false }
   explanation: Prompts and filters reduce risk but nothing makes a model immune. A gate on side effects holds even when the model is fooled.

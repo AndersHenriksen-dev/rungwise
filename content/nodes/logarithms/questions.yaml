@@ -53,10 +53,10 @@
   format: multipleChoice
   prompt: Why can't you find n in 1.06ⁿ = 2.5 with roots alone?
   options:
-    - { text: "The unknown is the exponent, and a root needs the exponent to be known", correct: true }
-    - { text: "Roots only work on whole numbers", correct: false }
-    - { text: "2.5 is not a perfect power of 1.06", correct: false }
-    - { text: "You can; the 2.5th root of 1.06 gives n", correct: false }
+    - { text: "The unknown is the exponent, which roots cannot solve for", correct: true }
+    - { text: "Roots only work on whole numbers, not on a decimal like 2.5", correct: false }
+    - { text: "2.5 is not a perfect power of 1.06, so no root exists", correct: false }
+    - { text: "You can; the 2.5th root of 1.06 gives n directly", correct: false }
   explanation: A root undoes a known power to find the base. Here the base is known and the power is not, which is what logarithms solve.
 
 - id: why-72-not-69
@@ -64,8 +64,8 @@
   format: multipleChoice
   prompt: The derivation gives doubling time ≈ 69.3 ÷ (rate in percent). Why do people use 72?
   options:
-    - { text: "72 has many divisors, and it is more accurate at common rates because ln(1 + r) falls further below r as r rises", correct: true }
-    - { text: "Because 72 is the exact value of 100 × ln 2", correct: false }
+    - { text: "72 has many divisors and fits common rates better than 69.3 does", correct: true }
+    - { text: "Because 72 is the exact value of 100 × ln 2, as the derivation shows", correct: false }
     - { text: "Because banks compound monthly, which adds about 3 to the numerator", correct: false }
     - { text: "Because the rule is meant to give a cautious, longer estimate on purpose", correct: false }
   explanation: 100 × ln 2 = 69.3, which is exact only for continuous growth. Real rates are compounded in steps, and 72 fits rates around 6% to 10% best.
@@ -75,13 +75,13 @@
   format: scenario
   prompt: "A chart shows a fund over 40 years. On a linear scale, a fall from 100 to 80 early on looks far smaller than a fall from 1,000 to 800 later. Which scale shows the two falls as equal, and why?"
   options:
-    - { text: "A log scale", correct: true }
+    - { text: "The log scale", correct: true }
     - { text: "The linear scale", correct: false }
     - { text: "Neither scale", correct: false }
   reasons:
-    - { text: "On a log scale height is log of the value, so a fall is log 0.8 high whatever the starting value", correct: true }
-    - { text: "A linear scale shows equal kroner amounts as equal steps, and both falls are 20%", correct: false }
-    - { text: "Charts cannot show percentage changes, only amounts", correct: false }
+    - { text: "On a log scale height is log of the value, so a 20% fall is log 0.8 high anywhere", correct: true }
+    - { text: "A linear scale shows equal percentage changes as equal steps, and both falls are 20%", correct: false }
+    - { text: "Charts cannot show percentage changes at all, only raw amounts in kroner", correct: false }
   explanation: log(80) − log(100) = log(800) − log(1,000) = log(0.8). Both falls are 20%, and a log scale makes equal ratios equal heights.
 
 - id: fractional-years
@@ -165,10 +165,10 @@
     rule: 0.72 / r
   prompt: At {r:pct}, the Rule of 72 gives {rule:d1} years and the exact doubling time is {exact:d1}. What explains the gap?
   options:
-    - { text: "The rule is tuned for rates near 8%; ln(1 + r) ≈ r breaks down at high rates, and 72 is too big a numerator at very low ones", correct: true }
-    - { text: "The rule assumes monthly compounding", correct: false }
-    - { text: "The exact formula ignores interest on interest", correct: false }
-    - { text: "The rule is always exact; the gap is rounding", correct: false }
+    - { text: "The rule is tuned for rates near 8%, and ln(1 + r) ≈ r breaks down far from it", correct: true }
+    - { text: "The rule assumes monthly compounding, which adds growth the exact formula ignores", correct: false }
+    - { text: "The exact formula ignores interest on interest, so it comes out too high", correct: false }
+    - { text: "The rule is always exact at any rate; the gap is only rounding in the exact formula", correct: false }
   explanation: The exact numerator that would fit a rate r is 100 × r × ln 2 ÷ ln(1 + r). It is near 69 for tiny rates and grows with r, passing 72 near 8%.
 
 - id: doubling-at-two-rates
@@ -185,13 +185,13 @@
     g2: (1 + r2) ** years
   prompt: "Over {years} years, fund A grows {r1:pct} a year and fund B grows {r2:pct}. B's rate is twice A's. How do their final values compare?"
   options:
-    - { text: "B ends far more than twice as high as A", correct: true }
-    - { text: "B ends about twice as high as A", correct: false }
-    - { text: "B ends less than twice as high as A", correct: false }
+    - { text: "B ends far more than twice as high as A after all those years", correct: true }
+    - { text: "B ends roughly twice as high as A, give or take a little", correct: false }
+    - { text: "B ends less than twice as high as A, but still higher", correct: false }
   reasons:
-    - { text: "A doubles about {d1:d1} times and B about {d2:d1} times; each extra doubling multiplies by 2", correct: true }
+    - { text: "A doubles about {d1:d1} times, B about {d2:d1} times; each doubling multiplies by 2", correct: true }
     - { text: "Doubling the rate doubles the result, because growth is proportional to the rate", correct: false }
-    - { text: "Higher rates suffer more from compounding drag, so B falls short of double", correct: false }
+    - { text: "Higher rates often suffer more from compounding drag, so B falls short of double", correct: false }
   explanation: A grows {g1:d1}-fold and B {g2:d1}-fold. The rate is in the exponent, so doubling it roughly squares the growth factor rather than doubling it.
 
 - id: log-rule-error
@@ -221,10 +221,10 @@
     half: ln(2) / ln(1 + pi)
   prompt: A commentator says that at {pi:pct} inflation, cash under the mattress "loses half its value in a lifetime". How fair is that?
   options:
-    - { text: "Too mild: prices double in about {half:int} years, so cash loses half its buying power well within a working life", correct: true }
-    - { text: "Fair: it takes about 80 years at any normal inflation rate", correct: false }
-    - { text: "Too harsh: inflation of a few percent cannot halve buying power", correct: false }
-    - { text: "Impossible to say without knowing interest rates", correct: false }
+    - { text: "Too mild: prices double in about {half:int} years, well inside a working life", correct: true }
+    - { text: "Fair: it takes about 80 years at any normal inflation rate, so it is a lifetime", correct: false }
+    - { text: "Too harsh: inflation of a few percent cannot halve buying power over a lifetime", correct: false }
+    - { text: "Impossible to say without knowing what interest rates the mattress could earn", correct: false }
   explanation: Buying power halves when prices double. ln 2 ÷ ln(1 + {pi:d2}) = {half:d1} years. The money under the mattress earns nothing to offset it.
 
 - id: goal-feasibility
@@ -255,8 +255,8 @@
   format: multipleChoice
   prompt: An investment newsletter shows a 50-year chart on a linear scale and says "look how much faster the market has grown recently". What is the best response?
   options:
-    - { text: "A linear scale makes steady percentage growth look like it is speeding up; check the same data on a log scale", correct: true }
-    - { text: "The chart proves growth rates have risen, because the line is steeper", correct: false }
-    - { text: "A log scale would show the same curve, so the claim stands", correct: false }
-    - { text: "Long charts are always misleading, so ignore the data", correct: false }
+    - { text: "A linear scale can make steady growth look like it is speeding up; check a log scale", correct: true }
+    - { text: "The chart proves growth rates have risen, because the line is now much steeper", correct: false }
+    - { text: "A log scale would show the same curve, so the newsletter's claim stands as it is", correct: false }
+    - { text: "Long charts are always misleading, so ignore the data and the claim together", correct: false }
   explanation: The same percentage gain adds more kroner on a larger base, so a linear chart bends upward even at a constant growth rate. Only a log scale shows whether the rate itself changed.

@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: Which of these is taxed as aktieindkomst for a Danish individual?
   options:
-    - { text: "A gain on selling listed shares held in an ordinary custody account", correct: true }
-    - { text: "Interest on a savings account", correct: false }
-    - { text: "A gain on a bond fund", correct: false }
-    - { text: "Salary paid in shares' value as a bonus", correct: false }
+    - { text: "A gain on selling listed shares held in a normal custody account", correct: true }
+    - { text: "Interest earned on a savings account at a Danish bank over the year", correct: false }
+    - { text: "A gain on selling units in a bond fund that holds Danish mortgage bonds", correct: false }
+    - { text: "A bonus paid to an employee in shares, valued on the day of payment", correct: false }
   explanation: Share gains and dividends are aktieindkomst. Interest and bond funds are kapitalindkomst.
 
 - id: realisation-timing
@@ -38,7 +38,7 @@
   prompt: When is a gain on shares held in an ordinary custody account taxed?
   options:
     - { text: "In the year the shares are sold", correct: true }
-    - { text: "Every year, on the change in value", correct: false }
+    - { text: "Each year, on the change in value", correct: false }
     - { text: "Only when the money is moved to a bank account", correct: false }
     - { text: "Never, if held for more than three years", correct: false }
   explanation: Ordinary shares follow the realisation principle. Yearly taxation of value changes (the lager principle) applies to other holdings, covered next.
@@ -65,13 +65,13 @@
   format: scenario
   prompt: "In 2026, one spouse sells shares with a gain of 150,000 kr; the other has no aktieindkomst. They are married. What rate applies to the gain?"
   options:
-    - { text: "27% on all of it", correct: true }
-    - { text: "27% up to 79,400 kr and 42% above", correct: false }
-    - { text: "42% on all of it", correct: false }
+    - { text: "27% on all of it, as no part passes the limit", correct: true }
+    - { text: "27% up to 79,400 kr and 42% above that", correct: false }
+    - { text: "42% on all of it, as the gain is over 79,400 kr", correct: false }
   reasons:
-    - { text: "Married couples share a doubled limit of 158,800 kr, and 150,000 kr fits under it", correct: true }
-    - { text: "Each spouse's limit can only be used by that spouse", correct: false }
-    - { text: "Large gains are always taxed at the top rate", correct: false }
+    - { text: "The couple can share a doubled limit of 158,800 kr, and all of 150,000 kr fits under it", correct: true }
+    - { text: "Each spouse's limit can only be used by that spouse, so 70,600 kr is taxed at 42%", correct: false }
+    - { text: "Gains above 100,000 kr are always taxed at the top rate for a married couple", correct: false }
   explanation: The doubled limit of 2 × 79,400 = 158,800 kr is shared, so the tax is 0.27 × 150,000 = 40,500 kr.
 
 - id: loss-against-salary
@@ -91,10 +91,10 @@
   format: multipleChoice
   prompt: Why can it pay to split a large share gain across two tax years?
   options:
-    - { text: "Each year has its own limit, so more of the gain is taxed at 27% instead of 42%", correct: true }
-    - { text: "Gains split across years are tax-free", correct: false }
-    - { text: "The rate falls the longer you hold", correct: false }
-    - { text: "It does not; the total tax is the same", correct: false }
+    - { text: "Each year has its own limit, so more of the gain falls under the 27% rate", correct: true }
+    - { text: "Gains split across two years are mostly tax-free, as each year has an allowance", correct: false }
+    - { text: "The rate falls the longer you hold, so a gain realised later is taxed at 17%", correct: false }
+    - { text: "It does not pay, because the total tax is the same however the gain is split", correct: false }
   explanation: The limit is per year. A gain that crosses it in one year can fit under it in two.
 
 # apply
@@ -170,9 +170,9 @@
     - { text: "A", correct: false }
     - { text: "The same", correct: false }
   reasons:
-    - { text: "B's untaxed gains keep compounding until the single sale; A pays tax out of the pot every year", correct: true }
-    - { text: "Yearly selling resets the purchase price and lowers the tax", correct: false }
-    - { text: "Tax is a fixed share of gains, so timing cannot matter", correct: false }
+    - { text: "B's untaxed gains keep compounding, while A pays tax out of the pot yearly", correct: true }
+    - { text: "Yearly selling resets the purchase price, which lowers the total tax A pays", correct: false }
+    - { text: "Tax is a fixed share of the gains, so the timing of sales cannot matter", correct: false }
   explanation: Deferral is an interest-free loan of the tax from the state. The after-tax-return lesson computed its size. With a progressive tax, B's single large sale can pay more at 42%, which works against deferral, so check both effects.
 
 - id: limit-confusion
@@ -193,10 +193,10 @@
   format: multipleChoice
   prompt: In late 2026 an article says "the limit for aktieindkomst is now 113,300 kr". How do you judge it?
   options:
-    - { text: "Premature: that comes from the 12 November 2026 political agreement, which needs bills passed and is phased in, so the law still says 79,400 kr for 2026", correct: true }
-    - { text: "Correct: agreements take effect when announced", correct: false }
-    - { text: "Wrong: the limit is fixed and never changes", correct: false }
-    - { text: "Correct for married couples only", correct: false }
+    - { text: "Premature: it is a political agreement, not yet law, so 79,400 kr applies in 2026", correct: true }
+    - { text: "Correct: agreements between parties take effect the day they are announced, as law", correct: false }
+    - { text: "Wrong: the limit is fixed by law and never changes, so no article can say otherwise", correct: false }
+    - { text: "Correct for married couples only, whose limit was raised first in the agreement", correct: false }
   explanation: A political agreement is a plan. Until Folketinget passes the law, plan with the limits in force, and mark anything that depends on the agreement.
 
 - id: judge-sell-for-loss
@@ -205,11 +205,11 @@
   prompt: "In December, an investor has a realised gain of 100,000 kr on listed shares and holds another listed share showing a 20,000 kr loss, which they still want to own. Selling and rebuying it would realise the loss. Is that worth considering?"
   options:
     - { text: "Yes, if trading costs are small", correct: true }
-    - { text: "No, a loss is never useful", correct: false }
+    - { text: "No, selling at a loss is not worthwhile if the share is wanted", correct: false }
   reasons:
-    - { text: "The realised loss offsets 20,000 kr of the gain, all of it above the limit at 42%, saving about 8,400 kr this year", correct: true }
-    - { text: "The loss can be deducted from salary at a higher rate", correct: false }
-    - { text: "Rebuying makes the original loss disappear for tax purposes", correct: false }
+    - { text: "The realised loss offsets 20,000 kr of gain taxed at 42%, saving about 8,400 kr", correct: true }
+    - { text: "The loss can be deducted from salary income, which is taxed at a higher rate", correct: false }
+    - { text: "Rebuying the share at once cancels the loss, so nothing is saved either way", correct: false }
   explanation: The net gain falls from 100,000 to 80,000 kr, so 20,000 kr less is taxed at 42%. The rebuy resets the purchase price lower, so part of the saving is a deferral, not a gift, and the costs of trading count against it.
 
 - id: judge-ignore-tax
@@ -217,8 +217,8 @@
   format: multipleChoice
   prompt: A friend compares a share portfolio with a pension account using pre-tax returns for both. What is the main weakness?
   options:
-    - { text: "The two are taxed differently, at different times and rates, so pre-tax returns do not compare what each leaves you", correct: true }
-    - { text: "Pre-tax returns are always higher than after-tax returns", correct: false }
-    - { text: "Pension accounts have no tax", correct: false }
-    - { text: "None; tax is the same for all investments", correct: false }
+    - { text: "They are taxed at different times and rates, so pre-tax returns hide how much you keep", correct: true }
+    - { text: "Pre-tax returns are always higher than after-tax, so the comparison overstates both", correct: false }
+    - { text: "Pension accounts have no tax, so the pension looks worse than it really is", correct: false }
+    - { text: "None, because tax is charged the same way on every investment held", correct: false }
   explanation: Aktieindkomst at 27 and 42% on realisation, PAL at 15.3% every year, and the aktiesparekonto at 17% every year give different after-tax results from the same pre-tax return.

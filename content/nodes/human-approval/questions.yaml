@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: Which two questions decide whether an agent action should need approval?
   options:
-    - { text: "Can it be undone, and how far does it reach?", correct: true }
-    - { text: "Which tool is it, and how long does it take?", correct: false }
+    - { text: "Can it be undone, and how far does the effect reach?", correct: true }
+    - { text: "Which tool is it, and how long does it usually take?", correct: false }
     - { text: "How many tokens does it use, and which model chose it?", correct: false }
-    - { text: "Is it the first call, and is it parallel?", correct: false }
+    - { text: "Is it the first call, and does it run in parallel?", correct: false }
   explanation: Reversibility and reach set the default of allow, ask or deny.
 
 - id: deny-wins
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: In the Claude Agent SDK, what happens when a hook returns "allow" for a call that also matches a deny rule?
   options:
-    - { text: "It is denied: a hook's allow does not skip the deny and ask rules", correct: true }
-    - { text: "It runs, because hooks come first", correct: false }
-    - { text: "The user is asked to choose", correct: false }
-    - { text: "The agent stops with an error", correct: false }
+    - { text: "It is denied: a hook's allow does not skip the deny rules", correct: true }
+    - { text: "It runs, because a hook's allow overrides every rule that follows", correct: false }
+    - { text: "The user is asked to choose between the hook and the rule", correct: false }
+    - { text: "The agent stops with an error, since the two results conflict", correct: false }
   explanation: Deny rules are checked regardless of a hook's result, so hooks cannot open holes the rules closed.
 
 - id: dont-ask
@@ -27,9 +27,9 @@
   prompt: In the SDK's "don't ask" mode, what happens to a call that no rule allowed?
   options:
     - { text: "It is denied instead of being sent to the approval callback", correct: true }
-    - { text: "It is approved", correct: false }
-    - { text: "The user is asked", correct: false }
-    - { text: "It is queued until a rule is added", correct: false }
+    - { text: "It is approved, since the agent was already trusted to make the call", correct: false }
+    - { text: "The user is asked, as in default mode, before it runs", correct: false }
+    - { text: "It is queued until someone adds a rule that decides it", correct: false }
   explanation: Pair an explicit allow list with don't ask mode for a locked-down agent.
 
 - id: mcp-consent
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: What does the MCP spec require of hosts before a tool is invoked?
   options:
-    - { text: "Explicit user consent", correct: true }
-    - { text: "A signed tool manifest", correct: false }
-    - { text: "Nothing; servers handle consent", correct: false }
-    - { text: "A second model's review", correct: false }
+    - { text: "Explicit user consent before any tool call", correct: true }
+    - { text: "A signed manifest from the tool's publisher", correct: false }
+    - { text: "A review of the call by a second model", correct: false }
+    - { text: "Nothing, since servers handle consent themselves", correct: false }
   explanation: The protocol cannot enforce it, so the host must.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why should permission rules match on a call's arguments, not just the tool name?
   options:
-    - { text: "One tool can do both safe and dangerous things, such as a shell running tests or deleting files", correct: true }
-    - { text: "Tool names are not sent to the permission system", correct: false }
-    - { text: "Argument rules are faster", correct: false }
-    - { text: "Models always use the wrong tool name", correct: false }
+    - { text: "One tool can run a safe test or a dangerous delete, depending on its arguments", correct: true }
+    - { text: "Tool names are not sent to the permission system, so only arguments can be matched", correct: false }
+    - { text: "Argument rules are evaluated faster than name rules, which saves latency", correct: false }
+    - { text: "Models often use the wrong tool name, so rules on names would miss calls", correct: false }
   explanation: The risk is in what the call does, so rules should see the action.
 
 - id: fatigue
@@ -60,13 +60,13 @@
   format: scenario
   prompt: "Reviewers approve 200 agent requests a day, 199 of them routine file reads. A dangerous request slips through. What is the root cause, and the fix?"
   options:
-    - { text: "Approval fatigue; allow the routine reads so prompts are rare and worth reading", correct: true }
-    - { text: "Reviewers are careless; train them", correct: false }
-    - { text: "Too few reviewers; hire more", correct: false }
+    - { text: "Approval fatigue; allow routine reads so remaining prompts get read", correct: true }
+    - { text: "Careless reviewers; run a short course on reading each request closely", correct: false }
+    - { text: "Too few reviewers; hire more so each person sees fewer requests", correct: false }
   reasons:
-    - { text: "A prompt that is almost always routine teaches a reflexive click, and the rare dangerous one gets the same click", correct: true }
-    - { text: "Routine reads are dangerous", correct: false }
-    - { text: "More reviewers read more carefully", correct: false }
+    - { text: "Prompts that are nearly always routine train a reflexive click, even for a risky one", correct: true }
+    - { text: "Routine file reads are dangerous in themselves, so each one needs a slower review", correct: false }
+    - { text: "More reviewers always read more carefully, since each person handles fewer prompts", correct: false }
   explanation: The fix is fewer, better prompts, not more effort per prompt.
 
 - id: what-to-show
@@ -86,10 +86,10 @@
   format: multipleChoice
   prompt: Besides permission rules stopping it, when does Anthropic's agents guide say an agent should return to a human?
   options:
-    - { text: "At checkpoints and when it hits a blocker", correct: true }
-    - { text: "Only at the end of the task", correct: false }
-    - { text: "Never; autonomy is the point", correct: false }
-    - { text: "After every tool call", correct: false }
+    - { text: "At checkpoints, and any time it hits a blocker it cannot clear", correct: true }
+    - { text: "Only at the end of the task, once all of the work is done", correct: false }
+    - { text: "Never, since autonomy is the whole point of using an agent", correct: false }
+    - { text: "After every tool call, so that a person sees each step", correct: false }
   explanation: Pausing for feedback at checkpoints and blockers keeps a person in control of the direction, not just the actions.
 
 # apply
@@ -122,10 +122,10 @@
   format: multipleChoice
   prompt: An agent can drop tables in the production database. No business process needs it to. What is the right rule?
   options:
-    - { text: "A deny rule", correct: true }
-    - { text: "An ask rule", correct: false }
-    - { text: "An allow rule with logging", correct: false }
-    - { text: "No rule; the prompt says not to", correct: false }
+    - { text: "A deny rule, since no process needs the action", correct: true }
+    - { text: "An ask rule, so a person reviews each attempt", correct: false }
+    - { text: "An allow rule, with each call logged for audit", correct: false }
+    - { text: "No rule at all, since the prompt already says not to", correct: false }
   explanation: An action that should never happen gets denied; a prompt nobody needs only adds fatigue and risk.
 
 - id: decision-order
@@ -159,10 +159,10 @@
   format: multipleChoice
   prompt: A refactoring agent asks for approval on each of 40 file edits in one task. What is the better design?
   options:
-    - { text: "One approval for the whole change, shown as a single diff, after the edits are made in a branch", correct: true }
-    - { text: "Allow all edits everywhere with no review", correct: false }
-    - { text: "Keep 40 prompts for safety", correct: false }
-    - { text: "Deny file edits", correct: false }
+    - { text: "One approval for the whole change, shown as a single diff from a branch", correct: true }
+    - { text: "Allow every edit in every folder with no review, to save the reviewer time", correct: false }
+    - { text: "Keep 40 prompts for safety, so each edit gets its own careful review", correct: false }
+    - { text: "Deny file edits, so the agent can only suggest changes in text", correct: false }
   explanation: Edits in a branch are reversible; batching turns 40 reflexes into one real review.
 
 - id: injection-holds
@@ -170,10 +170,10 @@
   format: multipleChoice
   prompt: Why are approvals on irreversible actions the control that matters most against prompt injection?
   options:
-    - { text: "They still hold when the model has been fooled, as long as the approver sees the real arguments", correct: true }
-    - { text: "They stop the model from reading untrusted text", correct: false }
-    - { text: "They make the model immune to injection", correct: false }
-    - { text: "They hide tool results from the model", correct: false }
+    - { text: "They still hold when the model is fooled, if the approver sees the real arguments", correct: true }
+    - { text: "They prevent the model from ever reading untrusted text, so injection cannot start", correct: false }
+    - { text: "They can make the model immune to injection, since it learns from each rejection", correct: false }
+    - { text: "They hide tool results from the model, so injected text never reaches it", correct: false }
   explanation: Filters and prompts reduce risk; a gate on consequences works even when they fail.
 
 # evaluate
@@ -182,13 +182,13 @@
   format: scenario
   prompt: "An agent sends routine order confirmations to customers. One goes wrong in 2,000 and a wrong one costs about 40 kr to fix. A review costs 5 kr. Ask or allow?"
   options:
-    - { text: "Allow, and audit a sample", correct: true }
-    - { text: "Ask on every email", correct: false }
-    - { text: "Deny sending", correct: false }
+    - { text: "Allow, and audit a sample of sends", correct: true }
+    - { text: "Ask before every email is sent out", correct: false }
+    - { text: "Deny sending, since errors cost money", correct: false }
   reasons:
     - { text: "Expected loss is 0.02 kr per email, far below the 5 kr a review costs", correct: true }
-    - { text: "Customer emails are always reversible", correct: false }
-    - { text: "Reviews make errors more likely", correct: false }
+    - { text: "Customer emails are always reversible, so a mistake can be recalled", correct: false }
+    - { text: "Reviews make errors more likely, since reviewers tire and click through", correct: false }
   explanation: Prompts are for actions whose expected loss exceeds the cost of reading them.
 
 - id: locked-down
@@ -196,10 +196,10 @@
   format: multipleChoice
   prompt: Which configuration fits an unattended nightly agent that only needs to read logs and write a report file?
   options:
-    - { text: "An allow list of exactly those tools with don't ask mode, so anything else is denied", correct: true }
-    - { text: "Bypass permissions mode, since nobody is awake to approve", correct: false }
-    - { text: "Default mode with an approval callback that waits for a person", correct: false }
-    - { text: "No tools", correct: false }
+    - { text: "An allow list of just those tools, with don't ask mode denying the rest", correct: true }
+    - { text: "Bypass permissions mode, since nobody is awake to approve each call", correct: false }
+    - { text: "Default mode with an approval callback that waits for a person to wake up", correct: false }
+    - { text: "No tools at all, so the agent can only describe what it would do", correct: false }
   explanation: With no one to ask, undecided calls should be refused, not approved or left waiting.
 
 - id: approval-metric
@@ -207,8 +207,8 @@
   format: multipleChoice
   prompt: Which metric best shows that an approval process is working rather than rubber-stamping?
   options:
-    - { text: "A non-trivial share of requests rejected or edited, with time spent per review that rises for risky actions", correct: true }
-    - { text: "A 100% approval rate", correct: false }
-    - { text: "The number of approvals per day", correct: false }
-    - { text: "Average review time under one second", correct: false }
+    - { text: "Some requests rejected or edited, and longer reviews on riskier actions", correct: true }
+    - { text: "A 100% approval rate, which shows the reviewers trust a reliable agent fully", correct: false }
+    - { text: "The number of approvals per day, where more can mean better oversight", correct: false }
+    - { text: "An average review time under one second, which shows a fast process", correct: false }
   explanation: If nothing is ever rejected and reviews take a second, nobody is reviewing.

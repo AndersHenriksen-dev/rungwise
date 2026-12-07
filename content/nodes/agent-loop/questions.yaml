@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: How does Anthropic's guide distinguish an agent from a workflow?
   options:
-    - { text: "In an agent the model directs its own process and tool use; in a workflow the path is predefined in code", correct: true }
-    - { text: "Agents use tools; workflows never do", correct: false }
-    - { text: "Agents use larger models than workflows", correct: false }
-    - { text: "Agents run many calls in parallel; workflows run one at a time", correct: false }
+    - { text: "The model picks its own steps in an agent; a workflow follows a coded path", correct: true }
+    - { text: "Agents call tools, while workflows are limited to plain text with no tool calls", correct: false }
+    - { text: "Agents run on larger models, while workflows only use the smallest models", correct: false }
+    - { text: "Agents run many calls in parallel, while workflows run one call at a time", correct: false }
   explanation: Workflows can call tools too. The difference is who chooses the next step.
 
 - id: loop-end
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: In a plain agent loop, what normally ends the run?
   options:
-    - { text: "The model answers without making a tool call", correct: true }
-    - { text: "The first tool returns a result", correct: false }
-    - { text: "The context window fills up", correct: false }
-    - { text: "The model returns the word DONE in a tool call", correct: false }
+    - { text: "The model answers with text and makes no further tool call", correct: true }
+    - { text: "The first tool returns a result, which the model treats as final", correct: false }
+    - { text: "The context window fills up, which closes the run with an answer", correct: false }
+    - { text: "The model writes the word DONE as the argument of a tool call", correct: false }
   explanation: The model's own final answer ends a normal run; limits in your code end the others.
 
 - id: result-only-success
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: In the Claude Agent SDK, which result subtype carries the final text answer?
   options:
-    - { text: "success only", correct: true }
-    - { text: "Every subtype, including max turns", correct: false }
-    - { text: "success and max budget", correct: false }
-    - { text: "None; the answer is always in the last tool result", correct: false }
+    - { text: "Only success, the one subtype that holds the final text", correct: true }
+    - { text: "Every subtype, including max turns, as each one ends with text", correct: false }
+    - { text: "Success and max budget, since both stop after a response", correct: false }
+    - { text: "None of them, as the answer always sits in the last tool result", correct: false }
   explanation: Max turns, max budget and execution errors carry cost and usage but no result text, so check the subtype first.
 
 - id: ground-truth
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: What does the guide say an agent needs at each step to judge its progress?
   options:
-    - { text: "Ground truth from the environment, such as tool results or code execution", correct: true }
-    - { text: "A fresh plan written from scratch", correct: false }
-    - { text: "Approval from a human", correct: false }
-    - { text: "A larger context window", correct: false }
+    - { text: "Ground truth from the environment, like tool results or test runs", correct: true }
+    - { text: "A fresh plan written from scratch before each new tool call is made", correct: false }
+    - { text: "Approval from a human reviewer before each tool call is run", correct: false }
+    - { text: "A larger context window than the one that the earlier steps used", correct: false }
   explanation: Feedback from what actually happened is what the loop runs on.
 
 # understand
@@ -61,10 +61,10 @@
   format: multipleChoice
   prompt: An SDK agent has a maximum budget of 2 USD. Its last turn starts at 1.95 USD spent and costs 0.30 USD. What happens?
   options:
-    - { text: "The turn completes and is billed, spend ends at 2.25 USD, and the run stops with a max budget result", correct: true }
-    - { text: "The turn is cut off at exactly 2 USD", correct: false }
-    - { text: "The turn is refused before it starts", correct: false }
-    - { text: "The run continues, since the cap is advisory", correct: false }
+    - { text: "The turn completes and is billed, so spend ends at 2.25 USD and the run stops", correct: true }
+    - { text: "The turn is cut off at exactly 2 USD, so spend ends at the cap and the run stops", correct: false }
+    - { text: "The turn is refused before it starts, since it could cross the cap, and the run stops", correct: false }
+    - { text: "The cap is only advisory, so the run continues to its own final answer", correct: false }
   explanation: Spend is checked after each response arrives, so the response that crosses the cap still completes.
 
 - id: feedback-quality
@@ -72,13 +72,13 @@
   format: scenario
   prompt: "A file tool fails on a wrong path. Version A returns \"error\". Version B returns \"no file at src/auth.ts; nearest match src/lib/auth.ts\". Which makes a better agent, and why?"
   options:
-    - { text: "Version B", correct: true }
-    - { text: "Version A", correct: false }
-    - { text: "Neither; the model should know the paths", correct: false }
+    - { text: "Version B, the one that names the nearest match", correct: true }
+    - { text: "Version A, since a short result keeps the context small", correct: false }
+    - { text: "Neither, since the model should already know the paths", correct: false }
   reasons:
-    - { text: "The loop runs on feedback, and B gives the next step something to act on", correct: true }
-    - { text: "Shorter tool results are always better", correct: false }
-    - { text: "Errors should be hidden from the model", correct: false }
+    - { text: "The loop runs on feedback, and B gives the model something to act on", correct: true }
+    - { text: "Shorter tool results are always better, since the context stays small", correct: false }
+    - { text: "Errors should be hidden from the model so it does not stall", correct: false }
   explanation: Errors the agent can read get retried; uninformative ones lead to guessing or giving up.
 
 - id: tail-cost
@@ -86,10 +86,10 @@
   format: multipleChoice
   prompt: Why should an agent's budget be set from the 90th or 99th percentile of runs rather than the average?
   options:
-    - { text: "Turn counts vary widely, and because input grows with the square of turns, the long runs dominate spend", correct: true }
-    - { text: "The average run never completes", correct: false }
-    - { text: "Providers bill at the 99th percentile", correct: false }
-    - { text: "Short runs are not billed", correct: false }
+    - { text: "Turn counts vary and input grows with turns squared, so long runs dominate", correct: true }
+    - { text: "The average run usually never completes, so its cost is never measured", correct: false }
+    - { text: "Providers bill at the 99th percentile of your runs, not for what you use", correct: false }
+    - { text: "Short runs are not billed at all, so only the long ones cost money", correct: false }
   explanation: A run that loops on a flaky test or searches for a missing source costs many times the average.
 
 # apply
@@ -152,13 +152,13 @@
   format: scenario
   prompt: "A team builds an agent to turn each signed contract into the same 12 ledger entries, in the same order every time. Runs take 9 to 30 turns. What would you change?"
   options:
-    - { text: "Replace it with a workflow", correct: true }
-    - { text: "Raise max turns", correct: false }
-    - { text: "Add more tools", correct: false }
+    - { text: "Replace it with a fixed workflow of 12 steps", correct: true }
+    - { text: "Raise max turns so the long runs can finish", correct: false }
+    - { text: "Add more tools so the agent needs fewer turns", correct: false }
   reasons:
-    - { text: "The path is known in advance, so a fixed chain is cheaper, faster and testable, with no variance in turns", correct: true }
-    - { text: "Agents cannot write ledger entries", correct: false }
-    - { text: "Workflows are always more accurate", correct: false }
+    - { text: "The steps are known in advance, so a fixed chain is cheaper and testable", correct: true }
+    - { text: "Agents cannot write ledger entries, because they lack write access", correct: false }
+    - { text: "Workflows are always more accurate than agents, whatever the task", correct: false }
   explanation: The guide's test for an agent is that the steps cannot be predicted. Here they can.
 
 - id: read-result
@@ -178,10 +178,10 @@
   format: multipleChoice
   prompt: An agent's 99th-percentile run costs 40 times the median. Transcripts show it re-running the same failing test with small edits. What is the root cause to fix first?
   options:
-    - { text: "The loop has no no-progress check, and the test output may not tell it what is wrong", correct: true }
-    - { text: "The model is too small", correct: false }
-    - { text: "The budget cap is too high", correct: false }
-    - { text: "Caching is off", correct: false }
+    - { text: "No no-progress check exists, and the test output may not say what is wrong", correct: true }
+    - { text: "The budget cap is too high, so the run was allowed to loop for far too long", correct: false }
+    - { text: "The model is too small, so it cannot follow what the test output says", correct: false }
+    - { text: "Caching is off, so each pass of the loop is billed in full each time", correct: false }
   explanation: A budget cap limits the damage; a no-progress check and better feedback remove the cause. The loops lesson returns to this.
 
 # evaluate
@@ -190,13 +190,13 @@
   format: scenario
   prompt: "Where should a first agent that can run shell commands be deployed?"
   options:
-    - { text: "In a sandboxed environment with limits, tested extensively before any production access", correct: true }
-    - { text: "Directly on the production servers, so it sees real data", correct: false }
-    - { text: "On a developer's laptop with their own credentials", correct: false }
+    - { text: "In a sandbox with limits, tested well before it touches production", correct: true }
+    - { text: "Directly on production servers, so it sees real data from the start", correct: false }
+    - { text: "On a developer's laptop, using their own credentials and files", correct: false }
   reasons:
-    - { text: "Autonomy brings higher cost and compounding errors, which the guide says to test for in sandboxes with guardrails", correct: true }
-    - { text: "Sandboxes make agents more accurate", correct: false }
-    - { text: "Shell tools only work in sandboxes", correct: false }
+    - { text: "Autonomy raises cost and compounding errors, so the guide says to sandbox first", correct: true }
+    - { text: "Sandboxes make the model more accurate, so results improve after deployment", correct: false }
+    - { text: "Shell tools only work inside a sandbox, so nowhere else is possible at all", correct: false }
   explanation: Earn trust in a contained environment; widen access as evidence grows.
 
 - id: limits-set
@@ -204,11 +204,11 @@
   format: multipleChoice
   prompt: Which set of limits best protects a customer-facing research agent?
   options:
-    - { text: "Max turns from the 99th percentile of good runs, a USD budget, a wall-clock timeout, and a partial answer on any limit", correct: true }
-    - { text: "No limits, so the agent always finishes", correct: false }
-    - { text: "Max turns set to the median run", correct: false }
-    - { text: "A budget only, since cost is the only risk", correct: false }
-  explanation: Limits from the tail let good runs finish; a timeout protects the waiting user; a partial answer beats an empty failure.
+    - { text: "Turns capped from the 99th percentile, a USD budget, a timeout and a partial answer", correct: true }
+    - { text: "No limits at all, so that the agent always finishes the task it was given", correct: false }
+    - { text: "Max turns set to the median run, so the typical run is the one that completes", correct: false }
+    - { text: "A budget only, since cost is the only risk that a research agent carries", correct: false }
+  explanation: "Limits from the tail of good runs let them finish; a timeout protects the waiting user; a partial answer beats an empty failure."
 
 - id: cost-claim
   depth: evaluate
@@ -216,7 +216,7 @@
   prompt: "\"Hard tasks take 4 times as many turns, so they cost about 4 times as much.\" How accurate is this for an uncached agent?"
   options:
     - { text: "Too low: input grows with the square of turns, so closer to 16 times", correct: true }
-    - { text: "Exact: cost is linear in turns", correct: false }
-    - { text: "Too high: later turns are cheaper", correct: false }
-    - { text: "Too high: output dominates the cost", correct: false }
+    - { text: "Exact: cost is linear in turns, so 4 times the turns is 4 times the cost", correct: false }
+    - { text: "Too high: later turns are cheaper because the history is already cached", correct: false }
+    - { text: "Too high: output dominates the cost, and output grows only linearly", correct: false }
   explanation: Each turn resends the history. Caching lowers the price of that growth, not its shape.

@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: In the happy case, what ends an agent loop?
   options:
-    - { text: "The model answers without calling a tool", correct: true }
-    - { text: "The turn cap is reached", correct: false }
-    - { text: "The context window fills", correct: false }
-    - { text: "A human presses stop", correct: false }
+    - { text: "The model gives an answer without calling a tool", correct: true }
+    - { text: "The turn cap is reached after a set number of turns", correct: false }
+    - { text: "The context window fills up and the run is cut off", correct: false }
+    - { text: "A human presses stop once the output looks finished", correct: false }
   explanation: Every other stop is a condition your code adds.
 
 - id: turn-count
@@ -15,10 +15,10 @@
   format: multipleChoice
   prompt: In the Claude Agent SDK, how many tool-using turns does a max turns setting of 10 allow if the run must still end with a final answer?
   options:
-    - { text: "9, since the final text-only turn counts too", correct: true }
-    - { text: "10, since the answer is free", correct: false }
-    - { text: "11, since the first turn is not counted", correct: false }
-    - { text: "5, since each turn is a call and a result", correct: false }
+    - { text: "9, since the final answer turn counts as one too", correct: true }
+    - { text: "10, since the final answer turn is not counted", correct: false }
+    - { text: "11, since the opening user turn is not counted", correct: false }
+    - { text: "5, since each turn is made of a call and a result", correct: false }
   explanation: Without room for the answer turn, the run ends with the max turns error subtype and no final response.
 
 - id: budget-check
@@ -26,10 +26,10 @@
   format: multipleChoice
   prompt: When does the Agent SDK compare spend with the max budget cap?
   options:
-    - { text: "After each model response arrives, so the response that crosses the cap still completes", correct: true }
-    - { text: "Before each request, so spend never passes the cap", correct: false }
-    - { text: "Only at the end of the run", correct: false }
-    - { text: "Once per minute", correct: false }
+    - { text: "After each response arrives, so the one that crosses the cap still completes", correct: true }
+    - { text: "Before each request is sent, so that spend can never pass the cap at all", correct: false }
+    - { text: "Only at the end of the run, once the final total has been added up", correct: false }
+    - { text: "Once every minute, using the latest figures from the billing dashboard", correct: false }
   explanation: Leave headroom for one response, plus subagents still running.
 
 - id: context-rot
@@ -37,10 +37,10 @@
   format: multipleChoice
   prompt: What does Anthropic's context engineering guide mean by context rot?
   options:
-    - { text: "As the window fills, the model's ability to recall information from it declines", correct: true }
-    - { text: "Cached prompts expire after five minutes", correct: false }
-    - { text: "Old tool results are deleted by the API", correct: false }
-    - { text: "Long prompts are cut at the context limit", correct: false }
+    - { text: "The model recalls information less well as its window fills up", correct: true }
+    - { text: "Cached prompts expire after five minutes and must be rebuilt", correct: false }
+    - { text: "Old tool results are deleted by the API to free up space", correct: false }
+    - { text: "Long prompts are cut at the context limit and lose their end", correct: false }
   explanation: It is why context has diminishing returns, and why drift grows on long runs.
 
 # understand
@@ -49,10 +49,10 @@
   format: multipleChoice
   prompt: Why is drift harder to catch than a loop?
   options:
-    - { text: "Each step looks reasonable on its own; only a comparison with the goal shows it", correct: true }
-    - { text: "Drift only happens in multi-agent systems", correct: false }
-    - { text: "Drift does not cost tokens", correct: false }
-    - { text: "Loops are always caught by the API", correct: false }
+    - { text: "Each step looks fine on its own; only a comparison with the goal shows it", correct: true }
+    - { text: "Drift only happens in multi-agent systems, where steps are hidden from the lead", correct: false }
+    - { text: "Drift costs no extra tokens, so no spend alarm has anything to detect", correct: false }
+    - { text: "Loops are always caught by the API, which stops repeated calls early", correct: false }
   explanation: A loop repeats visibly in the trace. Drift keeps changing things, just the wrong things.
 
 - id: code-check
@@ -60,13 +60,13 @@
   format: scenario
   prompt: "An agent ends its runs by saying \"all tests pass\". In 6% of runs they do not. What should decide that the run is done?"
   options:
-    - { text: "A test run in code after the agent stops", correct: true }
-    - { text: "A stronger instruction to be honest", correct: false }
-    - { text: "A higher turn cap", correct: false }
+    - { text: "An automatic test run in code once the agent stops", correct: true }
+    - { text: "A stronger instruction to be honest, placed in the prompt", correct: false }
+    - { text: "A higher turn cap, so the agent has time to check itself", correct: false }
   reasons:
     - { text: "A success check in code does not depend on the model's own claim", correct: true }
-    - { text: "Models cannot run tests", correct: false }
-    - { text: "More turns always fix false claims", correct: false }
+    - { text: "Models cannot run tests, so any claim they make is only a guess", correct: false }
+    - { text: "More turns always fix false claims, since the model rechecks itself", correct: false }
   explanation: Prefer checks in code over the model's word that it is done.
 
 - id: caps-as-signal
@@ -75,9 +75,9 @@
   prompt: 30% of an agent's runs end on the turn cap. What does that most likely mean?
   options:
     - { text: "The agent lacks a tool, a success check or a progress check", correct: true }
-    - { text: "The cap is working as designed", correct: false }
-    - { text: "The cap should be doubled", correct: false }
-    - { text: "The model is too small", correct: false }
+    - { text: "The cap is simply working as designed, so there is little to fix", correct: false }
+    - { text: "The cap is too low and should be doubled to match real runs", correct: false }
+    - { text: "The model is too small and needs more turns to finish a task", correct: false }
   explanation: Caps are a backstop. Frequent cap stops point at a missing piece of design.
 
 - id: plateau
@@ -85,10 +85,10 @@
   format: multipleChoice
   prompt: Why does a plateau check beat a bigger iteration cap in an evaluator loop?
   options:
-    - { text: "Rounds are not independent; a draft that failed several times often fails again for the same reason", correct: true }
-    - { text: "Plateau checks are cheaper to run than the evaluator", correct: false }
-    - { text: "Bigger caps are not allowed by the API", correct: false }
-    - { text: "The evaluator gets less accurate after five rounds", correct: false }
+    - { text: "Rounds are not independent, so a draft that failed often fails again", correct: true }
+    - { text: "A plateau check makes the evaluator score each round more accurately", correct: false }
+    - { text: "Bigger caps are not allowed by the API, so five is the maximum", correct: false }
+    - { text: "The evaluator gets less accurate after five rounds of feedback", correct: false }
   explanation: The geometric model assumes independence, which real retries rarely have.
 
 # apply
@@ -169,10 +169,10 @@
   format: multipleChoice
   prompt: A nightly agent sometimes produces no output and no error. Its runs log only cost and duration. What is the first fix?
   options:
-    - { text: "Log why each run ended: success, progress stop, turn cap, spend cap or user stop", correct: true }
-    - { text: "Remove the turn cap", correct: false }
-    - { text: "Switch to a larger model", correct: false }
-    - { text: "Run it twice a night", correct: false }
+    - { text: "Log why each run ended, such as success, a cap or a user stop", correct: true }
+    - { text: "Remove the turn cap so that no run can end without output", correct: false }
+    - { text: "Switch to a larger model, which is less likely to stop early", correct: false }
+    - { text: "Run it twice a night, so one run can cover for a failed run", correct: false }
   explanation: A run that ends silently on a cap is a bug you cannot see without the end reason.
 
 # evaluate
@@ -181,13 +181,13 @@
   format: scenario
   prompt: "A colleague proposes raising an evaluator loop's cap from 5 to 15 rounds because 12% of runs hit it. The score in those runs stops rising after round 3. What do you advise?"
   options:
-    - { text: "Keep 5 and add a plateau check with escalation", correct: true }
-    - { text: "Raise it to 15", correct: false }
-    - { text: "Remove the cap", correct: false }
+    - { text: "Keep 5 and add a plateau check that escalates stuck runs", correct: true }
+    - { text: "Raise it to 15, so the cut-off runs have room to finish", correct: false }
+    - { text: "Remove the cap, so that no run is ever cut off early", correct: false }
   reasons:
     - { text: "The scores show more rounds will not help; they only add cost", correct: true }
-    - { text: "Caps are never needed with evaluators", correct: false }
-    - { text: "More rounds always raise quality", correct: false }
+    - { text: "Caps are never needed with evaluators, since scores guide the loop", correct: false }
+    - { text: "More rounds always raise quality, so a bigger cap would pay off", correct: false }
   explanation: Escalating stuck runs to a person or a different strategy helps; 10 more identical rounds do not.
 
 - id: budget-headroom
@@ -196,9 +196,9 @@
   prompt: A hard spend limit of 5 USD per run must never be passed. Responses cost up to 0.40 USD, and subagents may be running. How should the SDK budget be set?
   options:
     - { text: "Below 5 USD, leaving room for one response plus running subagents", correct: true }
-    - { text: "At exactly 5 USD", correct: false }
-    - { text: "At 5.40 USD", correct: false }
-    - { text: "No budget; use the turn cap only", correct: false }
+    - { text: "At exactly 5 USD, since the SDK stops the run the moment spend reaches it", correct: false }
+    - { text: "At 5.40 USD, so that one more response fits above the limit", correct: false }
+    - { text: "No budget; use the turn cap alone, since it also limits spend", correct: false }
   explanation: The check runs after a response arrives, so spend can pass the cap by that response and subagent spend.
 
 - id: drift-fix
@@ -206,8 +206,8 @@
   format: multipleChoice
   prompt: A 200-turn research agent drifts from the user's question after compaction. Which fix addresses the cause most directly?
   options:
-    - { text: "Keep the goal and acceptance criteria in a progress file and require compaction summaries to carry them", correct: true }
-    - { text: "Raise the turn cap", correct: false }
-    - { text: "Turn compaction off", correct: false }
-    - { text: "Use a higher effort setting", correct: false }
+    - { text: "Keep the goal in a progress file and carry it through each compaction", correct: true }
+    - { text: "Raise the turn cap, so the agent has more turns to find its way back", correct: false }
+    - { text: "Turn compaction off so that nothing is ever lost from the window", correct: false }
+    - { text: "Use a higher effort setting, so the model reasons harder per turn", correct: false }
   explanation: Drift is a context problem; the goal has to survive in what the model still sees.
