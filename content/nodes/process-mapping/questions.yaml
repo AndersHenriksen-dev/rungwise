@@ -29,7 +29,7 @@
     - { text: "Work time, waiting time, inputs, outputs and rework", correct: true }
     - { text: "Only who does it and the system used, since time varies", correct: false }
     - { text: "Only the cost per case, which sets the business case", correct: false }
-    - { text: "The written steps from the procedure, in order", correct: false }
+    - { text: "Staff opinions on how hard each step feels, with no numbers", correct: false }
   explanation: Waiting and rework are usually the big levers.
 
 - id: baseline
@@ -203,7 +203,7 @@
   prompt: Who should be involved in mapping?
   options:
     - { text: "The people doing the work, plus a measurer and challenger", correct: true }
-    - { text: "Senior managers, since they own the process and its results", correct: false }
+    - { text: "Senior managers only, since they own the process and its results", correct: false }
     - { text: "The IT team only, since they know every system involved", correct: false }
     - { text: "The vendor only, since they bring best practice from elsewhere", correct: false }
   explanation: The doers know the real process.

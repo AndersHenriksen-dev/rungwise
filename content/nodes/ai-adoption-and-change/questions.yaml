@@ -160,7 +160,7 @@
     - { text: "Many use unapproved tools, likely as the rules are unclear", correct: true }
     - { text: "The survey is wrong, since almost nobody really uses AI at work", correct: false }
     - { text: "The logs are broken, so the 20% figure cannot be trusted", correct: false }
-    - { text: "Staff use AI only at home, so work logs show little use", correct: false }
+    - { text: "The tool is so efficient that only 20% of staff now need it each week", correct: false }
   explanation: Unsure what is allowed, people use AI out of sight.
 
 - id: high-override

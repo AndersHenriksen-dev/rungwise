@@ -194,7 +194,7 @@
   options:
     - { text: "Unsafe: only the ABIS list decides the income type, so check the ISIN", correct: true }
     - { text: "Correct: a broker's equity label decides that the gain is aktieindkomst", correct: false }
-    - { text: "Correct, if more than half of the fund's assets are held in shares", correct: false }
+    - { text: "Correct, if the fund tracks a share index such as a global equity index", correct: false }
     - { text: "Irrelevant: ETFs held through a foreign broker are tax-free in Denmark", correct: false }
   explanation: Holding shares is necessary but not enough; the fund must have notified and be listed for the year.
 

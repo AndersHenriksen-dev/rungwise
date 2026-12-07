@@ -153,7 +153,7 @@
   prompt: An internal HR bot reads only internal policies, has no network access, and answers staff. Which ingredient of the dangerous combination is missing?
   options:
     - { text: "Untrusted content and a way to send data out", correct: true }
-    - { text: "Private data, since internal policies are not sensitive", correct: false }
+    - { text: "Private data and untrusted content, since staff can send data out", correct: false }
     - { text: "None, since all three are present once staff type questions", correct: false }
     - { text: "A way out only, since the other two are clearly present", correct: false }
   explanation: Internal policies are trusted and there is no way out.

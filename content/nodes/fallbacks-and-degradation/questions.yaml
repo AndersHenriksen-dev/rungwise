@@ -190,7 +190,7 @@
   format: multipleChoice
   prompt: When is a second provider worth the effort as a fallback?
   options:
-    - { text: "When the feature is critical and any second model passes evaluation", correct: true }
+    - { text: "When the feature is critical and the second model passes evaluation", correct: true }
     - { text: "For every feature, because adding a second provider is cheap and quick", correct: false }
     - { text: "Never, because the extra integration work is not repaid", correct: false }
     - { text: "Only for internal tools, because mistakes there cost little", correct: false }

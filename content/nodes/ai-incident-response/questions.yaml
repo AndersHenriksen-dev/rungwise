@@ -167,7 +167,7 @@
     - { text: "Nothing under the AI Act, since only the provider has a reporting duty, whatever the bank knows", correct: false }
     - { text: "Publish the incident on its own website within 72 hours of becoming aware of it, as GDPR demands", correct: false }
     - { text: "Report it only in the annual accounts, in the same section as its other operational losses", correct: false }
-  explanation: Under Article 26(5) the deployer informs the provider first, then the importer or distributor and the market surveillance authority. The bank still has its own DORA and GDPR duties.
+  explanation: Under Article 73 the deployer informs the provider first, then the importer or distributor and the market surveillance authority. The bank still has its own DORA and GDPR duties.
 
 # evaluate
 - id: prepare

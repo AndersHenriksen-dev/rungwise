@@ -200,7 +200,7 @@
   format: multipleChoice
   prompt: An investor with 50,000 kr to invest for 30 years asks whether an accumulating ABIS fund (lager) or a distributing fund (realisation) is better for tax. How do you judge it?
   options:
-    - { text: "With a small sum, realisation usually wins, though costs matter more than the clock", correct: true }
+    - { text: "With a small sum, realisation usually wins, though costs matter as much as the clock", correct: true }
     - { text: "Lager often wins, because it deducts losses at once and taxes less in total", correct: false }
     - { text: "Realisation always wins at any size, since deferral beats the two-step rate every time", correct: false }
     - { text: "The tax clock is irrelevant over 30 years, as both clocks tax the same gain", correct: false }

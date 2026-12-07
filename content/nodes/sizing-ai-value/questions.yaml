@@ -82,7 +82,7 @@
   format: multipleChoice
   prompt: Why keep quality and revenue gains as separate lines from time savings?
   options:
-    - { text: "No other gain is as easy to inflate, so each needs its own evidence", correct: true }
+    - { text: "They are harder to prove and easier to inflate, so every one needs its own evidence", correct: true }
     - { text: "Quality and revenue gains cannot be given a money value at all", correct: false }
     - { text: "They always exceed time savings, so they would swamp the time line", correct: false }
     - { text: "Accounting rules forbid adding them to a time-saving figure in any case", correct: false }
@@ -173,7 +173,7 @@
     - { text: "Only when faster decisions change an outcome, like fewer drop-outs", correct: true }
     - { text: "Always, since speed is a benefit in itself and counts at full value", correct: false }
     - { text: "Never, because only direct cost savings can ever be counted as value", correct: false }
-    - { text: "If staff end up working fewer hours as a result of the change", correct: false }
+    - { text: "Whenever the three days saved are priced at the daily cost of the loan team", correct: false }
   explanation: Speed is worth what it changes.
 
 # evaluate

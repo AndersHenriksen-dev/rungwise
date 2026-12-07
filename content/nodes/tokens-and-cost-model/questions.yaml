@@ -55,7 +55,7 @@
     - { text: "Each call resends the whole history, so input grows with the square of the turns", correct: true }
     - { text: "Input is billed twice, once when sent and again when the model reads it back", correct: false }
     - { text: "Output tokens stop being billed after the first turn, so only input still costs money", correct: false }
-    - { text: "Agents usually produce almost no output, so the higher output price hardly matters", correct: false }
+    - { text: "Long runs get a volume discount on output tokens that input never gets", correct: false }
   explanation: Turn i sends s + i k tokens. Summed over n turns that is n s + k n(n+1)/2, which grows with n². Output only grows with n.
 
 - id: latency-lever

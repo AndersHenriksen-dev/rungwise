@@ -181,7 +181,7 @@
   reasons:
     - { text: "The corpus is far too large for any prompt, and staff need traceable sources to verify", correct: true }
     - { text: "Training data covers all current regulation accurately and needs no sources", correct: false }
-    - { text: "Training data covers all current regulation accurately, so no sources are needed at all for staff", correct: false }
+    - { text: "Source passages would slow every answer, and staff prefer short replies without references", correct: false }
   explanation: Size and checkability both point to RAG.
 
 - id: value

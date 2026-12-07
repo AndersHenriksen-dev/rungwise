@@ -192,7 +192,7 @@
     - { text: "A few anonymised example emails in the prompt, or tuning on redacted text", correct: true }
     - { text: "Fine-tune on the raw emails, but restrict who may query the model", correct: false }
     - { text: "Retrieve past customer emails into every prompt instead of tuning", correct: false }
-    - { text: "Skip tone training and publish a style guide with real examples", correct: false }
+    - { text: "Fine-tune on only the last month of emails, which keeps personal data brief", correct: false }
   explanation: Tone does not need personal data.
 
 - id: notify

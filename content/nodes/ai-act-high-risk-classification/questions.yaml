@@ -167,7 +167,7 @@
   options:
     - { text: "Likely not; a convenience function is not a safety component", correct: true }
     - { text: "Yes; any AI feature added to a lift is automatically high-risk", correct: false }
-    - { text: "Yes, if the lift itself needs third-party assessment", correct: false }
+    - { text: "Yes, since cleaning times can affect riders' fundamental rights", correct: false }
     - { text: "It is prohibited as an AI use in a product with moving parts", correct: false }
   explanation: The Omnibus clarified that convenience and efficiency functions are not safety components, unless failure endangers safety.
 

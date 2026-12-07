@@ -64,7 +64,7 @@
   prompt: Why should AI Act roles be recorded per use case rather than per company?
   options:
     - { text: "A company can be a deployer of one system and provider of another", correct: true }
-    - { text: "Roles often change within a year, so a company-wide label goes stale", correct: false }
+    - { text: "A regulator assigns each company one role in a public register", correct: false }
     - { text: "Only one role per company is allowed, chosen at registration", correct: false }
     - { text: "The Act does not use roles; it sets duties by company size", correct: false }
   explanation: A bank can deploy a vendor chatbot and provide its own credit model at the same time.

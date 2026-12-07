@@ -65,7 +65,7 @@
   options:
     - { text: "The years from when you stop working until folkepensionsalder", correct: true }
     - { text: "The years a ratepension pays out, from 10 to 30 in total", correct: false }
-    - { text: "The last 7 years before folkepensionsalder, with the higher limit", correct: false }
+    - { text: "The working years before payout age, when contributions are deducted", correct: false }
     - { text: "The years after folkepensionsalder when the state pension is paid", correct: false }
   explanation: Before the state pension starts, your own pensions and savings carry all the spending.
 

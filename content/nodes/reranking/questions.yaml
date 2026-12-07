@@ -196,7 +196,7 @@
   options:
     - { text: "When the index is small and passing more chunks to the answer model may be enough", correct: true }
     - { text: "Always, because the first stage is accurate enough for any question set that is asked", correct: false }
-    - { text: "Whenever recall is low in the first stage, since reranking cannot help then", correct: false }
+    - { text: "When latency does not matter, since reranking only helps fast chat tools", correct: false }
     - { text: "When accuracy matters, since reranking can lower the rank of right chunks", correct: false }
   explanation: Simpler designs can do the same job.
 

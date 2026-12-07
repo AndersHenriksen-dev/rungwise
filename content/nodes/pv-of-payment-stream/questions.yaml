@@ -228,7 +228,7 @@
     - { text: "{first_rep:kr}, the payment minus {first_int:kr} of interest", correct: true }
     - { text: "{pmt:kr}, all of it, since the payment is the repayment of the loan", correct: false }
     - { text: "10,000 kr, a twelfth of the loan, as repayment is equal every month", correct: false }
-    - { text: "{first_int:kr}, the interest on the full balance, which is paid off first", correct: false }
+    - { text: "{first_int:kr}, since the whole first payment goes to interest and none repays the loan", correct: false }
   explanation: Interest on the full balance is paid first. The rest of the payment repays the loan, and that part grows each month.
 
 # evaluate

@@ -167,7 +167,7 @@
   prompt: One API key sends 200,000 varied, systematic queries in a week to a scoring model. What could this be?
   options:
     - { text: "An attempt to extract the model's behaviour", correct: true }
-    - { text: "Normal use by a customer who is checking many cases", correct: false }
+    - { text: "Normal use by a customer who is checking one loan offer", correct: false }
     - { text: "Prompt injection through a document in the index", correct: false }
     - { text: "Improper output handling in the scoring front end", correct: false }
   explanation: Systematic volume is a sign of extraction.

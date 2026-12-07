@@ -167,7 +167,7 @@
     - { text: "The approval path is slow or unclear, so teams go around it", correct: true }
     - { text: "Staff are acting maliciously and should be disciplined first", correct: false }
     - { text: "The tools are mostly not AI, so they need no register entry", correct: false }
-    - { text: "The register has too many fields, so people skip filling it", correct: false }
+    - { text: "The tools were bought before the register existed, so they are exempt", correct: false }
   explanation: Heavy governance drives use out of sight.
 
 # evaluate

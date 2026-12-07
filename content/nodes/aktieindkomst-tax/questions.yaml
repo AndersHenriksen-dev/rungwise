@@ -218,7 +218,7 @@
   prompt: A friend compares a share portfolio with a pension account using pre-tax returns for both. What is the main weakness?
   options:
     - { text: "They are taxed at different times and rates, so pre-tax returns hide how much you keep", correct: true }
-    - { text: "Pre-tax returns are always higher than after-tax, so the comparison overstates both", correct: false }
+    - { text: "Pre-tax returns are always lower than after-tax ones, so both look worse than they are", correct: false }
     - { text: "Pension accounts have no tax, so the pension looks worse than it really is", correct: false }
     - { text: "None, because tax is charged the same way on every investment held", correct: false }
   explanation: Aktieindkomst at 27 and 42% on realisation, PAL at 15.3% every year, and the aktiesparekonto at 17% every year give different after-tax results from the same pre-tax return.

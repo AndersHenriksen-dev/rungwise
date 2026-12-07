@@ -40,7 +40,7 @@
     - { text: "That a miss and a false alarm matter equally", correct: true }
     - { text: "That a miss costs about ten times a false alarm", correct: false }
     - { text: "That a false alarm costs the business nothing", correct: false }
-    - { text: "That the costs come from the business", correct: false }
+    - { text: "That a false alarm costs ten times a miss", correct: false }
   explanation: Business costs rarely match that assumption.
 
 # understand

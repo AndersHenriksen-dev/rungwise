@@ -73,7 +73,7 @@
   options:
     - { text: "A long request that does not stream can time out first", correct: true }
     - { text: "Streaming is cheaper per token than a normal request", correct: false }
-    - { text: "Long requests are rejected outright unless they stream", correct: false }
+    - { text: "Streamed replies are cached, so repeat calls cost nothing", correct: false }
     - { text: "Streaming uses fewer tokens for the same answer", correct: false }
   explanation: The stream keeps the connection active.
 

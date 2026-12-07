@@ -208,5 +208,5 @@
     - { text: "When code cannot check it and volume makes people costly", correct: true }
     - { text: "In each case, whatever the task or the volume involved may be", correct: false }
     - { text: "Only for exact-match labels that have a single right answer", correct: false }
-    - { text: "Only when no reference exists and no check works", correct: false }
+    - { text: "Only when results must be identical on every single run", correct: false }
   explanation: Code where it works, a judge where judgement is needed, people to calibrate.

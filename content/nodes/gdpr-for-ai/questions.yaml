@@ -95,7 +95,7 @@
   prompt: Which lawful basis best fits checking a loan applicant's income with a model, as a step toward the loan the applicant requested?
   options:
     - { text: "Necessary for performing or entering a contract the person asked for", correct: true }
-    - { text: "Consent, which the applicant could then withdraw at any point in the process", correct: false }
+    - { text: "Consent, collected once and then reused for every later use of the applicant's data", correct: false }
     - { text: "Vital interests, since a refused loan could threaten the applicant's livelihood", correct: false }
     - { text: "Public task, because lending is a service that supports the wider economy", correct: false }
   explanation: The check is a step the applicant asked for before the contract.
