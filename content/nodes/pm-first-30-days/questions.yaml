@@ -1,0 +1,216 @@
+# remember
+- id: week-one-output
+  depth: remember
+  format: multipleChoice
+  prompt: What does the plan ask you to write down first, in week 1?
+  options:
+    - { text: "One sentence stating the outcome, plus the measure that shows it was reached", correct: true }
+    - { text: "The complete feature list the new system must have on the go-live date", correct: false }
+    - { text: "A dated task plan covering every work package from kickoff to handover", correct: false }
+    - { text: "The shortlist of vendors who will be invited to bid for the contract", correct: false }
+  explanation: Everything later, from the cut list to the first report, is judged against the outcome and its measure. Features and dates come after it.
+
+- id: cd3-formula
+  depth: remember
+  format: multipleChoice
+  prompt: How is CD3 calculated for a backlog item?
+  options:
+    - { text: "Cost of delay per month divided by months to deliver", correct: true }
+    - { text: "Total expected benefit over five years divided by the build cost", correct: false }
+    - { text: "Cost of delay per month multiplied by the item's duration", correct: false }
+    - { text: "Cost of delay per month divided by the number of people needed", correct: false }
+  explanation: CD3 is cost of delay divided by duration. It favours items that lose the most value per month of work.
+
+- id: who-holds-reserve
+  depth: remember
+  format: multipleChoice
+  prompt: Who controls the management reserve in this plan?
+  options:
+    - { text: "The steering group, which releases it by a recorded decision", correct: true }
+    - { text: "The project manager, who spends it on tasks as the need arises", correct: false }
+    - { text: "Each work package owner, as a buffer added inside their own budget", correct: false }
+    - { text: "The supplier, who draws on it when its own work runs over", correct: false }
+  explanation: The reserve sits outside the performance baseline and is held above the project manager, so spending it is a decision.
+
+- id: cpi-calc
+  depth: remember
+  format: numeric
+  params:
+    ev: { values: [600000, 840000, 1200000, 1800000] }
+    ac: { values: [800000, 960000, 1000000, 2000000] }
+  derived:
+    cpi: ev / ac
+  prompt: "After month 3, earned value is {ev:kr} and actual cost is {ac:kr}. What is the CPI? Give two decimals."
+  answer: { expression: cpi, unit: CPI, tolerance: { absolute: 0.006 } }
+  explanation: "CPI = EV ÷ AC = {ev:int} ÷ {ac:int} = {cpi:d2}. Below 1.00 means each krone spent has earned less than a krone of planned value."
+
+# understand
+- id: why-outcome-first
+  depth: understand
+  format: multipleChoice
+  prompt: Why does the plan fix the outcome in week 1, before any backlog exists?
+  options:
+    - { text: "It gives the test for what to cut when money runs short", correct: true }
+    - { text: "It lets the vendor start building before requirements are agreed", correct: false }
+    - { text: "It replaces the business case, so week 3 can be shortened", correct: false }
+    - { text: "It makes the later earned-value figures more precise", correct: false }
+  explanation: A cut list and a ranking both need something to be ranked against. The outcome and its measure are that yardstick.
+
+- id: contingency-vs-reserve
+  depth: understand
+  format: multipleChoice
+  prompt: In the cost baseline, how do contingency and management reserve differ?
+  options:
+    - { text: "Contingency sits inside the baseline for named risks; the reserve sits outside for unknowns", correct: true }
+    - { text: "Contingency is paid to the supplier at signing, while the reserve is repaid to the council at close", correct: false }
+    - { text: "Contingency covers labour costs only, while the reserve covers licences and hardware only", correct: false }
+    - { text: "They are two names for one pot, kept apart only for the council's own bookkeeping rules", correct: false }
+  explanation: Progress is measured against the baseline including contingency. The reserve is held by the steering group and is not part of that baseline.
+
+- id: why-uplift
+  depth: understand
+  format: multipleChoice
+  prompt: The team's PERT estimate is 6.25 million kr. Why still check it against a reference class?
+  options:
+    - { text: "Own estimates miss the overruns that similar projects had; an outside view corrects it", correct: true }
+    - { text: "PERT averages three figures, and the uplift removes the rounding error left in that average", correct: false }
+    - { text: "The uplift pays for the scope changes that the steering group adds after the baseline is fixed", correct: false }
+    - { text: "The uplift replaces contingency entirely, so no separate contingency line is needed at all", correct: false }
+  explanation: Flyvbjerg's reference class method compares the project with the outcomes of similar past projects, not with the team's own hopes.
+
+- id: order-of-weeks
+  depth: understand
+  format: ordering
+  prompt: Put the work of the first 30 days in the right order.
+  steps:
+    - Write the outcome, the measure and the cut list
+    - Rank the backlog by CD3 and mark the critical path
+    - Estimate with three points, apply the uplift and set the baseline
+    - Send the decision memo and set up the first earned-value report
+  explanation: Each step uses the one before. The ranking needs a scope, the estimate needs the backlog, and the report needs a baseline.
+
+# apply
+- id: pert-calc
+  depth: apply
+  format: numeric
+  params:
+    o: { values: [4, 4.5, 5] }
+    m: { values: [5.5, 6, 6.5] }
+    p: { values: [8, 9, 10] }
+  derived:
+    e: (o + 4 * m + p) / 6
+  prompt: "The team estimates the build at {o} million kr optimistic, {m} million most likely and {p} million pessimistic. What is the PERT expected cost, in million kr? Give two decimals."
+  answer: { expression: e, unit: million kr, tolerance: { absolute: 0.006 } }
+  explanation: "({o} + 4 × {m} + {p}) ÷ 6 = {e:d2} million kr."
+
+- id: cd3-calc
+  depth: apply
+  format: numeric
+  params:
+    cod: { values: [100000, 200000, 300000, 600000] }
+    dur: { values: [1, 2, 3, 6] }
+  derived:
+    cd3: cod / dur
+  prompt: "A feature loses {cod:kr} of value for every month it is late and takes {dur} months to build. What is its CD3, in kr per month?"
+  answer: { expression: cd3, unit: kr per month, tolerance: { relative: 0.001 } }
+  explanation: "{cod:int} ÷ {dur} = {cd3:int} kr per month. Compare this with the other items: the highest CD3 goes first."
+
+- id: eac-calc
+  depth: apply
+  format: numeric
+  params:
+    bac: { values: [5000000, 7000000, 9000000] }
+    ev: { values: [500000, 700000, 840000] }
+    ac: { values: [600000, 800000, 960000, 1000000] }
+  derived:
+    cpi: ev / ac
+    eac: bac / cpi
+  prompt: "A project has a baseline (BAC) of {bac:kr}. So far earned value is {ev:kr} and actual cost is {ac:kr}. If the cost efficiency so far continues, what is the estimate at completion (EAC)?"
+  answer: { expression: eac, unit: kr, tolerance: { relative: 0.002 } }
+  explanation: "CPI = {ev:int} ÷ {ac:int} = {cpi:d2}, and EAC = BAC ÷ CPI = {eac:kr}."
+
+- id: envelope-calc
+  depth: apply
+  format: numeric
+  params:
+    b: { values: [5000000, 6250000, 7500000] }
+    u: { values: [0.15, 0.2, 0.28, 0.3] }
+  derived:
+    total: b * (1 + u)
+  prompt: "The PERT base estimate is {b:kr}. Similar past projects overran by {u:pct}. What total should the plan ask for after the reference class uplift?"
+  answer: { expression: total, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "{b:int} × (1 + {u}) = {total:kr}. Contingency and reserve are then carved out of this total."
+
+# analyse
+- id: wrong-order
+  depth: analyse
+  format: spotTheError
+  prompt: A plan for the first 30 days of a case-system project. Which line breaks the order?
+  lines:
+    - "Week 1: write the outcome and measure, then agree the cut list."
+    - "Week 2: rank the backlog by CD3 and mark the critical path."
+    - "Week 3: set the cost baseline first, then estimate the work packages from it."
+    - "Week 4: map stakeholders, write the decision memo, set up the earned-value report."
+  errorLine: 2
+  explanation: The baseline is built from the estimates, so the estimates come first. Setting a number and then fitting the estimates to it is how budgets get fixed rather than forecast.
+
+- id: read-the-report
+  depth: analyse
+  format: multipleChoice
+  prompt: After month 3 the report shows CPI 0.875 and SPI 0.80. What does that say?
+  options:
+    - { text: "Over cost and behind plan, so the final cost will exceed the baseline", correct: true }
+    - { text: "Under cost but behind plan, so the team is being careful with spending", correct: false }
+    - { text: "Ahead of plan but over cost, so only the budget needs attention now", correct: false }
+    - { text: "Close enough to 1.00 on both to ignore, since small gaps usually close", correct: false }
+  explanation: Both indices are below 1.00. Each krone spent earned 0.875 kr of plan, and only 80 percent of the planned work is done. Gaps this early rarely close on their own.
+
+- id: ranking-flaw
+  depth: analyse
+  format: multipleChoice
+  prompt: A backlog ranks the case workflow (600,000 kr per month, 6 months) above deadline alerts (200,000 kr per month, 1 month). What is wrong?
+  options:
+    - { text: "It ranks on cost of delay alone; CD3 gives alerts 200,000 kr and workflow 100,000 kr", correct: true }
+    - { text: "It should rank by build cost alone, so the cheaper alerts should simply come first in the list", correct: false }
+    - { text: "Workflow is on the critical path, so it must always be ranked below all the other items", correct: false }
+    - { text: "It should rank by the number of users, a figure that neither item has been given yet", correct: false }
+  explanation: A long item with a high monthly cost of delay can still give less value per month of work than a short one. CD3 divides by duration to show that.
+
+# evaluate
+- id: intake-or-dashboard
+  depth: evaluate
+  format: scenario
+  prompt: "Capacity allows one of two features first. Online intake: 300,000 kr cost of delay per month, 2 months to build. Dashboard: 100,000 kr per month, 3 months. Which goes first?"
+  options:
+    - { text: "Online intake", correct: true }
+    - { text: "The dashboard", correct: false }
+  reasons:
+    - { text: "Intake's CD3 is 150,000 kr against 33,333 kr, so it returns more per month of work", correct: true }
+    - { text: "Intake is the cheaper item to build, and the cheapest item should always go first in a backlog", correct: false }
+    - { text: "The dashboard is the longer item, and long items should start first so that they finish on time", correct: false }
+  explanation: CD3 for intake is 300,000 ÷ 2 = 150,000 kr. For the dashboard it is 100,000 ÷ 3 = 33,333 kr. The dashboard is also on the Should list, so it is the first cut.
+
+- id: skip-cut-list
+  depth: evaluate
+  format: multipleChoice
+  prompt: The sponsor says, "Skip the cut list. We will decide what to drop if money runs short." What is the best reply?
+  options:
+    - { text: "Agree the cut order now, because a decision made later is made under pressure and with sunk cost", correct: true }
+    - { text: "Skip it, since a published cut list tells the team that you already expect the project to fail", correct: false }
+    - { text: "Write it in week 4, once the baseline exists and each cut can be priced with some accuracy", correct: false }
+    - { text: "Cut nothing at all, and use the 1,000,000 kr reserve whenever the budget runs short", correct: false }
+  explanation: A cut agreed in week 1 is a list; the same cut in month 9 is a negotiation over work already paid for. The reserve is for unknowns, not for avoiding scope choices.
+
+- id: eac-equals-envelope
+  depth: evaluate
+  format: scenario
+  prompt: "After 12 percent of the work, EAC is 8,000,000 kr, the full envelope. The baseline is 7,000,000 kr and the reserve 1,000,000 kr. What should the project manager do?"
+  options:
+    - { text: "Bring the cut list to the steering group now", correct: true }
+    - { text: "Release the reserve and carry on at current scope", correct: false }
+    - { text: "Wait for the next report before any step", correct: false }
+  reasons:
+    - { text: "A forecast that uses the whole envelope early leaves no room for new risks, so scope is the lever", correct: true }
+    - { text: "The reserve is there to be spent, so using it now simply shows the plan is working as intended", correct: false }
+    - { text: "One report is too little data, and CPI nearly always recovers in the later months of a project", correct: false }
+  explanation: Using all the reserve at 12 percent done leaves nothing for the remaining 88 percent. Early cuts, agreed in week 1, cost the least.

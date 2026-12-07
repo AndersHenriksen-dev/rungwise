@@ -1,0 +1,222 @@
+# remember
+- id: what-is-stakeholder
+  depth: remember
+  format: multipleChoice
+  prompt: "Which definition of a stakeholder fits this lesson?"
+  options:
+    - { text: "Anyone with a claim on the project or its result", correct: true }
+    - { text: "Anyone who pays for the project or approves its budget", correct: false }
+    - { text: "Anyone on the team who does the daily project work", correct: false }
+    - { text: "Anyone outside the company who regulates its project", correct: false }
+  explanation: "Users, payers, regulators and people affected without being asked all have a claim. Rank them rather than shrinking the list."
+
+- id: high-power-low-interest
+  depth: remember
+  format: multipleChoice
+  prompt: "What does the power and interest matrix advise for a stakeholder with high power and low interest?"
+  options:
+    - { text: "Keep satisfied and meet their needs", correct: true }
+    - { text: "Keep informed and respect their interests", correct: false }
+    - { text: "Manage closely and keep them engaged", correct: false }
+    - { text: "Monitor lightly and spend little time", correct: false }
+  explanation: "They can stop the work but do not follow it, so ask what they need to see and when."
+
+- id: matrix-axes
+  depth: remember
+  format: multipleChoice
+  prompt: "Which two measures does a stakeholder map plot?"
+  options:
+    - { text: "Power over the project and interest in it", correct: true }
+    - { text: "Cost of their demands and value they bring", correct: false }
+    - { text: "Urgency of their claim and effort to meet it", correct: false }
+    - { text: "Risk they add and size of their department", correct: false }
+  explanation: "Power sets how much damage or help they can do, and interest sets how much they will watch and ask."
+
+- id: what-is-blocker
+  depth: remember
+  format: multipleChoice
+  prompt: "In stakeholder terms, what is a blocker?"
+  options:
+    - { text: "Someone with power to stop or delay the work, often unnoticed", correct: true }
+    - { text: "Someone who dislikes the project and says so in meetings", correct: false }
+    - { text: "A task that cannot start until another task has finished", correct: false }
+    - { text: "A team member who has too much work in progress now", correct: false }
+  explanation: "Blockers are typically high power and low interest, so nobody has spoken to them yet."
+
+# understand
+- id: interest-moves
+  depth: understand
+  format: multipleChoice
+  prompt: "Why should the stakeholder map be redrawn during the project?"
+  options:
+    - { text: "Priorities shift, and a quiet stakeholder may suddenly care about a problem", correct: true }
+    - { text: "Stakeholders change jobs over time and must then be removed from it", correct: false }
+    - { text: "Power is fixed by the job title, so only the interest score will move", correct: false }
+    - { text: "The matrix gives a new answer each time the budget total changes", correct: false }
+  explanation: "A key stakeholder's priority rises when they run into a problem, so the placing is a snapshot, not a fact."
+
+- id: place-the-jurist
+  depth: understand
+  format: scenario
+  prompt: "At kickoff the jurist, who must approve any use of personal data, has not asked a single question about the kommune project. Where does she belong on the map?"
+  options:
+    - { text: "High power, low interest: keep satisfied", correct: true }
+    - { text: "Low power, low interest: monitor lightly", correct: false }
+    - { text: "Low power, high interest: keep informed", correct: false }
+  reasons:
+    - { text: "She can block the release, and a silent stakeholder is never a powerless one", correct: true }
+    - { text: "She is not on the team, so she has no real influence on the plan", correct: false }
+    - { text: "She has asked nothing, so her interest and power are both low", correct: false }
+  explanation: "Power is the ability to stop or change the project. Silence shows low interest, not low power."
+
+- id: no-fixed-placing
+  depth: understand
+  format: spotTheError
+  prompt: "Which line of this stakeholder routine is wrong?"
+  lines:
+    - "List everyone who pays, decides, uses, runs or regulates the result."
+    - "Place each one on power and interest; the placing is then fixed for the project."
+    - "Manage closely the stakeholders with high power and high interest."
+    - "Check the map again when scope, budget or law changes."
+  errorLine: 1
+  explanation: "Power and interest move as the project touches new areas, so the map is redrawn, as the last line says."
+
+- id: monitor-not-ignore
+  depth: understand
+  format: multipleChoice
+  prompt: "What does \"monitor lightly\" mean for low power, low interest stakeholders?"
+  options:
+    - { text: "Check on them now and then, because circumstances change", correct: true }
+    - { text: "Leave them off the list, since they need nothing from you", correct: false }
+    - { text: "Send them the full status report each week to be safe", correct: false }
+    - { text: "Move them to keep informed once the project passes half way", correct: false }
+  explanation: "The source says no stakeholder should be ignored entirely, but they need the least time."
+
+# apply
+- id: late-blocker-cost
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [6, 8, 10] }
+    d: { values: [5, 8, 10, 15] }
+    rate: { values: [4200, 4800, 5400] }
+  derived:
+    c: p * d * rate
+  prompt: "A late objection from a stakeholder makes {p} team members spend {d} working days on rework. The loaded cost is {rate:kr} per person-day. What does the rework cost, in kroner?"
+  answer: { expression: c, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "{p} people × {d} days × {rate:kr} = {c:kr}."
+
+- id: early-meeting-cost
+  depth: apply
+  format: numeric
+  params:
+    p: { values: [2, 3, 4] }
+    d: { values: [0.5, 1] }
+    rate: { values: [4200, 4800, 5400] }
+  derived:
+    c: p * d * rate
+  prompt: "{p} team members spend {d} person-days each in an early meeting with the one stakeholder who can stop the release. The loaded cost is {rate:kr} per person-day. What does the meeting cost, in kroner?"
+  answer: { expression: c, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "{p} people × {d} days × {rate:kr} = {c:kr}."
+
+- id: late-vs-early
+  depth: apply
+  format: numeric
+  params:
+    pe: { values: [2, 3, 4] }
+    de: { values: [0.5, 1] }
+    pl: { values: [6, 8, 10] }
+    dl: { values: [8, 10, 15] }
+  derived:
+    early: pe * de
+    late: pl * dl
+    ratio: late / early
+  prompt: "An early meeting takes {pe} people {de} days each. Fixing the same objection late takes {pl} people {dl} days each. How many times more person-days does the late fix take? Give one decimal."
+  answer: { expression: ratio, unit: times, tolerance: { absolute: 0.06 } }
+  explanation: "Early: {pe} × {de} = {early} person-days. Late: {pl} × {dl} = {late}. The ratio is {ratio:d1}. The rate cancels, so it does not matter."
+
+- id: map-steps
+  depth: apply
+  format: ordering
+  prompt: "Put the steps of building a stakeholder plan in order."
+  steps:
+    - List everyone who pays, decides, uses, runs or regulates the result
+    - Place each stakeholder on power and interest
+    - Name one owner and a contact plan for each top-row stakeholder
+    - Redraw the map when scope, budget or law changes
+  explanation: "You cannot place people you have not listed, and you cannot plan contact before you know the quadrant. The map is only useful if it is kept up to date."
+
+# analyse
+- id: map-review
+  depth: analyse
+  format: spotTheError
+  prompt: "Which line of this map of a kommune project is the weakest?"
+  lines:
+    - "Sponsor: high power, high interest. Weekly meeting."
+    - "Databeskyttelsesrådgiver: low power, as she is not on the team."
+    - "Sagsbehandlere: low power, high interest. A demo each sprint."
+    - "Neighbouring kommune: low power, low interest. Check twice a year."
+  errorLine: 1
+  explanation: "Power is about the ability to stop the release, not team membership. The data protection officer can block it."
+
+- id: empty-top-row
+  depth: analyse
+  format: multipleChoice
+  prompt: "A project's map shows every stakeholder in the bottom half. What is the most likely reason?"
+  options:
+    - { text: "The budget holder or a legal reviewer was left off the list now", correct: true }
+    - { text: "The project is small, so it has no high-power stakeholders at all", correct: false }
+    - { text: "The sponsor has delegated all power to the project team", correct: false }
+    - { text: "Low-power stakeholders were over-counted in the first pass", correct: false }
+  explanation: "Every project needs money and some approval, so somebody with power exists. An empty top row means the list is incomplete."
+
+- id: untouched-budget-holder
+  depth: analyse
+  format: scenario
+  prompt: "The team talks to the sponsor weekly. The økonomichef, who signs off the budget, has not been contacted. The budget meeting is in 3 weeks. What is the best next step?"
+  options:
+    - { text: "Meet the økonomichef this week and ask what she needs to see", correct: true }
+    - { text: "Send her the project plan and wait for any comments", correct: false }
+    - { text: "Ask the sponsor to raise it at the budget meeting", correct: false }
+  reasons:
+    - { text: "She decides on the money, so ask now rather than surprise her", correct: true }
+    - { text: "A sponsor with high interest can always speak for other approvers", correct: false }
+    - { text: "A written plan gives her the same input as a short conversation", correct: false }
+  explanation: "A conversation finds her objections while there is time to fix them. A plan she may not read does not."
+
+# evaluate
+- id: meet-the-jurist
+  depth: evaluate
+  format: scenario
+  prompt: "Meeting the jurist in week 2 costs 2 people × 0.5 days × 4,800 kr = 4,800 kr. Without it there is a 1 in 4 chance of a 384,000 kr redesign late. Should you meet her?"
+  options:
+    - { text: "Yes, meet her in week 2 as planned", correct: true }
+    - { text: "Not yet, wait for her to raise a concern first", correct: false }
+    - { text: "No, the meeting costs more than it saves", correct: false }
+  reasons:
+    - { text: "The expected cost of a surprise is 96,000 kr, 20 times the cost of the meeting", correct: true }
+    - { text: "A 1 in 4 chance is low, so planning for it is not worth the time", correct: false }
+    - { text: "Every possible objection must always be removed before any build starts", correct: false }
+  explanation: "0.25 × 384,000 = 96,000 kr against 4,800 kr, so 96,000 ÷ 4,800 = 20. Even at a 1 in 80 chance the meeting breaks even."
+
+- id: only-friends
+  depth: evaluate
+  format: multipleChoice
+  prompt: "A colleague says \"we only need to talk to the people who support the project\". How do you judge that?"
+  options:
+    - { text: "Wrong: stopping power sits with those who have not engaged yet", correct: true }
+    - { text: "Right: opponents cost time, and supporters bring the momentum on", correct: false }
+    - { text: "Right for small projects, wrong only for those above 1 million kr", correct: false }
+    - { text: "Wrong: opponents should decide the design before the supporters", correct: false }
+  explanation: "Late stops come from high-power people nobody asked. Supporters matter, but the risk is elsewhere."
+
+- id: map-once
+  depth: evaluate
+  format: multipleChoice
+  prompt: "A team draws the map at kickoff and files it. What is the best judgement of that habit?"
+  options:
+    - { text: "Weak: scope, budget and law change, and so do power and interest", correct: true }
+    - { text: "Sound: a stable map keeps the team focused on the same names", correct: false }
+    - { text: "Weak: the map should be redrawn every week, however little changes", correct: false }
+    - { text: "Sound: stakeholders resent being placed on a map a second time", correct: false }
+  explanation: "The map is a snapshot. Redraw it when something changes, not on a calendar and not never."

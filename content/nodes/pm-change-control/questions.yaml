@@ -1,0 +1,215 @@
+# remember
+- id: cr-contents
+  depth: remember
+  format: multipleChoice
+  prompt: Which pair must a change request state before anyone decides on it?
+  options:
+    - { text: "The added cost in kroner and the added working days", correct: true }
+    - { text: "The name of the requester and the date of the request", correct: false }
+    - { text: "The number of users and the number of departments hit", correct: false }
+    - { text: "The cost of the cut list and the date it was last revised", correct: false }
+  explanation: A decision needs a price and a time cost. Without them, the request is an opinion, not a choice.
+
+- id: three-outcomes
+  depth: remember
+  format: multipleChoice
+  prompt: According to NASA's handbook, which outcomes can a change authority give a request?
+  options:
+    - { text: "Approve, defer or reject", correct: true }
+    - { text: "Approve, return or merge", correct: false }
+    - { text: "Price, assess or close", correct: false }
+    - { text: "Accept, escalate or archive", correct: false }
+  explanation: The basis for the decision is documented and shared with stakeholders. UK guidance adds approval with conditions.
+
+- id: log-rejected
+  depth: remember
+  format: multipleChoice
+  prompt: Which requests belong in the change log?
+  options:
+    - { text: "Every request, including those that are rejected", correct: true }
+    - { text: "Only the requests that were approved and built", correct: false }
+    - { text: "Only the requests that cost more than 50,000 kr", correct: false }
+    - { text: "Only the requests from the project's main sponsor", correct: false }
+  explanation: A log that holds only approvals cannot show what was asked for or why something was refused.
+
+- id: baseline-after
+  depth: remember
+  format: numeric
+  params:
+    base: { values: [2400000, 3000000, 5000000] }
+    add: { values: [60000, 120000, 180000] }
+  derived:
+    nb: base + add
+  prompt: "A baseline of {base:kr} takes a net change of {add:kr}. What is the new baseline in kroner?"
+  answer: { expression: nb, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{base:int} + {add:int} = {nb:kr}."
+
+# understand
+- id: creep-nature
+  depth: understand
+  format: multipleChoice
+  prompt: Why is scope creep rarely caught by a steering group?
+  options:
+    - { text: "Each change is small, so none is large enough to be raised", correct: true }
+    - { text: "Steering groups are not allowed to see the change requests", correct: false }
+    - { text: "Large changes are always approved without review by the owner", correct: false }
+    - { text: "Scope grows only when the original requirements were unclear", correct: false }
+  explanation: Creep is the sum of many small, unpriced yeses. A cumulative cap and a log make the sum visible.
+
+- id: why-cut-list
+  depth: understand
+  format: multipleChoice
+  prompt: What does the cut list do for a change request?
+  options:
+    - { text: "It turns a yes into a priced swap, not an added cost", correct: true }
+    - { text: "It lets the team refuse every change without giving a reason", correct: false }
+    - { text: "It moves the cost of the change into the next financial year", correct: false }
+    - { text: "It removes the need for any decision from the steering group", correct: false }
+  explanation: With items already ranked for cutting, a change can be paid for in scope at once.
+
+- id: spot-trade
+  depth: understand
+  format: spotTheError
+  prompt: The pricing of CR-07. Which line is wrong?
+  lines:
+    - "CR-07 costs 180,000 kr and takes 15 working days."
+    - "Cutting the admin dashboard and PDF export frees 120,000 kr and 6 days."
+    - "The net effect is +60,000 kr and +21 working days."
+    - "The net 60,000 kr is 2.5% of the 2,400,000 kr baseline."
+  errorLine: 2
+  explanation: "15 - 6 = 9 working days, not 21. The kroner line is right, since 180,000 - 120,000 = 60,000."
+
+- id: requester-decides
+  depth: understand
+  format: multipleChoice
+  prompt: Why should a requester not decide their own change request?
+  options:
+    - { text: "They gain from the change and do not carry the baseline", correct: true }
+    - { text: "They lack the technical skill needed to read a price", correct: false }
+    - { text: "The law requires two people to sign each change in a public project", correct: false }
+    - { text: "They would approve it too slowly for the project schedule", correct: false }
+  explanation: UK guidance puts the decision with the person who owns the baseline and has authority for that size of change.
+
+# apply
+- id: net-cost
+  depth: apply
+  format: numeric
+  params:
+    price: { values: [150000, 180000, 240000] }
+    cut1: { values: [40000, 50000, 70000] }
+    cut2: { values: [30000, 50000, 60000] }
+  derived:
+    net: price - cut1 - cut2
+  prompt: "A change request costs {price:kr}. Two Could items worth {cut1:kr} and {cut2:kr} are cut to pay for it. What is the net added cost in kroner?"
+  answer: { expression: net, unit: kr, tolerance: { absolute: 1 } }
+  explanation: "{price:int} - {cut1:int} - {cut2:int} = {net:kr}."
+
+- id: net-days
+  depth: apply
+  format: numeric
+  params:
+    days: { values: [10, 15, 20] }
+    c1: { values: [2, 4, 5] }
+    c2: { values: [1, 2, 3] }
+  derived:
+    net: days - c1 - c2
+  prompt: "A change adds {days} working days. Two cut items free {c1} and {c2} working days. How many working days does the change add in net?"
+  answer: { expression: net, unit: days, tolerance: { absolute: 0.01 } }
+  explanation: "{days} - {c1} - {c2} = {net} working days."
+
+- id: creep-share
+  depth: apply
+  format: numeric
+  params:
+    n: { values: [5, 8, 10, 12] }
+    each: { values: [15000, 20000, 25000] }
+    base: { values: [2400000, 3000000] }
+  derived:
+    share: n * each / base * 100
+  prompt: "{n} changes of {each:kr} each are approved one by one, each below the owner's limit. The baseline is {base:kr}. What share of the baseline do they add? Give the percent with one decimal."
+  answer: { expression: share, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "{n} × {each:int} ÷ {base:int} = {share:d1}% of the baseline, with no single change large enough to reach the steering group."
+
+- id: change-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps in order for handling a change request.
+  steps:
+    - Write the request and price it in kroner and days
+    - Check whether it is inside the owner's limit
+    - "Decide: approve, defer or reject, and write the reason"
+    - Update the baseline and the change log
+  explanation: A decision needs a price first, and the authority depends on size. The baseline and log are updated last so they match what was decided.
+
+# analyse
+- id: who-gets-it
+  depth: analyse
+  format: multipleChoice
+  prompt: CR-07 costs 180,000 kr and 15 days. The owner's limit is 50,000 kr and 5 days. Who decides?
+  options:
+    - { text: "The steering group, as both limits are exceeded", correct: true }
+    - { text: "The project owner, who can approve a change net of its cuts", correct: false }
+    - { text: "The supplier, who is the one that prices the work involved", correct: false }
+    - { text: "The requesting department, whose budget would pay for it", correct: false }
+  explanation: The gate tests the priced request against the limit. The gross price of 180,000 kr is above 50,000 kr, so it is escalated.
+
+- id: split-trick
+  depth: analyse
+  format: multipleChoice
+  prompt: A department splits a 150,000 kr request into three requests of 50,000 kr. What does this show?
+  options:
+    - { text: "A per-change limit alone can be bypassed, so add a cumulative cap", correct: true }
+    - { text: "The limit works, since each part was approved by the right person", correct: false }
+    - { text: "The owner needs a higher limit so that fewer requests are split", correct: false }
+    - { text: "The department should be barred from raising requests for a year", correct: false }
+  explanation: The total is the same 150,000 kr. A cumulative cap on what the owner approves sends the sum to the steering group.
+
+- id: log-reading
+  depth: analyse
+  format: scenario
+  prompt: "After CR-05 (+20,000 kr, 2 days) and CR-07 (+60,000 kr, 9 days), the baseline is 2,480,000 kr from 2,400,000 kr. CR-06 was rejected. What is the total change since the start?"
+  options:
+    - { text: "+80,000 kr and +11 days, or 3.3%", correct: true }
+    - { text: "+380,000 kr and +36 days, or 15.8%", correct: false }
+    - { text: "+60,000 kr and +9 days, or 2.5%", correct: false }
+  reasons:
+    - { text: "Only approved changes move the baseline: 20,000 + 60,000 kr", correct: true }
+    - { text: "Rejected changes also count, since they were priced and logged", correct: false }
+    - { text: "Only the latest change counts, as it replaces the earlier ones", correct: false }
+  explanation: The rejected CR-06 (300,000 kr, 25 days) stays in the log but does not touch the baseline. 80,000 ÷ 2,400,000 = 3.3%.
+
+# evaluate
+- id: no-cut-list
+  depth: evaluate
+  format: multipleChoice
+  prompt: A team has no cut list and gets CR-07 in month 4. What is the most likely result?
+  options:
+    - { text: "Paying 180,000 kr more, or refusing without a priced alternative", correct: true }
+    - { text: "A swap of equal value is found with no cost to the schedule at all", correct: false }
+    - { text: "The steering group is skipped, as the request is below its own limit", correct: false }
+    - { text: "The request is split into small parts so that each part passes", correct: false }
+  explanation: Without ranked items to cut, the only choices are paying more or refusing. A cut list from day one makes a priced swap possible.
+
+- id: approve-conditions
+  depth: evaluate
+  format: scenario
+  prompt: "The steering group likes CR-07 but the budget is tight. Option A: approve at +180,000 kr. Option B: approve on the condition that two Could items worth 120,000 kr are cut. Which is better?"
+  options:
+    - { text: "Option B, approve with the cuts", correct: true }
+    - { text: "Option A, approve and leave the cuts out", correct: false }
+  reasons:
+    - { text: "It holds the baseline growth to 60,000 kr and keeps the core scope", correct: true }
+    - { text: "Cutting items always saves more money than the change itself costs", correct: false }
+    - { text: "Conditional approvals are not allowed in a public IT project", correct: false }
+  explanation: UK guidance allows approval with conditions. Here the cut items were already ranked as the last to keep, so B costs 120,000 kr less for the same change.
+
+- id: is-log-work
+  depth: evaluate
+  format: multipleChoice
+  prompt: A team says a change log is overhead on a 12-month project. What is the best answer?
+  options:
+    - { text: "It shows who changed the baseline, by how much and why", correct: true }
+    - { text: "It is a rule of every state IT project, whatever its size", correct: false }
+    - { text: "It is the only way to keep the CPI from falling over time", correct: false }
+    - { text: "It protects the team from ever being asked for a change", correct: false }
+  explanation: A log costs minutes per request. It makes the drift in cost and days visible and gives the steering group the reasons behind each decision.

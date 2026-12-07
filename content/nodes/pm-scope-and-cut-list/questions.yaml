@@ -1,0 +1,215 @@
+# remember
+- id: moscow-letters
+  depth: remember
+  format: multipleChoice
+  prompt: What do the groups in MoSCoW stand for, from most to least important?
+  options:
+    - { text: "Must have, should have, could have, won't have this time", correct: true }
+    - { text: "Mandatory, standard, optional, then cancelled for good this year", correct: false }
+    - { text: "Mission, scope, cost, time and the resource plan for the work", correct: false }
+    - { text: "Major, secondary, minor and the items rejected out of hand", correct: false }
+  explanation: The vowels are only there to make the word readable. The four groups run from the minimum that must ship to what is deliberately left out this time.
+
+- id: must-test
+  depth: remember
+  format: multipleChoice
+  prompt: What is the test for a must have?
+  options:
+    - { text: "The project would be cancelled if it were missing", correct: true }
+    - { text: "The sponsor has mentioned it in a status meeting", correct: false }
+    - { text: "It is the cheapest item on the list to build now", correct: false }
+    - { text: "Competitors already offer the same feature to customers", correct: false }
+  explanation: A must is the minimum usable set. Everything else, however popular, can be missing and the solution still works.
+
+- id: effort-rule
+  depth: remember
+  format: multipleChoice
+  prompt: According to the DSDM guideline, about how much of the effort should must haves take on a typical project?
+  options:
+    - { text: "No more than about 60% of the planned effort", correct: true }
+    - { text: "At least 90% of the planned effort in total", correct: false }
+    - { text: "Exactly half of the planned budget, and no more", correct: false }
+    - { text: "Roughly 20% of the planned effort, as a pool", correct: false }
+  explanation: The 60% guideline leaves room for should haves and for could haves, which are about 20% and act as contingency.
+
+- id: must-share
+  depth: remember
+  format: numeric
+  params:
+    m: { values: [60, 70, 80] }
+    t: { values: [100, 120, 150] }
+  derived:
+    s: m / t * 100
+  prompt: "Must haves take {m} of {t} planned person-days. What share of the effort is that? Give the percent with one decimal."
+  answer: { expression: s, unit: "%", tolerance: { absolute: 0.06 } }
+  explanation: "{m} ÷ {t} = {s:d1}%. The DSDM guideline is no more than about 60%."
+
+# understand
+- id: could-as-contingency
+  depth: understand
+  format: multipleChoice
+  prompt: Why do could haves work as a contingency?
+  options:
+    - { text: "They can all be dropped first without breaking the minimum", correct: true }
+    - { text: "They are built last, so they are never started late", correct: false }
+    - { text: "They cost nothing until someone decides to build them", correct: false }
+    - { text: "They are always the smallest items on the whole list now", correct: false }
+  explanation: If the work overruns, the could haves absorb the overrun by being dropped. A plan made of musts alone has nothing to drop.
+
+- id: wont-have-purpose
+  depth: understand
+  format: multipleChoice
+  prompt: Why write down the won't haves instead of leaving them out of the list?
+  options:
+    - { text: "A written item cannot be quietly added back into scope later", correct: true }
+    - { text: "They will be built automatically in the next phase", correct: false }
+    - { text: "The effort rule only counts items that are listed", correct: false }
+    - { text: "Won't haves still need to be estimated and funded", correct: false }
+  explanation: The list keeps scope clear. A ranked "no" is a visible decision, not a silent one.
+
+- id: day-one-cut
+  depth: understand
+  format: multipleChoice
+  prompt: Why agree the order of cuts on day one rather than when the budget runs short?
+  options:
+    - { text: "Nobody has defended a feature yet, so the choice is calm", correct: true }
+    - { text: "The cuts are cheaper to carry out when they are made earlier", correct: false }
+    - { text: "Sponsors cannot change their mind once a list is signed off", correct: false }
+    - { text: "The estimate gets more exact when the cuts are named early", correct: false }
+  explanation: Late in a project each feature has an owner and sunk effort. Cutting then is an argument, while on day one it is just ranking.
+
+- id: all-musts
+  depth: understand
+  format: spotTheError
+  prompt: A plan review. Which line holds the real problem?
+  lines:
+    - "Budget: 100 person-days at 8,000 kr, or 800,000 kr."
+    - "Musts: 95 person-days, 95% of the budget."
+    - "Coulds: 5 person-days, 5% of the budget."
+    - "If the work overruns, we will talk to the sponsor then."
+  errorLine: 1
+  explanation: At 95% musts, any overrun hits the minimum itself. Musts should stay under about 60% so that shoulds and coulds can absorb a miss.
+
+# apply
+- id: budget-kr
+  depth: apply
+  format: numeric
+  params:
+    d: { values: [100, 120, 150] }
+    r: { values: [7000, 8000, 9000] }
+  derived:
+    b: d * r
+  prompt: "A project has {d} person-days at {r:kr} each. What is the budget in kroner?"
+  answer: { expression: b, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "{d} × {r:int} = {b:kr}."
+
+- id: days-over
+  depth: apply
+  format: numeric
+  params:
+    t: { values: [100, 120, 150] }
+    o: { values: [0.1, 0.15, 0.2] }
+  derived:
+    x: t * o
+  prompt: "A plan fits a budget of {t} person-days exactly, but the estimates were {o:pct} too low. How many person-days must be cut to stay within budget?"
+  answer: { expression: x, unit: days, tolerance: { absolute: 0.05 } }
+  explanation: "The full scope needs {t} × (1 + {o}) days, which is {x:d1} more than the budget."
+
+- id: after-cut
+  depth: apply
+  format: numeric
+  params:
+    t: { values: [100, 120, 150] }
+    o: { values: [0.1, 0.15, 0.2] }
+    c: { values: [15, 20, 25] }
+  derived:
+    n: t * (1 + o) - c
+  prompt: "A plan of {t} person-days runs {o:pct} over. The could haves, worth {c} days, are dropped. How many person-days of work are left?"
+  answer: { expression: n, unit: days, tolerance: { absolute: 0.05 } }
+  explanation: "{t} × (1 + {o}) − {c} = {n:d1} days."
+
+- id: cut-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps of building a cut list in order.
+  steps:
+    - Estimate each feature in person-days
+    - Rank each feature against the goal as must, should, could or won't
+    - Check that musts take no more than about 60% of the effort
+    - Agree the order of cuts and the won't haves with the sponsor
+  explanation: Estimates come before ranking so the 60% check has numbers, and the sponsor agrees last so the list is shared.
+
+# analyse
+- id: cut-list-gap
+  depth: analyse
+  format: spotTheError
+  prompt: A bike-hire app plan with a budget of 120 days. Which line is the weakest?
+  lines:
+    - "Musts: booking, payment and login, 70 days."
+    - "Should: text reminders, 30 days."
+    - "Coulds: dashboard and export, 20 days."
+    - "Every feature is marked must, because the sponsor wants all of it."
+  errorLine: 3
+  explanation: Marking everything must removes the ranking, and the first 15% overrun then has no agreed place to land. A sponsor's wish is not the must test.
+
+- id: non-goal-vs-wont
+  depth: analyse
+  format: multipleChoice
+  prompt: The bike app team says "no web version, ever" and "loyalty points maybe next year". How should these be listed?
+  options:
+    - { text: "The first as a non-goal, the second as a won't have this time", correct: true }
+    - { text: "Both as won't haves, since neither is in the first release", correct: false }
+    - { text: "Both as non-goals, because neither of them is being built now", correct: false }
+    - { text: "The first as a could have, the second as a should have", correct: false }
+  explanation: A non-goal says the project is not trying to do this. A won't have this time keeps an item visible for a possible later round.
+
+- id: which-first
+  depth: analyse
+  format: multipleChoice
+  prompt: "Cut list candidates, with days: export 8, dashboard 12, reminders 30. The plan is 18 days over. What does the cut list say?"
+  options:
+    - { text: "Drop export and the dashboard (20 days), keep the reminders", correct: true }
+    - { text: "Drop the reminders (30 days) and keep export and the dashboard", correct: false }
+    - { text: "Drop the dashboard only (12 days) and request a larger budget", correct: false }
+    - { text: "Drop export only (8 days) and ask the team to work faster now", correct: false }
+  explanation: The coulds go first and 20 days covers the 18-day gap. The reminders are a should, so they are touched only if cutting coulds is not enough.
+
+# evaluate
+- id: sponsor-pushback
+  depth: evaluate
+  format: scenario
+  prompt: "In week 9 a sponsor adds a 15-day feature to a plan that is already at 100% of the budget with 20 days of coulds. What should the team do?"
+  options:
+    - { text: "Add it and drop 15 days of coulds", correct: true }
+    - { text: "Add it and ask for 15 extra days", correct: false }
+    - { text: "Refuse it because scope is now frozen", correct: false }
+  reasons:
+    - { text: "A sponsor request is always a must and is paid for separately by them", correct: false }
+    - { text: "Scope is the only flexible lever, and the agreed cut list shows what gives way", correct: true }
+    - { text: "The coulds have already been built, so cutting them saves nothing now", correct: false }
+  explanation: With time and money fixed, a new feature has to displace something. The cut list shows what, and the sponsor sees the price of the request.
+
+- id: all-fits-no-cut
+  depth: evaluate
+  format: multipleChoice
+  prompt: A plan fits the budget exactly with 80% musts and no coulds. A manager says "so we need no cut list". What is the best reply?
+  options:
+    - { text: "The plan has no slack, so an overrun hits items it cannot lose", correct: true }
+    - { text: "Agreed, since the plan fits and a list only adds more paperwork", correct: false }
+    - { text: "The list is only needed when the sponsor and team disagree on it", correct: false }
+    - { text: "Add 20% more musts so that the plan stays safe against a miss now", correct: false }
+  explanation: Fitting the budget on paper says nothing about estimate error. At 80% musts, an overrun lands on items the project cannot lose.
+
+- id: why-scope-lever
+  depth: evaluate
+  format: scenario
+  prompt: "A project is fixed at 960,000 kr and 1 June. Midway the plan is 144,000 kr over. Which lever should give?"
+  options:
+    - { text: "Scope, by dropping items from the cut list", correct: true }
+    - { text: "Budget, by asking for 144,000 kr more", correct: false }
+    - { text: "Date, by moving the launch back some weeks", correct: false }
+  reasons:
+    - { text: "The sponsor fixed money and date, so scope is the only lever left", correct: true }
+    - { text: "Scope is always the cheapest item to change, in every project", correct: false }
+    - { text: "Budgets and dates can never be changed after the plan is signed", correct: false }
+  explanation: When two levers are fixed by the sponsor, the third has to move. The cut list is what makes that move small and planned.

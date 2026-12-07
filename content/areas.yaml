@@ -1,5 +1,6 @@
 # Each area is a route through the shared graph, in the order the path shows it, filed under a topic in the app:
-# finance or ai. `sections` (optional) names parts of the route: each starts at a node and runs to the next start.
+# finance, ai or management. `sections` (optional) names parts of the route: each starts at a node and runs to the
+# next start.
 # A route must list every prerequisite of a node before the node itself.
 - id: maths-foundation
   title: Maths foundation
@@ -229,3 +230,36 @@
       start: model-lifecycle
     - title: Watching it run
       start: tracing-and-logging
+- id: project-management
+  title: Projects, costs and people
+  topic: management
+  route:
+    - pm-outcome-first
+    - pm-scope-and-cut-list
+    - pm-cost-of-delay
+    - pm-critical-path
+    - pm-estimating
+    - pm-planning-fallacy
+    - pm-cost-baseline
+    - pm-business-case
+    - pm-earned-value
+    - pm-forecast-at-completion
+    - pm-risk-register
+    - pm-change-control
+    - pm-sunk-cost-and-stage-gates
+    - pm-stakeholders
+    - pm-decision-rights
+    - pm-focus-and-capacity
+    - pm-making-the-ask
+    - pm-first-30-days
+  sections:
+    - title: Day one, what matters most
+      start: pm-outcome-first
+    - title: Estimating and budgeting
+      start: pm-estimating
+    - title: Keeping costs in control
+      start: pm-earned-value
+    - title: People, getting things through
+      start: pm-stakeholders
+    - title: Putting it together
+      start: pm-first-30-days

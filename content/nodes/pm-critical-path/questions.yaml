@@ -1,0 +1,223 @@
+# remember
+- id: critical-path-def
+  depth: remember
+  format: multipleChoice
+  prompt: What is the critical path?
+  options:
+    - { text: "The path of longest duration through the network", correct: true }
+    - { text: "The path that contains the most individual tasks", correct: false }
+    - { text: "The path with the highest total labour cost in kroner", correct: false }
+    - { text: "The path the project manager picks as most vital", correct: false }
+  explanation: The longest path sets the earliest finish date. Length in days decides it, not the number of tasks or their cost.
+
+- id: float-def
+  depth: remember
+  format: multipleChoice
+  prompt: What does total float tell you about a task?
+  options:
+    - { text: "How long it can slip before the end date moves", correct: true }
+    - { text: "The money held back in case it overruns its budget", correct: false }
+    - { text: "The days between its start and its planned finish", correct: false }
+    - { text: "The time the team spends waiting for a late supplier", correct: false }
+  explanation: Float is also called slack. The GAO guide defines it as the time an activity can slip before the program's finish date is affected.
+
+- id: forward-pass
+  depth: remember
+  format: multipleChoice
+  prompt: Which calculation gives every task its early start and early finish?
+  options:
+    - { text: "The forward pass, adding durations from day zero", correct: true }
+    - { text: "The backward pass, subtracting from the end date", correct: false }
+    - { text: "The risk pass, adding a buffer to every task listed", correct: false }
+    - { text: "The float pass, summing the slack of each path", correct: false }
+  explanation: The forward pass adds durations from the start. The backward pass works from the end date and gives late dates.
+
+- id: path-length
+  depth: remember
+  format: numeric
+  params:
+    a: { values: [4, 6, 8] }
+    b: { values: [5, 7, 10] }
+    c: { values: [3, 9, 12] }
+  derived:
+    l: a + b + c
+  prompt: "A path through a network has three tasks in a row, of {a}, {b} and {c} days. How many days long is the path?"
+  answer: { expression: l, unit: days, tolerance: { absolute: 0.5 } }
+  explanation: "{a} + {b} + {c} = {l} days. Tasks in a row add up."
+
+# understand
+- id: zero-float
+  depth: understand
+  format: multipleChoice
+  prompt: Why do tasks on the critical path have the least float?
+  options:
+    - { text: "Any slip in them moves the finish date by the same amount", correct: true }
+    - { text: "They are always the largest tasks in the whole network", correct: false }
+    - { text: "They were estimated first, so no extra time was added", correct: false }
+    - { text: "They are staffed by the most experienced people on the team", correct: false }
+  explanation: The critical path is the longest path, so no other path can absorb a delay on it. Every day lost there is a day lost at the end.
+
+- id: high-float
+  depth: understand
+  format: multipleChoice
+  prompt: A task shows 15 days of float on a 29-day project. What does the GAO guide suggest you ask?
+  options:
+    - { text: "Whether a dependency is missing from the logic", correct: true }
+    - { text: "Whether the task can go to a cheaper supplier", correct: false }
+    - { text: "Whether the task is long enough to be worth tracking", correct: false }
+    - { text: "Whether to move the task onto the critical path", correct: false }
+  explanation: Unreasonably high float can mean that logic is missing. A task that really has 15 spare days is fine, but the question should always be asked.
+
+- id: start-early
+  depth: understand
+  format: multipleChoice
+  prompt: Why start the riskiest unknown task as early as its dependencies allow?
+  options:
+    - { text: "A surprise then appears while its float is still unspent", correct: true }
+    - { text: "Early starts lower the pay cost of the people on that task", correct: false }
+    - { text: "Uncertain tasks are always on the critical path already", correct: false }
+    - { text: "A task started early is certain to finish on time", correct: false }
+  explanation: Float is a reserve for surprises. A discovery made early leaves time to react, and the same discovery at the end lands directly on the finish date.
+
+- id: forward-error
+  depth: understand
+  format: spotTheError
+  prompt: A forward pass for the form portal. Which line is wrong?
+  lines:
+    - "Specify takes 4 days and Design takes 6, so Design finishes on day 10."
+    - "Build takes 10 days, so it finishes on day 20."
+    - "Login link takes 12 days from day 4, so it finishes on day 16."
+    - "Test starts on day 16, when its first predecessor finishes."
+  errorLine: 3
+  explanation: A task starts when its last predecessor finishes. Build finishes on day 20, so Test starts on day 20, not day 16.
+
+# apply
+- id: path-float
+  depth: apply
+  format: numeric
+  params:
+    a: { values: [6, 9, 12] }
+    b: { values: [6, 9] }
+    c: { values: [4, 7, 10] }
+    d: { values: [3, 6, 9] }
+  derived:
+    p1: a + b
+    p2: c + d
+    f: abs(p1 - p2)
+  prompt: "Two paths run from start to finish. One has tasks of {a} and {b} days in a row, the other {c} and {d} days. How many days of float does the shorter path have?"
+  answer: { expression: f, unit: days, tolerance: { absolute: 0.5 } }
+  explanation: "The paths are {a} + {b} = {p1} and {c} + {d} = {p2} days long. The shorter can slip by the difference, {f} days, before it becomes critical."
+
+- id: slip-cost
+  depth: apply
+  format: numeric
+  params:
+    f: { values: [2, 4, 5] }
+    s: { values: [3, 6, 8, 9] }
+    r: { values: [10000, 14000, 20000] }
+  derived:
+    x: max(0, s - f)
+    k: x * r
+  prompt: "A task has {f} days of float and slips by {s} days. The team costs {r:kr} a day. What does the slip add to the project's cost, in kroner?"
+  answer: { expression: k, unit: kr, tolerance: { relative: 0.001 } }
+  explanation: "The float absorbs {f} days, so the end date moves by max(0, {s} − {f}) = {x} days, which is {k:kr}."
+
+- id: two-predecessors
+  depth: apply
+  format: numeric
+  params:
+    e1: { values: [12, 16, 20] }
+    e2: { values: [14, 18, 22] }
+    d: { values: [5, 7, 9] }
+  derived:
+    f: max(e1, e2) + d
+  prompt: "A task needs two predecessors, which finish on day {e1} and day {e2}. It takes {d} days. On which day does it finish?"
+  answer: { expression: f, unit: day, tolerance: { absolute: 0.5 } }
+  explanation: "It starts when the last predecessor finishes, which is the later of day {e1} and day {e2}. Adding {d} days gives day {f}."
+
+- id: pass-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps of finding the critical path in order.
+  steps:
+    - List every task with its duration and its predecessors
+    - Run the forward pass to get early start and early finish
+    - Run the backward pass from the end date to get late dates
+    - Compute float as late start minus early start
+    - Mark the tasks with the least float as the critical path
+  explanation: The backward pass needs the end date from the forward pass, and float needs both sets of dates.
+
+# analyse
+- id: float-review
+  depth: analyse
+  format: spotTheError
+  prompt: A float review of the form portal. Which line is the wrong conclusion?
+  lines:
+    - "Login link: late start 8, early start 4, so float is 4 days."
+    - "Privacy review: late start 19, early start 4, so float is 15 days."
+    - "Build: late start 10, early start 10, so float is 0 and it is critical."
+    - "Privacy review has the most float, so it needs the closest watching."
+  errorLine: 3
+  explanation: The most float means the most room to slip. Watch the zero-float tasks, and the uncertain ones with little float, most closely.
+
+- id: new-critical
+  depth: analyse
+  format: multipleChoice
+  prompt: The login link takes 18 days instead of 12. The Build path stays at 29 days. What is true now?
+  options:
+    - { text: "The login path is 31 days and has become the critical path", correct: true }
+    - { text: "The Build path is still critical because it was first", correct: false }
+    - { text: "Both paths are 29 days long and so both are critical", correct: false }
+    - { text: "The end date is unchanged because the float is 4 days", correct: false }
+  explanation: The login path is 4 + 18 + 7 + 2 = 31 days, which is longer than 29. The slip of 6 days used the 4 days of float and moved the end by 2.
+
+- id: watch-which
+  depth: analyse
+  format: multipleChoice
+  prompt: Which task should get the closest weekly watch?
+  options:
+    - { text: "The login link, an unproven task with only 4 days of float", correct: true }
+    - { text: "The privacy review, a routine task with 15 days of float", correct: false }
+    - { text: "The test task, a routine one on the critical path in sequence", correct: false }
+    - { text: "The go-live step, a short task with no one dependent on it", correct: false }
+  explanation: Uncertainty with little float leaves the least room for a surprise. Critical tasks matter too, but a known 7-day test is less likely to explode.
+
+# evaluate
+- id: which-first
+  depth: evaluate
+  format: scenario
+  prompt: "Two tasks can start on day 4. One is a familiar 10-day task with 6 days of float. The other is an untested 8-day task with 3 days of float. Which goes first?"
+  options:
+    - { text: "The untested 8-day task", correct: true }
+    - { text: "The familiar 10-day task", correct: false }
+    - { text: "Whichever one is due later", correct: false }
+  reasons:
+    - { text: "A surprise in it has the least float to absorb it, so find out early", correct: true }
+    - { text: "Shorter tasks always finish first, so start the short one", correct: false }
+    - { text: "Familiar tasks need less effort so they can wait for later", correct: false }
+  explanation: Both can run in parallel if the team allows it. If not, the task with the most uncertainty and least float goes first, because its surprises cost the most.
+
+- id: overtime
+  depth: evaluate
+  format: multipleChoice
+  prompt: A task with 10 days of float is 4 days late. A manager wants overtime to catch up. What is the best answer?
+  options:
+    - { text: "Wait: 4 days of slip still leaves 6 days of float", correct: true }
+    - { text: "Approve overtime now, as any late task delays the end", correct: false }
+    - { text: "Cut the task from the plan, since it is already late", correct: false }
+    - { text: "Add two people to the task to recover the 4 days quickly", correct: false }
+  explanation: Float is there to be spent. Overtime on a task that is not critical costs money and does not move the end date.
+
+- id: shorten-which
+  depth: evaluate
+  format: scenario
+  prompt: "Specify, Design, Build, Test and Go live are the 29-day critical path. The login path is 25 days. You can save 3 days on Build or 3 days on the login link. Which saves 3 days on the end date?"
+  options:
+    - { text: "Shorten Build by 3 days", correct: true }
+    - { text: "Shorten Login link by 3 days", correct: false }
+    - { text: "Both save 3 days", correct: false }
+  reasons:
+    - { text: "Only a cut on the longest path moves the end, and 29 − 3 = 26 is still above 25", correct: true }
+    - { text: "The login link is more uncertain, so shortening it is worth more", correct: false }
+    - { text: "Any cut shortens the project by the number of days that are saved", correct: false }
+  explanation: The end date is the longest path. Cutting Build gives 26 days and the login path stays at 25, so the end date falls from 29 to 26. Cutting the login link leaves the end at 29.

@@ -1,0 +1,323 @@
+# remember
+- id: loaded-cost
+  depth: remember
+  format: multipleChoice
+  prompt: What does a loaded hourly rate include?
+  options:
+  - text: Salary and employer costs plus overhead such as office, IT and management, divided by productive hours
+    correct: true
+  - text: Salary and employer costs divided by all paid hours in a year, with no other cost added at all
+    correct: false
+  - text: The invoice rate charged to outside customers, including the profit that the company adds to it
+    correct: false
+  - text: Salary and a flat twenty percent bonus for the evening and weekend work that the team may do
+    correct: false
+  explanation: Loaded cost is salary plus overhead. Dividing by productive hours, not all paid hours, gives the rate that the project actually costs per hour of work.
+
+- id: contingency-def
+  depth: remember
+  format: multipleChoice
+  prompt: What is contingency in a cost baseline?
+  options:
+  - text: Money for named risks, sized from the risk register and kept inside the baseline
+    correct: true
+  - text: Money for events nobody has named, held outside the baseline by management
+    correct: false
+  - text: A flat share added to every estimate to cover the estimators' general optimism
+    correct: false
+  - text: Money left over at the end of the project that is returned to the sponsor in full later
+    correct: false
+  explanation: The Danish state model sizes its risk reserve from concrete risks and says it is not a general buffer. The unnamed events belong in the management reserve.
+
+- id: mr-held
+  depth: remember
+  format: multipleChoice
+  prompt: Where does the management reserve sit?
+  options:
+  - text: Outside the baseline, with the steering group
+    correct: true
+  - text: Inside each task budget, spread out evenly across tasks
+    correct: false
+  - text: Inside the baseline, with the project manager in charge
+    correct: false
+  - text: In the contractor's invoice, as a separate lump sum
+    correct: false
+  explanation: NASA states that management reserve is held back for management control, is not assigned to a task and is not part of the performance measurement baseline.
+
+- id: loaded-rate
+  depth: remember
+  format: numeric
+  params:
+    s:
+      values:
+      - 700000
+      - 850000
+      - 1000000
+    o:
+      values:
+      - 0.3
+      - 0.4
+      - 0.5
+    h:
+      values:
+      - 1300
+      - 1400
+      - 1500
+  derived:
+    c: s * (1 + o) / h
+  prompt: A person costs {s:kr} a year in salary and employer costs. Overhead adds {o:pct}, and {h:int} hours a year are productive. What is the loaded hourly rate in kroner? Give one decimal.
+  answer:
+    expression: c
+    unit: kr
+    tolerance:
+      absolute: 0.06
+  explanation: '{s:int} × (1 + {o}) ÷ {h:int} = {c:d1} kr an hour.'
+
+# understand
+- id: why-loaded
+  depth: understand
+  format: multipleChoice
+  prompt: Why budget labour at the loaded rate and not at the salary rate?
+  options:
+  - text: The project causes overhead and unbillable hours, which the salary rate leaves out
+    correct: true
+  - text: The salary rate changes every month, so a loaded rate is easier to track
+    correct: false
+  - text: Loaded rates are standard in public budgets, and sponsors expect them on every line
+    correct: false
+  - text: The loaded rate is lower, so it makes the project look cheaper to a sponsor
+    correct: false
+  explanation: The overhead is paid whether or not you count it. Leaving it out makes the project look cheaper than it is, in the example by 29%.
+
+- id: why-s-curve
+  depth: understand
+  format: multipleChoice
+  prompt: Why does cumulative planned spend form an S-shape and not a straight line?
+  options:
+  - text: Spend follows the work, which starts slowly, peaks, then tapers off
+    correct: true
+  - text: Money is released by the sponsor in a fixed pattern of three payments
+    correct: false
+  - text: Inflation raises monthly cost in the middle of the year more than at the ends
+    correct: false
+  - text: Cumulative totals always bend upward once more than six months are shown
+    correct: false
+  explanation: The team grows, peaks and shrinks, so monthly spend does too. The running total rises slowly, steeply and then slowly again.
+
+- id: sum-error
+  depth: understand
+  format: spotTheError
+  prompt: Which line of this baseline is wrong?
+  lines:
+  - 'Labour: 5,600 hours × 850 kr = 4,760,000 kr.'
+  - 'Non-labour costs: 750,000 kr.'
+  - 'Contingency from the register: 420,000 kr.'
+  - Baseline = labour + non-labour + contingency + 300,000 kr reserve = 6,230,000 kr.
+  errorLine: 3
+  explanation: The management reserve sits outside the baseline. The baseline is 4,760,000 + 750,000 + 420,000 = 5,930,000 kr.
+
+- id: register-not-flat
+  depth: understand
+  format: multipleChoice
+  prompt: Why size contingency from the risk register and not as a flat 10% of the estimate?
+  options:
+  - text: The register shows which risks the money covers and lets you release it as risks pass
+    correct: true
+  - text: A flat percentage is not allowed in any Danish public budget under the current rules
+    correct: false
+  - text: A flat percentage is always larger than the sum of expected values on the register
+    correct: false
+  - text: The register removes the risk from the project, so contingency is unneeded in practice
+    correct: false
+  explanation: A named risk can be tracked, mitigated and released. A flat percentage is a buffer nobody can explain, which the state model warns against.
+
+# apply
+- id: labour-cost
+  depth: apply
+  format: numeric
+  params:
+    hrs:
+      values:
+      - 2000
+      - 3600
+      - 5600
+      - 8000
+    r:
+      values:
+      - 750
+      - 850
+      - 950
+  derived:
+    c: hrs * r
+  prompt: A project needs {hrs:int} hours of work at a loaded rate of {r:kr} an hour. What is the labour cost in kroner?
+  answer:
+    expression: c
+    unit: kr
+    tolerance:
+      relative: 0.001
+  explanation: '{hrs:int} × {r:int} = {c:kr}.'
+
+- id: contingency-sum
+  depth: apply
+  format: numeric
+  params:
+    p1:
+      values:
+      - 0.1
+      - 0.2
+      - 0.3
+    i1:
+      values:
+      - 400000
+      - 800000
+    p2:
+      values:
+      - 0.1
+      - 0.2
+    i2:
+      values:
+      - 300000
+      - 500000
+  derived:
+    c: p1 * i1 + p2 * i2
+  prompt: The risk register has two risks. One has a {p1:pct} chance and costs {i1:kr}; the other has a {p2:pct} chance and costs {i2:kr}. What contingency does the register give, in kroner?
+  answer:
+    expression: c
+    unit: kr
+    tolerance:
+      relative: 0.001
+  explanation: '{p1} × {i1:int} + {p2} × {i2:int} = {c:kr}.'
+
+- id: planned-value
+  depth: apply
+  format: numeric
+  params:
+    bac:
+      values:
+      - 4000000
+      - 5930000
+      - 8000000
+    s:
+      values:
+      - 0.25
+      - 0.43
+      - 0.6
+  derived:
+    pv: bac * s
+  prompt: A baseline of {bac:kr} plans {s:pct} of spend by the end of month 6. What is the planned value at month 6, in kroner?
+  answer:
+    expression: pv
+    unit: kr
+    tolerance:
+      relative: 0.001
+  explanation: '{bac:int} × {s} = {pv:kr}.'
+
+- id: baseline-steps
+  depth: apply
+  format: ordering
+  prompt: Put the steps of building a cost baseline in order.
+  steps:
+  - Estimate hours and price them at the loaded rate
+  - Add the non-labour costs
+  - Size contingency from the risks on the register
+  - Phase the total over the months of the project
+  - Set the management reserve above the baseline
+  explanation: The base estimate comes first, contingency is sized against it, and phasing needs the final total. The reserve is added outside the baseline.
+
+# analyse
+- id: use-mr-for-known
+  depth: analyse
+  format: multipleChoice
+  prompt: The project manager wants to cover a risk already on the register from the management reserve. What is the issue?
+  options:
+  - text: Known risks belong to contingency, so contingency would look too large
+    correct: true
+  - text: The management reserve cannot be spent at all once the project has started
+    correct: false
+  - text: Risks on the register are rarely likely enough to need funding
+    correct: false
+  - text: The management reserve is paid back to the sponsor after every single risk
+    correct: false
+  explanation: Using reserve for a named risk hides that contingency was meant for it. Contingency is the first pot, and reserve is for unnamed events.
+
+- id: salary-vs-loaded
+  depth: analyse
+  format: scenario
+  prompt: A team prices 5,600 hours at 607 kr an hour (salary only) and wins the budget. The loaded rate is 850 kr. What happens?
+  options:
+  - text: The project overruns labour
+    correct: true
+  - text: The project underspends labour
+    correct: false
+  reasons:
+  - text: Each of the real hours costs 243 kr more than was budgeted for it
+    correct: true
+  - text: Overhead is not a cost of the project, so the true labour cost is the same
+    correct: false
+  - text: Unbillable hours disappear when a project is fully funded from one source
+    correct: false
+  explanation: The shortfall is 5,600 × 243 = about 1.36 mio. kr. The overhead exists whatever the budget says.
+
+- id: behind-plan
+  depth: analyse
+  format: multipleChoice
+  prompt: At month 6 actual spend is 2,200,000 kr against a planned 2,549,900 kr. What can you conclude?
+  options:
+  - text: 'Little yet: the work may be behind or may have cost less than planned'
+    correct: true
+  - text: The project is on schedule and has saved 349,900 kr against the plan so far
+    correct: false
+  - text: The project is behind schedule and must be replanned at once now
+    correct: false
+  - text: The plan was wrong, so the time phasing should be redone now
+    correct: false
+  explanation: Spend alone does not show progress. You also need the value of the work done, which the earned value lessons cover.
+
+# evaluate
+- id: where-reserve
+  depth: evaluate
+  format: scenario
+  prompt: The sponsor offers to fund 6,230,000 kr but asks whether the 300,000 kr reserve can sit inside the project manager's budget. Which is better?
+  options:
+  - text: Keep it with the steering group
+    correct: true
+  - text: Give it to the project manager to run
+    correct: false
+  reasons:
+  - text: Spending it needs a decision, which shows what the unnamed events were
+    correct: true
+  - text: The project manager knows the work best and should control every kroner
+    correct: false
+  - text: A reserve held by management cannot be used until the project is over
+    correct: false
+  explanation: A reserve held above the project is released by a decision, which stops it from being absorbed by ordinary cost growth.
+
+- id: flat-20
+  depth: evaluate
+  format: multipleChoice
+  prompt: A manager adds 20% to every task estimate and calls it contingency. How do you judge it?
+  options:
+  - text: 'Weak: nobody can say what the money is meant for'
+    correct: true
+  - text: 'Strong: a flat share is simpler to explain to sponsors'
+    correct: false
+  - text: 'Strong: it removes the need for a risk register at all'
+    correct: false
+  - text: 'Weak: it is too low to cover even a single named risk'
+    correct: false
+  explanation: Padding hides in the tasks and tends to be used up. A register-based pot is explicit and can be released when risks pass.
+
+- id: no-reserve
+  depth: evaluate
+  format: multipleChoice
+  prompt: 'A sponsor says: "The contingency covers the risks, so we do not need any management reserve." How do you judge it?'
+  options:
+  - text: 'Incomplete: contingency covers listed risks only, and unlisted events still need a pot of money'
+    correct: true
+  - text: 'Correct: contingency covers every possible risk of a project, listed or not'
+    correct: false
+  - text: 'Correct: reserves are only ever needed for projects above 100 mio. kr. in cost'
+    correct: false
+  - text: 'Wrong: management reserve must always be larger than the contingency pot'
+    correct: false
+  explanation: The register holds only risks someone thought of. Overrun data shows that some projects overrun far beyond expected values.
