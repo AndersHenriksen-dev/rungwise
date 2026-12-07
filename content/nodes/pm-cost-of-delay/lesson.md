@@ -11,7 +11,7 @@ x: { label: "Effort (weeks)", low: short, high: long }
 y: { label: "Value per week", low: low, high: high }
 quadrants: ["Do first", "Plan", "Fill gaps", "Stop or cut"]
 items:
-  - { label: Checkout fix, x: 0.09, y: 0.91 }
+  - { label: Checkout fix, x: 0.06, y: 0.91 }
   - { label: Pricing page, x: 0.18, y: 0.75 }
   - { label: CRM sync, x: 0.36, y: 0.42 }
   - { label: Reports, x: 0.45, y: 0.21 }

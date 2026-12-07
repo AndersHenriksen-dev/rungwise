@@ -1,7 +1,7 @@
 import type { Visual } from "@rungwise/schema";
 import Svg, { G, Path, Rect, Text as SvgText } from "react-native-svg";
 import type { ColorName } from "@/theme/theme";
-import { type FlowBox, type FlowKind, layoutFlow } from "./flow-layout";
+import { EDGE_FONT, type FlowBox, type FlowKind, layoutFlow } from "./flow-layout";
 import { useVisualColors, VisualFrame } from "./visual-frame";
 
 type FlowVisual = Extract<Visual, { type: "flow" }>;
@@ -98,14 +98,20 @@ export function FlowDiagram({ visual }: { visual: FlowVisual }) {
                 // biome-ignore lint/suspicious/noArrayIndexKey: as above
                 <G key={index}>
                   <Rect
-                    x={arrow.label.x - arrow.label.text.length * 3.2 - 4}
-                    y={arrow.label.y - 9}
-                    width={arrow.label.text.length * 6.4 + 8}
-                    height={16}
+                    x={arrow.label.x}
+                    y={arrow.label.y}
+                    width={arrow.label.width}
+                    height={arrow.label.height}
                     rx={4}
                     fill={c("surface")}
                   />
-                  <SvgText x={arrow.label.x} y={arrow.label.y + 3} fill={c("muted")} fontSize={11} textAnchor="middle">
+                  <SvgText
+                    x={arrow.label.x + arrow.label.width / 2}
+                    y={arrow.label.y + arrow.label.height / 2 + 4}
+                    fill={c("muted")}
+                    fontSize={EDGE_FONT}
+                    textAnchor="middle"
+                  >
                     {arrow.label.text}
                   </SvgText>
                 </G>
