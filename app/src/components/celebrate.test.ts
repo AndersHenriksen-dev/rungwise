@@ -1,10 +1,15 @@
+import * as Haptics from "expo-haptics";
 import { updatePreferences } from "@/settings/preferences";
-import { playChime, prepareCelebration } from "./celebrate";
+import { impact, playChime, prepareCelebration } from "./celebrate";
 
 const mockPlayer = { volume: 1, seekTo: jest.fn(() => Promise.resolve()), play: jest.fn() };
 
 // The native audio module is missing in Jest; these stand in for it so the chime loads as it does on a phone.
 jest.mock("expo", () => ({ requireOptionalNativeModule: () => ({}) }));
+jest.mock("expo-haptics", () => ({
+  impactAsync: jest.fn(() => Promise.resolve()),
+  ImpactFeedbackStyle: { Heavy: "heavy" },
+}));
 jest.mock("expo-audio", () => ({
   setAudioModeAsync: () => Promise.resolve(),
   createAudioPlayer: () => mockPlayer,
@@ -37,5 +42,17 @@ describe("playChime", () => {
     updatePreferences({ soundOn: true, volume: 0 });
     playChime();
     expect(mockPlayer.seekTo).not.toHaveBeenCalled();
+  });
+});
+
+describe("haptics", () => {
+  it("stays still when vibration is off, and taps when it is back on", () => {
+    jest.mocked(Haptics.impactAsync).mockClear();
+    updatePreferences({ vibrationOn: false });
+    impact();
+    expect(Haptics.impactAsync).not.toHaveBeenCalled();
+    updatePreferences({ vibrationOn: true });
+    impact();
+    expect(Haptics.impactAsync).toHaveBeenCalledWith("heavy");
   });
 });

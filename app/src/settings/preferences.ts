@@ -19,6 +19,8 @@ const Preferences = z.object({
   hue: z.number().min(0).max(360).catch(DEFAULT_HUE),
   /** Plays the chime for a finished rung. The tap still comes with sound off. */
   soundOn: z.boolean().catch(true),
+  /** Every haptic: the answer buzz and the rung-done taps and rumble. */
+  vibrationOn: z.boolean().catch(true),
   /** The chime's loudness, 0 to 100, as a share of the phone's own volume. */
   volume: z.number().int().min(0).max(100).catch(DEFAULT_VOLUME),
 });
@@ -30,6 +32,7 @@ const DEFAULTS: Preferences = {
   scheme: "system",
   hue: DEFAULT_HUE,
   soundOn: true,
+  vibrationOn: true,
   volume: DEFAULT_VOLUME,
 };
 
