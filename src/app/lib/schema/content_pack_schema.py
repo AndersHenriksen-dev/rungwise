@@ -13,11 +13,12 @@ from . import concept_edge_schema, concept_node_schema, lesson_schema, question_
 
 class Topic(Enum):
     """
-    The topic the area belongs under in the app: finance or ai.
+    The topic the area belongs under in the app: finance, ai or management.
     """
 
     finance = "finance"
     ai = "ai"
+    management = "management"
 
 
 class Section(BaseModel):
@@ -52,7 +53,7 @@ class ContentPack(BaseModel):
     """
     topic: Topic | None = None
     """
-    The topic the area belongs under in the app: finance or ai.
+    The topic the area belongs under in the app: finance, ai or management.
     """
     sections: list[Section] | None = None
     """

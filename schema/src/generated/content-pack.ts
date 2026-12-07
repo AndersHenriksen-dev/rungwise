@@ -5,7 +5,10 @@ export const contentPackSchema = z
   .object({
     area: z.string().min(1).describe("The area this pack covers, for example personal-finance-dk."),
     title: z.string().min(1).describe("The area's display name, for example Personal finance (Denmark).").optional(),
-    topic: z.enum(["finance", "ai"]).describe("The topic the area belongs under in the app: finance or ai.").optional(),
+    topic: z
+      .enum(["finance", "ai", "management"])
+      .describe("The topic the area belongs under in the app: finance, ai or management.")
+      .optional(),
     sections: z
       .array(
         z

@@ -11,6 +11,7 @@ export type PackLesson = {
 export type Pack = {
   readonly area: string;
   readonly title?: string;
+  readonly topic?: string;
   readonly route: readonly string[];
   readonly lessons: readonly PackLesson[];
   readonly questions: readonly { readonly id: string; readonly nodeId: string }[];

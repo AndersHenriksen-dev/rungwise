@@ -33,3 +33,42 @@ export function shortAmount(value: number): string {
   if (value >= 1_000) return `${Number((value / 1_000).toFixed(1))}k`;
   return `${Number(value.toFixed(2))}`;
 }
+
+/** A point's quadrant of a 2x2 grid, in reading order: 0 top left, 1 top right, 2 bottom left, 3 bottom right. */
+export function matrixQuadrant(x: number, y: number): 0 | 1 | 2 | 3 {
+  const right = x >= 0.5 ? 1 : 0;
+  return y >= 0.5 ? right : right === 1 ? 3 : 2;
+}
+
+/** The x labels a line chart can show without crowding: the first, the last, and evenly spaced ones between. */
+export function tickIndexes(count: number, room: number): number[] {
+  const step = Math.max(1, Math.ceil((count - 1) / Math.max(1, room - 1)));
+  const picked = Array.from({ length: count }, (_, index) => index).filter((index) => index % step === 0);
+  const last = count - 1;
+  const lastPicked = picked[picked.length - 1] ?? 0;
+  if (lastPicked !== last) {
+    // A label right before the last would crowd it, so the last takes its place.
+    if (last - lastPicked < step && picked.length > 1) picked.pop();
+    picked.push(last);
+  }
+  return picked;
+}
+
+/** A gridline value for a chart whose values are written in `format`: shares as whole percent, amounts short. */
+export function axisAmount(value: number, format: string | undefined): string {
+  if (format === "pct" || format === "pct1") return `${Number((value * 100).toFixed(1))}%`;
+  return value < 0 ? `-${shortAmount(-value)}` : shortAmount(value);
+}
+
+/**
+ * The value range and gridlines of a line chart. The range always includes 0, so a chart whose values all sit below
+ * it still shows the zero line, and it never collapses to nothing when every value is 0.
+ */
+export function lineScale(values: readonly number[]): { floor: number; high: number; grid: number[] } {
+  const low = Math.min(0, ...values);
+  const high = Math.max(0, ...values) * 1.08 || (low < 0 ? 0 : 1);
+  const step = gridStep(high - low);
+  const floor = Math.floor(low / step) * step;
+  const grid = Array.from({ length: Math.floor((high - floor) / step + 1e-9) + 1 }, (_, index) => floor + index * step);
+  return { floor, high, grid };
+}

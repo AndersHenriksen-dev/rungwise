@@ -3,17 +3,28 @@
  * the lesson lists them within a rank; an edge that points back to an earlier rank is drawn as a loop around the side.
  */
 
-export type FlowKind = "llm" | "tool" | "gate" | "human" | "data" | "end";
+export type FlowKind = "llm" | "tool" | "gate" | "human" | "data" | "end" | "step" | "decision";
 export type FlowInput = {
   readonly direction?: "right" | "down" | undefined;
-  readonly nodes: readonly { readonly id: string; readonly label: string; readonly kind: FlowKind }[];
-  readonly edges: readonly { readonly from: string; readonly to: string; readonly label?: string | undefined }[];
+  readonly nodes: readonly {
+    readonly id: string;
+    readonly label: string;
+    readonly kind: FlowKind;
+    readonly highlight?: boolean | undefined;
+  }[];
+  readonly edges: readonly {
+    readonly from: string;
+    readonly to: string;
+    readonly label?: string | undefined;
+    readonly highlight?: boolean | undefined;
+  }[];
 };
 
 export type FlowBox = {
   readonly id: string;
   readonly lines: readonly string[];
   readonly kind: FlowKind;
+  readonly highlight?: boolean | undefined;
   readonly x: number;
   readonly y: number;
   readonly width: number;
@@ -25,6 +36,8 @@ export type FlowArrow = {
   /** A filled triangle at the end the arrow points to. */
   readonly head: string;
   readonly back: boolean;
+  /** Drawn in the accent colour, for a path the lesson is about. */
+  readonly highlight?: boolean;
   readonly label?: { readonly text: string; readonly x: number; readonly y: number };
 };
 export type FlowLayout = {
@@ -231,7 +244,8 @@ export function layoutFlow(input: FlowInput, width: number): FlowLayout {
     const from = byId.get(edge.from);
     const to = byId.get(edge.to);
     if (from === undefined || to === undefined) return;
-    arrows.push(back.has(index) ? loopArrow(from, to, down, edge.label, outer) : straightArrow(from, to, edge.label));
+    const arrow = back.has(index) ? loopArrow(from, to, down, edge.label, outer) : straightArrow(from, to, edge.label);
+    arrows.push(edge.highlight ? { ...arrow, highlight: true } : arrow);
   });
   const height = top + contentHeight + (hasBack && !down ? LOOP_SPACE : 0);
   return { boxes, arrows, height, fontSize, lineHeight };

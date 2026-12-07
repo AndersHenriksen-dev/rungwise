@@ -6,7 +6,10 @@ import { useVisualColors, VisualFrame } from "./visual-frame";
 
 type FlowVisual = Extract<Visual, { type: "flow" }>;
 
-/** Each kind's fill, border and text colour. Model calls carry the accent, since they are what the lessons are about. */
+/**
+ * Each kind's fill, border and text colour. Model calls carry the accent, since they are what the AI lessons are about;
+ * step and decision are the plain kinds for other diagrams, and take the accent only when highlighted.
+ */
 const KIND_STYLE: Record<FlowKind, { fill: ColorName; stroke: ColorName; text: ColorName; dashed?: boolean }> = {
   llm: { fill: "accent", stroke: "accent", text: "on-accent" },
   tool: { fill: "sunken", stroke: "line", text: "ink" },
@@ -14,11 +17,15 @@ const KIND_STYLE: Record<FlowKind, { fill: ColorName; stroke: ColorName; text: C
   human: { fill: "surface", stroke: "muted", text: "ink", dashed: true },
   data: { fill: "ground", stroke: "line", text: "muted" },
   end: { fill: "ink", stroke: "ink", text: "inverse" },
+  step: { fill: "sunken", stroke: "line", text: "ink" },
+  decision: { fill: "surface", stroke: "ink", text: "ink" },
 };
+const HIGHLIGHT_STYLE = { fill: "accent", stroke: "accent", text: "on-accent" } as const;
 
 function Box({ box, fontSize, lineHeight }: { box: FlowBox; fontSize: number; lineHeight: number }) {
   const c = useVisualColors();
-  const style = KIND_STYLE[box.kind];
+  const style = box.highlight ? { ...KIND_STYLE[box.kind], ...HIGHLIGHT_STYLE } : KIND_STYLE[box.kind];
+  const framed = box.kind === "gate" || box.kind === "decision";
   const firstLine = box.y + box.height / 2 - ((box.lines.length - 1) * lineHeight) / 2 + fontSize / 3;
   return (
     <G>
@@ -27,10 +34,10 @@ function Box({ box, fontSize, lineHeight }: { box: FlowBox; fontSize: number; li
         y={box.y}
         width={box.width}
         height={box.height}
-        rx={box.kind === "human" ? box.height / 2 : box.kind === "gate" ? 4 : 10}
+        rx={box.kind === "human" ? box.height / 2 : framed ? 4 : 10}
         fill={c(style.fill)}
         stroke={c(style.stroke)}
-        strokeWidth={box.kind === "gate" ? 2 : 1}
+        strokeWidth={framed ? 2 : 1}
         strokeDasharray={style.dashed ? "4 3" : undefined}
       />
       {box.lines.map((line, index) => (
@@ -56,8 +63,12 @@ export function FlowDiagram({ visual }: { visual: FlowVisual }) {
   const c = useVisualColors();
   const description = visual.edges
     .map((edge) => {
-      const name = (id: string) => visual.nodes.find((node) => node.id === id)?.label ?? id;
-      return `${name(edge.from)} to ${name(edge.to)}${edge.label ? ` (${edge.label})` : ""}`;
+      const name = (id: string) => {
+        const node = visual.nodes.find((candidate) => candidate.id === id);
+        return node?.highlight ? `${node.label} (highlighted)` : (node?.label ?? id);
+      };
+      const tags = [edge.label, edge.highlight ? "highlighted" : undefined].filter(Boolean).join(", ");
+      return `${name(edge.from)} to ${name(edge.to)}${tags ? ` (${tags})` : ""}`;
     })
     .join(", ");
   return (
@@ -71,12 +82,12 @@ export function FlowDiagram({ visual }: { visual: FlowVisual }) {
               <G key={index}>
                 <Path
                   d={arrow.path}
-                  stroke={c("muted")}
-                  strokeWidth={1.5}
+                  stroke={c(arrow.highlight ? "accent" : "muted")}
+                  strokeWidth={arrow.highlight ? 3 : 1.5}
                   strokeDasharray={arrow.back ? "5 4" : undefined}
                   fill="none"
                 />
-                <Path d={arrow.head} fill={c("muted")} />
+                <Path d={arrow.head} fill={c(arrow.highlight ? "accent" : "muted")} />
               </G>
             ))}
             {layout.boxes.map((box) => (
