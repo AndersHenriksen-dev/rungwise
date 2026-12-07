@@ -70,7 +70,7 @@ function SoundCard() {
 export default function SettingsScreen() {
   const router = useRouter();
   const theme = useTheme();
-  const { unlockAll, scheme, hue } = usePreferences();
+  const { unlockAll, scheme, hue, vibrationOn } = usePreferences();
   // The volume slider turns scrolling off while it is dragged, so a sideways drag is never taken over by the scroll.
   const [scrollLocked, setScrollLocked] = useState(false);
   return (
@@ -149,6 +149,23 @@ export default function SettingsScreen() {
         <ScrollLockContext.Provider value={setScrollLocked}>
           <SoundCard />
         </ScrollLockContext.Provider>
+        <Card>
+          <View className="flex-row items-center gap-3">
+            <View className="flex-1 gap-1">
+              <Text className="text-base font-semibold text-ink">Vibration</Text>
+              <Text className="text-sm text-muted">
+                The buzz when you check an answer and the taps when you finish a rung.
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel="Vibration"
+              value={vibrationOn}
+              onValueChange={(value) => updatePreferences({ vibrationOn: value })}
+              trackColor={{ false: theme.colors.line, true: theme.colors.accent }}
+              thumbColor={theme.colors.ink}
+            />
+          </View>
+        </Card>
       </ScrollView>
     </Screen>
   );

@@ -2,6 +2,7 @@ import * as Haptics from "expo-haptics";
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { Button } from "@/components/button";
+import { buzz } from "@/components/celebrate";
 // From the module itself, not `@/data`, which screen tests replace with a mock.
 import { isQaBuild } from "@/data/config";
 import type { Answer, DepthLevel, Question } from "@/screen-data/types";
@@ -90,9 +91,11 @@ export function QuestionCard({
     if (draft === null) return;
     const correct = gradeAnswer(question, draft);
     setResult(correct);
-    Haptics.notificationAsync(
-      correct ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error,
-    ).catch(() => undefined);
+    buzz(() =>
+      Haptics.notificationAsync(
+        correct ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error,
+      ),
+    );
   };
 
   return (
