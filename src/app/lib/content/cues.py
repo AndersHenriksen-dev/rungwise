@@ -13,6 +13,8 @@ import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
+from pydantic import Field
+
 from app.lib.content.load import Content, Question
 from app.lib.schema.question_schema import Choice, MultipleChoiceQuestion, ScenarioQuestion
 from app.lib.shared.settings import Strict, config_for
@@ -25,15 +27,16 @@ class CuesConfig(Strict):
     length_slack: int
     max_cue_advantage: float
     min_lists: int
-    hedge_words: list[str]
-    absolute_words: list[str]
+    hedge_words: list[str] = Field(min_length=1)
+    absolute_words: list[str] = Field(min_length=1)
 
 
 CONFIG = config_for(__name__, CuesConfig)
 
 
 def _word_pattern(words: list[str]) -> re.Pattern[str]:
-    return re.compile(r"\b(" + "|".join(map(re.escape, words)) + r")\b", re.IGNORECASE)
+    # Not \b: it would read "can't" as "can" and "no-op" as "no".
+    return re.compile(r"(?<![\w'-])(" + "|".join(map(re.escape, words)) + r")(?![\w'-])", re.IGNORECASE)
 
 
 HEDGE = _word_pattern(CONFIG.hedge_words)
@@ -46,14 +49,14 @@ class ChoiceList:
 
     where: str
     texts: tuple[str, ...]
-    correct: int
+    correct: int | None
 
 
 def choice_lists(question: Question) -> list[ChoiceList]:
     """The lists a learner picks one entry from: a multiple choice's options, or both of a scenario's."""
 
     def one(group: str, choices: list[Choice]) -> ChoiceList:
-        correct = next((i for i, choice in enumerate(choices) if choice.correct), -1)
+        correct = next((i for i, choice in enumerate(choices) if choice.correct), None)
         return ChoiceList(f"{question.id} {group}", tuple(choice.text for choice in choices), correct)
 
     match question:
@@ -67,7 +70,7 @@ def choice_lists(question: Question) -> list[ChoiceList]:
 def check_length(choices: ChoiceList) -> list[str]:
     """The right option is not much longer than the longest wrong one."""
     wrong = [len(text) for i, text in enumerate(choices.texts) if i != choices.correct]
-    if not wrong or choices.correct < 0:
+    if not wrong or choices.correct is None:
         return []
     right, longest = len(choices.texts[choices.correct]), max(wrong)
     if right <= max(longest * CONFIG.max_length_ratio, longest + CONFIG.length_slack):

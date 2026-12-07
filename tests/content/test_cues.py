@@ -49,6 +49,10 @@ class TestStrategies:
         assert pick_hedged(("It usually helps", "It helps", "It hurts")) == 0
         assert pick_hedged(("It usually helps", "It may hurt")) is None
 
+    def test_reads_whole_words_only(self) -> None:
+        assert pick_hedged(("It can't help", "It helps", "It can help")) == 2
+        assert pick_unqualified(("A no-op", "No effect", "None at all")) == 0
+
     def test_unqualified_picks_the_only_option_without_an_absolute(self) -> None:
         assert pick_unqualified(("It always helps", "It helps", "It never helps")) == 1
         assert pick_unqualified(("No tax is due", "Tax is due on all gains", "Tax is due")) == 2
