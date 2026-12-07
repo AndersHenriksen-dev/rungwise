@@ -21,7 +21,7 @@ Finishing a rung is a scripted moment of under 2 seconds, tuned from frame captu
 
 ## What it does
 
-- **161 lessons in 12 areas:** maths foundations, personal finance in Denmark, 9 AI areas (agents, RAG, evaluation,
+- **177 lessons in 14 areas:** maths foundations, personal finance in Denmark, 11 AI areas (agents, RAG, evaluation,
   security, regulation and more) and projects, costs and people. Every fact cites a source in
   [content/sources.yaml](content/sources.yaml).
 - **3,186 questions in 5 formats** (multiple choice, numeric on a number pad, ordering, spot the error, scenarios) at
