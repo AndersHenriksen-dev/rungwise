@@ -278,3 +278,7 @@ Append one line each: what I chose, and the reason. Include the options I chose 
   Worked examples are Danish projects in kroner; every figure is cited, and invented example inputs are said to be so.
 - Its lessons were written per section in parallel, then checked by a separate pass that recomputed every number,
   spot-checked figures against their sources and looked at every chart in light and dark.
+- Choice lists are checked for answer cues (`app.lib.content.cues`): picking the longest option was right in 87% of
+  1,550 multiple choice questions and 98% of scenario reasons, so I rewrote every list and now fail one whose right
+  option is over 1.25 times the longest wrong one, and an area where the longest, shortest, only hedged or only
+  unqualified option beats blind guessing by more than 15 points. After the rewrite the longest option is right in 20%.
