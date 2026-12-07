@@ -32,7 +32,8 @@ function goHome(): void {
 
 /**
  * Sends the app back to home when it comes back after a long idle. A cold start on a phone already opens on home,
- * because the router does not restore screens. Answers are written to SQLite as they are given, so nothing is lost.
+ * because the router does not restore screens. Answers are saved to SQLite when submitted, so only an unsubmitted one is
+ * dropped.
  */
 export function useHomeAfterIdle(): void {
   useEffect(() => {
