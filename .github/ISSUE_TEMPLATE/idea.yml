@@ -1,0 +1,10 @@
+name: Idea
+description: A new feature, area or question format.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea, and the problem it solves
+    validations:
+      required: true

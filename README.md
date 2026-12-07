@@ -119,6 +119,10 @@ is a read-only demo with sample progress.
 Milestone 1: the Android app runs on my phone and the web demo is live. Still to come: free-text "explain
 why" questions graded by an LLM, a content factory that drafts lessons with a model pipeline, and an MCP server.
 
+## Contributing
+
+Fixes, new questions and lesson corrections are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Licence
 
 The code is under the [MIT licence](LICENSE). Lessons cite their sources in

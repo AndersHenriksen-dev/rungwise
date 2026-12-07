@@ -1,0 +1,22 @@
+name: Content correction
+description: A lesson or question is wrong, out of date or unclear.
+labels: [content]
+body:
+  - type: input
+    id: node
+    attributes:
+      label: Node
+      description: The folder under content/nodes/, or the lesson title.
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong, and what it should say
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A link to a current, official source that backs the correction.
