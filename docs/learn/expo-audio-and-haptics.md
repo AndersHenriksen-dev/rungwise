@@ -33,7 +33,8 @@ selection (a tiny tick). An audio player is made once from a bundled asset and r
   notification buzz, then a fading rumble of heavy, medium and light taps, with the thud and the chime played together,
   timed to the flash, the shake, the banner and two confetti bursts. Each firework adds a light tap and a quiet crackle.
   Reduce motion keeps the taps and sounds and drops the movement, the impact frames and the flash.
-- Taps that speed up before a hit work like a drum roll: the brain expects the next one, so the heavy tap lands harder.
+- In the short reduce-motion wind-up, taps that speed up before a hit work like a drum roll: the brain expects the next
+  one, so the heavy tap lands harder.
 - Short sounds layered in time read as one bigger event: the whoosh builds, the crack is the contact, the thud gives the
   weight and the chime the reward. Each sits in its own pitch range so they do not mask each other.
 - The thud, `app/assets/sounds/rung-impact.wav`, is made the same way: a 0.35 s sine whose pitch drops from 150 Hz to

@@ -21,10 +21,10 @@ import { LightRays } from "./light-rays";
 import { useJuice } from "./use-juice";
 
 /**
- * How long after the press the path opens, in ms: the wind-up and impact frames take 1,100 ms, and every firework has
+ * How long after the press the path opens, in ms: the wind-up and impact frames take 1,100 ms and the release 2,300 ms, so every firework has
  * burst and the confetti is falling by the end.
  */
-const LEAVE_DELAY_MS = 3300;
+const LEAVE_DELAY_MS = 3400;
 /** How far the glow behind the charging button reaches past it, in dp. */
 const GLOW_DP = 10;
 /** With reduce motion, there is nothing to watch, so the path opens once the taps after the release have ended. */

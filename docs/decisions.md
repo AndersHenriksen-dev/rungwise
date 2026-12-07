@@ -230,12 +230,12 @@ Append one line each: what I chose, and the reason. Include the options I chose 
   frame fades as the flash (75% light, 40% dark, 240 ms), the card stretches to 70% by 150% and springs back, the
   screen kicks down 18 dp then shakes on a random, decaying 8-swing path (15 dp, 1.6 degrees), the card's edges split
   into pink and cyan for 90 ms, the score pops to 150%, the "Rung cleared!" banner slams in, and two confetti bursts go
-  off 140 ms apart. The rays and confetti run at 35% speed for their first 25% (about 450 ms), then catch up, so the
+  off 140 ms apart. The rays and confetti run at 35% speed for their first 25% (about 350 ms for the confetti, 475 ms for the rays), then catch up, so the
   hit reads as a slow-motion beat. Haptics: a success buzz plus a fading rumble of 4 taps over 340 ms; sound: the
   thud at 80% layered with the chime, and a crackle with a light tap for each firework.
 - Light rays (10 bars, so 20 rays) fan out behind the card and turn 40 degrees as they fade. A fireworks show of 4
   shells bursts over the empty top of the screen, 170 to 200 ms apart at shuffled spots, each with 22 sparks. The path
-  opens 3,300 ms after the press (700 ms with reduce motion, where only a 180 ms version of the taps plays).
+  opens 3,400 ms after the press (700 ms with reduce motion, where only a 180 ms version of the taps plays).
 - The tap position is the press's page position less where the summary sits in the window, measured again on the
   press, so it is right whichever child of the button was touched; without one it is the button's centre. The dim, the
   flash and the impact frames cover the whole window, so the zoomed screen never shows past their edges.
