@@ -163,7 +163,7 @@
 - id: noise
   depth: analyse
   format: multipleChoice
-  prompt: Model A scores 91% and model B 90% on 40 test cases. What should you conclude?
+  prompt: Model A gets 37 of 40 test cases right and model B gets 36. What should you conclude?
   options:
     - { text: "The difference may be noise; more cases are needed before deciding on quality", correct: true }
     - { text: "A is clearly better", correct: false }

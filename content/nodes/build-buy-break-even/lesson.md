@@ -54,8 +54,9 @@ edges:
 - **Fit:** a bought product that does 70% of the job may leave staff doing the rest by hand.
 - **Time:** buying can go live in a quarter; building often takes two or three.
 - **Risk and control:** building makes you responsible, and possibly the AI Act provider.
-- **Price moves:** model prices tend to fall, which favours build over time; licence prices tend to rise.
-- **Uncertainty:** run the calculation with low and high values for users and maintenance, and see whether the answer flips.
+- **Price moves:** model prices have tended to fall, which favours build over time; licence prices may rise.
+- **Team:** a build needs a team that stays to maintain it; without one, the maintenance line is not real.
+- **Uncertainty:** run the calculation with low and high values for users and maintenance, and see whether the answer flips. If it flips on adoption, a short bought pilot can show real adoption before you commit.
 
 ## Toolkit: build or buy worksheet
 

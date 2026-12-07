@@ -98,7 +98,7 @@
     p: { values: [0.02, 0.1] }
   derived:
     usd: c * t / 1000000 * p
-  prompt: "Switching embedding models means re-embedding {c:int} chunks of about {t:int} tokens each, at {p:d2} USD per million tokens. What does the re-embedding cost in USD?"
+  prompt: "Switching embedding models means re-embedding {c:int} chunks of about {t:int} tokens each, at an illustrative {p:d2} USD per million tokens. What does the re-embedding cost in USD?"
   answer: { expression: usd, unit: USD, tolerance: { absolute: 0.5 } }
   explanation: "{c:int} × {t:int} / 1,000,000 × {p:d2} = {usd:d1} USD. The retesting usually costs more than this."
 

@@ -20,7 +20,7 @@ Practical differences between routes:
 
 ## Why companies pick a cloud platform
 
-Procurement is the usual reason. If the bank already has a cloud contract that passed DORA due diligence, with data location, audit rights and exit terms agreed, adding a model through that platform can be much faster than onboarding a new provider. Spend may count toward an existing cloud commitment. Identity, logging and network controls are already in place.
+Procurement is the usual reason. If the bank already has a cloud contract that passed DORA due diligence, with data location, audit rights and exit terms agreed, adding a model through that platform can be much faster than onboarding a new provider. Spend may count toward an existing cloud commitment: if the bank has committed to 2,000,000 kr a year and uses 1,500,000 kr, up to 500,000 kr of model spend fills the gap at no extra cost. Identity, logging and network controls are already in place.
 
 ## Why companies go direct
 

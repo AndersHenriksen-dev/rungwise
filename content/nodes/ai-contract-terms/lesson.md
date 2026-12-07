@@ -9,7 +9,7 @@ The regulation area's DORA lesson lists the clauses a bank's ICT contracts must 
 | IP indemnity | Whether the vendor defends you if output infringes a third party's IP | Anthropic defends paid use against IP claims, with exclusions, for example for your own inputs, your modifications, or knowing infringement |
 | Changes to terms | How and when the vendor can change the deal | Updates take effect 30 days after notice, sooner where law requires |
 | Price changes | Notice before prices move | A similar 30-day rule applies to fees |
-| Data processing | A data processing agreement when personal data is involved | Offered as a separate agreement |
+| Data processing | A data processing agreement when personal data is involved | Check that one is in place before sending personal data |
 
 Exclusions matter as much as headlines. An indemnity that excludes claims based on your inputs gives no help if your prompts contained the infringing material.
 
@@ -20,9 +20,9 @@ When a provider processes personal data for you, it is your processor, and GDPR 
 ## What to negotiate for important uses
 
 - **Model change notice:** advance notice before the model behind a product changes, and a period on a pinned version.
-- **Retention limits:** how long prompts and outputs are kept, and zero retention where available and needed.
+- **Retention limits:** how long prompts and outputs are kept, and zero retention where available and needed. Shorter retention also supports GDPR data minimisation.
 - **Service levels:** availability targets and credits, with the provider's status data shared.
-- **Liability caps:** standard caps are often a few months of fees; for critical uses, push for more or for specific carve-outs such as data breaches.
+- **Liability caps:** standard caps can be as low as a few months of fees; for critical uses, push for more or for specific carve-outs such as data breaches.
 - **Exit and data return:** export of your data, prompts, fine-tuned assets and logs in usable formats, and a transition period.
 
 ```visual

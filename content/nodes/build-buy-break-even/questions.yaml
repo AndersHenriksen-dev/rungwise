@@ -41,7 +41,7 @@
     - { text: "Rising model prices", correct: false }
     - { text: "Falling salaries", correct: false }
     - { text: "Rising office rents", correct: false }
-  explanation: Licence prices tend to rise.
+  explanation: Licence prices may rise.
 
 # understand
 - id: forgotten
