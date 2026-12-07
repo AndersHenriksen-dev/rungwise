@@ -74,6 +74,8 @@ export function RungGlow({ children }: { children: ReactNode }) {
     if (reduceMotion) {
       stamp.setValue(1);
       after.setValue(1);
+      // Reduce motion can resolve after the stamp started, so the overlay must not be left mounted.
+      setShowing(false);
       return;
     }
     let live = true;

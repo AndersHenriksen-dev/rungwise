@@ -21,6 +21,11 @@ const FRAMES: readonly Ink[] = [
   { ground: "#000000", ink: "#ffffff" },
   { ground: "#ffffff", ink: "#000000" },
 ];
+/** In the dark scheme the white is a light grey, so the frames hit without glaring, as the flash is softer there too. */
+const DARK_FRAMES: readonly Ink[] = [
+  { ground: "#000000", ink: "#b8b8b8" },
+  { ground: "#b8b8b8", ink: "#000000" },
+];
 
 /**
  * The speed lines: thin wedges pointing at the card from all round, each with a random length, width and angle, so the
@@ -106,12 +111,15 @@ export function ImpactFrames({
   card,
   width,
   height,
+  dark = false,
 }: {
   frame: Animated.Value;
   card: CardBox;
   width: number;
   height: number;
+  dark?: boolean;
 }) {
+  const frames = dark ? DARK_FRAMES : FRAMES;
   const opacities = useMemo(
     () =>
       FRAMES.map((_, index) =>
@@ -130,7 +138,7 @@ export function ImpactFrames({
       importantForAccessibility="no-hide-descendants"
       style={StyleSheet.absoluteFill}
     >
-      {FRAMES.map((ink, index) => {
+      {frames.map((ink, index) => {
         const opacity = opacities[index];
         return opacity === undefined ? null : (
           <Frame key={ink.ground} ink={ink} card={card} width={width} height={height} opacity={opacity} />

@@ -50,7 +50,7 @@ export function SessionSummary({
   onDone: () => void;
 }) {
   const juice = useJuice(celebrating);
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const confettiColors = useMemo(() => [colors.accent, colors.correct], [colors.accent, colors.correct]);
   // Where the screen and the card are, for the impact frames' drawing. Read from layout, so transforms do not skew it.
   const [screenSize, setScreenSize] = useState<{ width: number; height: number } | null>(null);
@@ -157,7 +157,13 @@ export function SessionSummary({
             style={[StyleSheet.absoluteFill, { backgroundColor: FLASH_COLOR }, juice.styles.flash]}
           />
           {screenSize !== null && card !== null ? (
-            <ImpactFrames frame={juice.values.frame} card={card} width={screenSize.width} height={screenSize.height} />
+            <ImpactFrames
+              frame={juice.values.frame}
+              card={card}
+              width={screenSize.width}
+              height={screenSize.height}
+              dark={scheme === "dark"}
+            />
           ) : null}
         </>
       ) : null}
