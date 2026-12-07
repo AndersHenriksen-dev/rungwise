@@ -37,9 +37,9 @@
   format: multipleChoice
   prompt: Why score bake-off outputs blind where possible?
   options:
-    - { text: "So reviewers do not favour a product", correct: true }
+    - { text: "So reviewers do not favour a brand they know", correct: true }
     - { text: "Because it makes scoring much faster", correct: false }
-    - { text: "Because vendors require it by contract", correct: false }
+    - { text: "Because vendors require it in the bake-off contract", correct: false }
     - { text: "So that errors stay hidden from buyers", correct: false }
   explanation: Blind scoring removes bias.
 
@@ -83,7 +83,7 @@
   prompt: Why keep the test set after buying?
   options:
     - { text: "Reruns show whether quality moved", correct: true }
-    - { text: "Contracts require deleting it after", correct: false }
+    - { text: "Contracts require deleting it afterwards", correct: false }
     - { text: "It is only useful during the bake-off", correct: false }
     - { text: "It can train the vendor's own model", correct: false }
   explanation: Your early warning and your evidence.
@@ -158,7 +158,7 @@
     - { text: "Only a test on your own data counts", correct: true }
     - { text: "Danish letters are written wrongly", correct: false }
     - { text: "The vendor must have cheated", correct: false }
-    - { text: "Nothing; 82% and 97% are similar", correct: false }
+    - { text: "Nothing; the 15-point gap is noise", correct: false }
   explanation: Test on what you will actually feed it.
 
 - id: silent

@@ -4,10 +4,10 @@
   format: multipleChoice
   prompt: What do Anthropic's commercial terms say about training on customer content?
   options:
-    - { text: "It may not train on customer content", correct: true }
+    - { text: "Anthropic may not train on customer content", correct: true }
     - { text: "It may train on all content unless you pay more", correct: false }
     - { text: "Customers must opt out of training every month", correct: false }
-    - { text: "The terms say nothing about it", correct: false }
+    - { text: "The terms say nothing about training at all", correct: false }
   explanation: As of December 2026.
 
 - id: art28
@@ -26,7 +26,7 @@
   format: multipleChoice
   prompt: Under Anthropic's commercial terms, when do updates to the terms usually take effect?
   options:
-    - { text: "30 days after notice", correct: true }
+    - { text: "Usually 30 days after notice", correct: true }
     - { text: "Immediately, usually with no notice at all", correct: false }
     - { text: "One year after they are announced", correct: false }
     - { text: "Never; the terms cannot change", correct: false }
@@ -71,10 +71,10 @@
   format: multipleChoice
   prompt: Why negotiate notice before the model behind a product changes?
   options:
-    - { text: "A new model can change quality", correct: true }
-    - { text: "Model changes are usually improvements", correct: false }
-    - { text: "It lowers the price of the service", correct: false }
-    - { text: "Changing models is illegal in the EU", correct: false }
+    - { text: "A new model can change quality, so you need time to retest", correct: true }
+    - { text: "Model changes are usually improvements, so notice is a formality", correct: false }
+    - { text: "It lowers the price of the service for every customer", correct: false }
+    - { text: "Changing models without notice is illegal in the EU", correct: false }
   explanation: Rerun your test set before the switch.
 
 - id: cap
@@ -154,7 +154,7 @@
   options:
     - { text: "Probably not; own inputs are often excluded", correct: true }
     - { text: "Yes, indemnities usually cover every claim", correct: false }
-    - { text: "Yes, but only for claims on weekends", correct: false }
+    - { text: "Yes, but only for claims under 1 million kr", correct: false }
     - { text: "No AI contract has an indemnity", correct: false }
   explanation: Read the exclusions.
 

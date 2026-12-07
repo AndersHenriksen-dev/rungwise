@@ -4,9 +4,9 @@
   format: multipleChoice
   prompt: How do the cost shapes of buy and build differ?
   options:
-    - { text: "Buy grows with seats; build is mostly fixed", correct: true }
-    - { text: "Both are fixed, whatever the number of users", correct: false }
-    - { text: "Build grows faster with seats than buy does", correct: false }
+    - { text: "Buy grows with seats; build is mostly fixed, with low cost per case", correct: true }
+    - { text: "Both are fixed, whatever the number of users or cases that run", correct: false }
+    - { text: "Build grows faster with seats than buy does at every volume", correct: false }
     - { text: "They are the same shape at every volume", correct: false }
   explanation: That is why volume decides.
 
@@ -170,7 +170,7 @@
   options:
     - { text: "The cost of the manual work left over", correct: true }
     - { text: "Nothing beyond the licence price", correct: false }
-    - { text: "Only the licence price per seat", correct: false }
+    - { text: "Only the build cost", correct: false }
     - { text: "The vendor's marketing budget", correct: false }
   explanation: Fit gaps are costs.
 

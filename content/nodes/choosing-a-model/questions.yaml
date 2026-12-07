@@ -166,8 +166,8 @@
   prompt: Model A gets 37 of 40 test cases right and model B gets 36. What should you conclude?
   options:
     - { text: "One case of 40 may be noise; test more cases", correct: true }
-    - { text: "A is likely the better model and should win", correct: false }
-    - { text: "B is better, since lower scores mean caution", correct: false }
+    - { text: "A is clearly the better model and should win", correct: false }
+    - { text: "B is clearly better and should be chosen", correct: false }
     - { text: "Both models are perfect for this task", correct: false }
   explanation: One case out of 40 is within noise.
 
@@ -203,7 +203,7 @@
   prompt: Is standardising on one model for all tasks ever sensible?
   options:
     - { text: "Yes at small scale; at volume it costs too much", correct: true }
-    - { text: "Yes, since one model is simplest to run", correct: false }
+    - { text: "Yes, at any volume, since it is simplest to run", correct: false }
     - { text: "No, never, since every task needs its own model", correct: false }
     - { text: "Only for the largest model, never for small ones", correct: false }
   explanation: Weigh simplicity against cost.
