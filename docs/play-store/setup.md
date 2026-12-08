@@ -14,7 +14,7 @@ Four dashboards, about an hour in total. `<ref>` is the Supabase project id, the
    one. The simplest is Gmail: host `smtp.gmail.com`, port `465`, user `anhenr.dev@gmail.com`, password a Google
    [app password](https://myaccount.google.com/apppasswords) (needs 2-step verification), sender name `Rungwise`.
    Gmail allows about 500 emails a day, far more than a closed test needs.
-6. **Authentication > Emails > Templates:** the app asks for the 6-digit code, not a link. In "Confirm signup" and
+6. **Authentication > Emails > Templates:** the app asks for the code, not a link (6 or 8 digits both work; set Email OTP Length to 6 under Providers > Email for shorter codes). In "Confirm signup" and
    "Reset password", replace the link with the code:
 
    ```html

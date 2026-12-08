@@ -22,7 +22,7 @@ export function createSupabaseClient(settings: SupabaseSettings): SupabaseClient
 }
 
 /**
- * What an auth step ends in: signed in as a user, waiting for the 6-digit code Supabase emailed, or an error message
+ * What an auth step ends in: signed in as a user, waiting for the code Supabase emailed, or an error message
  * to show under the form.
  */
 export type AuthOutcome =
@@ -49,7 +49,7 @@ export async function signIn(client: SupabaseClient, email: string, password: st
 }
 
 /**
- * Create an account with an email and password. With email confirmation on, Supabase sends a 6-digit code and returns
+ * Create an account with an email and password. With email confirmation on, Supabase sends a code and returns
  * no session until `verifyEmailCode` gets it.
  */
 export async function signUp(client: SupabaseClient, email: string, password: string): Promise<AuthOutcome> {
@@ -58,7 +58,7 @@ export async function signUp(client: SupabaseClient, email: string, password: st
   return data.session && data.user ? { kind: "signedIn", user: data.user } : { kind: "codeSent" };
 }
 
-/** Confirm a new account, or a password reset, with the 6-digit code from the email. */
+/** Confirm a new account, or a password reset, with the code from the email. */
 export async function verifyEmailCode(
   client: SupabaseClient,
   email: string,
@@ -73,7 +73,7 @@ export async function verifyEmailCode(
   return fromSession(data.user, error);
 }
 
-/** Email a 6-digit code that lets the person set a new password. */
+/** Email a code that lets the person set a new password. */
 export async function sendPasswordReset(client: SupabaseClient, email: string): Promise<AuthOutcome> {
   const { error } = await client.auth.resetPasswordForEmail(email);
   return error ? { kind: "error", message: error.message } : { kind: "codeSent" };
