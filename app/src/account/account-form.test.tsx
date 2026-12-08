@@ -51,7 +51,9 @@ describe("AccountForm", () => {
     await type("Email", "me@example.com");
     await type("Password", "long-enough");
     await fireEvent.press(screen.getByRole("button", { name: "Log in" }));
-    expect(await screen.findByText("Enter the code sent to me@example.com. It can take a minute, and may land in spam.")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Enter the code sent to me@example.com. It can take a minute, and may land in spam."),
+    ).toBeOnTheScreen();
   });
 
   it("creates an account, then confirms the emailed code", async () => {
@@ -63,7 +65,9 @@ describe("AccountForm", () => {
     expect(screen.getByRole("button", { name: "Create account" })).toBeDisabled();
     await type("Password", "long-enough");
     await fireEvent.press(screen.getByRole("button", { name: "Create account" }));
-    expect(await screen.findByText("Enter the code sent to me@example.com. It can take a minute, and may land in spam.")).toBeOnTheScreen();
+    expect(
+      await screen.findByText("Enter the code sent to me@example.com. It can take a minute, and may land in spam."),
+    ).toBeOnTheScreen();
     await type("Code", "123456");
     await fireEvent.press(screen.getByRole("button", { name: "Confirm" }));
     expect(auth.verifyCode).toHaveBeenCalledWith("me@example.com", "123456", "signUp");
