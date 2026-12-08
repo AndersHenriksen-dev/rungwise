@@ -14,7 +14,7 @@ export const ACCOUNT = {
   forgotTitle: "Reset password",
   sendCode: "Email me a code",
   codeTitle: "Check your email",
-  codeIntro: (email: string) => `Enter the code sent to ${email}.`,
+  codeIntro: (email: string) => `Enter the code sent to ${email}. It can take a minute, and may land in spam.`,
   code: "Code",
   confirm: "Confirm",
   newPasswordTitle: "New password",
