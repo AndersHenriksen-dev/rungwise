@@ -33,6 +33,7 @@ function Field(props: TextInputProps & { label: string }) {
         placeholderTextColor={muted}
         autoCapitalize="none"
         autoCorrect={false}
+        importantForAutofill="yes"
         className="min-h-12 rounded-lg border border-line bg-surface px-4 text-base text-ink"
         {...props}
       />
@@ -93,14 +94,16 @@ export function AccountForm({
     setStep(next);
   };
   const shortPassword = password.length < MIN_PASSWORD_LENGTH;
-  const emailField = (
+  // On the log-in and sign-up forms the email is the username, so password managers fill and save it with the
+  // password as one login; the reset form is a plain email field.
+  const emailField = (isLogin: boolean) => (
     <Field
       label={ACCOUNT.email}
       value={email}
       onChangeText={setEmail}
       keyboardType="email-address"
-      autoComplete="email"
-      textContentType="emailAddress"
+      autoComplete={isLogin ? "username" : "email"}
+      textContentType={isLogin ? "username" : "emailAddress"}
     />
   );
   const passwordField = (isNew: boolean) => (
@@ -122,7 +125,7 @@ export function AccountForm({
       </Text>
       {step.kind === "form" ? (
         <>
-          {emailField}
+          {emailField(true)}
           {passwordField(step.mode === "create")}
           <Button
             label={busy ? ACCOUNT.working : step.mode === "create" ? ACCOUNT.create : ACCOUNT.logIn}
@@ -151,7 +154,7 @@ export function AccountForm({
       ) : null}
       {step.kind === "forgot" ? (
         <>
-          {emailField}
+          {emailField(false)}
           <Button
             label={busy ? ACCOUNT.working : ACCOUNT.sendCode}
             variant="accent"
