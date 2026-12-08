@@ -3,7 +3,7 @@ import { Pressable, Text, TextInput, type TextInputProps, View } from "react-nat
 import { Button } from "@/components/button";
 import type { AuthActions, AuthOutcome } from "@/data";
 import { useColor } from "@/theme/theme";
-import { ACCOUNT, MIN_PASSWORD_LENGTH } from "./copy";
+import { ACCOUNT, CODE_LENGTH, MIN_PASSWORD_LENGTH } from "./copy";
 
 /** Where the form starts: logging in to an account or creating one. */
 export type AccountMode = "logIn" | "create";
@@ -53,7 +53,7 @@ function stepTitle(step: Step): string {
 }
 
 /**
- * Email and password sign-in and sign-up, the 6-digit confirmation code, and the password reset, as one small state
+ * Email and password sign-in and sign-up, the emailed confirmation code, and the password reset, as one small state
  * machine. Calls `onSignedIn` once a step ends signed in; Supabase errors show under the form as Supabase words them.
  */
 export function AccountForm({
@@ -176,12 +176,12 @@ export function AccountForm({
             keyboardType="number-pad"
             autoComplete="one-time-code"
             textContentType="oneTimeCode"
-            maxLength={6}
+            maxLength={CODE_LENGTH.max}
           />
           <Button
             label={busy ? ACCOUNT.working : ACCOUNT.confirm}
             variant="accent"
-            disabled={busy || code.trim().length !== 6}
+            disabled={busy || code.trim().length < CODE_LENGTH.min}
             onPress={() => void run(() => auth.verifyCode(email.trim(), code, step.purpose))}
           />
         </>

@@ -51,7 +51,7 @@ describe("AccountForm", () => {
     await type("Email", "me@example.com");
     await type("Password", "long-enough");
     await fireEvent.press(screen.getByRole("button", { name: "Log in" }));
-    expect(await screen.findByText("Enter the 6-digit code sent to me@example.com.")).toBeOnTheScreen();
+    expect(await screen.findByText("Enter the code sent to me@example.com.")).toBeOnTheScreen();
   });
 
   it("creates an account, then confirms the emailed code", async () => {
@@ -63,7 +63,7 @@ describe("AccountForm", () => {
     expect(screen.getByRole("button", { name: "Create account" })).toBeDisabled();
     await type("Password", "long-enough");
     await fireEvent.press(screen.getByRole("button", { name: "Create account" }));
-    expect(await screen.findByText("Enter the 6-digit code sent to me@example.com.")).toBeOnTheScreen();
+    expect(await screen.findByText("Enter the code sent to me@example.com.")).toBeOnTheScreen();
     await type("Code", "123456");
     await fireEvent.press(screen.getByRole("button", { name: "Confirm" }));
     expect(auth.verifyCode).toHaveBeenCalledWith("me@example.com", "123456", "signUp");
@@ -77,9 +77,9 @@ describe("AccountForm", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Forgot password?" }));
     await type("Email", "me@example.com");
     await fireEvent.press(screen.getByRole("button", { name: "Email me a code" }));
-    await type("Code", "654321");
+    await type("Code", "65432198");
     await fireEvent.press(await screen.findByRole("button", { name: "Confirm" }));
-    expect(auth.verifyCode).toHaveBeenCalledWith("me@example.com", "654321", "reset");
+    expect(auth.verifyCode).toHaveBeenCalledWith("me@example.com", "65432198", "reset");
     expect(onSignedIn).not.toHaveBeenCalled();
     await type("Password", "brand-new-pass");
     await fireEvent.press(await screen.findByRole("button", { name: "Save password" }));
