@@ -18,7 +18,7 @@
   "dependencies": {
     "@rungwise/engine": "workspace:*",
     "@rungwise/schema": "workspace:*",
-    "@supabase/supabase-js": "2.120.0",
+    "@supabase/supabase-js": "2.121.0",
     "drizzle-orm": "0.45.4",
     "expo": "~58.1.1",
     "expo-audio": "~58.0.12",
@@ -49,19 +49,19 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@babel/plugin-transform-react-jsx": "7.29.17",
+    "@babel/plugin-transform-react-jsx": "8.1.5",
     "@react-native/jest-preset": "^0.88.1",
-    "@testing-library/react-native": "14.1.1",
+    "@testing-library/react-native": "14.2.0",
     "@types/better-sqlite3": "9.6.0",
     "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
     "babel-plugin-inline-import": "3.0.0",
-    "babel-preset-expo": "~58.0.28",
+    "babel-preset-expo": "~58.0.32",
     "better-sqlite3": "13.2.0",
     "drizzle-kit": "0.31.11",
     "jest": "30.5.2",
     "jest-expo": "~58.0.16",
-    "tailwindcss": "^3.4.19",
-    "typescript": "~6.0.3"
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.1.2"
   }
 }
