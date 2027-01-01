@@ -10,7 +10,7 @@ authors = [{ name = "Anders Henriksen", email = "anhenr.dev@gmail.com" }]
 # config file through them. Anything the task itself needs is added during the work with `uv add`.
 dependencies = [
     "pydantic>=2.9",
-    "pyyaml>=6.0",
+    "pyyaml>=6.0.5",
 ]
 
 [project.scripts]
@@ -22,12 +22,12 @@ content-web = "app.lib.content.web:main"
 
 [dependency-groups]
 dev = [
-    "datamodel-code-generator>=0.108.0",
-    "mypy>=1.13",
+    "datamodel-code-generator>=0.118.0",
+    "mypy>=2.5.0",
     "pre-commit>=4.0",
     "pytest>=8.3",
-    "ruff>=0.8",
-    "types-pyyaml>=6.0",
+    "ruff>=0.17.8",
+    "types-pyyaml>=6.0.12.20261229",
 ]
 
 [build-system]
